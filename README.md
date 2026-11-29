@@ -103,6 +103,13 @@ Alle weiteren Befehle: `make help`.
   Stand nicht schon grün geprüft ist ([Grüner Stand](docs/ci-cd-und-release.md#prüfungen-in-der-ci));
   kein direkter Push auf `main`.
 
+## Lizenz
+
+Code und eigene Doku stehen unter der [MIT-Lizenz](LICENSE.md)
+([ADR-014](docs/adr/adr-014-lizenz-mit.md)). Ausgenommen ist Material des Vereins: das Wappen des
+TCO und die App-Icons, die es zeigen, sowie das Original-Anforderungsdokument unter
+`docs/anforderungen/`. Die Rechte daran liegen beim Verein.
+
 ## Datenschutz
 
 Das Repo enthält **keine echten Mitgliederdaten**. Echte Vereinsunterlagen gehören in
