@@ -26,12 +26,18 @@ die für beide Repos gilt.
 ## Entscheidung
 
 **MyTCO steht unter der MIT-Lizenz (B), Rechteinhaber ist der Projektleiter als Person.
-Das hat der Projektleiter am 29.11.2026 entschieden, gleich wie für die Badibeach-App.**
+Das hat der Projektleiter am 29.11.2026 entschieden, gleich wie für die Badibeach-App.** MIT
+gibt dem Verein und jeder Nachfolge alle Rechte, ohne dass Rechte abgetreten werden müssen; den
+Verein als Rechteinhaber einzusetzen, bräuchte eine Abtretung und brächte unter MIT keinen
+zusätzlichen Schutz.
 
 ## Konsequenzen
 
-- `LICENSE.md` liegt im Wurzelordner. Die Endung `.md` lässt Hooks und CI die Datei als Doku behandeln; die Lizenz wird auch so erkannt. Der Name des Projektleiters dort ist eine benannte Ausnahme
-  von der Regel, Personen aus dem Verein nur mit ihrer Rolle zu nennen (`CLAUDE.md`).
+- `LICENSE.md` liegt im Wurzelordner. Die Endung `.md` lässt Hooks und CI die Datei als Doku
+  behandeln; die Lizenz wird auch so erkannt. Der Name des Projektleiters dort ist eine benannte
+  Ausnahme von der Regel, Personen aus dem Verein nur mit ihrer Rolle zu nennen (`CLAUDE.md`).
+- Bei einer Übergabe bleiben die Rechte am bisherigen Code beim Projektleiter; die Nachfolge
+  nutzt ihn unter MIT ([Betrieb und Übergabe](../betrieb-und-uebergabe.md), Schritt 5).
 - Die Lizenz gilt für Code und eigene Doku, **nicht für Material des Vereins**: das Wappen des
   TCO und die App-Icons, die es zeigen (`static/`, Vorlage des Launch-Videos), und das
   Original-Anforderungsdokument unter `docs/anforderungen/`. Die Rechte daran liegen beim Verein;

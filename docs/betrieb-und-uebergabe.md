@@ -139,6 +139,9 @@ Nachfolge (K-05).
    Server, und eine Kopie beim Projektleiter liesse ihn weiter ausliefern.
 5. **GitHub-Transfer:** Das Repo geht an das Konto der Nachfolge (Settings → Transfer).
    - Alte Links leiten weiter; Issues, Labels und Milestones ziehen mit.
+   - Die Rechte am bisherigen Code bleiben beim Projektleiter; die Nachfolge nutzt ihn unter der
+     MIT-Lizenz ([ADR-014](adr/adr-014-lizenz-mit.md)). Für neuen Code der Nachfolge die Lizenz
+     klären (Reevaluations-Trigger dort).
    - Die Container-Ablage heisst danach `ghcr.io/<neues-konto>/tco-app`. Alle Stellen mit dem
      alten Kontonamen anpassen (`git grep konstantinniedermann`), auch die `-R`-Angaben in den
      Skills und `MYTCO_REPO_STANDARD` in `betrieb/bin/lib.sh`. Dann `bin/lib.sh` und
