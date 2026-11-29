@@ -83,7 +83,8 @@
   Vereinsunterlagen liegen nur im gitignorierten Ordner `intern/`. Ausgenommen sind öffentliche
   Daten ohne Personennamen (z. B. Interclub-Resultate der Teams); sie dürfen 1:1 in Tests und Seed.
 - Personen aus dem Verein werden in Doku und Issues mit ihrer Rolle benannt, nicht mit
-  Namen. Ausnahme: das Original-Anforderungsdokument unter `docs/anforderungen/`.
+  Namen. Ausnahmen: das Original-Anforderungsdokument unter `docs/anforderungen/` und der
+  Rechteinhaber in `LICENSE.md` (ADR-014).
 - Nie eine Funktion planen oder bauen, die Personendaten bearbeitet, ohne sie gegen
   `docs/datenschutz.md` zu prüfen. Was dort nicht steht, wird erst ins Konzept und die
   Datenschutzerklärung aufgenommen, dann gebaut; die Vorgaben `DS-NN` sind verbindlich.

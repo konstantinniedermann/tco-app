@@ -73,6 +73,7 @@ flowchart LR
 | Öffentliches Repo | Repo öffentlich: CI gratis, `main` geschützt; nie echte Mitgliederdaten im Repo | [ADR-010](adr/adr-010-repo-oeffentlich.md) |
 | Interclub | Der Server liest die Interclub-Daten von der nicht dokumentierten Schnittstelle von Swiss Tennis, ohne Anfrage; Kopie in der Datenbank | [ADR-011](adr/adr-011-interclub-schnittstelle-swiss-tennis.md) |
 | Struktur | Jeder gemeinsame Baustein hat einen Ort (`http.ts`, `dienste.ts`, `fehler.ts`, `admin/rechte.ts`, `abruf.ts`, `waechter.ts`, `design/`); ESLint und Prüfskripte halten Struktur und Importrichtung fest (Kapitel 5) | [ADR-013](adr/adr-013-gemeinsame-bausteine.md) |
+| Lizenz | MIT, Rechteinhaber der Projektleiter; Material des Vereins (Wappen, Anforderungsdokument) ausgenommen | [ADR-014](adr/adr-014-lizenz-mit.md) |
 
 ## 5 Bausteinsicht
 

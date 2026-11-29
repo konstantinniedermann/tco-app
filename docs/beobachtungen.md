@@ -121,6 +121,19 @@ Letzte Auswertung: 24.11.2026
 
 ## Offen
 
+### 2026-11-29 — Favicon und app.html widersprechen sich bei der Freigabe des Wappens
+
+**Thema:** Design
+
+**Fundort:** `static/favicon.svg:2` («Freigabe des Vereins steht aus»), `src/app.html:14` («vom Verein freigegeben (K-13)»)
+
+**Beobachtung:** Die zwei Kommentare sagen Gegensätzliches über die Freigabe des Wappens.
+
+**Ursprung:** Review des Branches `docs/lizenz-mit` (ADR-014).
+
+**Einschätzung:** Mit dem Stand von K-13 in den Abklärungen abgleichen und den veralteten Kommentar
+korrigieren.
+
 ### 2026-11-24 — `npm ci` kostet jeden CI-Job rund 50 Sekunden
 
 **Thema:** Code
