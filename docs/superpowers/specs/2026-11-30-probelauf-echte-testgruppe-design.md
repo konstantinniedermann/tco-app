@@ -26,7 +26,7 @@ Im Repo stehen nur Rollen. Wer welche Rolle spielt, steht nur in `intern/testgru
 | CM | CM-Admin, Kontaktperson der Probe-CM, Mitglied | Testperson, echte Daten | Android, PC |
 | DS | Mitglied, «Doppel-Sucher» | Testperson, echte Daten | Android |
 | P | Mitglied, «Partner» | Testperson, echte Daten | noch offen (Liste) |
-| S | Mitglied, «Spätzünder» *Sepp Spät*, erfunden | die Testperson von CM auf ihrem zweiten Handy | älteres iPhone |
+| S | Mitglied, «Spätzünder» *Sepp Spät*, erfunden | die Testperson von CM auf ihrem zweiten Handy | iPhone SE |
 | – | *Otto Ohnehandy*, erfunden, ohne Handy | spielt niemand | – |
 
 - Alle Testpersonen sind Herren; ihre Klassierungen liegen zwischen R6 und R9, die genaue

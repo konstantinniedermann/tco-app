@@ -1,7 +1,7 @@
 """Erzeugt aus der Einsatzliste in docs/testgruppe.md die Rollenbücher
 (docs/testgruppe-rollenbuecher.md) und das Formular-Skript (docs/testgruppe-formular.gs) und
-prüft dabei die Regeln des Drehbuchs (Stichwörter, Kettenlänge, Schritte pro Akt, Meldungen).
-Werkzeug ausserhalb der App, nur Python-Standardbibliothek.
+prüft dabei die Regeln des Drehbuchs (Rollen, Zeiten, Nummern, Schritte pro Rolle und Akt, keine
+Personennamen). Werkzeug ausserhalb der App, nur Python-Standardbibliothek.
 
 Aufruf im Repo-Ordner: python3 docs/testgruppe-werkzeug/erzeuge.py .
 Nach einer Änderung der Einsatzliste neu laufen lassen; nie die erzeugten Dateien von Hand ändern."""
@@ -13,46 +13,41 @@ from pathlib import Path
 W = Path(sys.argv[1])
 TG = (W / 'docs/testgruppe.md').read_text()
 
-PERSONAS = {  # Kürzel -> (Name, Steckbrief, Gerät, Prio)
-    'CM': 'Corinne Meister', 'MV': 'Markus Verwalter', 'DS': 'Daniela Doppel',
-    'P': 'Pascal Partner', 'Z': 'Zora Zögerlich', 'S': 'Stefan Spät', 'W': 'Weiteres Mitglied',
-}
 ROLLE = {
-    'CM': 'CM-Leitung', 'MV': 'Mitgliederverwaltung', 'DS': 'Doppel-Sucherin', 'P': 'Partner',
-    'Z': 'Zögerin', 'S': 'Spätzünder', 'W': 'Weiteres Mitglied',
+    'MV': 'Mitgliederverwaltung', 'CM': 'CM-Leitung', 'DS': 'Doppel-Sucher', 'P': 'Partner',
+    'S': 'Spätzünder (Sepp Spät)',
 }
-REIHENFOLGE = ['CM', 'MV', 'DS', 'P', 'Z', 'S', 'W']
-PRIO23 = {'Z', 'S'}
+REIHENFOLGE = ['MV', 'CM', 'DS', 'P', 'S']
+NUR_AKT_0 = {'R'}  # die Regie hat Einsätze nur in Akt 0 und kein Rollenbuch
+ZEITEN = {'Akt-Beginn': 'Sobald d Regie de Akt eröffnet het.', 'morgens': 'Am Morge, vor em Mittag.',
+          'ab 18 Uhr': 'Ab 18 Uhr.'}
+MAX_SCHRITTE = 16
+LETZTER_AKT = 6
+# Namen der früheren erfundenen Personas: Echte Namen stehen nie im Repo, alte Personas nicht mehr.
+GESPERRT = ['Corinne', 'Markus', 'Daniela', 'Pascal', 'Zora', 'Stefan', 'Olga', 'Erika', 'Rolf']
 
-# Steckbriefe lesen
-steck = {}
-for zeile in TG.split('### Steckbriefe')[1].split('###')[0].splitlines():
-    teile = [t.strip() for t in zeile.strip().strip('|').split('|')]
-    if len(teile) == 5 and teile[0] in PERSONAS.values():
-        steck[teile[0]] = teile[1:]
+# Gerät je Rolle aus der Rollentabelle
 gerate = {}
-for zeile in TG.split('## Rollen und Personas')[1].split('**Anzahl')[0].splitlines():
+for zeile in TG.split('## Rollen\n')[1].split('###')[0].splitlines():
     teile = [t.strip() for t in zeile.strip().strip('|').split('|')]
-    if len(teile) == 5 and teile[1] in PERSONAS:
-        gerate[teile[1]] = teile[4]
+    if len(teile) == 4 and teile[0] in ROLLE:
+        gerate[teile[0]] = teile[3]
 
 # Einsatzliste lesen
 liste = TG.split('## Einsatzliste')[1].split('## Abdeckung')[0]
 akte = re.split(r'\n### Akt (\d) – ([^\n]+)\n', liste)
-einsaetze = []  # dicts
+einsaetze = []
 zusatz = {}  # (kürzel, akt) -> [schritte]
 titel = {}
 for i in range(1, len(akte), 3):
     akt, name, body = int(akte[i]), akte[i + 1].strip(), akte[i + 2]
     titel[akt] = name
+    zeilen = body.splitlines()
     kopf = None
-    for zeile in body.splitlines():
+    for idx, zeile in enumerate(zeilen):
         if zeile.startswith('Zusatz '):
-            m = re.match(r'Zusatz (\w+) \(freiwillig[^)]*\): (.*)', zeile + ' ')
             text = zeile
-            # Fortsetzungszeilen
-            idx = body.splitlines().index(zeile)
-            for f in body.splitlines()[idx + 1:]:
+            for f in zeilen[idx + 1:]:
                 if not f.strip():
                     break
                 text += ' ' + f.strip()
@@ -72,144 +67,108 @@ for i in range(1, len(akte), 3):
         e['akt'] = akt
         einsaetze.append(e)
 
-nach_nr = {e['Nr']: e for e in einsaetze}
-for e in einsaetze:
-    s = e['Schritte']
-    m = re.fullmatch(r'wie (\d\.\d+)', s)
-    if m:
-        s = nach_nr[m.group(1)]['Schritte']
-    e['liste'] = [x.strip()[0].upper() + x.strip()[1:] for x in s.split(' · ')]
-    p = e['Persona']
-    e['wer'] = REIHENFOLGE if p == 'alle' else [x.strip() for x in p.split(',')]
-
 fehler = []
+
+
 def nrkey(n):
     a, b = n.split('.')
     return (int(a), int(b))
 
+
+gesehen = set()
 for e in einsaetze:
-    if e['akt'] == 0:
-        continue
+    nr = e['Nr']
+    if nr in gesehen:
+        fehler.append(f'{nr}: Nummer doppelt')
+    gesehen.add(nr)
+    if not nr.startswith(f"{e['akt']}."):
+        fehler.append(f'{nr}: Nummer passt nicht zu Akt {e["akt"]}')
+    e['liste'] = [x.strip()[0].upper() + x.strip()[1:] for x in e['Schritte'].split(' · ')]
+    r = e['Rolle']
+    e['wer'] = REIHENFOLGE if r == 'alle' else [x.strip() for x in r.split(',')]
     for w in e['wer']:
-        if w not in PERSONAS:
-            fehler.append(f"{e['Nr']}: unbekannte Persona {w}")
-    for ref in re.findall(r'✅ (\d\.\d+)', e['Stichwort']):
-        if ref not in nach_nr or nrkey(ref) >= nrkey(e['Nr']):
-            fehler.append(f"{e['Nr']}: Stichwort {ref} nicht früher")
-    m = e['Meldung'].strip('`')
-    if m not in ('keine',) and not m.startswith(f"✅ {e['Nr']}") and m != '✅ fertig':
-        fehler.append(f"{e['Nr']}: Meldung beginnt nicht mit eigener Nr")
-    if any(w in PRIO23 for w in e['wer']) and e.get('ohne', '–') in ('', None):
-        fehler.append(f"{e['Nr']}: ohne-Eintrag fehlt")
+        if w not in ROLLE and not (w in NUR_AKT_0 and e['akt'] == 0):
+            fehler.append(f'{nr}: unbekannte Rolle {w}')
+    zeit = e['Zeit']
+    m = re.fullmatch(r'nach (0\.\d+)', zeit)
+    if m:
+        if e['akt'] != 0 or m.group(1) not in gesehen:
+            fehler.append(f'{nr}: «{zeit}» nur in Akt 0 und auf einen früheren Einsatz')
+    elif zeit not in ZEITEN:
+        fehler.append(f'{nr}: unbekannte Zeit «{zeit}»')
+    for name in GESPERRT:
+        if re.search(rf'\b{name}\b', e['Schritte']):
+            fehler.append(f'{nr}: Personenname «{name}» in den Schritten')
 
-# Kettenlänge je Akt
-for akt in range(1, 9):
-    tiefe = {}
-    for e in [x for x in einsaetze if x['akt'] == akt]:
-        refs = re.findall(r'✅ (\d\.\d+)', e['Stichwort'])
-        tiefe[e['Nr']] = 1 + max([tiefe.get(r, 0) for r in refs], default=0) if refs else 0
-    if tiefe and max(tiefe.values()) > 3:
-        fehler.append(f'Akt {akt}: Kette länger als drei Übergaben')
-
-# Schritte je Persona und Akt
+# Schritte je Rolle und Akt
 schritte = {}  # kürzel -> akt -> [(nr, text)]
 for e in einsaetze:
-    if e['akt'] == 0:
-        continue
     for w in e['wer']:
-        schritte.setdefault(w, {}).setdefault(e['akt'], []).extend((e['Nr'], s) for s in e['liste'])
+        if w in ROLLE:
+            schritte.setdefault(w, {}).setdefault(e['akt'], []).extend((e['Nr'], s) for s in e['liste'])
 for w, akte_w in schritte.items():
     for akt, l in akte_w.items():
-        if len(l) > 8:
-            fehler.append(f'{w} Akt {akt}: {len(l)} Schritte')
-for e in einsaetze:
-    if 'W' in e['wer'] and e['akt'] and not (
-        e['Stichwort'] == 'Akt-Beginn' or e['Stichwort'] == 'ab 18 Uhr'
-        or all(nach_nr[r]['Persona'] in ('CM', 'MV') for r in re.findall(r'✅ (\d\.\d+)', e['Stichwort']))):
-        fehler.append(f"{e['Nr']}: W wartet auf ein Mitglied")
+        if len(l) > MAX_SCHRITTE:
+            fehler.append(f'{w} Akt {akt}: {len(l)} Schritte (höchstens {MAX_SCHRITTE})')
 
 if fehler:
     print('\n'.join(fehler))
     sys.exit(1)
 
-# Rollenbücher schreiben
-def stichwort(e):
-    s = e['Stichwort']
-    if s == 'Akt-Beginn':
-        return 'Sobald d Regie de Akt eröffnet het.'
-    if s == 'ab 18 Uhr':
-        return 'Ab 18 Uhr.'
-    refs = re.findall(r'✅ (\d\.\d+)', s)
-    texte = ' und '.join('«' + nach_nr[r]['Meldung'].strip('`') + '»' for r in refs)
-    return f'Du bisch dra, sobald im Chat {texte} stoht.'
 
-def meldung(e, w):
-    m = e['Meldung'].strip('`')
-    if m == 'keine':
-        return None
-    return m.replace('<Kürzel>', w)
+def zeit_text(e):
+    m = re.fullmatch(r'nach (0\.\d+)', e['Zeit'])
+    return f'Sobald d Regie dir Bscheid git (nach {m.group(1)}).' if m else ZEITEN[e['Zeit']]
+
 
 out = ['[← Übersicht](index.md)', '', '# Rollenbücher der Testgruppe', '',
-       'Ein Rollenbuch pro Persona für den [Probelauf](testgruppe.md). Erzeugt aus der',
+       'Ein Rollenbuch pro Rolle für den [Probelauf](testgruppe.md). Erzeugt aus der',
        '[Einsatzliste](testgruppe.md#einsatzliste) mit `python3 docs/testgruppe-werkzeug/erzeuge.py .`',
        '(nicht von Hand ändern); die Schritte stehen wörtlich so im',
        '[Formular](testgruppe.md#formular). Jedes Rollenbuch ist ein eigener Abschnitt, damit der',
        'Projektleiter es einzeln als PDF oder Google-Dokument verschicken kann. Platzhalter `[…]`',
-       'vor dem Versand ersetzen.', '']
+       'vor dem Versand ersetzen. Wer welche Rolle spielt, steht in der Begrüssung im Chat.', '']
 for w in REIHENFOLGE:
-    name = PERSONAS[w]
     out += [f'## Rollenbuch {ROLLE[w]}', '']
-    if w == 'W':
-        out += ['Du spielst **[Name von der Regie]**, ein weiteres Mitglied. Geschlecht, Jahrgang und',
-                'Klassierung bekommst du von der Regie. Gerät: dein eigenes Handy.', '']
+    if w == 'S':
+        out += ['Du spielst **Sepp Spät**, ein erfundenes Mitglied: Herr, Jahrgang 1958, Klassierung R9.',
+                f'Gerät: {gerate[w]}. Die Mails für Sepp kommen an deine zweite Adresse.', '']
     else:
-        g, j, k, eig = steck[name]
-        out += [f'Du spielst **{name}** ({ROLLE[w]}): {g}, Jahrgang {j}, Klassierung {k}.',
-                f'Eigenheit: {eig}. Gerät: {gerate[w]}.', '']
+        out += [f'Du spielst dich selbst, als **{ROLLE[w]}**. Gerät: {gerate[w]}.', '']
     out += ['**So gaht\'s**', '',
-            '- 8 Täg, jede Tag en Akt, öppe 15 Minute. Tag 1 = Akt 1 … Tag 8 = Akt 8, Date: [Kalender].',
+            f'- {LETZTER_AKT} Täg, jede Tag en Akt, öppe 15 Minute. Date: [Kalender].',
             '- Zerscht allei probiere, mit dem Rollebuech und de Hilfe in MyTCO (Fusszeile «Hilfe»).',
-            '- Nur dini eigeti Persona bruuche. Adresse und Telefon erfindsch du sälber.',
-            '- Nach jedem Isatz dini Meldig in Chat kopiere. Kei Code und kei Adresse in Chat.',
-            '- Wenn öppis nöd gaht: `⏭ <Nr> ausgelassen` in Chat, und im Formular verzelle.',
-            '- Am Abig s Formular, Abschnitt «' + (name if w != 'W' else 'Weiteres Mitglied') + ' – Akt N»: [Formular-Link]', '']
-    for akt in range(1, 9):
+            '- Wenn din Akt fertig isch: «Akt erledigt» in Chat. Kei Code und kei Adresse in Chat.',
+            '- Wenn öppis nöd gaht: im Chat säge, bi welem Isatz, und im Formular verzelle.',
+            f'- Am Abig s Formular, Abschnitt «{ROLLE[w]} – Akt N»: [Formular-Link]', '']
+    for akt in range(0, LETZTER_AKT + 1):
         eig_e = [e for e in einsaetze if e['akt'] == akt and w in e['wer']]
         if not eig_e and (w, akt) not in zusatz:
             continue
-        out += [f'### Akt {akt} – {titel[akt]} (Tag {akt})', '']
+        out += [f'### Akt {akt} – {titel[akt]}' + ('' if akt == 0 else f' (Tag {akt})'), '']
         if not eig_e:
-            out += ['Heute nur der Zusatz.', '']
+            out += ['Hüt nur de Zusatz.', '']
         for e in eig_e:
-            out += [f'#### {e["Nr"]}', '', stichwort(e), '']
+            out += [f'#### {e["Nr"]}', '', zeit_text(e), '']
             out += [f'{i}. {s}' for i, s in enumerate(e['liste'], 1)] + ['']
-            m = meldung(e, w)
-            if m:
-                out += ['Meldung:', '', '```text', m, '```', '']
-            else:
-                out += ['Keine Meldung nötig.', '']
-            ohne = e.get('ohne', '–') or '–'
-            teile = [t.strip() for t in ohne.split(';') if t.strip() not in ('–', 'entfällt')
-                     and not t.strip().startswith(f'ohne {w}:')]
-            if teile:
-                out += ['Falls jemand fehlt: ' + '; '.join(teile) + '.', '']
         if (w, akt) in zusatz:
             out += [f'#### Zusatz Akt {akt} (freiwillig)', '']
             out += [f'{i}. {s}' for i, s in enumerate(zusatz[(w, akt)], 1)] + ['']
-        out += [f'Am Abig: Formular, Abschnitt «{name if w != "W" else "Weiteres Mitglied"} – Akt {akt}».', '']
+        out += ['Fertig? «Akt erledigt» in Chat.', f'Am Abig: Formular, Abschnitt «{ROLLE[w]} – Akt {akt}».', '']
 (W / 'docs/testgruppe-rollenbuecher.md').write_text('\n'.join(out).rstrip() + '\n')
 
 # Daten fürs Formular
-daten = {'PERSONAS': [], 'SCHRITTE': {}, 'ZUSATZ': {}}
+daten = {'ROLLEN': [], 'SCHRITTE': {}, 'ZUSATZ': {}}
 for w in REIHENFOLGE:
-    n = PERSONAS[w]
-    daten['PERSONAS'].append(n)
+    n = ROLLE[w]
+    daten['ROLLEN'].append(n)
     daten['SCHRITTE'][n] = {str(a): [f'{nr} · {s}' for nr, s in l] for a, l in sorted(schritte.get(w, {}).items())}
     z = {str(a): l for (k, a), l in zusatz.items() if k == w}
     if z:
         daten['ZUSATZ'][n] = z
 vorlage = (Path(__file__).parent / 'formular-vorlage.gs').read_text()
-for k in ('PERSONAS', 'SCHRITTE', 'ZUSATZ'):
+for k in ('ROLLEN', 'SCHRITTE', 'ZUSATZ'):
     vorlage = vorlage.replace(f'__{k}__', json.dumps(daten[k], ensure_ascii=False, indent=2))
+vorlage = vorlage.replace('__LETZTER_AKT__', str(LETZTER_AKT))
 (W / 'docs/testgruppe-formular.gs').write_text(vorlage)
 print('ok: Rollenbücher und Formular-Skript erzeugt')

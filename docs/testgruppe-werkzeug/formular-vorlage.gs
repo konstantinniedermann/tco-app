@@ -9,12 +9,12 @@
  * Formular und Tabelle nach der Auswertung löschen.
  */
 
-const PERSONAS = __PERSONAS__;
+const ROLLEN = __ROLLEN__;
 
-/** Persona → Akt → Schritte («<Einsatz> · <Schritt>»). */
+/** Rolle → Akt → Schritte («<Einsatz> · <Schritt>»). */
 const SCHRITTE = __SCHRITTE__;
 
-/** Freiwillige Zusatz-Schritte der Admin-Personas: Persona → Akt → Schritte. */
+/** Freiwillige Zusatz-Schritte der Admin-Rollen: Rolle → Akt → Schritte. */
 const ZUSATZ = __ZUSATZ__;
 
 const SPALTEN_GING = ['ging', 'ging mit Mühe', 'ging nicht', 'nicht gemacht'];
@@ -35,12 +35,12 @@ function erstelleFormular() {
     .setTitle('Mit welchen Geräten hast du heute gearbeitet?')
     .setChoiceValues(['iPhone', 'Android', 'PC'])
     .setRequired(true);
-  const personaFrage = form.addMultipleChoiceItem().setTitle('Deine Persona').setRequired(true);
+  const personaFrage = form.addMultipleChoiceItem().setTitle('Deine Rolle').setRequired(true);
 
   // Seiten in der Reihenfolge, in der sie im Formular stehen; `danach` = wohin es nach der Seite geht.
   const seiten = [];
   const aktSeiten = {};
-  for (const persona of PERSONAS) {
+  for (const persona of ROLLEN) {
     const akte = Object.keys(SCHRITTE[persona]);
     const seite = form.addPageBreakItem().setTitle(persona);
     const aktFrage = form.addMultipleChoiceItem().setTitle(persona + ': Welcher Akt?').setRequired(true);
@@ -61,7 +61,7 @@ function erstelleFormular() {
       form.addMultipleChoiceItem().setTitle(titel + ': Kam die Mail an?').setChoiceValues(MAIL);
       form.addParagraphTextItem().setTitle(titel + ': Was war unklar oder hat gefehlt?').setHelpText(KEINE_NAMEN);
       abschnitte.push({ akt: akt, seite: abschnitt });
-      seiten.push({ seite: abschnitt, danach: akt === '8' ? 'gesamt' : 'absenden' });
+      seiten.push({ seite: abschnitt, danach: akt === '__LETZTER_AKT__' ? 'gesamt' : 'absenden' });
     }
     aktFrage.setChoices(abschnitte.map((a) => aktFrage.createChoice('Akt ' + a.akt, a.seite)));
   }
@@ -81,7 +81,7 @@ function erstelleFormular() {
     else if (ziel === 'absenden') seiten[i + 1].seite.setGoToPage(FormApp.PageNavigationType.SUBMIT);
   }
 
-  personaFrage.setChoices(PERSONAS.map((p) => personaFrage.createChoice(p, aktSeiten[p])));
+  personaFrage.setChoices(ROLLEN.map((p) => personaFrage.createChoice(p, aktSeiten[p])));
 
   const tabelle = SpreadsheetApp.create('MyTCO Probelauf – Antworten');
   form.setDestination(FormApp.DestinationType.SPREADSHEET, tabelle.getId());
