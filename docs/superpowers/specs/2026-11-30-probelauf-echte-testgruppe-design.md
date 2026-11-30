@@ -21,7 +21,7 @@ Im Repo stehen nur Rollen. Wer welche Rolle spielt, steht nur in `intern/testgru
 
 | Kürzel | Rolle | Wer | Geräte |
 |---|---|---|---|
-| R | Regie, spielt nicht mit | Projektleiter, echte Daten | PC |
+| R | Regie, spielt nicht mit; in MyTCO Mitglied ohne Rolle (kommt über den Import) | Projektleiter, echte Daten | PC |
 | MV | Mitglieder-Admin, MyTCO-Admin, Mitglied | Testperson, echte Daten | iPhone, PC |
 | CM | CM-Admin, Kontaktperson der Probe-CM, Mitglied | Testperson, echte Daten | Android, PC |
 | DS | Mitglied, «Doppel-Sucher» | Testperson, echte Daten | Android |
@@ -112,7 +112,7 @@ Verworfen:
   Fairgate-Export; Klassierung und Lizenznummer tragen sie selbst ein. Geburtsdatum,
   Mitgliedschaft und Lizenzart aus dem Export kommen nicht nach MyTCO (MyTCO speichert sie nicht).
 - **Wer sie sieht:** wie im Betrieb und die Regie. Alle Daten sehen der Mitglieder-Admin und die
-  Regie. Der CM-Admin sieht die Spieler des Turniers. Name und Klassierung sehen alle Mitglieder
+  Regie (über den Export; in MyTCO hat sie keine Rolle). Der CM-Admin sieht die Spieler des Turniers. Name und Klassierung sehen alle Mitglieder
   mit Login: in der Partnersuche und in den Listen der Angemeldeten. Telefon oder Mail sehen der
   Doppelpartner und, wer angefragt wird, die Angaben dessen, der anfragt (FR-19). Die Admins
   sind künftige Admins.
@@ -171,15 +171,15 @@ Klassierung von R6 bis R9 aufgeht *(Claude)*:
 
 **Akt 0 – Bühne (Regie, dann MV; ein bis zwei Tage vor Akt 1):**
 
-- R: Test neu aufsetzen und Interclub-Daten einlesen · als Erika Beispiel einloggen · sich selbst
-  von Hand anlegen (eigene echte Daten), MyTCO-Admin und Mitglieder-Admin geben · als Regie
-  einloggen, Erika alle Rollen entziehen · MV von Hand anlegen (Daten aus dem Export), ihr
-  MyTCO-Admin und Mitglieder-Admin geben · MV privat schicken: Brief-PDF, Rollenbuch,
-  Test-Passwort, umgewandelte Datei.
-- MV: Brief öffnen, einloggen, Passkey, Verwaltung bestätigen · Datei einlesen: Die Vorschau
-  zeigt 3 neu (CM, DS, P) und 2 vorhanden (R, MV) · S von Hand anlegen (Steckbrief, zweite
-  Adresse der Testperson von CM) · CM den CM-Admin geben · Briefe von CM, DS, P und S als PDF
-  der Regie schicken.
+- R: Test neu aufsetzen und Interclub-Daten einlesen · als Erika Beispiel einloggen · nur MV von
+  Hand anlegen (Daten aus dem Export) und ihr den MyTCO-Admin geben · MV privat schicken:
+  Brief-PDF, Rollenbuch, Test-Passwort, umgewandelte Datei.
+- MV: Brief öffnen, einloggen, Passkey, Verwaltung bestätigen · auf der Seite «Rollen» sich
+  selbst den Mitglieder-Admin geben (nur er darf einlesen) · Datei einlesen: Die Vorschau zeigt
+  4 neu (R, CM, DS, P) und 1 vorhanden (MV) · S von Hand anlegen (Steckbrief, zweite Adresse der
+  Testperson von CM) · Rollen vergeben: CM den CM-Admin, Erika alle Rollen entziehen · Briefe von
+  R, CM, DS, P und S als PDF der Regie schicken. (Entscheid PL 30.11.2026: Die Regie legt nur MV
+  an; MV liest ein und vergibt die Rollen.)
 - R: Briefe, Rollenbücher und Test-Passwort privat verteilen, Kalender in den Chat.
 
 **Akt 1–6** (MV und CM sind zugleich Mitglieder und machen die Schritte «alle» mit):
@@ -245,4 +245,4 @@ Das Formular am Abend ist ohne Namen, ich sehe aber, welche Rolle geantwortet ha
 
 - Absender für die Mails auf Test.
 - Gerät und Softwareversion der Testperson von P in `intern/testgruppe-liste.md`.
-- Einverständnis der Testpersonen für die Daten auf Test.
+Das Einverständnis der Testpersonen für die Daten auf Test liegt vor (PL, 30.11.2026).
