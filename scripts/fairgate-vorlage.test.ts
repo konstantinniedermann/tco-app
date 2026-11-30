@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { pruefeDatei } from '../src/lib/server/admin/einlesen.ts';
 import { SPALTEN } from '../src/lib/verwaltung/einlesen.ts';
-import { wandleUm } from './fairgate-vorlage.ts';
+import { wandleUm, zielErlaubt } from './fairgate-vorlage.ts';
 
 // Erfundener Fairgate-Export in der Form des CSV-Exports «Aktualisierungsexport Privatpersonen».
 const KOPF =
@@ -87,5 +87,18 @@ describe('Fairgate-Export in die Einlese-Vorlage', () => {
 	it('setzt Felder mit Semikolon in Anführungszeichen', () => {
 		const r = wandleUm(exportDatei(zeile({ 'Strasse (Rg.)': '"Weg; 1"' })));
 		expect(r.ok && r.csv.split('\n')[1].split(';').slice(3, 5).join(';')).toBe('"Weg; 1"');
+	});
+});
+
+describe('Ziel nur unter intern/', () => {
+	it.each([
+		['intern/fairgate/vorlage.csv', true],
+		['/repo/intern/vorlage.csv', true],
+		['docs/vorlage.csv', false],
+		['intern-kopie/vorlage.csv', false],
+		['intern/../docs/vorlage.csv', false],
+		['/anderswo/intern/vorlage.csv', false]
+	])('%j → %s', (ziel, erwartet) => {
+		expect(zielErlaubt(ziel, '/repo')).toBe(erwartet);
 	});
 });

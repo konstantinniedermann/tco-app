@@ -4,6 +4,7 @@
 // Die Dateien enthalten echte Mitgliederdaten und liegen nur im gitignorierten Ordner intern/.
 // Ausgabe: nur Anzahlen und Spaltennamen, nie ein Wert (DS-06, SI-05). Kein Ersatz für #46.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { resolve, sep } from 'node:path';
 import { leseCsv } from '../src/lib/server/admin/csv.ts';
 import { pruefeDatei } from '../src/lib/server/admin/einlesen.ts';
 import { SPALTEN } from '../src/lib/verwaltung/einlesen.ts';
@@ -40,6 +41,11 @@ function telefon(roh: string): string {
 
 function csvFeld(wert: string): string {
 	return /[;"\r\n]/.test(wert) ? `"${wert.replace(/"/g, '""')}"` : wert;
+}
+
+/** Das Ziel enthält echte Daten: nur unter `<wurzel>/intern/`, dem gitignorierten Ordner. */
+export function zielErlaubt(ziel: string, wurzel: string): boolean {
+	return resolve(wurzel, ziel).startsWith(resolve(wurzel, 'intern') + sep);
 }
 
 export function wandleUm(text: string): Umwandlung {
@@ -90,6 +96,11 @@ function main(args: string[]): void {
 	const [quelle, ziel] = args;
 	if (!quelle || !ziel) {
 		console.error('fairgate-vorlage: Aufruf mit EXPORT=<export.csv> ZIEL=<ziel.csv>');
+		process.exitCode = 1;
+		return;
+	}
+	if (!zielErlaubt(ziel, process.cwd())) {
+		console.error('fairgate-vorlage: ZIEL muss unter intern/ liegen (gitignoriert)');
 		process.exitCode = 1;
 		return;
 	}
