@@ -21,7 +21,7 @@ Im Repo stehen nur Rollen. Wer welche Rolle spielt, steht nur in `intern/testgru
 
 | Kürzel | Rolle | Wer | Geräte |
 |---|---|---|---|
-| R | Regie, spielt nicht mit; in MyTCO Mitglied ohne Rolle (kommt über den Import) | Projektleiter, echte Daten | PC |
+| R | Regie, spielt nicht mit; erster MyTCO-Admin, legt nur MV an und beobachtet sonst | Projektleiter, echte Daten | PC |
 | MV | Mitglieder-Admin, MyTCO-Admin, Mitglied | Testperson, echte Daten | iPhone, PC |
 | CM | CM-Admin, Kontaktperson der Probe-CM, Mitglied | Testperson, echte Daten | Android, PC |
 | DS | Mitglied, «Doppel-Sucher» | Testperson, echte Daten | Android |
@@ -79,7 +79,7 @@ der einzige Versandweg auf Test ist der Mail-Fänger, aus dem nichts hinausgeht.
 
 **Versandweg im Lauf** *(Claude)*: Für die Dauer des Laufs zeigt `MYTCO_SMTP_URL` auf Test auf
 den echten Anbieter, und `MAIL_NUR_AN` auf ein Postfach der Regie. Erlaubte Adressen gehen echt
-hinaus; alle anderen (Erika, Otto) landen umgeleitet bei der Regie statt im Mail-Fänger. Nach
+hinaus; alle anderen (Otto) landen umgeleitet bei der Regie statt im Mail-Fänger. Nach
 dem Lauf kommt der Mail-Fänger zurück.
 
 Verworfen:
@@ -112,7 +112,7 @@ Verworfen:
   Fairgate-Export; Klassierung und Lizenznummer tragen sie selbst ein. Geburtsdatum,
   Mitgliedschaft und Lizenzart aus dem Export kommen nicht nach MyTCO (MyTCO speichert sie nicht).
 - **Wer sie sieht:** wie im Betrieb und die Regie. Alle Daten sehen der Mitglieder-Admin und die
-  Regie (über den Export; in MyTCO hat sie keine Rolle). Der CM-Admin sieht die Spieler des Turniers. Name und Klassierung sehen alle Mitglieder
+  Regie (MyTCO-Admin und Mitglieder-Admin). Der CM-Admin sieht die Spieler des Turniers. Name und Klassierung sehen alle Mitglieder
   mit Login: in der Partnersuche und in den Listen der Angemeldeten. Telefon oder Mail sehen der
   Doppelpartner und, wer angefragt wird, die Angaben dessen, der anfragt (FR-19). Die Admins
   sind künftige Admins.
@@ -125,9 +125,9 @@ Verworfen:
 - **Brief-PDF** enthält jetzt echte Daten: nur an die betroffene Person, privat.
 - **Formular** bleibt ohne Name und Mail, gefragt wird die Rolle.
 - **Screenshots** aus dem Chat zeigen jetzt echte Namen: ins Repo und in Issues nur ohne Namen.
-- **Erfundene Konten** (Erika Beispiel, Otto): Während des Laufs gehen ihre Mails umgeleitet an
-  ein Postfach der Regie, nicht in den Mail-Fänger. Erika hat während des Laufs keine Admin-Rolle.
-  S ist erfunden, ihre Mail geht aber an eine echte Adresse (Erlaubt-Liste).
+- **Erfundene Konten:** nur S und Otto, keine Testdaten-Konten. Mails an Otto gehen umgeleitet an
+  ein Postfach der Regie. S ist erfunden, ihre Mail geht aber an eine echte Adresse
+  (Erlaubt-Liste).
 - Die Datenschutzerklärung bleibt unverändert (Test, nicht Betrieb).
 
 Dazu in `docs/testgruppe.md` die Begrüssung (Text unten) und in `intern/testgruppe-liste.md`
@@ -171,15 +171,24 @@ Klassierung von R6 bis R9 aufgeht *(Claude)*:
 
 **Akt 0 – Bühne (Regie, dann MV; ein bis zwei Tage vor Akt 1):**
 
-- R: Test neu aufsetzen und Interclub-Daten einlesen · als Erika Beispiel einloggen · nur MV von
-  Hand anlegen (Daten aus dem Export) und ihr den MyTCO-Admin geben · MV privat schicken:
-  Brief-PDF, Rollenbuch, Test-Passwort, umgewandelte Datei.
+Entscheid PL 30.11.2026: Es gibt keine Testdaten-Konten (Erika Beispiel & Co.). Die Regie ist
+selbst der erste MyTCO-Admin, legt nur MV an und beobachtet danach nur. MV liest ein und vergibt
+die Rollen.
+
+- Vorbereitung (Claude, auf Ansage der Regie): Test neu aufsetzen, **ohne Testdaten**, also leer
+  wie Live. Dafür bekommt `ausliefern` einen Schalter, der den Schritt «testdaten laden» auslässt.
+  Nach dem Lauf wird Test wieder mit Testdaten neu aufgesetzt. *(Claude)* · Interclub-Daten
+  einlesen · die Regie mit `scripts/admin-festlegen.ts` als ersten Admin anlegen, wie es auf Live
+  vorgesehen ist (MyTCO-Admin und Mitglieder-Admin). Die Werte liest ein lokaler Befehl aus dem
+  Export und gibt sie nicht aus. So wird nebenbei der Start von Live geprobt. *(Claude)*
+- R: mit einem Code per Mail einloggen · MV von Hand anlegen (Daten aus dem Export) und ihr den
+  MyTCO-Admin geben · Brief von MV als PDF · MV privat schicken: Brief-PDF, Rollenbuch,
+  Test-Passwort, umgewandelte Datei. Danach nur noch beobachten.
 - MV: Brief öffnen, einloggen, Passkey, Verwaltung bestätigen · auf der Seite «Rollen» sich
   selbst den Mitglieder-Admin geben (nur er darf einlesen) · Datei einlesen: Die Vorschau zeigt
-  4 neu (R, CM, DS, P) und 1 vorhanden (MV) · S von Hand anlegen (Steckbrief, zweite Adresse der
-  Testperson von CM) · Rollen vergeben: CM den CM-Admin, Erika alle Rollen entziehen · Briefe von
-  R, CM, DS, P und S als PDF der Regie schicken. (Entscheid PL 30.11.2026: Die Regie legt nur MV
-  an; MV liest ein und vergibt die Rollen.)
+  3 neu (CM, DS, P) und 2 vorhanden (R, MV) · S von Hand anlegen (Steckbrief, zweite Adresse der
+  Testperson von CM) · CM den CM-Admin geben · Briefe von CM, DS, P und S als PDF der Regie
+  schicken.
 - R: Briefe, Rollenbücher und Test-Passwort privat verteilen, Kalender in den Chat.
 
 **Akt 1–6** (MV und CM sind zugleich Mitglieder und machen die Schritte «alle» mit):
