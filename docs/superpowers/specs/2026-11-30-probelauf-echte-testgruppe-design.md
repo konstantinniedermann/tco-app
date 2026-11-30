@@ -96,7 +96,9 @@ Verworfen:
 - Vergleich ohne Rücksicht auf Gross-/Kleinschreibung; jede Adresse wird geprüft wie
   `MAIL_NUR_AN`, sonst startet der Server nicht.
 - Wie `MAIL_NUR_AN` nur aus `<umgebung>/geheim.env`, in Compose durchgereicht,
-  `betrieb/geheim.env.example` nennt sie; `ausliefern` bricht ab, wenn sie auf Live gesetzt ist.
+  `betrieb/geheim.env.example` nennt sie. Keine eigene Live-Sperre in `ausliefern`: Ohne
+  `MAIL_NUR_AN` ist sie wirkungslos, und `MAIL_NUR_AN` sperrt `ausliefern` auf Live schon.
+  *(Claude, beim Planen)*
 - Logs nennen keine Adresse.
 - Auf Test enthält die Liste: die Adressen der Testpersonen, die zweiten Adressen fürs «E-Mail
   ändern» und die Adresse von S. Claude setzt den Wert per SSH, indem ein lokaler Befehl die
@@ -176,7 +178,8 @@ selbst der erste MyTCO-Admin, legt nur MV an und beobachtet danach nur. MV liest
 die Rollen.
 
 - Vorbereitung (Claude, auf Ansage der Regie): Test neu aufsetzen, **ohne Testdaten**, also leer
-  wie Live. Dafür bekommt `ausliefern` einen Schalter, der den Schritt «testdaten laden» auslässt.
+  wie Live. Dafür lässt `scripts/testdaten.ts` bei `TESTDATEN=aus` in `test/geheim.env` alles
+  aus und endet ohne Fehler; `ausliefern` bleibt unverändert. *(Claude, beim Planen)*
   Nach dem Lauf wird Test wieder mit Testdaten neu aufgesetzt. *(Claude)* · Interclub-Daten
   einlesen · die Regie mit `scripts/admin-festlegen.ts` als ersten Admin anlegen, wie es auf Live
   vorgesehen ist (MyTCO-Admin und Mitglieder-Admin). Die Werte liest ein lokaler Befehl aus dem
