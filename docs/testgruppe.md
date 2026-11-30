@@ -23,12 +23,18 @@ Einsatz, dessen Funktion fehlt, fällt weg.
 - [ ] **Echter Mailversand auf Test.** Weg wird entschieden, wenn der Lauf näher rückt: K-11
   (Absender `mytco@tcolten.ch` mit DNS-Einträgen) oder ein Übergangs-Absender bei einem Anbieter
   in der Schweiz oder EU (DS-01), nur für Test
-- [ ] **Erlaubt-Liste statt Umleitung auf Test:** Mails an die Adressen der Testpersonen (auch die
-  zweiten Adressen fürs «E-Mail ändern») gehen hinaus, alle anderen werden wie heute umgeleitet (`MAIL_NUR_AN`)
-- [ ] **Test neu aufsetzen** kurz vor Akt 0 (Zähler `betrieb/test-neu-aufsetzen`), danach die
-  Interclub-Daten neu einlesen; nach dem Lauf nochmals neu aufsetzen und die Demo-Daten laden
+- [ ] **Erlaubt-Liste auf Test** (`MAIL_ERLAUBT`): Mails an die Adressen der Testpersonen (auch die
+  zweiten Adressen fürs «E-Mail ändern» und die Adresse von Sepp Spät) gehen hinaus, alle anderen
+  werden umgeleitet (`MAIL_NUR_AN`, während des Laufs an ein Postfach der Regie)
+- [ ] **Test neu aufsetzen** kurz vor Akt 0, leer wie Live: `TESTDATEN=aus` in `test/geheim.env`,
+  Zähler `betrieb/test-neu-aufsetzen` erhöhen, danach die Interclub-Daten neu einlesen und die
+  Regie mit `scripts/admin-festlegen.ts` als ersten Admin anlegen; nach dem Lauf den Schalter
+  entfernen, den Mail-Fänger zurückholen und nochmals neu aufsetzen (Demo-Daten)
+- [ ] **Fairgate-Export umgewandelt** (`make fairgate-vorlage`), die Datei liegt in `intern/fairgate/`
 - [ ] Test-Passwort an die Testpersonen (Entscheid Projektleiter)
-- [ ] Liste in `intern/`: Person → Persona, Gerät, Softwareversion, Mail-Adresse, Altersgruppe grob
+- [x] Einverständnis der Testpersonen für ihre Daten auf Test
+- [ ] Liste in `intern/`: Person → Rolle, Fairgate-Kontakt-ID, Gerät, Softwareversion, Mail-Adresse,
+  Altersgruppe grob
 - [ ] Besetzung bekannt, Einsatzliste und Rollenbücher darauf zugeschnitten, Kalender mit echten
   Daten
 - [ ] [Formular](#formular) angelegt und einmal selbst durchgespielt
