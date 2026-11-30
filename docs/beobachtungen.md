@@ -121,6 +121,35 @@ Letzte Auswertung: 24.11.2026
 
 ## Offen
 
+### 2026-11-30 — Ein Rückfall beim Neuaufsetzen legt trotz TESTDATEN=aus die Testdaten an
+
+**Thema:** Betrieb
+
+**Fundort:** `betrieb/bin/ausliefern` (`rueckfall_test`), `scripts/testdaten.ts`
+
+**Beobachtung:** Scheitert die Auslieferung, die Test leer neu aufsetzen soll, setzt der Rückfall
+Test mit dem alten Image neu auf. Kennt dieses den Schalter `TESTDATEN` noch nicht, entstehen doch
+die erfundenen Konten samt Erika als MyTCO-Admin.
+
+**Ursprung:** Review des Branches `docs/issue-40` (#40).
+
+**Einschätzung:** Nur beim ersten Neuaufsetzen mit dem Schalter möglich und sofort sichtbar
+(Protokollzeile fehlt). Vor Akt 0 das Protokoll prüfen; sonst harmlos.
+
+### 2026-11-30 — Die Person für CM-Leitung und Sepp Spät hat in Akt 1 rund 25 Schritte
+
+**Thema:** Testgruppe
+
+**Fundort:** `docs/testgruppe.md`, Einsatzliste Akt 1 (1.1 und 1.3)
+
+**Beobachtung:** Wer CM-Leitung und Spätzünder spielt, macht in Akt 1 den Einstieg zweimal (zwei
+Handys) und richtet die Probe-CM ein, deutlich mehr als die angekündigten 15 Minuten.
+
+**Ursprung:** Review des Branches `docs/issue-40` (#40).
+
+**Einschätzung:** Mit der Person absprechen oder den Einstieg von Sepp auf Akt 2 schieben (Sepp hat
+dort nur drei Schritte).
+
 ### 2026-11-30 — Ein Zähler-Commit einer anderen Session löscht den laufenden Probelauf
 
 **Thema:** Betrieb
