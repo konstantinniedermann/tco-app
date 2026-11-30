@@ -4,6 +4,8 @@
 // Die Ausgabe landet in protokoll.log: nie Code, Adresse oder Werte aus der Datenbank (DS-06).
 // Läuft nur, wenn Test neu aufgesetzt wird: Wer hier oder in erfundene-mitglieder.ts ändert, wie
 // Testdaten oder Konten entstehen, erhöht den Zähler in betrieb/test-neu-aufsetzen.
+// Mit TESTDATEN=aus in test/geheim.env legt es nichts an und endet ohne Fehler: Test startet dann
+// leer wie Live, der erste Admin entsteht mit scripts/admin-festlegen.ts (Probelauf #40).
 import { count } from 'drizzle-orm';
 import { machAdmin } from '../src/lib/server/admin/erster-admin.ts';
 import { formatiereDatum } from '../src/lib/server/datum.ts';
@@ -15,6 +17,11 @@ import { formatiereBriefCode } from '../src/lib/server/login/codes.ts';
 import { erstelleLoginDienst } from '../src/lib/server/login/dienst.ts';
 import { erstelleSmtpMailer, leiteUm } from '../src/lib/server/login/mail.ts';
 import { ERFUNDENE_MITGLIEDER, legeErfundeneMitgliederAn } from './erfundene-mitglieder.ts';
+
+/** Schalter für ein leeres Test (Probelauf): genau `TESTDATEN=aus`. */
+export function testdatenAuslassen(env: Record<string, string | undefined>): boolean {
+	return env.TESTDATEN?.trim() === 'aus';
+}
 
 /**
  * Zwei Sperren: ohne MAIL_NUR_AN (Live) nie, und nur auf einer leeren Datenbank — eine
@@ -62,6 +69,10 @@ function fehlercode(fehler: unknown): string {
 }
 
 async function ladeTestdaten(env: Record<string, string | undefined>): Promise<void> {
+	if (testdatenAuslassen(env)) {
+		console.log('testdaten: ausgelassen (TESTDATEN=aus)');
+		return;
+	}
 	let einstellungen: Einstellungen;
 	try {
 		einstellungen = leseEinstellungen(env);

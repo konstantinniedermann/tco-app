@@ -81,6 +81,11 @@ erfundenen Mitglieder neu an. Erst nach einer geglückten Auslieferung steht die
 `test/zustand/neu-aufgesetzt`; scheitert sie, setzt die nächste wieder neu auf. Live liest den
 Zähler nie.
 
+Steht `TESTDATEN=aus` in `test/geheim.env`, legt das Neuaufsetzen keine erfundenen Mitglieder an:
+Test startet leer wie Live, und der erste Admin entsteht mit `scripts/admin-festlegen.ts` (für den
+Probelauf der [Testgruppe](../docs/testgruppe.md)). Danach den Schalter entfernen und wieder neu
+aufsetzen.
+
 Dazu kommen zwei erfundene Prüfkonten, Paul und Pia Prüflauf (Pia ist Mitglieder-Admin). Sie
 entstehen nicht beim Neuaufsetzen, sondern beim nächsten `make test-pruefung`
 (`scripts/test-pruefung-server.ts`, verweigert ohne `MAIL_NUR_AN`, also nie auf Live).

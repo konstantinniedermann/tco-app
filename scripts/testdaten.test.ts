@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ERFUNDENE_MITGLIEDER } from './erfundene-mitglieder.ts';
-import { baueBriefCodeMail, testdatenVerweigert } from './testdaten.ts';
+import { baueBriefCodeMail, testdatenAuslassen, testdatenVerweigert } from './testdaten.ts';
 
 describe('Sperre der Testdaten', () => {
 	it('verweigert ohne MAIL_NUR_AN (Live)', () => {
@@ -21,6 +21,16 @@ describe('Sperre der Testdaten', () => {
 
 	it('erlaubt auf Test mit leerer Datenbank', () => {
 		expect(testdatenVerweigert({ MAIL_NUR_AN: 'pl@example.org' }, 0)).toBeNull();
+	});
+});
+
+describe('Schalter TESTDATEN', () => {
+	it.each(['aus', ' aus '])('%j lässt alles aus', (wert) => {
+		expect(testdatenAuslassen({ TESTDATEN: wert })).toBe(true);
+	});
+
+	it.each([{}, { TESTDATEN: '' }, { TESTDATEN: 'an' }])('%j lässt nichts aus', (env) => {
+		expect(testdatenAuslassen(env)).toBe(false);
 	});
 });
 
