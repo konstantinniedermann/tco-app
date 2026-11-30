@@ -22,6 +22,8 @@ services:
       MYTCO_ADRESSE: ${MYTCO_ADRESSE:-}
       # Nur auf Test gesetzt: Mails werden an diese Adresse umgeleitet.
       MAIL_NUR_AN: ${MAIL_NUR_AN:-}
+      # Nur Test, nur mit MAIL_NUR_AN: diese Adressen (durch Komma getrennt) bekommen ihre Mails echt.
+      MAIL_ERLAUBT: ${MAIL_ERLAUBT:-}
       # Push-Mitteilungen (#63, SI-22): optional, nur zusammen. Ohne Paar ist Push aus.
       MYTCO_VAPID_OEFFENTLICH: ${MYTCO_VAPID_OEFFENTLICH:-}
       MYTCO_VAPID_PRIVAT: ${MYTCO_VAPID_PRIVAT:-}

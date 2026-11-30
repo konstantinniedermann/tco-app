@@ -74,7 +74,8 @@ describe('leseEinstellungen', () => {
 			smtpUrl: 'smtp://mail.example.org:25',
 			mailAbsender: 'MyTCO <mytco@example.org>',
 			kontakt: 'das Sekretariat (erfunden), sekretariat@example.org',
-			adresse: 'http://localhost:5173'
+			adresse: 'http://localhost:5173',
+			mailErlaubt: []
 		});
 	});
 
@@ -115,6 +116,25 @@ describe('leseEinstellungen', () => {
 		])('wirft bei %j', (wert) => {
 			const env = { ...vollstaendig, MAIL_NUR_AN: wert };
 			expect(() => leseEinstellungen(env)).toThrow(new Error('MAIL_NUR_AN ist keine Mail-Adresse'));
+		});
+	});
+
+	describe('MAIL_ERLAUBT', () => {
+		test('ohne Angabe oder leer ist mailErlaubt []', () => {
+			expect(leseEinstellungen(vollstaendig).mailErlaubt).toEqual([]);
+			expect(leseEinstellungen({ ...vollstaendig, MAIL_ERLAUBT: '' }).mailErlaubt).toEqual([]);
+		});
+
+		test('liest eine Liste, trimmt, ignoriert Leereinträge, schreibt klein', () => {
+			const env = { ...vollstaendig, MAIL_ERLAUBT: ' A@Example.org , ,b@example.org' };
+			expect(leseEinstellungen(env).mailErlaubt).toEqual(['a@example.org', 'b@example.org']);
+		});
+
+		test('wirft bei einem Eintrag ohne Adresse; der Fehlertext nennt keinen Wert', () => {
+			const env = { ...vollstaendig, MAIL_ERLAUBT: 'a@example.org,keine adresse' };
+			expect(() => leseEinstellungen(env)).toThrow(
+				new Error('MAIL_ERLAUBT enthält keine Mail-Adresse')
+			);
 		});
 	});
 

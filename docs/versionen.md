@@ -11,6 +11,8 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 ## Unveröffentlicht
 
+- Test kann für den Probelauf Mails an eine Liste erlaubter Adressen echt verschicken
+  (`MAIL_ERLAUBT`, #40). An der App ändert sich nichts.
 - Das Vereinslogo ist für MyTCO freigegeben, das Farbkonzept der Demo entschieden (K-13). An der
   App ändert sich nichts.
 - Verwaltung: Der CM-Admin schickt auf der Seite des Turniers Mitteilungen an Angemeldete,

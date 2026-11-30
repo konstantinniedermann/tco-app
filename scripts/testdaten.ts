@@ -101,7 +101,8 @@ async function ladeTestdaten(env: Record<string, string | undefined>): Promise<v
 		const { code, gueltigBis } = await dienst.stelleBriefCodeAus(kontoIds[0]);
 		const mailer = leiteUm(
 			erstelleSmtpMailer(einstellungen.smtpUrl, einstellungen.mailAbsender),
-			einstellungen.mailNurAn
+			einstellungen.mailNurAn,
+			einstellungen.mailErlaubt
 		);
 		const adresse = env.MYTCO_ADRESSE || env.ORIGIN || einstellungen.adresse;
 		try {
