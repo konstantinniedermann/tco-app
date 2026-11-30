@@ -234,7 +234,8 @@ Was eine frühere Runde geändert hat (E-Mail-Adresse, Passkey, Push-Abos, Mails
 bleibt sonst stehen; einen frischen Stand gibt ein Commit, der den Zähler erhöht
 ([Test neu aufsetzen](../betrieb/README.md#test-neu-aufsetzen)). Alle Mails von Test, auch die
 Codes per E-Mail, gehen über die Umleitung (`MAIL_NUR_AN`) in den Mail-Fänger unter `/_mail/`;
-der Betreff nennt den ursprünglichen Empfänger. Test läuft seit 18.11.2026 auf dem Server
+der Betreff nennt den ursprünglichen Empfänger. Ausnahme ist der Probelauf der Testgruppe: echter
+Anbieter, Adressen in `MAIL_ERLAUBT` bekommen ihre Mails echt, die übrigen gehen an die Regie. Test läuft seit 18.11.2026 auf dem Server
 ([#39](https://github.com/konstantinniedermann/tco-app/issues/39)).
 
 ### Automatisch (CI)
@@ -351,15 +352,19 @@ Was der [Probelauf der Testgruppe](testgruppe.md) auf Test nicht prüfen kann:
 - [ ] Ein neuer Code per Mail kommt auf Live bei verbreiteten Anbietern (Bluewin, Gmail, GMX,
   iCloud) an und landet nicht im Spam (A-LOGIN-10)
 - [ ] Die Datenschutzerklärung ist auf Live erreichbar (DS-09)
+- [ ] Mixed, Damen-Kategorien und Damen-Doppel: anmelden, Doppel anfragen und annehmen,
+  Zulassung nach Geschlecht (der Probelauf hatte keine Spielerinnen)
+- [ ] Ein älteres Handy (iOS 16 oder 17, Android 9 bis 11): Einstieg mit Brief, Code, Push
+  (im Probelauf war keines dabei)
 
 Nach dem Release einmal `my.tcolten.ch` öffnen: Die Fusszeile zeigt die neue Version.
 
 ## Testgruppe
 
 Eine Testgruppe des Projektleiters spielt vor dem Briefversand die ganze App in einem
-Probelauf auf Test durch (Etappe *Pilot*): erfundene Personas mit Rollen, ein Drehbuch in acht
-Akten, ein Rollenbuch pro Person und ein Formular pro Akt. Die Daten sind erfunden (DS-08), bis
-auf die Mail-Adresse der Testpersonen ([Datenschutz](datenschutz.md#testgruppe)). Was nur auf
+Probelauf auf Test durch (Etappe *Pilot*): Die Testpersonen spielen sich selbst mit ihren
+Angaben aus Fairgate, in Rollen, nach einem Drehbuch in sechs Akten, mit einem Rollenbuch pro
+Rolle und einem Formular pro Akt ([Datenschutz](datenschutz.md#testgruppe)). Was nur auf
 Live prüfbar ist, steht oben unter [Einmal vor 1.0.0](#einmal-vor-100-live).
 
 **Älteres Handy:** ein iPhone mit iOS 16 oder 17 oder ein Android-Handy mit Android 9 bis 11

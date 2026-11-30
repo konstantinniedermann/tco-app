@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help check check-schnell docs release-check test-pruefung annahmen voraussetzungen voraussetzungen-docker voraussetzungen-env db dev dev-handy seed ic-import admin test e2e build image rauchtest betrieb-nachweis secrets hooks musterbrief css-vergleich
+.PHONY: help check check-schnell docs release-check test-pruefung annahmen voraussetzungen voraussetzungen-docker voraussetzungen-env db dev dev-handy seed ic-import fairgate-vorlage admin test e2e build image rauchtest betrieb-nachweis secrets hooks musterbrief css-vergleich
 
 help: ## Diese Übersicht
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-24s\033[0m %s\n", $$1, $$2}'
@@ -67,6 +67,9 @@ seed: voraussetzungen voraussetzungen-env db ## Lokale Datenbank migrieren und T
 
 ic-import: voraussetzungen-env db ## Interclub-Resultate von Swiss Tennis holen, z. B. make ic-import JAHR=2026 (Verein aus IC_VEREIN, Vorgabe 2202; .env wird geladen)
 	JAHR=$(JAHR) node --env-file=.env scripts/ic-import.ts
+
+fairgate-vorlage: voraussetzungen ## Fairgate-Export in die Einlese-Vorlage umwandeln, nur für den Probelauf (#40): make fairgate-vorlage EXPORT=intern/fairgate/<export>.csv ZIEL=intern/fairgate/<ziel>.csv (gibt nur Anzahlen aus)
+	node scripts/fairgate-vorlage.ts "$(EXPORT)" "$(ZIEL)"
 
 admin: voraussetzungen voraussetzungen-env db ## Ersten Admin festlegen, z. B. make admin ARGS='--mitgliedernummer 1 --vorname … --nachname … --strasse … --plz … --ort … --email …'
 	node --env-file=.env scripts/admin-festlegen.ts $(ARGS)

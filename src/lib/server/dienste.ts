@@ -49,9 +49,9 @@ function holeBremsen(): Bremsen {
 }
 
 // SI-17: Die einzige Stelle, an der ein Mail-Versender entsteht; auf Test leitet `MAIL_NUR_AN` jede
-// Mail um.
+// Mail um, ausser an die Adressen in `MAIL_ERLAUBT`.
 function baueMailer(transport: string | object, e: Einstellungen): Mailer {
-	return leiteUm(erstelleSmtpMailer(transport, e.mailAbsender), e.mailNurAn);
+	return leiteUm(erstelleSmtpMailer(transport, e.mailAbsender), e.mailNurAn, e.mailErlaubt);
 }
 
 // Der Versender für einzelne Mails: Codes, Hinweis, Bestätigung der CM-Anmeldung und Meldungen an

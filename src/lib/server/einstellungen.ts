@@ -10,11 +10,15 @@ export type Einstellungen = {
 	adresse: string;
 	/** Nur Test: alle Mails gehen an diese eine Adresse. Auf Live leer (undefined). */
 	mailNurAn: string | undefined;
+	/** Nur Test, nur mit `mailNurAn`: diese Adressen (klein) bekommen ihre Mails echt, ohne Umleitung. */
+	mailErlaubt: readonly string[];
 	/** SI-22: VAPID-Schlüsselpaar für Push. Ohne Paar ist Push aus, Mitteilungen gehen per E-Mail. */
 	vapid: { oeffentlich: string; privat: string } | undefined;
 	/** Regelmässiger Interclub-Abruf (#81): nur mit `IC_ABRUF=an` (Test, Live), lokal aus (DS-08). */
 	icAbruf: { verein: number } | undefined;
 };
+
+const NACKTE_ADRESSE = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/;
 
 /** App-Adresse my.tcolten.ch (K-10), wenn MYTCO_ADRESSE fehlt */
 export const STANDARD_ADRESSE = 'https://my.tcolten.ch';
@@ -48,8 +52,16 @@ export function leseEinstellungen(
 	}
 	const mailNurAn = env.MAIL_NUR_AN?.trim() || undefined;
 	// Genau eine nackte Adresse: keine Listentrenner (, ;) und keine Form «Name <a@b>».
-	if (mailNurAn !== undefined && !/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(mailNurAn)) {
+	if (mailNurAn !== undefined && !NACKTE_ADRESSE.test(mailNurAn)) {
 		throw new Error('MAIL_NUR_AN ist keine Mail-Adresse');
+	}
+	// Erlaubt-Liste (Probelauf #40): durch Komma getrennt, jede eine nackte Adresse.
+	const mailErlaubt = (env.MAIL_ERLAUBT ?? '')
+		.split(',')
+		.map((a) => a.trim())
+		.filter((a) => a !== '');
+	if (mailErlaubt.some((a) => !NACKTE_ADRESSE.test(a))) {
+		throw new Error('MAIL_ERLAUBT enthält keine Mail-Adresse');
 	}
 	const vapid = leseVapid(env, env.NODE_ENV === 'production');
 	return {
@@ -59,6 +71,7 @@ export function leseEinstellungen(
 		kontakt: pflicht(env, 'MYTCO_KONTAKT'),
 		adresse: env.MYTCO_ADRESSE || STANDARD_ADRESSE,
 		mailNurAn,
+		mailErlaubt: mailErlaubt.map((a) => a.toLowerCase()),
 		vapid,
 		icAbruf: leseIcAbruf(env)
 	};

@@ -52,6 +52,7 @@ vi.mock('nodemailer', async (original) => {
 });
 
 const ZIEL = 'umleitung@example.org';
+const ERLAUBT = 'erlaubt@example.org';
 let eigene: EigeneDatenbank | undefined;
 
 beforeAll(async () => {
@@ -62,6 +63,8 @@ beforeAll(async () => {
 	vi.stubEnv('MYTCO_MAIL_ABSENDER', 'MyTCO <mytco@example.org>');
 	vi.stubEnv('MYTCO_KONTAKT', 'kontakt@example.org');
 	vi.stubEnv('MAIL_NUR_AN', ZIEL);
+	// Erlaubt-Liste für den Probelauf (#40): nur diese Adresse bekommt ihre Mails echt.
+	vi.stubEnv('MAIL_ERLAUBT', ERLAUBT.toUpperCase());
 	// Ohne VAPID-Paar ist Push aus: Meldungen gehen per Mail (SI-22).
 	vi.stubEnv('MYTCO_VAPID_OEFFENTLICH', '');
 	vi.stubEnv('MYTCO_VAPID_PRIVAT', '');
@@ -290,5 +293,23 @@ describe('SI-17: MAIL_NUR_AN leitet jede Mail über jeden Einstieg um', () => {
 			expect(antwort.status).toBe(200);
 		});
 		pruefeUmgeleitet(neu, [m.email], true);
+	});
+});
+
+describe('MAIL_ERLAUBT (Probelauf #40): die Dienste reichen die Erlaubt-Liste durch', () => {
+	test('eine erlaubte Adresse bekommt den Login-Code echt, ohne Umleitung', async () => {
+		const m = await neuesMitglied();
+		const db = holeDb();
+		await db.update(mitglied).set({ email: ERLAUBT }).where(eq(mitglied.id, m.mitgliedId));
+		try {
+			const neu = await weg([ERLAUBT], async () => {
+				expect((await rufe(loginCode, { body: { email: ERLAUBT } })).status).toBe(202);
+			});
+			expect(neu).toEqual([expect.objectContaining({ to: ERLAUBT, pool: false })]);
+			expect(neu[0].subject.startsWith('[Test für')).toBe(false);
+		} finally {
+			// Spätere Mitteilungen an den Verein sollen nur umgeleitete Mails sehen.
+			await db.update(mitglied).set({ email: m.email }).where(eq(mitglied.id, m.mitgliedId));
+		}
 	});
 });

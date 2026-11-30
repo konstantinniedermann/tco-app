@@ -131,4 +131,31 @@ describe('leiteUm', () => {
 			}
 		]);
 	});
+
+	test('erlaubte Adresse geht unverändert hinaus', async () => {
+		const { aufrufe, mailer } = sammler();
+		await leiteUm(mailer, 'pl@example.org', ['testperson@example.org'])({
+			an: 'Testperson@Example.org',
+			betreff: 'B',
+			text: 'T'
+		});
+		expect(aufrufe).toEqual([{ an: 'Testperson@Example.org', betreff: 'B', text: 'T' }]);
+	});
+
+	test('nicht erlaubte Adresse wird weiter umgeleitet', async () => {
+		const { aufrufe, mailer } = sammler();
+		await leiteUm(mailer, 'pl@example.org', ['testperson@example.org'])({
+			an: 'otto@example.org',
+			betreff: 'B',
+			text: 'T'
+		});
+		expect(aufrufe).toEqual([
+			{ an: 'pl@example.org', betreff: '[Test für otto@example.org] B', text: 'T' }
+		]);
+	});
+
+	test('ohne Ziel bleibt der Mailer unverändert, auch mit Liste', () => {
+		const { mailer } = sammler();
+		expect(leiteUm(mailer, undefined, ['a@example.org'])).toBe(mailer);
+	});
 });

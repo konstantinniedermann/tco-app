@@ -67,8 +67,15 @@ export function erstelleSmtpMailer(transport: string | object, absender: string)
 }
 
 // Test-Umgebung: jede Mail geht an das Ziel, der Betreff nennt den ursprünglichen Empfänger.
-export function leiteUm(mailer: Mailer, ziel: string | undefined): Mailer {
+// Ausgenommen sind die erlaubten Adressen (klein geschrieben): Sie bekommen ihre Mails echt.
+export function leiteUm(
+	mailer: Mailer,
+	ziel: string | undefined,
+	erlaubt: readonly string[] = []
+): Mailer {
 	if (!ziel) return mailer;
 	return ({ an, betreff, text }) =>
-		mailer({ an: ziel, betreff: `[Test für ${an}] ${betreff}`, text });
+		erlaubt.includes(an.toLowerCase())
+			? mailer({ an, betreff, text })
+			: mailer({ an: ziel, betreff: `[Test für ${an}] ${betreff}`, text });
 }

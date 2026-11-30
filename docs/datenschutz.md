@@ -156,49 +156,59 @@ Angefragten); sie gehen einzeln an die Beteiligten, wie es die Ausnahme in DS-05
   spätestens beim nächsten Start der App.
 - **Markierung für Fairgate offen:** sobald der Mitglieder-Admin die Angaben als übertragen abhakt; das
   Abhaken steht im Änderungsverlauf.
-- **Testgruppe:** Mail-Adressen der Testpersonen auf Test beim Neuaufsetzen von Test nach dem
-  Probelauf; Liste der Testpersonen nach dem letzten Lauf; Formularantworten nach der Auswertung des jeweiligen Laufs; Spalten zur
+- **Testgruppe:** Angaben der Testpersonen auf Test beim Neuaufsetzen von Test nach dem
+  Probelauf; Fairgate-Export und umgewandelte Datei in `intern/` nach dem Lauf; Liste der Testpersonen nach dem letzten Lauf; Formularantworten nach der Auswertung des jeweiligen Laufs; Spalten zur
   Testgruppe in der Fragen-Tabelle bei der Übernahme in die Liste ([Testgruppe](#testgruppe)).
 
 ## Testgruppe
 
-Vor dem Briefversand spielt eine Testgruppe die ganze App in einem Probelauf auf Test durch,
-mit erfundenen Personas ([Testgruppe](testgruppe.md)).
+Vor dem Briefversand spielt eine Testgruppe die ganze App in einem Probelauf auf Test durch
+([Testgruppe](testgruppe.md)). Die Testpersonen spielen sich selbst, mit ihren Angaben aus Fairgate.
 
-- **Daten auf Test** sind erfunden (DS-08). **Ausnahme:** Die Persona trägt die echte
-  Mail-Adresse der Testperson, mit ihrem Einverständnis, damit die Mails von MyTCO echt
-  ankommen. Die Adresse sehen wie im Betrieb die Admin-Personas (Mitglieder-Admin; CM-Admin bei Spielern
-  des Turniers), der Doppelpartner nach dem Annehmen und ein Angefragter, wenn die Persona keine
-  Telefonnummer hat (FR-19); darum tragen alle eine erfundene Telefonnummer ein.
-  Versand über einen Anbieter in der Schweiz oder EU (DS-01). Gelöscht beim Neuaufsetzen von
-  Test nach dem Lauf. Zweite Adressen fürs «E-Mail ändern» gelten gleich.
-- **Erfundene Konten der Testdaten:** Ihre Mails werden weiter umgeleitet (heute in den
-  Mail-Fänger hinter dem Test-Passwort). Damit darüber niemand in die Verwaltung mit den echten
-  Adressen kommt, haben diese Konten während des Laufs keine Admin-Rolle; die Regie arbeitet mit
-  einer eigenen Persona.
+- **Echte Daten der Testpersonen auf Test** (Ausnahme zu DS-08), mit ihrem Einverständnis: Name,
+  Geschlecht, Jahrgang, E-Mail, Handy, Adresse und die Fairgate-Kontakt-ID als Mitgliedernummer,
+  aus dem Fairgate-Export. Klassierung und Lizenznummer tragen sie selbst ein. Geburtsdatum,
+  Mitgliedschaft und Lizenzart aus dem Export kommen nicht nach MyTCO, weil MyTCO sie nicht
+  speichert. Versand der Mails über einen Anbieter in der Schweiz oder EU (DS-01); nur die
+  Adressen der Erlaubt-Liste (`MAIL_ERLAUBT`) bekommen ihre Mails echt.
+- **Wer die Daten sieht:** wie im Betrieb. Alles sehen der Mitglieder-Admin und die Regie
+  (Projektleiter, MyTCO-Admin); der CM-Admin sieht die Spieler des Turniers. Name und Klassierung
+  sehen alle Mitglieder mit Login in der Partnersuche und in den Listen der Angemeldeten; Telefon
+  oder E-Mail sehen der Doppelpartner und, wer angefragt wird, die Angaben dessen, der anfragt
+  (FR-19). Die Admin-Rollen spielen die künftigen Admins.
+- **Export und umgewandelte Datei** liegen nur im gitignorierten Ordner `intern/`. Die
+  umgewandelte Datei schickt der Projektleiter privat an die Testperson der Mitgliederverwaltung,
+  nicht in den Gruppenchat; sie löscht sie nach dem Einlesen, der Projektleiter Export und Datei
+  nach dem Lauf.
+- **Gelöscht** wird alles in MyTCO mit dem Neuaufsetzen von Test nach dem Lauf.
+- **Erfundene Konten:** nur *Sepp Spät* und *Otto Ohnehandy*, keine Testdaten-Konten (Test startet
+  leer, `TESTDATEN=aus`). Mails an Otto gehen umgeleitet an ein Postfach der Regie, nicht in den
+  Mail-Fänger. Sepp ist erfunden, seine Mails gehen aber an eine zweite echte Adresse einer
+  Testperson (Erlaubt-Liste).
 - **Test-Passwort:** Die Testpersonen bekommen es und sehen damit auch die öffentlichen
   Interclub-Resultate mit Spielernamen (DS-08).
-- **Liste der Testpersonen** (Name, Persona, Gerät, Softwareversion, Mail-Adresse,
-  Altersgruppe grob) nur im gitignorierten Ordner `intern/`, vom Projektleiter selbst angelegt.
-  An Claude (Anthropic, USA) gehen nur Persona, Gerät, Softwareversion und Altersgruppe. Ins Repo
-  kommen nur Anzahl und Verteilung.
+- **Liste der Testpersonen** (Name, Rolle, Fairgate-Kontakt-ID, Gerät, Softwareversion,
+  Mail-Adresse, Altersgruppe grob, Einverständnis) nur im gitignorierten Ordner `intern/`, vom
+  Projektleiter selbst angelegt. An Claude (Anthropic, USA) gehen nur Rolle, Fairgate-Kontakt-ID,
+  Gerät, Softwareversion und Altersgruppe; keine Namen, Adressen und Mail-Adressen. Die Kontakt-ID
+  ist pseudonym: In Fairgate führt sie zur Person. Werkzeuge, die Claude auf den Dateien laufen
+  lässt, geben nur Anzahlen und Feldnamen aus. Ins Repo kommen nur Anzahl und Verteilung.
 - **Fragen-Tabelle** (Google): Wer aus dem Vorstand mitmachen will, trägt sich auf *Wer ist
   wer* mit Handymodell ein. Die Spalten werden bei der Übernahme in die Liste geleert.
-- **Formular** (Google, ausserhalb CH/EU): ohne Name und ohne E-Mail-Adresse, aber mit Persona.
-  Der Projektleiter kann die Antworten über die Persona den Personen zuordnen; das sagt die
+- **Formular** (Google, ausserhalb CH/EU): ohne Name und ohne E-Mail-Adresse, aber mit Rolle.
+  Der Projektleiter kann die Antworten über die Rolle den Personen zuordnen; das sagt die
   Begrüssung. Antworten und Tabelle werden nach der Auswertung gelöscht.
 - **Chat** (WhatsApp-Gruppe des Projektleiters) ist nicht Teil von MyTCO. In der Gruppe sehen
-  alle die Telefonnummern der anderen; das sagt die Begrüssung. Codes und Adressen gehören nicht
-  in den Chat, auch nicht in die Meldungen der Einsätze. Inhalte kommen nur als Befund ohne Namen
-  ins Repo.
-- **Rollenbuch und Brief-PDF** enthalten nur erfundene Daten der Persona; der Projektleiter
-  schickt sie privat.
+  alle die Telefonnummern der anderen, und die Begrüssung nennt, wer welche Rolle spielt. Codes
+  und Adressen gehören nicht in den Chat. Inhalte und Screenshots kommen nur als Befund ohne
+  Namen ins Repo und in Issues.
+- **Brief-PDF** enthält die echten Angaben der Person: nur an sie, privat. **Rollenbücher** nennen
+  nur Rollen.
 
 Die [Datenschutzerklärung](datenschutzerklaerung.md) bleibt unverändert: Der Probelauf läuft auf
 Test, nicht im Betrieb, und Liste, Formular und Chat sind Organisation durch den Projektleiter,
 nicht Funktionen von MyTCO. Die Testpersonen erfahren in der
-[Begrüssung](testgruppe.md#chat-nachrichten), was mit ihrer Mail-Adresse und den Antworten
-geschieht und wann sie gelöscht werden.
+[Begrüssung](testgruppe.md#chat-nachrichten), wer ihre Daten sieht und wann sie gelöscht werden.
 
 ## Junioren
 
@@ -242,7 +252,7 @@ Verbindlich für ADRs, Code und Tests, insbesondere
 | DS-05 | Push-Nachrichten und Sammel-E-Mails ohne Daten anderer Mitglieder („Neues Resultat in Ihrer Gruppe“). Ausnahme: Einzelmeldungen zum Doppel an die Beteiligten nennen den anderen Spieler (Partner, Anfragender oder Angefragter), nie dessen Telefon oder E-Mail und nie den Namen des CM-Admins (die Rolle «Der CM-Admin» darf stehen). E-Mails gehen je Empfänger einzeln, nie mehrere Adressen in einem Empfängerfeld. Bei Mitteilungen (FR-42) weist das Formular darauf hin; die Vorschau zeigt dem Mitglieder-Admin nur Namen, die er schon sehen darf |
 | DS-06 | Löschfristen aus [Löschen](#löschen) sind umgesetzt; Logs ohne Inhalte (keine Einmal-Codes, Kontaktdaten, Resultate); IP-Adressen höchstens 24 Stunden, auch in Logs |
 | DS-07 | Der Mitglieder-Admin kann die Daten eines Mitglieds als druckbare Auskunft ausgeben und das Mitglied löschen (umgesetzt, Etappe 3 von #43) |
-| DS-08 | Entwicklung und Tests nur mit erfundenen Personendaten; öffentliche Daten ohne Personennamen (z. B. Interclub-Resultate der Teams von Swiss Tennis) dürfen 1:1 verwendet werden; in Beispiel-Einzelpartien sind Namen und Personennummern der Spieler erfunden; Begegnungsnummer, Position, Klassierung und Rangliste-Nummer bleiben echt, obwohl sie über Swiss Tennis zur echten Person führen (dort öffentlich, Entscheid Projektleiter). Auf Test, hinter dem Test-Passwort, stehen die echten Interclub-Daten von Swiss Tennis, wie auf mytennis.ch öffentlich (Entscheid Projektleiter, 22.11.2026). Screenshots fürs Repo und für Issues zeigen davon nur Teams, Endstände und Tabellen, nie Einzelpartien mit Namen. Ausnahme Probelauf der [Testgruppe](#testgruppe): Die erfundene Persona trägt die echte Mail-Adresse der Testperson, mit ihrem Einverständnis; gelöscht beim Neuaufsetzen von Test nach dem Lauf (Entscheid Projektleiter, 23.11.2026) |
+| DS-08 | Entwicklung und Tests nur mit erfundenen Personendaten; öffentliche Daten ohne Personennamen (z. B. Interclub-Resultate der Teams von Swiss Tennis) dürfen 1:1 verwendet werden; in Beispiel-Einzelpartien sind Namen und Personennummern der Spieler erfunden; Begegnungsnummer, Position, Klassierung und Rangliste-Nummer bleiben echt, obwohl sie über Swiss Tennis zur echten Person führen (dort öffentlich, Entscheid Projektleiter). Auf Test, hinter dem Test-Passwort, stehen die echten Interclub-Daten von Swiss Tennis, wie auf mytennis.ch öffentlich (Entscheid Projektleiter, 22.11.2026). Screenshots fürs Repo und für Issues zeigen davon nur Teams, Endstände und Tabellen, nie Einzelpartien mit Namen. Ausnahme Probelauf der [Testgruppe](#testgruppe): echte Angaben der Testpersonen aus Fairgate, mit ihrem Einverständnis; gelöscht beim Neuaufsetzen von Test nach dem Lauf (Entscheid Projektleiter, 30.11.2026; vorher nur die Mail-Adresse, 23.11.2026) |
 | DS-09 | Die Datenschutzerklärung ist in MyTCO auch ohne Login erreichbar |
 | DS-10 | Datensicherheit (verschlüsselte Verbindung, Einmal-Codes nur als Hash, Zugriff nach Rolle) regelt das [Sicherheitskonzept](sicherheitskonzept.md) |
 
@@ -262,6 +272,7 @@ der Issue-Vorlage.
 
 - 24.11.2026: Zusagen präzisiert (Entscheid Projektleiter, Beobachtungs-Auswertung): Interclub ab der Saison 2021 mit früheren Spielern, ein Spielbericht wird einmal übernommen und auf Hinweis von Hand nachgeführt; gefolgte Teams im Profil nur, solange sie in der neusten Saison spielen; die Verwaltung speichert die Spaltenbreiten ihrer Listen im Browser. Die Auskunft (DS-07) nennt bei gefolgten Teams jetzt auch «seit wann».
 - 24.11.2026: Neue Zwecke «Empfänger von Mitteilungen zur CM auswählen» (über Anmeldung und Spielberechtigung: Geschlecht, Jahrgang, Klassierung) für den CM-Admin und «Empfänger von Mitteilungen an eine Rolle» (Rollen) für den Mitglieder-Admin; der Verlauf der Mitteilungen zur CM nennt den Namen der Kategorie, keine Empfängernamen, und ist sichtbar für die CM-Admins, lesend für den MyTCO-Admin (#95, #97).
+- 30.11.2026: Probelauf mit echten Daten der Testpersonen aus Fairgate statt erfundener Personas; an Claude zusätzlich die Fairgate-Kontakt-ID (Entscheid Projektleiter, #40).
 - 23.11.2026: Testgruppe läuft als Probelauf auf Test statt auf Live; DS-08 mit Ausnahme für die Mail-Adresse der Testpersonen (Entscheid Projektleiter, #40).
 - 23.11.2026: Persönliche Meldungen der Verwaltung an das Mitglied über Änderungen an seinen Daten, Rollen und CM-Anmeldungen (Push, sonst E-Mail): bei Angaben nur das geänderte Feld, nie der Wert; bei Rollen und CM die Änderung (Rolle, Kategorie, im Doppel der andere Spieler); nur an das Mitglied selbst (#94).
 - 23.11.2026: Gefolgte Interclub-Teams (Team-Nummer, seit wann) als freiwillige Daten für den Push nach neuem Endstand; sichtbar für das Mitglied und über die Auskunft (DS-07) für den Mitglieder-Admin, lesend für den MyTCO-Admin, nicht auf der Karte «Einstellungen» der Verwaltung; Push nennt Teams und Endstand, keine Personen (#81 Teil 3b, A-INTERCLUB-02).
