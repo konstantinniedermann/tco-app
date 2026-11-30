@@ -22,11 +22,11 @@ Im Repo stehen nur Rollen. Wer welche Rolle spielt, steht nur in `intern/testgru
 | Kürzel | Rolle | Wer | Geräte |
 |---|---|---|---|
 | R | Regie, spielt nicht mit; erster MyTCO-Admin, legt nur MV an und beobachtet sonst | Projektleiter, echte Daten | PC |
-| MV | Mitglieder-Admin, MyTCO-Admin, Mitglied | Testperson, echte Daten | iPhone, PC |
-| CM | CM-Admin, Kontaktperson der Probe-CM, Mitglied | Testperson, echte Daten | Android, PC |
-| DS | Mitglied, «Doppel-Sucher» | Testperson, echte Daten | Android |
-| P | Mitglied, «Partner» | Testperson, echte Daten | noch offen (Liste) |
-| S | Mitglied, «Spätzünder» *Sepp Spät*, erfunden | die Testperson von CM auf ihrem zweiten Handy | iPhone SE |
+| MV | Mitglieder-Admin, MyTCO-Admin, Mitglied | Testperson, echte Daten | Handy, PC |
+| CM | CM-Admin, Kontaktperson der Probe-CM, Mitglied | Testperson, echte Daten | Handy, PC |
+| DS | Mitglied, «Doppel-Sucher» | Testperson, echte Daten | Handy |
+| P | Mitglied, «Partner» | Testperson, echte Daten | Handy |
+| S | Mitglied, «Spätzünder» *Sepp Spät*, erfunden | die Testperson von CM auf ihrem zweiten Handy | zweites Handy |
 | – | *Otto Ohnehandy*, erfunden, ohne Handy | spielt niemand | – |
 
 - Alle Testpersonen sind Herren; ihre Klassierungen liegen zwischen R6 und R9, die genaue

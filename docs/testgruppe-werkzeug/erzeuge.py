@@ -80,7 +80,6 @@ for e in einsaetze:
     nr = e['Nr']
     if nr in gesehen:
         fehler.append(f'{nr}: Nummer doppelt')
-    gesehen.add(nr)
     if not nr.startswith(f"{e['akt']}."):
         fehler.append(f'{nr}: Nummer passt nicht zu Akt {e["akt"]}')
     e['liste'] = [x.strip()[0].upper() + x.strip()[1:] for x in e['Schritte'].split(' · ')]
@@ -99,6 +98,7 @@ for e in einsaetze:
     for name in GESPERRT:
         if re.search(rf'\b{name}\b', e['Schritte']):
             fehler.append(f'{nr}: Personenname «{name}» in den Schritten')
+    gesehen.add(nr)  # erst jetzt: «nach 0.N» darf nicht auf sich selbst zeigen
 
 # Schritte je Rolle und Akt
 schritte = {}  # kürzel -> akt -> [(nr, text)]
@@ -136,7 +136,8 @@ for w in REIHENFOLGE:
     else:
         out += [f'Du spielst dich selbst, als **{ROLLE[w]}**. Gerät: {gerate[w]}.', '']
     out += ['**So gaht\'s**', '',
-            f'- {LETZTER_AKT} Täg, jede Tag en Akt, öppe 15 Minute. Date: [Kalender].',
+            f'- {LETZTER_AKT} Täg, jede Tag en Akt, öppe 15 Minute'
+            + (', dezue Akt 0 vorher' if 0 in schritte.get(w, {}) else '') + '. Date: [Kalender].',
             '- Zerscht allei probiere, mit dem Rollebuech und de Hilfe in MyTCO (Fusszeile «Hilfe»).',
             '- Wenn din Akt fertig isch: «Akt erledigt» in Chat. Kei Code und kei Adresse in Chat.',
             '- Wenn öppis nöd gaht: im Chat säge, bi welem Isatz, und im Formular verzelle.',

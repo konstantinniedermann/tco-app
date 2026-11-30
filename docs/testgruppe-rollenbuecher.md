@@ -11,11 +11,11 @@ vor dem Versand ersetzen. Wer welche Rolle spielt, steht in der Begrüssung im C
 
 ## Rollenbuch Mitgliederverwaltung
 
-Du spielst dich selbst, als **Mitgliederverwaltung**. Gerät: iPhone + PC.
+Du spielst dich selbst, als **Mitgliederverwaltung**. Gerät: Handy + PC.
 
 **So gaht's**
 
-- 6 Täg, jede Tag en Akt, öppe 15 Minute. Date: [Kalender].
+- 6 Täg, jede Tag en Akt, öppe 15 Minute, dezue Akt 0 vorher. Date: [Kalender].
 - Zerscht allei probiere, mit dem Rollebuech und de Hilfe in MyTCO (Fusszeile «Hilfe»).
 - Wenn din Akt fertig isch: «Akt erledigt» in Chat. Kei Code und kei Adresse in Chat.
 - Wenn öppis nöd gaht: im Chat säge, bi welem Isatz, und im Formular verzelle.
@@ -95,7 +95,7 @@ Sobald d Regie de Akt eröffnet het.
 1. Dich im Doppel offen allein anmelden, mit «sucht Partner» und einem Kommentar
 2. Die Anfrage von Sepp Spät im Doppel Plausch nicht beantworten
 3. Die Antworten zur GV ansehen
-4. Mitteilung zur GV an «noch keine Antwort» schicken (trifft Otto)
+4. Mitteilung zur GV an «noch keine Antwort» schicken (trifft Otto und die Regie)
 5. Den Ort der GV ändern
 
 Fertig? «Akt erledigt» in Chat.
@@ -156,7 +156,7 @@ Am Abig: Formular, Abschnitt «Mitgliederverwaltung – Akt 6».
 
 ## Rollenbuch CM-Leitung
 
-Du spielst dich selbst, als **CM-Leitung**. Gerät: Android + PC.
+Du spielst dich selbst, als **CM-Leitung**. Gerät: Handy + PC.
 
 **So gaht's**
 
@@ -292,7 +292,7 @@ Am Abig: Formular, Abschnitt «CM-Leitung – Akt 6».
 
 ## Rollenbuch Doppel-Sucher
 
-Du spielst dich selbst, als **Doppel-Sucher**. Gerät: Android.
+Du spielst dich selbst, als **Doppel-Sucher**. Gerät: Handy.
 
 **So gaht's**
 
@@ -410,7 +410,7 @@ Am Abig: Formular, Abschnitt «Doppel-Sucher – Akt 6».
 
 ## Rollenbuch Partner
 
-Du spielst dich selbst, als **Partner**. Gerät: laut Liste.
+Du spielst dich selbst, als **Partner**. Gerät: Handy.
 
 **So gaht's**
 
@@ -515,7 +515,7 @@ Am Abig: Formular, Abschnitt «Partner – Akt 6».
 ## Rollenbuch Spätzünder (Sepp Spät)
 
 Du spielst **Sepp Spät**, ein erfundenes Mitglied: Herr, Jahrgang 1958, Klassierung R9.
-Gerät: iPhone SE (kleiner Bildschirm). Die Mails für Sepp kommen an deine zweite Adresse.
+Gerät: zweites Handy. Die Mails für Sepp kommen an deine zweite Adresse.
 
 **So gaht's**
 
@@ -603,7 +603,7 @@ Am Abig: Formular, Abschnitt «Spätzünder (Sepp Spät) – Akt 5».
 
 #### 6.1
 
-Sobald d Regie de Akt eröffnet het.
+Am Morge, vor em Mittag.
 
 1. MyTCO öffnen und wieder einloggen (die Sitzung wurde beendet)
 2. Dich im Einzel Herren 55+ anmelden

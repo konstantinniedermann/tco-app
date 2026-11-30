@@ -121,6 +121,21 @@ Letzte Auswertung: 24.11.2026
 
 ## Offen
 
+### 2026-11-30 — Ein Zähler-Commit einer anderen Session löscht den laufenden Probelauf
+
+**Thema:** Betrieb
+
+**Fundort:** `betrieb/test-neu-aufsetzen`, `docs/testgruppe.md` (Abschnitt Voraussetzungen, «Während des Laufs»)
+
+**Beobachtung:** Erhöht eine parallele Session während des Probelaufs den Zähler (etwa für die
+Checkliste vor dem Release), setzt der nächste Merge nach `dev` Test neu auf und löscht alle Daten
+der Testgruppe. Davor schützt nur ein Satz in `docs/testgruppe.md`.
+
+**Ursprung:** Review des Branches `docs/issue-40` (#40).
+
+**Einschätzung:** Hinweis im Skill `tco-branching` oder eine Sperre (z. B. Datei, die `ausliefern`
+liest) für die Dauer des Laufs prüfen.
+
 ### 2026-11-29 — Favicon und app.html widersprechen sich bei der Freigabe des Wappens
 
 **Thema:** Design

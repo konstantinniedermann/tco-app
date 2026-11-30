@@ -13,7 +13,8 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 - Test kann für den Probelauf Mails an eine Liste erlaubter Adressen echt verschicken
   (`MAIL_ERLAUBT`) und beim Neuaufsetzen leer starten (`TESTDATEN=aus`, #40). Neu ist das Werkzeug
-  `make fairgate-vorlage` für den Fairgate-Export. An der App ändert sich nichts.
+  `make fairgate-vorlage` für den Fairgate-Export. Für Mitglieder ändert sich nichts; ein
+  ungültiger Eintrag in `MAIL_ERLAUBT` verhindert den Start des Servers.
 - Das Vereinslogo ist für MyTCO freigegeben, das Farbkonzept der Demo entschieden (K-13). An der
   App ändert sich nichts.
 - Verwaltung: Der CM-Admin schickt auf der Seite des Turniers Mitteilungen an Angemeldete,

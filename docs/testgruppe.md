@@ -28,7 +28,9 @@ Einsatz, dessen Funktion fehlt, fällt weg.
   zweiten Adressen fürs «E-Mail ändern» und die Adresse von Sepp Spät) gehen hinaus, alle anderen
   werden umgeleitet (`MAIL_NUR_AN`, während des Laufs an ein Postfach der Regie)
 - [ ] **Test neu aufsetzen** kurz vor Akt 0, leer wie Live: `TESTDATEN=aus` in `test/geheim.env`,
-  Zähler `betrieb/test-neu-aufsetzen` erhöhen, danach die Interclub-Daten neu einlesen und die
+  Zähler `betrieb/test-neu-aufsetzen` erhöhen; im Protokoll steht `testdaten: ausgelassen
+  (TESTDATEN=aus)` (sonst entstehen die erfundenen Konten mit Erika als Admin), danach die
+  Interclub-Daten neu einlesen und die
   Regie mit `scripts/admin-festlegen.ts` als ersten Admin anlegen; nach dem Lauf den Schalter
   entfernen, den Mail-Fänger zurückholen und nochmals neu aufsetzen (Demo-Daten)
 - [ ] **Fairgate-Export umgewandelt** (`make fairgate-vorlage`), die Datei liegt in `intern/fairgate/`
@@ -50,20 +52,20 @@ Jede Testperson spielt sich selbst, mit ihren Angaben aus Fairgate, und übernim
 Admin-Rollen spielen die künftigen Admins; sie sind zugleich Mitglieder. Wer welche Rolle spielt,
 steht nur in der Liste in `intern/` und in der Begrüssung im Chat; hier stehen nur Rollen.
 
-| Kürzel | Rolle | Was sie in MyTCO ist | Gerät |
+| Kürzel | Rolle | Was sie in MyTCO ist | Gerät nötig |
 |---|---|---|---|
 | R | **Regie** (Projektleiter) | erster MyTCO-Admin; legt nur die Mitgliederverwaltung an und beobachtet sonst, spielt nicht mit | PC |
-| MV | **Mitgliederverwaltung** | Mitglieder-Admin, MyTCO-Admin und Mitglied | iPhone + PC |
-| CM | **CM-Leitung** | CM-Admin, Kontaktperson der Probe-CM und Mitglied | Android + PC |
-| DS | **Doppel-Sucher** | Mitglied | Android |
-| P | **Partner** | Mitglied | laut Liste |
-| S | **Spätzünder** (*Sepp Spät*, erfunden) | Mitglied; spielt die Testperson der CM-Leitung auf ihrem zweiten Handy | iPhone SE (kleiner Bildschirm) |
+| MV | **Mitgliederverwaltung** | Mitglieder-Admin, MyTCO-Admin und Mitglied | Handy + PC |
+| CM | **CM-Leitung** | CM-Admin, Kontaktperson der Probe-CM und Mitglied | Handy + PC |
+| DS | **Doppel-Sucher** | Mitglied | Handy |
+| P | **Partner** | Mitglied | Handy |
+| S | **Spätzünder** (*Sepp Spät*, erfunden) | Mitglied; spielt die Testperson der CM-Leitung auf ihrem zweiten Handy | zweites Handy |
 | – | *Otto Ohnehandy* (erfunden) | Mitglied ohne Handy, spielt niemand | – |
 
 Alle Testpersonen sind Herren mit Klassierungen zwischen R6 und R9; niemand ist alt genug für eine
 Kategorie 55+. Die Kategorien sind so gewählt, dass jede Verteilung aufgeht. Mixed und
 Damen-Kategorien prüft der Lauf nicht (keine Spielerinnen); sie stehen auf der
-[Checkliste vor dem Release](testkonzept.md#checkliste-vor-dem-release).
+[Checkliste vor 1.0.0](testkonzept.md#einmal-vor-100-live).
 
 Weil dieselbe Person CM-Leitung und Spätzünder spielt, entscheidet die CM-Leitung nie über eine
 Anfrage des Spätzünders; sie wirkt auf ihn nur über die Kategorie (Schluss verschieben, absagen).
@@ -165,8 +167,9 @@ nach; die Regie übernimmt ihn nicht selbst.
 
 Die verbindliche Reihenfolge. Aus ihr erzeugt `python3 docs/testgruppe-werkzeug/erzeuge.py .` die
 [Rollenbücher](testgruppe-rollenbuecher.md) und das [Formular-Skript](testgruppe-formular.gs) und
-prüft Rollen, Zeiten, doppelte Nummern, Schritte pro Rolle und Akt (höchstens 16) und dass keine
-Personennamen ausser den erfundenen in den Schritten stehen. Nach jeder Änderung hier neu laufen
+prüft Rollen, Zeiten, doppelte Nummern, Schritte pro Rolle und Akt (höchstens 16) und dass die
+Namen der früheren Personas nicht mehr in den Schritten stehen. Echte Namen prüft es nicht (sie
+dürfen nie ins Repo, auch nicht in eine Sperrliste); sie gehören nie in die Einsatzliste. Nach jeder Änderung hier neu laufen
 lassen. Schritte sind durch « · » getrennt und stehen wörtlich so im Rollenbuch und im Formular.
 `alle` heisst: MV, CM, DS, P und S.
 
@@ -177,7 +180,7 @@ Interclub-Daten einlesen, die Regie mit `scripts/admin-festlegen.ts` als ersten 
 
 | Nr | Rolle | Zeit | Schritte |
 |---|---|---|---|
-| 0.1 | R | Akt-Beginn | Mit einem Code per Mail einloggen · die Mitgliederverwaltung mit den Angaben aus dem Export von Hand anlegen · ihr auf der Seite «Rollen» den MyTCO-Admin geben · ihren Brief als PDF erzeugen · ihr privat schicken: Brief, Rollenbuch, Test-Passwort und die umgewandelte Datei |
+| 0.1 | R | Akt-Beginn | Mit einem Code per Mail einloggen · die Mitgliederverwaltung mit den Angaben aus dem Export von Hand anlegen · ihr auf der Seite «Rollen» den MyTCO-Admin geben · ihren Brief als PDF erzeugen · ihr privat schicken: Brief, Rollenbuch, Test-Passwort, die umgewandelte Datei und die zweite Adresse der CM-Leitung für Sepp Spät |
 | 0.2 | MV | nach 0.1 | Brief am Laptop öffnen und den QR-Code mit dem Handy scannen · MyTCO auf den Startbildschirm legen · mit dem Code aus dem Brief einloggen · Passkey einrichten · am PC die Verwaltung öffnen und mit dem Code per Mail bestätigen · auf der Seite «Rollen» dir selbst den Mitglieder-Admin geben · die Datei der Regie einlesen: Vorschau prüfen (3 neu, 2 vorhanden), dann einlesen · Sepp Spät von Hand anlegen (Herr, Jahrgang 1958, erfundene Adresse und Telefonnummer, Mail an die zweite Adresse der CM-Leitung, die du von der Regie bekommst) · auf der Seite «Rollen» der CM-Leitung den CM-Admin geben · Briefe von CM-Leitung, Doppel-Sucher, Partner und Sepp Spät als PDF erzeugen und der Regie privat schicken |
 | 0.3 | R | nach 0.2 | Briefe, Rollenbücher und Test-Passwort privat verteilen · Begrüssung mit den Rollen und den Kalender in den Chat |
 
@@ -208,7 +211,7 @@ der Mitgliederliste lesen.
 |---|---|---|---|
 | 3.1 | alle | Akt-Beginn | Prüfen, ob die Mitteilungen «Einladung zur GV» und «Die CM ist offen» per Push oder Mail ankamen |
 | 3.2 | CM | Akt-Beginn | In der Verwaltung den Wildcard-Antrag des Partners bestätigen |
-| 3.3 | MV | Akt-Beginn | Dich im Doppel offen allein anmelden, mit «sucht Partner» und einem Kommentar · die Anfrage von Sepp Spät im Doppel Plausch nicht beantworten · die Antworten zur GV ansehen · Mitteilung zur GV an «noch keine Antwort» schicken (trifft Otto) · den Ort der GV ändern |
+| 3.3 | MV | Akt-Beginn | Dich im Doppel offen allein anmelden, mit «sucht Partner» und einem Kommentar · die Anfrage von Sepp Spät im Doppel Plausch nicht beantworten · die Antworten zur GV ansehen · Mitteilung zur GV an «noch keine Antwort» schicken (trifft Otto und die Regie) · den Ort der GV ändern |
 | 3.4 | DS | Akt-Beginn | Die Anfrage der CM-Leitung im Doppel offen finden und ablehnen · im Doppel offen Sepp Spät anfragen und die Anfrage wieder zurückziehen · dich im Doppel offen allein anmelden, mit «sucht Partner» · der Turnierleitung eine Frage schreiben |
 | 3.5 | P | Akt-Beginn | Die Anfrage des Doppel-Suchers im Herren-Doppel annehmen · die Meldung zur geänderten Telefonnummer finden · im Profil wieder deine eigene Nummer eintragen |
 
@@ -234,7 +237,7 @@ der Mitgliederliste lesen.
 
 | Nr | Rolle | Zeit | Schritte |
 |---|---|---|---|
-| 6.1 | S | Akt-Beginn | MyTCO öffnen und wieder einloggen (die Sitzung wurde beendet) · dich im Einzel Herren 55+ anmelden · dich wieder abmelden |
+| 6.1 | S | morgens | MyTCO öffnen und wieder einloggen (die Sitzung wurde beendet) · dich im Einzel Herren 55+ anmelden · dich wieder abmelden |
 | 6.2 | MV | Akt-Beginn | Im Verlauf die Änderungen der Woche ansehen |
 | 6.3 | alle | Akt-Beginn | Deine Anmeldungen ansehen · im Interclub ein Spiel mit Einzelpartien öffnen · die Datenschutzerklärung finden · den Passkey entfernen |
 | 6.4 | CM | ab 18 Uhr | Die Anmeldung schliessen · die Anmeldeliste je Kategorie ansehen |
@@ -374,10 +377,10 @@ Noch nicht gelaufen.
 ## Zusammensetzung
 
 Stand 30.11.2026, aus der Liste in `intern/`: 4 Testpersonen, alle Herren, Altersgruppe 25 bis
-50, dazu die Regie. Handys: 2 Android (Android 16 und 17), 2 iPhone mit iOS 27 (eines davon ein
-iPhone SE mit kleinem Bildschirm, als Konto von Sepp Spät), beim Partner noch offen. PCs: 3.
+50, dazu die Regie. Handys: 2 Android, 2 iPhone (eines mit kleinem Bildschirm), eines noch offen;
+dazu PCs.
 Ein älteres Handy im Sinn des [Testkonzepts](testkonzept.md#testgruppe) (iOS 16 oder 17, Android 9
-bis 11) ist nicht dabei; diese Prüfung bleibt auf der Checkliste vor dem Release. Keine Namen; wer
+bis 11) ist nicht dabei; diese Prüfung steht auf der [Checkliste vor 1.0.0](testkonzept.md#einmal-vor-100-live). Keine Namen; wer
 welche Rolle spielt, steht nur in `intern/`.
 
 ## Später: Lauf zum CM-Betrieb

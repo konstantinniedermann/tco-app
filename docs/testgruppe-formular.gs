@@ -55,7 +55,7 @@ const SCHRITTE = {
       "3.3 · Dich im Doppel offen allein anmelden, mit «sucht Partner» und einem Kommentar",
       "3.3 · Die Anfrage von Sepp Spät im Doppel Plausch nicht beantworten",
       "3.3 · Die Antworten zur GV ansehen",
-      "3.3 · Mitteilung zur GV an «noch keine Antwort» schicken (trifft Otto)",
+      "3.3 · Mitteilung zur GV an «noch keine Antwort» schicken (trifft Otto und die Regie)",
       "3.3 · Den Ort der GV ändern"
     ],
     "4": [
