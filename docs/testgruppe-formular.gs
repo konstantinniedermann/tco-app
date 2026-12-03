@@ -81,8 +81,8 @@ const SCHRITTE = {
       "Push einschalten",
       "Handy neu starten und MyTCO öffnen: noch angemeldet?",
       "Die Hilfe-Seite und den Kontakt für Fragen finden",
-      "Im Profil prüfen, ob deine Angaben stimmen (Sepp: laut Steckbrief)",
-      "Deine Lizenznummer eintragen (Sepp: keine)",
+      "Im Profil prüfen, ob deine Angaben stimmen",
+      "Deine Lizenznummer eintragen",
       "Einen Rufnamen setzen",
       "Am PC die Verwaltung öffnen und mit dem Code per Mail bestätigen",
       "Die Probe-CM mit Anmeldeschluss Mi 9.12. anlegen",
@@ -129,8 +129,8 @@ const SCHRITTE = {
       "Push einschalten",
       "Handy neu starten und MyTCO öffnen: noch angemeldet?",
       "Die Hilfe-Seite und den Kontakt für Fragen finden",
-      "Im Profil prüfen, ob deine Angaben stimmen (Sepp: laut Steckbrief)",
-      "Deine Lizenznummer eintragen (Sepp: keine)",
+      "Im Profil prüfen, ob deine Angaben stimmen",
+      "Deine Lizenznummer eintragen",
       "Einen Rufnamen setzen"
     ],
     "2": [
@@ -173,8 +173,8 @@ const SCHRITTE = {
       "Push einschalten",
       "Handy neu starten und MyTCO öffnen: noch angemeldet?",
       "Die Hilfe-Seite und den Kontakt für Fragen finden",
-      "Im Profil prüfen, ob deine Angaben stimmen (Sepp: laut Steckbrief)",
-      "Deine Lizenznummer eintragen (Sepp: keine)",
+      "Im Profil prüfen, ob deine Angaben stimmen",
+      "Deine Lizenznummer eintragen",
       "Einen Rufnamen setzen"
     ],
     "2": [

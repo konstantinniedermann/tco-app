@@ -38,7 +38,7 @@ Du spielst dich selbst als **Mitgliederverwaltung**.
 6. Briefe von CM-Leitung, Doppel-Sucher, Partner und Sepp Spät als PDF erzeugen und der Projektleitung privat schicken  
    *→ Das PDF ersetzt den Brief per Post: Später druckst du die Briefe und verschickst sie*
 
-✔ *Akt 0 erledigt. Schreibe im WhatsApp-Chat, dass du den Akt erfüllt hast, und warte, bis die Projektleitung Akt 1 freigibt.*
+✔ *Akt 0 erledigt. Schreibe im WhatsApp-Chat «Akt 0 erledigt» und warte, bis die Projektleitung Akt 1 freigibt.*
 
 ### So 6.12. · Akt 1 – Einstieg
 
@@ -62,7 +62,7 @@ Du spielst dich selbst als **Mitgliederverwaltung**.
 1. Mitgliederliste am PC nach Name sortieren und nach Ort filtern
 2. Seiteninfo der Mitgliederliste lesen
 
-✔ *Akt 1 erledigt. Schreibe im WhatsApp-Chat, dass du den Akt erfüllt hast, und warte, bis die Projektleitung Akt 2 freigibt.*
+✔ *Akt 1 erledigt. Schreibe im WhatsApp-Chat «Akt 1 erledigt» und warte, bis die Projektleitung Akt 2 freigibt.*
 
 ### Mo 7.12. · Akt 2 – Anmelden
 
@@ -82,7 +82,7 @@ Du spielst dich selbst als **Mitgliederverwaltung**.
 1. Zur GV zusagen
 2. Auf der CM-Seite deine Klassierung eintragen
 
-✔ *Akt 2 erledigt. Schreibe im WhatsApp-Chat, dass du den Akt erfüllt hast, und warte, bis die Projektleitung Akt 3 freigibt.*
+✔ *Akt 2 erledigt. Schreibe im WhatsApp-Chat «Akt 2 erledigt» und warte, bis die Projektleitung Akt 3 freigibt.*
 
 ### Di 8.12. · Akt 3 – Antworten
 
@@ -101,13 +101,13 @@ Du spielst dich selbst als **Mitgliederverwaltung**.
 3. Den Ort der GV ändern  
    *→ Wer schon geantwortet hat, muss morgen neu bestätigen*
 
-✔ *Akt 3 erledigt. Schreibe im WhatsApp-Chat, dass du den Akt erfüllt hast, und warte, bis die Projektleitung Akt 4 freigibt.*
+✔ *Akt 3 erledigt. Schreibe im WhatsApp-Chat «Akt 3 erledigt» und warte, bis die Projektleitung Akt 4 freigibt.*
 
 ### Mi 9.12. · Akt 4 – Letzter Anmeldetag
 
 1. Die GV ist «zu prüfen» (Ort geändert): Antwort neu bestätigen
 
-✔ *Akt 4 erledigt. Schreibe im WhatsApp-Chat, dass du den Akt erfüllt hast, und warte, bis die Projektleitung Akt 5 freigibt.*
+✔ *Akt 4 erledigt. Schreibe im WhatsApp-Chat «Akt 4 erledigt» und warte, bis die Projektleitung Akt 5 freigibt.*
 
 ### Do 10.12. · Akt 5 – Nach dem Schluss
 
@@ -116,7 +116,7 @@ Du spielst dich selbst als **Mitgliederverwaltung**.
 1. Die Sitzungen von Sepp Spät beenden  
    *→ Wie bei einem verlorenen Handy: Sepp muss sich neu einloggen*
 
-✔ *Akt 5 erledigt. Schreibe im WhatsApp-Chat, dass du den Akt erfüllt hast, und warte, bis die Projektleitung Akt 6 freigibt.*
+✔ *Akt 5 erledigt. Schreibe im WhatsApp-Chat «Akt 5 erledigt» und warte, bis die Projektleitung Akt 6 freigibt.*
 
 ### Fr 11.12. · Akt 6 – Abschluss
 
@@ -145,7 +145,7 @@ Du spielst dich selbst als **Mitgliederverwaltung**.
 
 1. Das Formular für die ganze Woche ausfüllen (Link von der Projektleitung)
 
-✔ *Akt 6 erledigt. Schreibe im WhatsApp-Chat, dass du den Akt erfüllt hast. Danke fürs Mitmachen!*
+✔ *Akt 6 erledigt. Schreibe im WhatsApp-Chat «Akt 6 erledigt». Danke fürs Mitmachen!*
 
 ## Rollenbuch CM-Leitung (+ Sepp Spät)
 
@@ -186,9 +186,9 @@ Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **S
 
 **Als Sepp, 2. Handy**
 
-1. Die gleichen Schritte wie oben, von «Brief am Laptop öffnen und den QR-Code mit dem Handy scannen» bis «Einen Rufnamen setzen»
+1. Die gleichen Schritte wie oben, von „Brief am Laptop öffnen und den QR-Code mit dem Handy scannen“ bis „Einen Rufnamen setzen“
 
-✔ *Akt 1 erledigt. Schreibe im WhatsApp-Chat, dass du den Akt erfüllt hast, und warte, bis die Projektleitung Akt 2 freigibt.*
+✔ *Akt 1 erledigt. Schreibe im WhatsApp-Chat «Akt 1 erledigt» und warte, bis die Projektleitung Akt 2 freigibt.*
 
 ### Mo 7.12. · Akt 2 – Anmelden
 
@@ -205,7 +205,7 @@ Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **S
 2. Auf der CM-Seite die Klassierung R9 eintragen
 3. Im Doppel Plausch die Mitgliederverwaltung als Partner anfragen
 
-✔ *Akt 2 erledigt. Schreibe im WhatsApp-Chat, dass du den Akt erfüllt hast, und warte, bis die Projektleitung Akt 3 freigibt.*
+✔ *Akt 2 erledigt. Schreibe im WhatsApp-Chat «Akt 2 erledigt» und warte, bis die Projektleitung Akt 3 freigibt.*
 
 ### Di 8.12. · Akt 3 – Antworten
 
@@ -221,7 +221,7 @@ Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **S
 
 1. Prüfen, ob die Mitteilungen «Einladung zur GV» und «Die CM ist offen» per Push oder Mail ankamen
 
-✔ *Akt 3 erledigt. Schreibe im WhatsApp-Chat, dass du den Akt erfüllt hast, und warte, bis die Projektleitung Akt 4 freigibt.*
+✔ *Akt 3 erledigt. Schreibe im WhatsApp-Chat «Akt 3 erledigt» und warte, bis die Projektleitung Akt 4 freigibt.*
 
 ### Mi 9.12. · Akt 4 – Letzter Anmeldetag
 
@@ -243,7 +243,7 @@ Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **S
    *→ Testen der Funktion*
 3. Freiwillig: am PC mit dem Passkey vom Handy einloggen
 
-✔ *Akt 4 erledigt. Schreibe im WhatsApp-Chat, dass du den Akt erfüllt hast, und warte, bis die Projektleitung Akt 5 freigibt.*
+✔ *Akt 4 erledigt. Schreibe im WhatsApp-Chat «Akt 4 erledigt» und warte, bis die Projektleitung Akt 5 freigibt.*
 
 ### Do 10.12. · Akt 5 – Nach dem Schluss
 
@@ -260,7 +260,7 @@ Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **S
 2. Otto Ohnehandy die Klassierung R8 geben
 3. Ihn von Hand im Einzel Herren 55+ anmelden
 
-✔ *Akt 5 erledigt. Schreibe im WhatsApp-Chat, dass du den Akt erfüllt hast, und warte, bis die Projektleitung Akt 6 freigibt.*
+✔ *Akt 5 erledigt. Schreibe im WhatsApp-Chat «Akt 5 erledigt» und warte, bis die Projektleitung Akt 6 freigibt.*
 
 ### Fr 11.12. · Akt 6 – Abschluss
 
@@ -283,7 +283,7 @@ Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **S
 
 **Als Sepp, 2. Handy**
 
-1. Die gleichen Schritte wie oben, von «Deine Anmeldungen ansehen» bis «Den Passkey entfernen»
+1. Die gleichen Schritte wie oben, von „Deine Anmeldungen ansehen“ bis „Den Passkey entfernen“
 
 **Verwaltung am besten am PC · ab 18 Uhr**
 
@@ -300,7 +300,7 @@ Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **S
 1. Das Formular für die ganze Woche ausfüllen (Link von der Projektleitung)  
    *→ Zweimal: einmal als CM-Leitung, einmal als Sepp*
 
-✔ *Akt 6 erledigt. Schreibe im WhatsApp-Chat, dass du den Akt erfüllt hast. Danke fürs Mitmachen!*
+✔ *Akt 6 erledigt. Schreibe im WhatsApp-Chat «Akt 6 erledigt». Danke fürs Mitmachen!*
 
 ## Rollenbuch Doppel-Sucher
 
@@ -328,7 +328,7 @@ Du spielst dich selbst als **Doppel-Sucher**.
 10. Einen Rufnamen setzen  
    *→ Freiwillig, z. B. ein Spitzname; erscheint neben deinem Namen*
 
-✔ *Akt 1 erledigt. Schreibe im WhatsApp-Chat, dass du den Akt erfüllt hast, und warte, bis die Projektleitung Akt 2 freigibt.*
+✔ *Akt 1 erledigt. Schreibe im WhatsApp-Chat «Akt 1 erledigt» und warte, bis die Projektleitung Akt 2 freigibt.*
 
 ### Mo 7.12. · Akt 2 – Anmelden
 
@@ -340,7 +340,7 @@ Du spielst dich selbst als **Doppel-Sucher**.
 5. Im Herren-Doppel den Partner anfragen
 6. Wenn du eine zweite E-Mail-Adresse hast, kannst du das Ändern der E-Mail-Adresse testen
 
-✔ *Akt 2 erledigt. Schreibe im WhatsApp-Chat, dass du den Akt erfüllt hast, und warte, bis die Projektleitung Akt 3 freigibt.*
+✔ *Akt 2 erledigt. Schreibe im WhatsApp-Chat «Akt 2 erledigt» und warte, bis die Projektleitung Akt 3 freigibt.*
 
 ### Di 8.12. · Akt 3 – Antworten
 
@@ -350,7 +350,7 @@ Du spielst dich selbst als **Doppel-Sucher**.
 4. Dich im Doppel offen allein anmelden, mit «sucht Partner»
 5. Der Turnierleitung eine Frage schreiben
 
-✔ *Akt 3 erledigt. Schreibe im WhatsApp-Chat, dass du den Akt erfüllt hast, und warte, bis die Projektleitung Akt 4 freigibt.*
+✔ *Akt 3 erledigt. Schreibe im WhatsApp-Chat «Akt 3 erledigt» und warte, bis die Projektleitung Akt 4 freigibt.*
 
 ### Mi 9.12. · Akt 4 – Letzter Anmeldetag
 
@@ -359,13 +359,13 @@ Du spielst dich selbst als **Doppel-Sucher**.
 3. Einen neuen Code per Mail holen und damit einloggen
 4. Ausloggen und mit dem Passkey einloggen
 
-✔ *Akt 4 erledigt. Schreibe im WhatsApp-Chat, dass du den Akt erfüllt hast, und warte, bis die Projektleitung Akt 5 freigibt.*
+✔ *Akt 4 erledigt. Schreibe im WhatsApp-Chat «Akt 4 erledigt» und warte, bis die Projektleitung Akt 5 freigibt.*
 
 ### Do 10.12. · Akt 5 – Nach dem Schluss
 
 1. Die Antwort der Turnierleitung lesen
 
-✔ *Akt 5 erledigt. Schreibe im WhatsApp-Chat, dass du den Akt erfüllt hast, und warte, bis die Projektleitung Akt 6 freigibt.*
+✔ *Akt 5 erledigt. Schreibe im WhatsApp-Chat «Akt 5 erledigt» und warte, bis die Projektleitung Akt 6 freigibt.*
 
 ### Fr 11.12. · Akt 6 – Abschluss
 
@@ -382,7 +382,7 @@ Du spielst dich selbst als **Doppel-Sucher**.
 
 1. Das Formular für die ganze Woche ausfüllen (Link von der Projektleitung)
 
-✔ *Akt 6 erledigt. Schreibe im WhatsApp-Chat, dass du den Akt erfüllt hast. Danke fürs Mitmachen!*
+✔ *Akt 6 erledigt. Schreibe im WhatsApp-Chat «Akt 6 erledigt». Danke fürs Mitmachen!*
 
 ## Rollenbuch Partner
 
@@ -410,7 +410,7 @@ Du spielst dich selbst als **Partner**.
 10. Einen Rufnamen setzen  
    *→ Freiwillig, z. B. ein Spitzname; erscheint neben deinem Namen*
 
-✔ *Akt 1 erledigt. Schreibe im WhatsApp-Chat, dass du den Akt erfüllt hast, und warte, bis die Projektleitung Akt 2 freigibt.*
+✔ *Akt 1 erledigt. Schreibe im WhatsApp-Chat «Akt 1 erledigt» und warte, bis die Projektleitung Akt 2 freigibt.*
 
 ### Mo 7.12. · Akt 2 – Anmelden
 
@@ -423,7 +423,7 @@ Du spielst dich selbst als **Partner**.
 5. Im Interclub einem Team folgen  
    *→ Testen der Funktion*
 
-✔ *Akt 2 erledigt. Schreibe im WhatsApp-Chat, dass du den Akt erfüllt hast, und warte, bis die Projektleitung Akt 3 freigibt.*
+✔ *Akt 2 erledigt. Schreibe im WhatsApp-Chat «Akt 2 erledigt» und warte, bis die Projektleitung Akt 3 freigibt.*
 
 ### Di 8.12. · Akt 3 – Antworten
 
@@ -433,7 +433,7 @@ Du spielst dich selbst als **Partner**.
 4. Im Profil wieder deine eigene Nummer eintragen  
    *→ Die Mitgliederverwaltung hat sie gestern zum Test geändert*
 
-✔ *Akt 3 erledigt. Schreibe im WhatsApp-Chat, dass du den Akt erfüllt hast, und warte, bis die Projektleitung Akt 4 freigibt.*
+✔ *Akt 3 erledigt. Schreibe im WhatsApp-Chat «Akt 3 erledigt» und warte, bis die Projektleitung Akt 4 freigibt.*
 
 ### Mi 9.12. · Akt 4 – Letzter Anmeldetag
 
@@ -442,7 +442,7 @@ Du spielst dich selbst als **Partner**.
    *→ Testen der Funktion*
 3. Freiwillig: am PC mit dem Passkey vom Handy einloggen
 
-✔ *Akt 4 erledigt. Schreibe im WhatsApp-Chat, dass du den Akt erfüllt hast, und warte, bis die Projektleitung Akt 6 freigibt.*
+✔ *Akt 4 erledigt. Schreibe im WhatsApp-Chat «Akt 4 erledigt» und warte, bis die Projektleitung Akt 6 freigibt. Akt 5 hast du frei.*
 
 ### Fr 11.12. · Akt 6 – Abschluss
 
@@ -459,4 +459,4 @@ Du spielst dich selbst als **Partner**.
 
 1. Das Formular für die ganze Woche ausfüllen (Link von der Projektleitung)
 
-✔ *Akt 6 erledigt. Schreibe im WhatsApp-Chat, dass du den Akt erfüllt hast. Danke fürs Mitmachen!*
+✔ *Akt 6 erledigt. Schreibe im WhatsApp-Chat «Akt 6 erledigt». Danke fürs Mitmachen!*

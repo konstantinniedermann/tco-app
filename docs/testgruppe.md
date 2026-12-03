@@ -5,7 +5,7 @@
 Vor dem Briefversand an alle Mitglieder spielt eine Testgruppe die ganze App in einem
 **Probelauf auf Test** durch. Jede Testperson spielt sich selbst, mit ihren Angaben aus
 Fairgate, in einer Rolle, und hat ein [Rollenbuch](testgruppe-rollenbuecher.md) wie im Theater:
-was sie wann tut. Ein Akt pro Tag; wer fertig ist, schreibt im WhatsApp-Chat «Akt erledigt». Geprüft wird, ob
+was sie wann tut. Ein Akt pro Tag; wer fertig ist, schreibt im WhatsApp-Chat «Akt N erledigt». Geprüft wird, ob
 alles klappt, was ein Mitglied tun kann, samt den Schritten der Admins dazu, und wo Erklärungen
 fehlen. Der Probelauf ersetzt den früheren Lauf 1 auf Live; was nur auf Live prüfbar ist, steht
 in der [Checkliste vor dem Release](testkonzept.md#einmal-vor-100-live).
@@ -161,8 +161,8 @@ auslöst, beantwortet die andere im nächsten Akt. Zeiten:
 - **ab 18 Uhr:** am Abend, damit die anderen vorher fertig sind.
 - **nach 0.N:** nur in Akt 0 (Vorbereitung), sobald der Einsatz 0.N erledigt ist.
 
-Wer mit seinem Akt fertig ist, schreibt im Chat «Akt erledigt». **Wenn es stockt:** Fehlt am Abend
-ein «Akt erledigt», fragt die Regie nach. Kann die Person nicht, holt sie den Akt am nächsten Tag
+Wer mit seinem Akt fertig ist, schreibt im Chat «Akt N erledigt». **Wenn es stockt:** Fehlt am Abend
+ein «Akt N erledigt», fragt die Regie nach. Kann die Person nicht, holt sie den Akt am nächsten Tag
 nach; die Regie übernimmt ihn nicht selbst.
 
 | Akt | CM-Leitung | Mitgliederverwaltung | Mitglieder |
@@ -311,11 +311,13 @@ node docs/testgruppe-werkzeug/pdf.mjs intern/rollenbuecher
 ```
 
 Was nur ins Druckbild soll, aber nicht ins Repo (z. B. ein Scherz mit einem echten Namen), steht
-im gitignorierten `intern/rollenbuecher/zusatz-druck.txt`, je Zeile `Anfang des Schritts | Text`;
-der Text erscheint im PDF direkt nach diesem Schritt. Im Druckbild ist «Regie» die Projektleitung,
-andere Rollen und Personen sind blau, Namen aus MyTCO fett; die Legende steht in der Fusszeile.
+im gitignorierten `intern/rollenbuecher/zusatz-druck.txt`, je Zeile `Anfang des Schritts | Text`,
+den Anfang so geschrieben wie im Rollenbuch; der Text erscheint in jedem PDF mit diesem Schritt direkt
+danach, mit Stern statt Kästchen. Trifft eine Zeile keinen Schritt, bricht der Generator ab. In
+Rollenbüchern und Formular heisst die Regie Projektleitung; im Druckbild sind andere Rollen und
+Personen blau, Namen aus MyTCO fett, die Legende steht in der Fusszeile.
 
-Die PDFs tragen nur die Rolle, keinen Namen. Den Link zum Formular schickt die Regie mit dem PDF
+Die PDFs tragen nur die Rolle, keinen Namen der Testpersonen. Den Link zum Formular schickt die Regie mit dem PDF
 und im Chat.
 Die Ablage liegt unter `intern/` und wird nach dem Lauf gelöscht.
 
@@ -323,7 +325,7 @@ Die Ablage liegt unter `intern/` und wird nach dem Lauf gelöscht.
 
 - Zuerst alleine versuchen, mit Rollenbuch und Hilfe in MyTCO. Erst dann im Chat fragen.
 - Nur das eigene Konto benutzen (die Testperson der CM-Leitung zusätzlich Sepp Spät).
-- Ist der Akt erledigt, im Chat «Akt erledigt» schreiben.
+- Ist der Akt erledigt, im Chat «Akt N erledigt» schreiben.
 - Im Chat sagen, bei welchem Schritt es hakt, gern mit Screenshot. Kein Code und keine Adresse
   auf dem Screenshot; sonst privat an den Projektleiter. Im Gruppenchat sehen alle die
   Telefonnummern der anderen.
@@ -341,7 +343,7 @@ Hoi zäme 👋 Willkommen zum Probelauf von MyTCO!
 Fairgate. Was du wann tust, steht in deinem Rollenbuch (kommt privat von mir).
 Die Rollen: Mitgliederverwaltung [Name], CM-Leitung [Name], Doppel-Sucher [Name],
 Partner [Name], Spätzünder Sepp Spät (spielt [Name] auf dem zweiten Handy).
-Ist dein Akt erledigt, schreib hier «Akt erledigt».
+Ist dein Akt erledigt, schreib hier «Akt N erledigt».
 Regel Nr. 1: zuerst alleine probieren, mit Rollenbuch und Hilfe in MyTCO.
 Kein Code und keine Adresse in den Chat. Hier sehen alle eure Nummern.
 Deine Daten sind wie im echten Betrieb sichtbar: alles für die Admins, Name und Klassierung
@@ -357,7 +359,7 @@ Am Schluss gibt es ein Formular ohne Namen; ich sehe aber, welche Rolle geantwor
 🎬 Akt [N] freigegeben: [Titel]. Schau in dein Rollenbuch, was heute dran ist. Bitte nicht vorarbeiten.
 ```
 
-**Nachfragen (am Abend kein «Akt erledigt»)**
+**Nachfragen (am Abend kein «Akt N erledigt»)**
 
 ```text
 [Rolle], kommst du heute noch zu Akt [N]? Sonst holst du ihn morgen nach.

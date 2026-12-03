@@ -185,7 +185,7 @@ def buch(rollen):
                     if schluss and rollen == ['CM', 'S']:
                         liste = [(liste[0][0], 'Zweimal: einmal als CM-Leitung, einmal als Sepp')]
                     if e['Nr'] in schon and len(liste) > 2:  # derselbe lange Einsatz für beide Rollen
-                        liste = [(f'Die gleichen Schritte wie oben, von «{liste[0][0]}» bis «{liste[-1][0]}»', '')]
+                        liste = [(f'Die gleichen Schritte wie oben, von „{liste[0][0]}“ bis „{liste[-1][0]}“', '')]
                     etikett = ' · '.join(teile)
                     bloecke.append((reihe, etikett[:1].upper() + etikett[1:], liste))
                 schon.add(e['Nr'])
@@ -217,9 +217,10 @@ WICHTIG_MV = ' Akt 0 beginnt, wenn die Projektleitung dir Bescheid gibt.'
 def ende(akt, naechster):
     """Hinweis am Schluss eines Akts; naechster ist der nächste Akt dieses Rollenbuchs oder None."""
     if naechster is None:
-        return f'Akt {akt} erledigt. Schreibe im WhatsApp-Chat, dass du den Akt erfüllt hast. Danke fürs Mitmachen!'
-    return (f'Akt {akt} erledigt. Schreibe im WhatsApp-Chat, dass du den Akt erfüllt hast, und warte, bis die '
-            f'Projektleitung Akt {naechster} freigibt.')
+        return f'Akt {akt} erledigt. Schreibe im WhatsApp-Chat «Akt {akt} erledigt». Danke fürs Mitmachen!'
+    frei = ''.join(f' Akt {a} hast du frei.' for a in range(akt + 1, naechster))
+    return (f'Akt {akt} erledigt. Schreibe im WhatsApp-Chat «Akt {akt} erledigt» und warte, bis die '
+            f'Projektleitung Akt {naechster} freigibt.{frei}')
 
 
 def naechste(tage):
@@ -295,7 +296,8 @@ def zusatz_druck(ziel):
     datei = ziel / 'zusatz-druck.txt'
     if not datei.exists():
         return []
-    return [tuple(x.strip() for x in z.split('|', 1)) for z in datei.read_text().splitlines() if '|' in z]
+    zeilen = [tuple(x.strip() for x in z.split('|', 1)) for z in datei.read_text().splitlines() if '|' in z]
+    return [(a, t) for a, t in zeilen if a and t]
 
 
 if len(sys.argv) > 2:
@@ -314,8 +316,10 @@ if len(sys.argv) > 2:
             'text-indent:-16pt}li::before{content:"☐";display:inline-block;width:16pt;text-indent:0}'
             '.erkl{display:block;text-indent:0;font-size:8.5pt;color:#777;font-style:italic;margin-top:1pt}'
             '.rolle{color:#1565c0;font-weight:600}.ende{margin:2pt 8pt 6pt;padding:4pt 8pt;background:#eef4ee;'
-            'border-radius:3pt;font-size:10pt;color:#1b5e20}.ende b{color:#1b5e20}')
+            'border-radius:3pt;font-size:10pt;color:#1b5e20}.ende b{color:#1b5e20}'
+            'li.extra::before{content:"★";color:#e08a00}')
     extra = zusatz_druck(ziel)
+    getroffen = set()
     for name, (satz, regeln, tage, hinweis, rollen) in druck.items():
         teile = [f'<h1>MyTCO-Probelauf · {html.escape(name)}</h1><p class="satz">{fett(satz)}</p>',
                  f'<div class="wichtig"><b>Wichtig:</b> {html.escape(hinweis)}</div>',
@@ -328,7 +332,10 @@ if len(sys.argv) > 2:
                 for x, erkl in liste:
                     punkte.append(f'<li>{hervor(x, rollen)}'
                                   + (f'<span class="erkl">→ {html.escape(erkl)}</span>' if erkl else '') + '</li>')
-                    punkte += [f'<li>{hervor(t, rollen)}</li>' for anfang, t in extra if x.startswith(anfang)]
+                    for anfang, t in extra:
+                        if x.startswith(anfang):
+                            punkte.append(f'<li class="extra">{hervor(t, rollen)}</li>')
+                            getroffen.add(anfang)
                 b += ('<div class="block">' + (f'<p class="etikett">{html.escape(e)}</p>' if e else '')
                       + '<ul>' + ''.join(punkte) + '</ul></div>')
             teile.append(f'<div class="tag"><h2>{html.escape(ueberschrift)}</h2>{b}'
@@ -339,6 +346,11 @@ if len(sys.argv) > 2:
                                   f'<title>{html.escape(name)}</title><style>{stil}</style>'
                                   + ''.join(teile) + '</html>\n')
 
+    for anfang, _ in extra:
+        if anfang not in getroffen:
+            print(f'zusatz-druck.txt: kein Schritt beginnt mit «{anfang}» (Schreibweise wie im Rollenbuch)')
+            sys.exit(1)
+
 # Daten fürs Formular
 daten = {'ROLLEN': [], 'SCHRITTE': {}, 'ZUSATZ': {}}
 for w in REIHENFOLGE:
@@ -346,7 +358,7 @@ for w in REIHENFOLGE:
     daten['ROLLEN'].append(n)
     akte_w = {}
     for a, l in sorted(schritte.get(w, {}).items()):
-        zeilen = [schritt(x)[0] for nr, x in l if not any(ist_schlussformular(e) for e in einsaetze if e['Nr'] == nr)]
+        zeilen = [fuer(schritt(x), [w])[0] for nr, x in l if not any(ist_schlussformular(e) for e in einsaetze if e['Nr'] == nr)]
         if len(set(zeilen)) != len(zeilen):
             print(f'{n} Akt {a}: ein Schritt steht doppelt (das Formular braucht eindeutige Zeilen)')
             sys.exit(1)

@@ -20,6 +20,7 @@ for (const datei of readdirSync(ordner).filter((d) => d.endsWith('.html'))) {
 	await page.pdf({
 		path: join(ordner, datei.replace(/\.html$/, '.pdf')),
 		format: 'A4',
+		printBackground: true,
 		margin: { top: '14mm', bottom: '18mm', left: '16mm', right: '16mm' },
 		displayHeaderFooter: true,
 		headerTemplate: '<span></span>',
