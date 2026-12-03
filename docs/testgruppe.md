@@ -27,7 +27,8 @@ Einsatz, dessen Funktion fehlt, fällt weg.
   Passwortmanager des Projektleiters, auf dem Server als Gerät der Adresse. Höchstens 200 Mails
   pro 24 Stunden. Eingerichtet und mit einer Code-Mail geprüft am 03.12.2026; bis die
   Erlaubt-Liste steht, gehen alle Mails von Test an dieses Postfach, auch die Codes der
-  Demo-Konten, und der Mail-Fänger unter `/_mail/` bleibt leer
+  Demo-Konten, und der Mail-Fänger unter `/_mail/` bleibt leer; `make test-pruefung` läuft bis
+  zum Ende des Laufs nicht (es sucht die Codes im Mail-Fänger)
 - [ ] **Erlaubt-Liste auf Test** (`MAIL_ERLAUBT`): Mails an die Adressen der Testpersonen (auch die
   zweiten Adressen fürs «E-Mail ändern» und die Adresse von Sepp Spät) gehen hinaus, alle anderen
   werden umgeleitet (`MAIL_NUR_AN`, während des Laufs an ein Postfach der Regie)

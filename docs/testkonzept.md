@@ -235,7 +235,8 @@ bleibt sonst stehen; einen frischen Stand gibt ein Commit, der den Zähler erhö
 ([Test neu aufsetzen](../betrieb/README.md#test-neu-aufsetzen)). Alle Mails von Test, auch die
 Codes per E-Mail, gehen über die Umleitung (`MAIL_NUR_AN`) in den Mail-Fänger unter `/_mail/`;
 der Betreff nennt den ursprünglichen Empfänger. Ausnahme ist der Probelauf der Testgruppe: echter
-Anbieter, Adressen in `MAIL_ERLAUBT` bekommen ihre Mails echt, die übrigen gehen an die Regie. Test läuft seit 18.11.2026 auf dem Server
+Anbieter, Adressen in `MAIL_ERLAUBT` bekommen ihre Mails echt, die übrigen gehen an die Regie; vom Einrichten des Absenders bis zum Ende des Laufs ist der
+Mail-Fänger leer und `make test-pruefung` läuft nicht ([Testgruppe](testgruppe.md#voraussetzungen)). Test läuft seit 18.11.2026 auf dem Server
 ([#39](https://github.com/konstantinniedermann/tco-app/issues/39)).
 
 ### Automatisch (CI)
