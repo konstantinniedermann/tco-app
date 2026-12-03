@@ -11,7 +11,7 @@
 
 const ROLLEN = __ROLLEN__;
 
-/** Rolle → Akt → Schritte («<Einsatz> · <Schritt>»). */
+/** Rolle → Akt → Schritte, wörtlich wie im Rollenbuch, ohne Erklärung. */
 const SCHRITTE = __SCHRITTE__;
 
 /** Freiwillige Zusatz-Schritte der Admin-Rollen: Rolle → Akt → Schritte. */

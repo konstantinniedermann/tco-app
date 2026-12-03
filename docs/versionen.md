@@ -11,6 +11,8 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 ## Unveröffentlicht
 
+- Rollenbücher ohne Nummern und Gerät; Hinweis «nicht vorarbeiten», bei den Admins «Verwaltung am
+  besten am PC» (#40). An der App ändert sich nichts.
 - Rollenbücher der Testgruppe übersichtlicher: Regeln im Kasten, ein Rahmen pro Tag, Gerät pro
   Block, kurze Erklärungen wo nötig; das Formular füllt jede Person einmal am Schluss aus (#40).
   An der App ändert sich nichts.
