@@ -27,10 +27,10 @@ const SCHRITTE = {
       "Passkey einrichten",
       "Am PC die Verwaltung öffnen und mit dem Code per Mail bestätigen",
       "Auf der Seite «Rollen» dir selbst den Mitglieder-Admin geben",
-      "Die Datei der Regie einlesen: Vorschau prüfen (3 neu, 2 vorhanden), dann einlesen",
-      "Sepp Spät von Hand anlegen (Herr, Jahrgang 1958, erfundene Adresse und Telefonnummer, Mail an die zweite Adresse der CM-Leitung, die du von der Regie bekommst)",
+      "Die Datei der Projektleitung einlesen: Vorschau prüfen (3 neu, 2 vorhanden), dann einlesen",
+      "Sepp Spät von Hand anlegen (Herr, Jahrgang 1958, erfundene Adresse und Telefonnummer, Mail an die zweite Adresse der CM-Leitung, die du von der Projektleitung bekommst)",
       "Auf der Seite «Rollen» der CM-Leitung den CM-Admin geben",
-      "Briefe von CM-Leitung, Doppel-Sucher, Partner und Sepp Spät als PDF erzeugen und der Regie privat schicken"
+      "Briefe von CM-Leitung, Doppel-Sucher, Partner und Sepp Spät als PDF erzeugen und der Projektleitung privat schicken"
     ],
     "1": [
       "Push einschalten",
@@ -55,7 +55,7 @@ const SCHRITTE = {
       "Dich im Doppel offen allein anmelden, mit «sucht Partner» und einem Kommentar",
       "Die Anfrage von Sepp Spät im Doppel Plausch nicht beantworten",
       "Die Antworten zur GV ansehen",
-      "Mitteilung zur GV an «noch keine Antwort» schicken (trifft Otto und die Regie)",
+      "Mitteilung zur GV an «noch keine Antwort» schicken (trifft Otto und die Projektleitung)",
       "Den Ort der GV ändern"
     ],
     "4": [
