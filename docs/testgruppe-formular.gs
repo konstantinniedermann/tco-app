@@ -108,7 +108,7 @@ const SCHRITTE = {
       "4.2 · Das Doppel Plausch absagen"
     ],
     "5": [
-      "5.3 · Den Anmeldeschluss auf Tag 8 verschieben",
+      "5.3 · Den Anmeldeschluss auf Tag 8 (So 13.12.) verschieben",
       "5.3 · Otto Ohnehandy die Klassierung R8 geben",
       "5.3 · Ihn von Hand im Einzel Herren 55+ anmelden"
     ],

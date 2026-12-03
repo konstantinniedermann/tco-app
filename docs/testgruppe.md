@@ -29,7 +29,8 @@ Einsatz, dessen Funktion fehlt, fällt weg.
   Erlaubt-Liste steht, gehen alle Mails von Test an dieses Postfach, auch die Codes der
   Demo-Konten, und der Mail-Fänger unter `/_mail/` bleibt leer; `make test-pruefung` läuft bis
   zum Ende des Laufs nicht (es sucht die Codes im Mail-Fänger)
-- [ ] **Erlaubt-Liste auf Test** (`MAIL_ERLAUBT`): Mails an die Adressen der Testpersonen (auch die
+- [ ] **Erlaubt-Liste auf Test** (`MAIL_ERLAUBT`; seit 03.12.2026 mit den Adressen aus dem Export,
+  es fehlen noch die zweiten Adressen): Mails an die Adressen der Testpersonen (auch die
   zweiten Adressen fürs «E-Mail ändern» und die Adresse von Sepp Spät) gehen hinaus, alle anderen
   werden umgeleitet (`MAIL_NUR_AN`, während des Laufs an ein Postfach der Regie)
 - [ ] **Test neu aufsetzen** kurz vor Akt 0, leer wie Live: `TESTDATEN=aus` in `test/geheim.env`,
@@ -121,20 +122,24 @@ das Zusammenlegen durch die CM-Leitung ginge auch danach (FR-46).
 
 ## Kalender
 
-Ein Akt pro Tag, sechs Tage am Stück, Akt 0 ein bis zwei Tage vorher. Die Regie eröffnet jeden Akt
-am Morgen im Chat; am Abend füllt jede Person ihren Formular-Abschnitt aus. Die echten Daten setzt
-die Regie, sobald der Absender steht.
+Ein Akt pro Tag, sechs Tage am Stück. Akt 0 braucht zwei Tage und endet am Tag von Akt 1: Am
+ersten Tag legt die Regie die Mitgliederverwaltung an, am zweiten legt diese die übrigen Konten an,
+und die Testpersonen bekommen ihre Briefe. Die Regie eröffnet jeden Akt am Morgen im Chat; am Abend
+füllt jede Person ihren Formular-Abschnitt aus. Am Tag von Akt 1 eröffnet die Regie den Akt erst nach
+0.3, wenn alle ihren Brief haben.
 
-| Tag | Akt | CM-Daten |
-|---|---|---|
-| 0 | 0 Bühne (Regie, dann Mitgliederverwaltung) | – |
-| 1 | 1 Einstieg | CM angelegt und offen, Anmeldeschluss = Tag 4; GV angelegt (Beginn Tag 20, Anmeldeschluss Tag 15) |
-| 2 | 2 Anmelden | – |
-| 3 | 3 Antworten | – |
-| 4 | 4 Letzter Anmeldetag | offen bis und mit 23:59 |
-| 5 | 5 Nach dem Schluss | Schluss vorbei; am Abend verschiebt die CM-Leitung ihn auf Tag 8 |
-| 6 | 6 Abschluss | am Abend schliesst die CM-Leitung die Anmeldung von Hand |
-| 7–8 | Reserve | verschobener Anmeldeschluss Tag 8 |
+Daten des Laufs: Akt 0 Sa 5.–So 6.12.2026 · Akt 1 So 6.12. · Akt 2 Mo 7.12. · Akt 3 Di 8.12. · Akt 4 Mi 9.12. · Akt 5 Do 10.12. · Akt 6 Fr 11.12. · Reserve Sa 12.–So 13.12.
+
+| Tag | Datum | Akt | CM-Daten |
+|---|---|---|---|
+| 0 | Sa 5.12. und So 6.12. | 0 Bühne (Regie, dann Mitgliederverwaltung) | – |
+| 1 | So 6.12. | 1 Einstieg | CM angelegt und offen, Anmeldeschluss Mi 9.12.; GV angelegt (Beginn Fr 18.12., Anmeldeschluss Di 15.12.) |
+| 2 | Mo 7.12. | 2 Anmelden | – |
+| 3 | Di 8.12. | 3 Antworten | – |
+| 4 | Mi 9.12. | 4 Letzter Anmeldetag | offen bis und mit 23:59 |
+| 5 | Do 10.12. | 5 Nach dem Schluss | Schluss vorbei; am Abend verschiebt die CM-Leitung ihn auf So 13.12. |
+| 6 | Fr 11.12. | 6 Abschluss | am Abend schliesst die CM-Leitung die Anmeldung von Hand |
+| 7–8 | Sa 12.12. und So 13.12. | Reserve | verschobener Anmeldeschluss So 13.12. |
 
 - **Turnierjahr:** Der Anmeldeschluss muss im Turnierjahr liegen (FR-33). Tag 1 bis Tag 8 liegen
   im selben Kalenderjahr; die Probe-CM trägt dieses Jahr. Der Lauf geht nicht über Neujahr.
@@ -236,7 +241,7 @@ der Mitgliederliste lesen.
 |---|---|---|---|
 | 5.1 | S | morgens | Die Meldung zum abgesagten Doppel Plausch finden · versuchen, dich im Einzel Herren 55+ anzumelden (die Anmeldung ist geschlossen) |
 | 5.2 | DS | Akt-Beginn | Die Antwort der Turnierleitung lesen |
-| 5.3 | CM | ab 18 Uhr | Den Anmeldeschluss auf Tag 8 verschieben · Otto Ohnehandy die Klassierung R8 geben · ihn von Hand im Einzel Herren 55+ anmelden |
+| 5.3 | CM | ab 18 Uhr | Den Anmeldeschluss auf Tag 8 (So 13.12.) verschieben · Otto Ohnehandy die Klassierung R8 geben · ihn von Hand im Einzel Herren 55+ anmelden |
 | 5.4 | MV | ab 18 Uhr | Die Sitzungen von Sepp Spät beenden |
 
 ### Akt 6 – Abschluss
