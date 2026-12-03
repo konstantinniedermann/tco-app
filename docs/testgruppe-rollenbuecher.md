@@ -30,8 +30,8 @@ Du spielst dich selbst als **Mitgliederverwaltung**.
 
 **Verwaltung am besten am PC**
 
-1. Am PC in MyTCO einloggen (Code per Mail), dann die Verwaltung öffnen und mit einem zweiten Code per Mail bestätigen  
-   *→ Die Verwaltung verlangt auf jedem Gerät eine eigene Bestätigung, zum Schutz der Mitgliederdaten; sie gilt 30 Tage*
+1. Am PC die Verwaltung öffnen und mit dem Code per Mail bestätigen  
+   *→ Vorher am PC in MyTCO einloggen (eigener Code per Mail). Die Verwaltung will auf jedem Gerät eine Bestätigung, zum Schutz der Mitgliederdaten; sie gilt 30 Tage*
 2. Auf der Seite «Rollen» dir selbst den Mitglieder-Admin geben
 3. Die Datei der Projektleitung einlesen: Vorschau prüfen (3 neu, 2 vorhanden), dann einlesen  
    *→ So kommen im Betrieb die Mitglieder aus Fairgate*
@@ -179,8 +179,8 @@ Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **S
 
 **Verwaltung am besten am PC**
 
-1. Am PC in MyTCO einloggen (Code per Mail), dann die Verwaltung öffnen und mit einem zweiten Code per Mail bestätigen  
-   *→ Die Verwaltung verlangt auf jedem Gerät eine eigene Bestätigung, zum Schutz der Mitgliederdaten; sie gilt 30 Tage*
+1. Am PC die Verwaltung öffnen und mit dem Code per Mail bestätigen  
+   *→ Vorher am PC in MyTCO einloggen (eigener Code per Mail). Die Verwaltung will auf jedem Gerät eine Bestätigung, zum Schutz der Mitgliederdaten; sie gilt 30 Tage*
 2. Die Probe-CM mit Anmeldeschluss Mi 9.12. anlegen
 3. Die sechs Kategorien aus der Liste anlegen
 4. Dich als Kontaktperson eintragen  
