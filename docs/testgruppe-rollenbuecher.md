@@ -22,7 +22,7 @@ Du spielst dich selbst als **Mitgliederverwaltung**.
 **Wenn die Regie Bescheid gibt**
 
 1. Brief am Laptop öffnen und den QR-Code mit dem Handy scannen  
-   *→ Im Probelauf fragt jedes Gerät einmal nach Benutzer und Passwort für den Test*
+   *→ Das PDF steht für den Brief, der später per Post kommt. Jedes Gerät fragt im Probelauf einmal nach Benutzer und Passwort*
 2. MyTCO auf den Startbildschirm legen
 3. Mit dem Code aus dem Brief einloggen
 4. Passkey einrichten  
@@ -36,7 +36,8 @@ Du spielst dich selbst als **Mitgliederverwaltung**.
    *→ So kommen im Betrieb die Mitglieder aus Fairgate*
 4. Sepp Spät von Hand anlegen (Herr, Jahrgang 1958, erfundene Adresse und Telefonnummer, Mail an die zweite Adresse der CM-Leitung, die du von der Regie bekommst)
 5. Auf der Seite «Rollen» der CM-Leitung den CM-Admin geben
-6. Briefe von CM-Leitung, Doppel-Sucher, Partner und Sepp Spät als PDF erzeugen und der Regie privat schicken
+6. Briefe von CM-Leitung, Doppel-Sucher, Partner und Sepp Spät als PDF erzeugen und der Regie privat schicken  
+   *→ Das PDF ersetzt den Brief per Post: Später druckst du die Briefe und verschickst sie*
 
 ### So 6.12. · Akt 1 – Einstieg
 
@@ -140,7 +141,7 @@ Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **S
 **Als Mitglied**
 
 1. Brief am Laptop öffnen und den QR-Code mit dem Handy scannen  
-   *→ Im Probelauf fragt jedes Gerät einmal nach Benutzer und Passwort für den Test*
+   *→ Das PDF steht für den Brief, der später per Post kommt. Jedes Gerät fragt im Probelauf einmal nach Benutzer und Passwort*
 2. MyTCO auf den Startbildschirm legen
 3. Mit dem Code aus dem Brief einloggen
 4. Passkey einrichten  
@@ -276,7 +277,7 @@ Du spielst dich selbst als **Doppel-Sucher**.
 ### So 6.12. · Akt 1 – Einstieg
 
 1. Brief am Laptop öffnen und den QR-Code mit dem Handy scannen  
-   *→ Im Probelauf fragt jedes Gerät einmal nach Benutzer und Passwort für den Test*
+   *→ Das PDF steht für den Brief, der später per Post kommt. Jedes Gerät fragt im Probelauf einmal nach Benutzer und Passwort*
 2. MyTCO auf den Startbildschirm legen
 3. Mit dem Code aus dem Brief einloggen
 4. Passkey einrichten  
@@ -342,7 +343,7 @@ Du spielst dich selbst als **Partner**.
 ### So 6.12. · Akt 1 – Einstieg
 
 1. Brief am Laptop öffnen und den QR-Code mit dem Handy scannen  
-   *→ Im Probelauf fragt jedes Gerät einmal nach Benutzer und Passwort für den Test*
+   *→ Das PDF steht für den Brief, der später per Post kommt. Jedes Gerät fragt im Probelauf einmal nach Benutzer und Passwort*
 2. MyTCO auf den Startbildschirm legen
 3. Mit dem Code aus dem Brief einloggen
 4. Passkey einrichten  
