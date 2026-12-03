@@ -40,14 +40,15 @@ Einsatz, dessen Funktion fehlt, fällt weg.
   Regie mit `scripts/admin-festlegen.ts` als ersten Admin anlegen; nach dem Lauf den Schalter
   entfernen, den Mail-Fänger zurückholen (Sicherung `test/geheim.env.vor-uebergang` auf dem
   Server), das Gerät bei Infomaniak löschen und nochmals neu aufsetzen (Demo-Daten)
-- [ ] **Fairgate-Export umgewandelt** (`make fairgate-vorlage`), die Datei liegt in `intern/fairgate/`
+- [x] **Fairgate-Export umgewandelt** (`make fairgate-vorlage`), die Datei liegt in `intern/fairgate/`
 - [ ] Test-Zugang (Benutzer und Passwort) an die Testpersonen (Entscheid Projektleiter)
 - [x] Einverständnis der Testpersonen für ihre Daten auf Test
-- [ ] Liste in `intern/`: Person → Rolle, Fairgate-Kontakt-ID, Gerät, Softwareversion, Mail-Adresse,
+- [x] Liste in `intern/`: Person → Rolle, Fairgate-Kontakt-ID, Gerät, Softwareversion, Mail-Adresse,
   Altersgruppe grob
 - [x] Besetzung bekannt, Einsatzliste und Rollenbücher darauf zugeschnitten, Kalender mit echten
   Daten
-- [ ] [Formular](#formular) angelegt und einmal selbst durchgespielt
+- [x] [Formular](#formular) angelegt (03.12.)
+- [ ] Formular einmal selbst durchgespielt, Probe-Antwort gelöscht
 
 **Während des Laufs:** kein `make test-pruefung`, keine Mitteilungen ausserhalb der Einsätze,
 `betrieb/test-neu-aufsetzen` nicht hochzählen. Merges nach `dev` liefern weiter aus (die Daten
