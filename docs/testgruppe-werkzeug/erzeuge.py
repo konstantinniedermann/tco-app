@@ -142,6 +142,8 @@ def buch(name, rollen):
                 teile = (['Sepp, 2. Handy'] if w == 'S' else []) + [e['Nr']]
                 z = zeit_text(e)
                 liste = e['liste']
+                if e['Nr'] in schon and '«Gesamt»' in e['Schritte']:  # das Gesamt-Formular nur einmal pro Person
+                    continue
                 if e['Nr'] in schon:  # derselbe Einsatz für beide Rollen: nur einmal ausschreiben
                     liste = [f'Dasselbe wie {e["Nr"]} oben, auf dem zweiten Handy als Sepp']
                 schon.add(e['Nr'])
@@ -159,15 +161,18 @@ def kopf(rollen):
     zeilen = []
     if rollen == ['CM', 'S']:
         zeilen.append('Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **Sepp Spät** '
-                      '(erfunden: Herr, Jahrgang 1958, R9; seine Mails kommen an deine zweite Adresse).')
+                      '(erfunden: Herr, Jahrgang 1958, R9; seine Mails kommen an deine zweite Adresse). '
+                      f'Gerät: {gerate["CM"]}, für Sepp das zweite Handy.')
     else:
         zeilen.append(f'Du spielst dich selbst als **{ROLLE[rollen[0]]}**. Gerät: {gerate[rollen[0]]}.')
     abschnitte = ' und '.join(f'«{ROLLE[w]} – Akt N»' for w in rollen)
+    formular = (f'- Abends das Formular (Link von der Regie) zweimal, als CM-Leitung und als Sepp: Abschnitt {abschnitte}.'
+                if len(rollen) > 1 else f'- Abends das Formular (Link von der Regie), Abschnitt {abschnitte}.')
     return zeilen + ['',
                      '- Pro Tag etwa 15 Minuten. Ein Akt beginnt, wenn die Regie ihn im Chat eröffnet.',
                      '- Fertig: «Akt erledigt» in den Chat. Kein Code und keine Adresse in den Chat.',
                      '- Klemmt es: zuerst «Hilfe» (Fusszeile in MyTCO), dann im Chat mit der Nummer in Klammern.',
-                     f'- Abends das Formular (Link im Chat), Abschnitt {abschnitte}.']
+                     formular]
 
 
 out = ['[← Übersicht](index.md)', '', '# Rollenbücher der Testgruppe', '',

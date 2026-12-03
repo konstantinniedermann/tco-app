@@ -15,7 +15,7 @@ Du spielst dich selbst als **Mitgliederverwaltung**. Gerät: Handy + PC.
 - Pro Tag etwa 15 Minuten. Ein Akt beginnt, wenn die Regie ihn im Chat eröffnet.
 - Fertig: «Akt erledigt» in den Chat. Kein Code und keine Adresse in den Chat.
 - Klemmt es: zuerst «Hilfe» (Fusszeile in MyTCO), dann im Chat mit der Nummer in Klammern.
-- Abends das Formular (Link im Chat), Abschnitt «Mitgliederverwaltung – Akt N».
+- Abends das Formular (Link von der Regie), Abschnitt «Mitgliederverwaltung – Akt N».
 
 ### Sa 5.–So 6.12.2026 · Akt 0 – Bühne
 
@@ -111,12 +111,12 @@ Du spielst dich selbst als **Mitgliederverwaltung**. Gerät: Handy + PC.
 
 ## Rollenbuch CM-Leitung (+ Sepp Spät)
 
-Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **Sepp Spät** (erfunden: Herr, Jahrgang 1958, R9; seine Mails kommen an deine zweite Adresse).
+Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **Sepp Spät** (erfunden: Herr, Jahrgang 1958, R9; seine Mails kommen an deine zweite Adresse). Gerät: Handy + PC, für Sepp das zweite Handy.
 
 - Pro Tag etwa 15 Minuten. Ein Akt beginnt, wenn die Regie ihn im Chat eröffnet.
 - Fertig: «Akt erledigt» in den Chat. Kein Code und keine Adresse in den Chat.
 - Klemmt es: zuerst «Hilfe» (Fusszeile in MyTCO), dann im Chat mit der Nummer in Klammern.
-- Abends das Formular (Link im Chat), Abschnitt «CM-Leitung – Akt N» und «Spätzünder (Sepp Spät) – Akt N».
+- Abends das Formular (Link von der Regie) zweimal, als CM-Leitung und als Sepp: Abschnitt «CM-Leitung – Akt N» und «Spätzünder (Sepp Spät) – Akt N».
 
 ### So 6.12. · Akt 1 – Einstieg
 
@@ -240,10 +240,6 @@ Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **S
 
 1. Formular «Gesamt» ausfüllen
 
-*(Sepp, 2. Handy · 6.5 – ab 18 Uhr)*
-
-1. Dasselbe wie 6.5 oben, auf dem zweiten Handy als Sepp
-
 ## Rollenbuch Doppel-Sucher
 
 Du spielst dich selbst als **Doppel-Sucher**. Gerät: Handy.
@@ -251,7 +247,7 @@ Du spielst dich selbst als **Doppel-Sucher**. Gerät: Handy.
 - Pro Tag etwa 15 Minuten. Ein Akt beginnt, wenn die Regie ihn im Chat eröffnet.
 - Fertig: «Akt erledigt» in den Chat. Kein Code und keine Adresse in den Chat.
 - Klemmt es: zuerst «Hilfe» (Fusszeile in MyTCO), dann im Chat mit der Nummer in Klammern.
-- Abends das Formular (Link im Chat), Abschnitt «Doppel-Sucher – Akt N».
+- Abends das Formular (Link von der Regie), Abschnitt «Doppel-Sucher – Akt N».
 
 ### So 6.12. · Akt 1 – Einstieg
 
@@ -330,7 +326,7 @@ Du spielst dich selbst als **Partner**. Gerät: Handy.
 - Pro Tag etwa 15 Minuten. Ein Akt beginnt, wenn die Regie ihn im Chat eröffnet.
 - Fertig: «Akt erledigt» in den Chat. Kein Code und keine Adresse in den Chat.
 - Klemmt es: zuerst «Hilfe» (Fusszeile in MyTCO), dann im Chat mit der Nummer in Klammern.
-- Abends das Formular (Link im Chat), Abschnitt «Partner – Akt N».
+- Abends das Formular (Link von der Regie), Abschnitt «Partner – Akt N».
 
 ### So 6.12. · Akt 1 – Einstieg
 

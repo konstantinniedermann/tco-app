@@ -32,7 +32,7 @@ Was hier verlinkt ist, existiert; was noch fehlt, ist ein Issue im Milestone sei
 | [Sicherheitskonzept](sicherheitskonzept.md) | Bedrohungen und Massnahmen, Login mit Einmal-Code, Vorgaben `SI-NN`, Restrisiken |
 | [Testkonzept](testkonzept.md) | Testebenen und Werkzeuge, Vertragstests der Schnittstellen, Hilfen der Tests, Abdeckung, Zuordnung Anforderung → Test, Testdaten, Checkliste vor dem Release |
 | [Testgruppe](testgruppe.md) | Probelauf vor dem Briefversand: Rollen, Personas, Kalender, Drehbuch, Einsatzliste, Chat-Texte, Formular, Auswertung |
-| [Rollenbücher der Testgruppe](testgruppe-rollenbuecher.md) | Ein Rollenbuch pro Persona für den Probelauf, zum Verschicken |
+| [Rollenbücher der Testgruppe](testgruppe-rollenbuecher.md) | Ein Rollenbuch pro Person für den Probelauf, nach Datum, zum Verschicken als PDF |
 | [UI-Leitbild](ui-leitbild.md) | Corporate Design: Farben, Schrift, Bausteine, Navigation, Sprache, Barrierefreiheit `UI-NN`; Mockups |
 
 ## Arbeitsweise
