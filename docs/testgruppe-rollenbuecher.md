@@ -12,14 +12,13 @@ wörtlich so im [Formular](testgruppe.md#formular). Versand als PDF:
 
 Du spielst dich selbst als **Mitgliederverwaltung**.
 
-> **Wichtig:** Halte dich an die Akte und arbeite nicht vor. Ein Akt beginnt erst, wenn die Regie im Chat «Akt N freigegeben» schreibt. Akt 0 beginnt, wenn die Regie dir Bescheid gibt.
+> **Wichtig:** Halte dich an die Akte und arbeite nicht vor. Ein Akt beginnt erst, wenn die Projektleitung im WhatsApp-Chat «Akt N freigegeben» schreibt. Akt 0 beginnt, wenn die Projektleitung dir Bescheid gibt.
 
-- **Fertig?** «Akt erledigt» in den Chat.
 - **Kommst du nicht weiter?** Zuerst «Hilfe» in MyTCO (Fusszeile), dann im Chat fragen, mit Tag und Schritt.
 
 ### Sa 5.–So 6.12.2026 · Akt 0 – Bühne
 
-**Wenn die Regie Bescheid gibt**
+**Wenn die Projektleitung Bescheid gibt**
 
 1. Brief am Laptop öffnen und den QR-Code mit dem Handy scannen  
    *→ Das PDF steht für den Brief, der später per Post kommt. Jedes Gerät fragt im Probelauf einmal nach Benutzer und Passwort*
@@ -32,12 +31,14 @@ Du spielst dich selbst als **Mitgliederverwaltung**.
 
 1. Am PC die Verwaltung öffnen und mit dem Code per Mail bestätigen
 2. Auf der Seite «Rollen» dir selbst den Mitglieder-Admin geben
-3. Die Datei der Regie einlesen: Vorschau prüfen (3 neu, 2 vorhanden), dann einlesen  
+3. Die Datei der Projektleitung einlesen: Vorschau prüfen (3 neu, 2 vorhanden), dann einlesen  
    *→ So kommen im Betrieb die Mitglieder aus Fairgate*
-4. Sepp Spät von Hand anlegen (Herr, Jahrgang 1958, erfundene Adresse und Telefonnummer, Mail an die zweite Adresse der CM-Leitung, die du von der Regie bekommst)
+4. Sepp Spät von Hand anlegen (Herr, Jahrgang 1958, erfundene Adresse und Telefonnummer, Mail an die zweite Adresse der CM-Leitung, die du von der Projektleitung bekommst)
 5. Auf der Seite «Rollen» der CM-Leitung den CM-Admin geben
-6. Briefe von CM-Leitung, Doppel-Sucher, Partner und Sepp Spät als PDF erzeugen und der Regie privat schicken  
+6. Briefe von CM-Leitung, Doppel-Sucher, Partner und Sepp Spät als PDF erzeugen und der Projektleitung privat schicken  
    *→ Das PDF ersetzt den Brief per Post: Später druckst du die Briefe und verschickst sie*
+
+✔ *Akt 0 erledigt. Schreibe im WhatsApp-Chat «Akt 0 erledigt» und warte, bis die Projektleitung Akt 1 freigibt.*
 
 ### So 6.12. · Akt 1 – Einstieg
 
@@ -53,12 +54,15 @@ Du spielst dich selbst als **Mitgliederverwaltung**.
 1. Die GV als Anlass anlegen (Beginn Fr 18.12., Anmeldeschluss Di 15.12.)
 2. Otto Ohnehandy von Hand anlegen (Herr, Jahrgang 1950, erfundene Adresse und Mail, ohne Telefon) und seinen Brief als PDF ansehen  
    *→ Ein Mitglied ohne Handy, das der Verein von Hand betreut*
-3. Die Seite «Rollen» ansehen
+3. Die Seite «Rollen» ansehen  
+   *→ Testen der Funktion*
 
 **Zusatz, freiwillig**
 
 1. Mitgliederliste am PC nach Name sortieren und nach Ort filtern
 2. Seiteninfo der Mitgliederliste lesen
+
+✔ *Akt 1 erledigt. Schreibe im WhatsApp-Chat «Akt 1 erledigt» und warte, bis die Projektleitung Akt 2 freigibt.*
 
 ### Mo 7.12. · Akt 2 – Anmelden
 
@@ -70,12 +74,15 @@ Du spielst dich selbst als **Mitgliederverwaltung**.
    *→ Er findet die Meldung morgen*
 4. Liste «Für Fairgate» öffnen und die selbst geänderten Angaben abhaken  
    *→ Hier steht, was Mitglieder selbst an Mail, Telefon oder Adresse ändern; deine Änderung beim Partner nicht*
-5. Im Verlauf die Änderungen von heute ansehen
+5. Im Verlauf die Änderungen von heute ansehen  
+   *→ Testen der Funktion*
 
 **Als Mitglied**
 
 1. Zur GV zusagen
 2. Auf der CM-Seite deine Klassierung eintragen
+
+✔ *Akt 2 erledigt. Schreibe im WhatsApp-Chat «Akt 2 erledigt» und warte, bis die Projektleitung Akt 3 freigibt.*
 
 ### Di 8.12. · Akt 3 – Antworten
 
@@ -88,14 +95,19 @@ Du spielst dich selbst als **Mitgliederverwaltung**.
 
 **Verwaltung am besten am PC**
 
-1. Die Antworten zur GV ansehen
-2. Mitteilung zur GV an «noch keine Antwort» schicken (trifft Otto und die Regie)
+1. Die Antworten zur GV ansehen  
+   *→ Testen der Funktion*
+2. Mitteilung zur GV an «noch keine Antwort» schicken (trifft Otto und die Projektleitung)
 3. Den Ort der GV ändern  
    *→ Wer schon geantwortet hat, muss morgen neu bestätigen*
+
+✔ *Akt 3 erledigt. Schreibe im WhatsApp-Chat «Akt 3 erledigt» und warte, bis die Projektleitung Akt 4 freigibt.*
 
 ### Mi 9.12. · Akt 4 – Letzter Anmeldetag
 
 1. Die GV ist «zu prüfen» (Ort geändert): Antwort neu bestätigen
+
+✔ *Akt 4 erledigt. Schreibe im WhatsApp-Chat «Akt 4 erledigt» und warte, bis die Projektleitung Akt 5 freigibt.*
 
 ### Do 10.12. · Akt 5 – Nach dem Schluss
 
@@ -104,17 +116,23 @@ Du spielst dich selbst als **Mitgliederverwaltung**.
 1. Die Sitzungen von Sepp Spät beenden  
    *→ Wie bei einem verlorenen Handy: Sepp muss sich neu einloggen*
 
+✔ *Akt 5 erledigt. Schreibe im WhatsApp-Chat «Akt 5 erledigt» und warte, bis die Projektleitung Akt 6 freigibt.*
+
 ### Fr 11.12. · Akt 6 – Abschluss
 
 **Verwaltung am besten am PC**
 
-1. Im Verlauf die Änderungen der Woche ansehen
+1. Im Verlauf die Änderungen der Woche ansehen  
+   *→ Testen der Funktion*
 
 **Als Mitglied**
 
-1. Deine Anmeldungen ansehen
-2. Im Interclub ein Spiel mit Einzelpartien öffnen
-3. Die Datenschutzerklärung finden
+1. Deine Anmeldungen ansehen  
+   *→ Testen der Funktion*
+2. Im Interclub ein Spiel mit Einzelpartien öffnen  
+   *→ Testen der Funktion*
+3. Die Datenschutzerklärung finden  
+   *→ Testen der Funktion*
 4. Den Passkey entfernen  
    *→ Aufräumen; einloggen geht weiter mit Code*
 
@@ -125,15 +143,16 @@ Du spielst dich selbst als **Mitgliederverwaltung**.
 
 **Ab 18 Uhr**
 
-1. Das Formular für die ganze Woche ausfüllen (Link von der Regie)
+1. Das Formular für die ganze Woche ausfüllen (Link von der Projektleitung)
+
+✔ *Akt 6 erledigt. Schreibe im WhatsApp-Chat «Akt 6 erledigt». Danke fürs Mitmachen!*
 
 ## Rollenbuch CM-Leitung (+ Sepp Spät)
 
 Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **Sepp Spät** (erfunden: Herr, Jahrgang 1958, R9; seine Mails kommen an deine zweite Adresse).
 
-> **Wichtig:** Halte dich an die Akte und arbeite nicht vor. Ein Akt beginnt erst, wenn die Regie im Chat «Akt N freigegeben» schreibt.
+> **Wichtig:** Halte dich an die Akte und arbeite nicht vor. Ein Akt beginnt erst, wenn die Projektleitung im WhatsApp-Chat «Akt N freigegeben» schreibt.
 
-- **Fertig?** «Akt erledigt» in den Chat.
 - **Kommst du nicht weiter?** Zuerst «Hilfe» in MyTCO (Fusszeile), dann im Chat fragen, mit Tag und Schritt.
 
 ### So 6.12. · Akt 1 – Einstieg
@@ -149,7 +168,8 @@ Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **S
 5. Push einschalten
 6. Handy neu starten und MyTCO öffnen: noch angemeldet?  
    *→ Du sollst auch nach einem Neustart angemeldet bleiben*
-7. Die Hilfe-Seite und den Kontakt für Fragen finden
+7. Die Hilfe-Seite und den Kontakt für Fragen finden  
+   *→ Testen der Funktion*
 8. Im Profil prüfen, ob deine Angaben stimmen (Sepp: laut Steckbrief)
 9. Deine Lizenznummer eintragen (Sepp: keine)
 10. Einen Rufnamen setzen  
@@ -166,7 +186,9 @@ Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **S
 
 **Als Sepp, 2. Handy**
 
-1. Die gleichen Schritte wie oben, von «Brief am Laptop öffnen und den QR-Code mit dem Handy scannen» bis «Einen Rufnamen setzen»
+1. Die gleichen Schritte wie oben, von „Brief am Laptop öffnen und den QR-Code mit dem Handy scannen“ bis „Einen Rufnamen setzen“
+
+✔ *Akt 1 erledigt. Schreibe im WhatsApp-Chat «Akt 1 erledigt» und warte, bis die Projektleitung Akt 2 freigibt.*
 
 ### Mo 7.12. · Akt 2 – Anmelden
 
@@ -183,6 +205,8 @@ Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **S
 2. Auf der CM-Seite die Klassierung R9 eintragen
 3. Im Doppel Plausch die Mitgliederverwaltung als Partner anfragen
 
+✔ *Akt 2 erledigt. Schreibe im WhatsApp-Chat «Akt 2 erledigt» und warte, bis die Projektleitung Akt 3 freigibt.*
+
 ### Di 8.12. · Akt 3 – Antworten
 
 **Als Mitglied**
@@ -196,6 +220,8 @@ Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **S
 **Als Sepp, 2. Handy**
 
 1. Prüfen, ob die Mitteilungen «Einladung zur GV» und «Die CM ist offen» per Push oder Mail ankamen
+
+✔ *Akt 3 erledigt. Schreibe im WhatsApp-Chat «Akt 3 erledigt» und warte, bis die Projektleitung Akt 4 freigibt.*
 
 ### Mi 9.12. · Akt 4 – Letzter Anmeldetag
 
@@ -213,8 +239,11 @@ Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **S
 **Als Sepp, 2. Handy**
 
 1. Die GV ist «zu prüfen» (Ort geändert): Antwort neu bestätigen
-2. Push ausschalten und wieder einschalten
+2. Push ausschalten und wieder einschalten  
+   *→ Testen der Funktion*
 3. Freiwillig: am PC mit dem Passkey vom Handy einloggen
+
+✔ *Akt 4 erledigt. Schreibe im WhatsApp-Chat «Akt 4 erledigt» und warte, bis die Projektleitung Akt 5 freigibt.*
 
 ### Do 10.12. · Akt 5 – Nach dem Schluss
 
@@ -231,6 +260,8 @@ Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **S
 2. Otto Ohnehandy die Klassierung R8 geben
 3. Ihn von Hand im Einzel Herren 55+ anmelden
 
+✔ *Akt 5 erledigt. Schreibe im WhatsApp-Chat «Akt 5 erledigt» und warte, bis die Projektleitung Akt 6 freigibt.*
+
 ### Fr 11.12. · Akt 6 – Abschluss
 
 **Als Sepp, 2. Handy · morgens**
@@ -241,20 +272,24 @@ Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **S
 
 **Als Mitglied**
 
-1. Deine Anmeldungen ansehen
-2. Im Interclub ein Spiel mit Einzelpartien öffnen
-3. Die Datenschutzerklärung finden
+1. Deine Anmeldungen ansehen  
+   *→ Testen der Funktion*
+2. Im Interclub ein Spiel mit Einzelpartien öffnen  
+   *→ Testen der Funktion*
+3. Die Datenschutzerklärung finden  
+   *→ Testen der Funktion*
 4. Den Passkey entfernen  
    *→ Aufräumen; einloggen geht weiter mit Code*
 
 **Als Sepp, 2. Handy**
 
-1. Die gleichen Schritte wie oben, von «Deine Anmeldungen ansehen» bis «Den Passkey entfernen»
+1. Die gleichen Schritte wie oben, von „Deine Anmeldungen ansehen“ bis „Den Passkey entfernen“
 
 **Verwaltung am besten am PC · ab 18 Uhr**
 
 1. Die Anmeldung schliessen
-2. Die Anmeldeliste je Kategorie ansehen
+2. Die Anmeldeliste je Kategorie ansehen  
+   *→ Testen der Funktion*
 
 **Zusatz, freiwillig**
 
@@ -262,16 +297,17 @@ Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **S
 
 **Ab 18 Uhr**
 
-1. Das Formular für die ganze Woche ausfüllen (Link von der Regie)  
+1. Das Formular für die ganze Woche ausfüllen (Link von der Projektleitung)  
    *→ Zweimal: einmal als CM-Leitung, einmal als Sepp*
+
+✔ *Akt 6 erledigt. Schreibe im WhatsApp-Chat «Akt 6 erledigt». Danke fürs Mitmachen!*
 
 ## Rollenbuch Doppel-Sucher
 
 Du spielst dich selbst als **Doppel-Sucher**.
 
-> **Wichtig:** Halte dich an die Akte und arbeite nicht vor. Ein Akt beginnt erst, wenn die Regie im Chat «Akt N freigegeben» schreibt.
+> **Wichtig:** Halte dich an die Akte und arbeite nicht vor. Ein Akt beginnt erst, wenn die Projektleitung im WhatsApp-Chat «Akt N freigegeben» schreibt.
 
-- **Fertig?** «Akt erledigt» in den Chat.
 - **Kommst du nicht weiter?** Zuerst «Hilfe» in MyTCO (Fusszeile), dann im Chat fragen, mit Tag und Schritt.
 
 ### So 6.12. · Akt 1 – Einstieg
@@ -285,20 +321,26 @@ Du spielst dich selbst als **Doppel-Sucher**.
 5. Push einschalten
 6. Handy neu starten und MyTCO öffnen: noch angemeldet?  
    *→ Du sollst auch nach einem Neustart angemeldet bleiben*
-7. Die Hilfe-Seite und den Kontakt für Fragen finden
-8. Im Profil prüfen, ob deine Angaben stimmen (Sepp: laut Steckbrief)
-9. Deine Lizenznummer eintragen (Sepp: keine)
+7. Die Hilfe-Seite und den Kontakt für Fragen finden  
+   *→ Testen der Funktion*
+8. Im Profil prüfen, ob deine Angaben stimmen
+9. Deine Lizenznummer eintragen
 10. Einen Rufnamen setzen  
    *→ Freiwillig, z. B. ein Spitzname; erscheint neben deinem Namen*
+
+✔ *Akt 1 erledigt. Schreibe im WhatsApp-Chat «Akt 1 erledigt» und warte, bis die Projektleitung Akt 2 freigibt.*
 
 ### Mo 7.12. · Akt 2 – Anmelden
 
 1. Zur GV zusagen und sie «In den Kalender» übernehmen
 2. Auf der CM-Seite deine Klassierung eintragen
-3. Die passenden Kategorien ansehen
+3. Die passenden Kategorien ansehen  
+   *→ Testen der Funktion*
 4. Dich im Einzel Herren B anmelden und die Bestätigung prüfen
 5. Im Herren-Doppel den Partner anfragen
 6. Wenn du eine zweite E-Mail-Adresse hast, kannst du das Ändern der E-Mail-Adresse testen
+
+✔ *Akt 2 erledigt. Schreibe im WhatsApp-Chat «Akt 2 erledigt» und warte, bis die Projektleitung Akt 3 freigibt.*
 
 ### Di 8.12. · Akt 3 – Antworten
 
@@ -308,6 +350,8 @@ Du spielst dich selbst als **Doppel-Sucher**.
 4. Dich im Doppel offen allein anmelden, mit «sucht Partner»
 5. Der Turnierleitung eine Frage schreiben
 
+✔ *Akt 3 erledigt. Schreibe im WhatsApp-Chat «Akt 3 erledigt» und warte, bis die Projektleitung Akt 4 freigibt.*
+
 ### Mi 9.12. · Akt 4 – Letzter Anmeldetag
 
 1. Die GV ist «zu prüfen» (Ort geändert): Antwort neu bestätigen
@@ -315,29 +359,37 @@ Du spielst dich selbst als **Doppel-Sucher**.
 3. Einen neuen Code per Mail holen und damit einloggen
 4. Ausloggen und mit dem Passkey einloggen
 
+✔ *Akt 4 erledigt. Schreibe im WhatsApp-Chat «Akt 4 erledigt» und warte, bis die Projektleitung Akt 5 freigibt.*
+
 ### Do 10.12. · Akt 5 – Nach dem Schluss
 
 1. Die Antwort der Turnierleitung lesen
 
+✔ *Akt 5 erledigt. Schreibe im WhatsApp-Chat «Akt 5 erledigt» und warte, bis die Projektleitung Akt 6 freigibt.*
+
 ### Fr 11.12. · Akt 6 – Abschluss
 
-1. Deine Anmeldungen ansehen
-2. Im Interclub ein Spiel mit Einzelpartien öffnen
-3. Die Datenschutzerklärung finden
+1. Deine Anmeldungen ansehen  
+   *→ Testen der Funktion*
+2. Im Interclub ein Spiel mit Einzelpartien öffnen  
+   *→ Testen der Funktion*
+3. Die Datenschutzerklärung finden  
+   *→ Testen der Funktion*
 4. Den Passkey entfernen  
    *→ Aufräumen; einloggen geht weiter mit Code*
 
 **Ab 18 Uhr**
 
-1. Das Formular für die ganze Woche ausfüllen (Link von der Regie)
+1. Das Formular für die ganze Woche ausfüllen (Link von der Projektleitung)
+
+✔ *Akt 6 erledigt. Schreibe im WhatsApp-Chat «Akt 6 erledigt». Danke fürs Mitmachen!*
 
 ## Rollenbuch Partner
 
 Du spielst dich selbst als **Partner**.
 
-> **Wichtig:** Halte dich an die Akte und arbeite nicht vor. Ein Akt beginnt erst, wenn die Regie im Chat «Akt N freigegeben» schreibt.
+> **Wichtig:** Halte dich an die Akte und arbeite nicht vor. Ein Akt beginnt erst, wenn die Projektleitung im WhatsApp-Chat «Akt N freigegeben» schreibt.
 
-- **Fertig?** «Akt erledigt» in den Chat.
 - **Kommst du nicht weiter?** Zuerst «Hilfe» in MyTCO (Fusszeile), dann im Chat fragen, mit Tag und Schritt.
 
 ### So 6.12. · Akt 1 – Einstieg
@@ -351,20 +403,27 @@ Du spielst dich selbst als **Partner**.
 5. Push einschalten
 6. Handy neu starten und MyTCO öffnen: noch angemeldet?  
    *→ Du sollst auch nach einem Neustart angemeldet bleiben*
-7. Die Hilfe-Seite und den Kontakt für Fragen finden
-8. Im Profil prüfen, ob deine Angaben stimmen (Sepp: laut Steckbrief)
-9. Deine Lizenznummer eintragen (Sepp: keine)
+7. Die Hilfe-Seite und den Kontakt für Fragen finden  
+   *→ Testen der Funktion*
+8. Im Profil prüfen, ob deine Angaben stimmen
+9. Deine Lizenznummer eintragen
 10. Einen Rufnamen setzen  
    *→ Freiwillig, z. B. ein Spitzname; erscheint neben deinem Namen*
+
+✔ *Akt 1 erledigt. Schreibe im WhatsApp-Chat «Akt 1 erledigt» und warte, bis die Projektleitung Akt 2 freigibt.*
 
 ### Mo 7.12. · Akt 2 – Anmelden
 
 1. Zur GV zusagen
 2. Auf der CM-Seite deine Klassierung eintragen
-3. Die passenden Kategorien ansehen
+3. Die passenden Kategorien ansehen  
+   *→ Testen der Funktion*
 4. Für Herren A eine Wildcard mit Begründung beantragen  
    *→ Antrag für eine zu starke Kategorie; die CM-Leitung entscheidet*
-5. Im Interclub einem Team folgen
+5. Im Interclub einem Team folgen  
+   *→ Testen der Funktion*
+
+✔ *Akt 2 erledigt. Schreibe im WhatsApp-Chat «Akt 2 erledigt» und warte, bis die Projektleitung Akt 3 freigibt.*
 
 ### Di 8.12. · Akt 3 – Antworten
 
@@ -374,20 +433,30 @@ Du spielst dich selbst als **Partner**.
 4. Im Profil wieder deine eigene Nummer eintragen  
    *→ Die Mitgliederverwaltung hat sie gestern zum Test geändert*
 
+✔ *Akt 3 erledigt. Schreibe im WhatsApp-Chat «Akt 3 erledigt» und warte, bis die Projektleitung Akt 4 freigibt.*
+
 ### Mi 9.12. · Akt 4 – Letzter Anmeldetag
 
 1. Die GV ist «zu prüfen» (Ort geändert): Antwort neu bestätigen
-2. Push ausschalten und wieder einschalten
+2. Push ausschalten und wieder einschalten  
+   *→ Testen der Funktion*
 3. Freiwillig: am PC mit dem Passkey vom Handy einloggen
+
+✔ *Akt 4 erledigt. Schreibe im WhatsApp-Chat «Akt 4 erledigt» und warte, bis die Projektleitung Akt 6 freigibt. Akt 5 hast du frei.*
 
 ### Fr 11.12. · Akt 6 – Abschluss
 
-1. Deine Anmeldungen ansehen
-2. Im Interclub ein Spiel mit Einzelpartien öffnen
-3. Die Datenschutzerklärung finden
+1. Deine Anmeldungen ansehen  
+   *→ Testen der Funktion*
+2. Im Interclub ein Spiel mit Einzelpartien öffnen  
+   *→ Testen der Funktion*
+3. Die Datenschutzerklärung finden  
+   *→ Testen der Funktion*
 4. Den Passkey entfernen  
    *→ Aufräumen; einloggen geht weiter mit Code*
 
 **Ab 18 Uhr**
 
-1. Das Formular für die ganze Woche ausfüllen (Link von der Regie)
+1. Das Formular für die ganze Woche ausfüllen (Link von der Projektleitung)
+
+✔ *Akt 6 erledigt. Schreibe im WhatsApp-Chat «Akt 6 erledigt». Danke fürs Mitmachen!*

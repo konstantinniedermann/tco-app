@@ -5,7 +5,7 @@
 Vor dem Briefversand an alle Mitglieder spielt eine Testgruppe die ganze App in einem
 **Probelauf auf Test** durch. Jede Testperson spielt sich selbst, mit ihren Angaben aus
 Fairgate, in einer Rolle, und hat ein [Rollenbuch](testgruppe-rollenbuecher.md) wie im Theater:
-was sie wann tut. Ein Akt pro Tag; wer fertig ist, schreibt im WhatsApp-Chat «Akt erledigt». Geprüft wird, ob
+was sie wann tut. Ein Akt pro Tag; wer fertig ist, schreibt im WhatsApp-Chat «Akt N erledigt». Geprüft wird, ob
 alles klappt, was ein Mitglied tun kann, samt den Schritten der Admins dazu, und wo Erklärungen
 fehlen. Der Probelauf ersetzt den früheren Lauf 1 auf Live; was nur auf Live prüfbar ist, steht
 in der [Checkliste vor dem Release](testkonzept.md#einmal-vor-100-live).
@@ -161,8 +161,8 @@ auslöst, beantwortet die andere im nächsten Akt. Zeiten:
 - **ab 18 Uhr:** am Abend, damit die anderen vorher fertig sind.
 - **nach 0.N:** nur in Akt 0 (Vorbereitung), sobald der Einsatz 0.N erledigt ist.
 
-Wer mit seinem Akt fertig ist, schreibt im Chat «Akt erledigt». **Wenn es stockt:** Fehlt am Abend
-ein «Akt erledigt», fragt die Regie nach. Kann die Person nicht, holt sie den Akt am nächsten Tag
+Wer mit seinem Akt fertig ist, schreibt im Chat «Akt N erledigt». **Wenn es stockt:** Fehlt am Abend
+ein «Akt N erledigt», fragt die Regie nach. Kann die Person nicht, holt sie den Akt am nächsten Tag
 nach; die Regie übernimmt ihn nicht selbst.
 
 | Akt | CM-Leitung | Mitgliederverwaltung | Mitglieder |
@@ -205,8 +205,8 @@ Interclub-Daten einlesen, die Regie mit `scripts/admin-festlegen.ts` als ersten 
 
 | Nr | Rolle | Zeit | Wo | Schritte |
 |---|---|---|---|---|
-| 1.1 | CM, DS, P, S | Akt-Beginn | Handy | Brief am Laptop öffnen und den QR-Code mit dem Handy scannen → Das PDF steht für den Brief, der später per Post kommt. Jedes Gerät fragt im Probelauf einmal nach Benutzer und Passwort · MyTCO auf den Startbildschirm legen · mit dem Code aus dem Brief einloggen · Passkey einrichten → danach Login mit Face ID oder Fingerabdruck statt Code · Push einschalten · Handy neu starten und MyTCO öffnen: noch angemeldet? → du sollst auch nach einem Neustart angemeldet bleiben · die Hilfe-Seite und den Kontakt für Fragen finden · im Profil prüfen, ob deine Angaben stimmen (Sepp: laut Steckbrief) · deine Lizenznummer eintragen (Sepp: keine) · einen Rufnamen setzen → freiwillig, z. B. ein Spitzname; erscheint neben deinem Namen |
-| 1.2 | MV | Akt-Beginn | Handy und PC | Push einschalten · im Profil prüfen, ob deine Angaben stimmen · deine Lizenznummer eintragen · einen Rufnamen setzen · PC: die GV als Anlass anlegen (Beginn Fr 18.12., Anmeldeschluss Di 15.12.) · PC: Otto Ohnehandy von Hand anlegen (Herr, Jahrgang 1950, erfundene Adresse und Mail, ohne Telefon) und seinen Brief als PDF ansehen → ein Mitglied ohne Handy, das der Verein von Hand betreut · PC: die Seite «Rollen» ansehen |
+| 1.1 | CM, DS, P, S | Akt-Beginn | Handy | Brief am Laptop öffnen und den QR-Code mit dem Handy scannen → Das PDF steht für den Brief, der später per Post kommt. Jedes Gerät fragt im Probelauf einmal nach Benutzer und Passwort · MyTCO auf den Startbildschirm legen · mit dem Code aus dem Brief einloggen · Passkey einrichten → danach Login mit Face ID oder Fingerabdruck statt Code · Push einschalten · Handy neu starten und MyTCO öffnen: noch angemeldet? → du sollst auch nach einem Neustart angemeldet bleiben · die Hilfe-Seite und den Kontakt für Fragen finden → testen der Funktion · im Profil prüfen, ob deine Angaben stimmen (Sepp: laut Steckbrief) · deine Lizenznummer eintragen (Sepp: keine) · einen Rufnamen setzen → freiwillig, z. B. ein Spitzname; erscheint neben deinem Namen |
+| 1.2 | MV | Akt-Beginn | Handy und PC | Push einschalten · im Profil prüfen, ob deine Angaben stimmen · deine Lizenznummer eintragen · einen Rufnamen setzen · PC: die GV als Anlass anlegen (Beginn Fr 18.12., Anmeldeschluss Di 15.12.) · PC: Otto Ohnehandy von Hand anlegen (Herr, Jahrgang 1950, erfundene Adresse und Mail, ohne Telefon) und seinen Brief als PDF ansehen → ein Mitglied ohne Handy, das der Verein von Hand betreut · PC: die Seite «Rollen» ansehen → testen der Funktion |
 | 1.3 | CM | Akt-Beginn | PC | Am PC die Verwaltung öffnen und mit dem Code per Mail bestätigen · die Probe-CM mit Anmeldeschluss Mi 9.12. anlegen · die sechs Kategorien aus der Liste anlegen · dich als Kontaktperson eintragen → die Mitglieder sehen dich als Kontaktperson der CM · die Anmeldung öffnen |
 
 Zusatz MV (freiwillig): Mitgliederliste am PC nach Name sortieren und nach Ort filtern · Seiteninfo
@@ -216,10 +216,10 @@ der Mitgliederliste lesen.
 
 | Nr | Rolle | Zeit | Wo | Schritte |
 |---|---|---|---|---|
-| 2.1 | MV | Akt-Beginn | Handy und PC | PC: Mitteilung an den Verein «Einladung zur GV» schicken (Push, sonst E-Mail) · PC: Mitteilung an den Verein «Die CM ist offen» schicken · PC: beim Partner die Telefonnummer ändern, mit Meldung an ihn → er findet die Meldung morgen · PC: Liste «Für Fairgate» öffnen und die selbst geänderten Angaben abhaken → hier steht, was Mitglieder selbst an Mail, Telefon oder Adresse ändern; deine Änderung beim Partner nicht · PC: im Verlauf die Änderungen von heute ansehen · zur GV zusagen · auf der CM-Seite deine Klassierung eintragen |
+| 2.1 | MV | Akt-Beginn | Handy und PC | PC: Mitteilung an den Verein «Einladung zur GV» schicken (Push, sonst E-Mail) · PC: Mitteilung an den Verein «Die CM ist offen» schicken · PC: beim Partner die Telefonnummer ändern, mit Meldung an ihn → er findet die Meldung morgen · PC: Liste «Für Fairgate» öffnen und die selbst geänderten Angaben abhaken → hier steht, was Mitglieder selbst an Mail, Telefon oder Adresse ändern; deine Änderung beim Partner nicht · PC: im Verlauf die Änderungen von heute ansehen → testen der Funktion · zur GV zusagen · auf der CM-Seite deine Klassierung eintragen |
 | 2.2 | CM | Akt-Beginn | Handy | Zur GV zusagen · auf der CM-Seite deine Klassierung eintragen · dich im Einzel Herren B anmelden und die Bestätigung prüfen · im Doppel offen den Doppel-Sucher als Partner anfragen |
-| 2.3 | DS | Akt-Beginn | Handy | Zur GV zusagen und sie «In den Kalender» übernehmen · auf der CM-Seite deine Klassierung eintragen · die passenden Kategorien ansehen · dich im Einzel Herren B anmelden und die Bestätigung prüfen · im Herren-Doppel den Partner anfragen · Wenn du eine zweite E-Mail-Adresse hast, kannst du das Ändern der E-Mail-Adresse testen |
-| 2.4 | P | Akt-Beginn | Handy | Zur GV zusagen · auf der CM-Seite deine Klassierung eintragen · die passenden Kategorien ansehen · für Herren A eine Wildcard mit Begründung beantragen → Antrag für eine zu starke Kategorie; die CM-Leitung entscheidet · im Interclub einem Team folgen |
+| 2.3 | DS | Akt-Beginn | Handy | Zur GV zusagen und sie «In den Kalender» übernehmen · auf der CM-Seite deine Klassierung eintragen · die passenden Kategorien ansehen → testen der Funktion · dich im Einzel Herren B anmelden und die Bestätigung prüfen · im Herren-Doppel den Partner anfragen · Wenn du eine zweite E-Mail-Adresse hast, kannst du das Ändern der E-Mail-Adresse testen |
+| 2.4 | P | Akt-Beginn | Handy | Zur GV zusagen · auf der CM-Seite deine Klassierung eintragen · die passenden Kategorien ansehen → testen der Funktion · für Herren A eine Wildcard mit Begründung beantragen → Antrag für eine zu starke Kategorie; die CM-Leitung entscheidet · im Interclub einem Team folgen → testen der Funktion |
 | 2.5 | S | Akt-Beginn | Handy | Zur GV absagen, mit Bemerkung · auf der CM-Seite die Klassierung R9 eintragen · im Doppel Plausch die Mitgliederverwaltung als Partner anfragen |
 
 ### Akt 3 – Antworten
@@ -228,7 +228,7 @@ der Mitgliederliste lesen.
 |---|---|---|---|---|
 | 3.1 | alle | Akt-Beginn | Handy | Prüfen, ob die Mitteilungen «Einladung zur GV» und «Die CM ist offen» per Push oder Mail ankamen |
 | 3.2 | CM | Akt-Beginn | PC | In der Verwaltung den Wildcard-Antrag des Partners bestätigen |
-| 3.3 | MV | Akt-Beginn | Handy und PC | Dich im Doppel offen allein anmelden, mit «sucht Partner» und einem Kommentar · die Anfrage von Sepp Spät im Doppel Plausch nicht beantworten → sie bleibt absichtlich offen · PC: die Antworten zur GV ansehen · PC: Mitteilung zur GV an «noch keine Antwort» schicken (trifft Otto und die Regie) · PC: den Ort der GV ändern → wer schon geantwortet hat, muss morgen neu bestätigen |
+| 3.3 | MV | Akt-Beginn | Handy und PC | Dich im Doppel offen allein anmelden, mit «sucht Partner» und einem Kommentar · die Anfrage von Sepp Spät im Doppel Plausch nicht beantworten → sie bleibt absichtlich offen · PC: die Antworten zur GV ansehen → testen der Funktion · PC: Mitteilung zur GV an «noch keine Antwort» schicken (trifft Otto und die Regie) · PC: den Ort der GV ändern → wer schon geantwortet hat, muss morgen neu bestätigen |
 | 3.4 | DS | Akt-Beginn | Handy | Die Anfrage der CM-Leitung im Doppel offen finden und ablehnen · im Doppel offen Sepp Spät anfragen und die Anfrage wieder zurückziehen · dich im Doppel offen allein anmelden, mit «sucht Partner» · der Turnierleitung eine Frage schreiben |
 | 3.5 | P | Akt-Beginn | Handy | Die Anfrage des Doppel-Suchers im Herren-Doppel annehmen · die Meldung zur geänderten Telefonnummer finden · im Profil wieder deine eigene Nummer eintragen → die Mitgliederverwaltung hat sie gestern zum Test geändert |
 
@@ -239,7 +239,7 @@ der Mitgliederliste lesen.
 | 4.1 | alle | Akt-Beginn | Handy | Die GV ist «zu prüfen» (Ort geändert): Antwort neu bestätigen |
 | 4.2 | CM | Akt-Beginn | PC | Doppel-Sucher und Mitgliederverwaltung im Doppel offen zum Paar zusammenlegen · die Frage an die Turnierleitung beantworten und als erledigt markieren · das Doppel Plausch absagen → die offene Anfrage von Sepp verfällt |
 | 4.3 | DS | Akt-Beginn | Handy | Ausloggen · einen neuen Code per Mail holen und damit einloggen · ausloggen und mit dem Passkey einloggen |
-| 4.4 | P, S | Akt-Beginn | Handy | Push ausschalten und wieder einschalten · freiwillig: am PC mit dem Passkey vom Handy einloggen |
+| 4.4 | P, S | Akt-Beginn | Handy | Push ausschalten und wieder einschalten → testen der Funktion · freiwillig: am PC mit dem Passkey vom Handy einloggen |
 
 ### Akt 5 – Nach dem Schluss
 
@@ -255,9 +255,9 @@ der Mitgliederliste lesen.
 | Nr | Rolle | Zeit | Wo | Schritte |
 |---|---|---|---|---|
 | 6.1 | S | morgens | Handy | MyTCO öffnen und wieder einloggen (die Sitzung wurde beendet) · dich im Einzel Herren 55+ anmelden · dich wieder abmelden |
-| 6.2 | MV | Akt-Beginn | PC | Im Verlauf die Änderungen der Woche ansehen |
-| 6.3 | alle | Akt-Beginn | Handy | Deine Anmeldungen ansehen · im Interclub ein Spiel mit Einzelpartien öffnen · die Datenschutzerklärung finden · den Passkey entfernen → Aufräumen; einloggen geht weiter mit Code |
-| 6.4 | CM | ab 18 Uhr | PC | Die Anmeldung schliessen · die Anmeldeliste je Kategorie ansehen |
+| 6.2 | MV | Akt-Beginn | PC | Im Verlauf die Änderungen der Woche ansehen → testen der Funktion |
+| 6.3 | alle | Akt-Beginn | Handy | Deine Anmeldungen ansehen → testen der Funktion · im Interclub ein Spiel mit Einzelpartien öffnen → testen der Funktion · die Datenschutzerklärung finden → testen der Funktion · den Passkey entfernen → Aufräumen; einloggen geht weiter mit Code |
+| 6.4 | CM | ab 18 Uhr | PC | Die Anmeldung schliessen · die Anmeldeliste je Kategorie ansehen → testen der Funktion |
 | 6.5 | alle | ab 18 Uhr | Handy oder PC | Das Formular für die ganze Woche ausfüllen (Link von der Regie) |
 
 Zusatz MV (freiwillig, als MyTCO-Admin): «Ansicht als …» Mitglied öffnen und wieder beenden ·
@@ -310,7 +310,14 @@ python3 docs/testgruppe-werkzeug/erzeuge.py . intern/rollenbuecher
 node docs/testgruppe-werkzeug/pdf.mjs intern/rollenbuecher
 ```
 
-Die PDFs tragen nur die Rolle, keinen Namen. Den Link zum Formular schickt die Regie mit dem PDF
+Was nur ins Druckbild soll, aber nicht ins Repo (z. B. ein Scherz mit einem echten Namen), steht
+im gitignorierten `intern/rollenbuecher/zusatz-druck.txt`, je Zeile `Anfang des Schritts | Text`,
+den Anfang so geschrieben wie im Rollenbuch; der Text erscheint in jedem PDF mit diesem Schritt direkt
+danach, mit Stern statt Kästchen. Trifft eine Zeile keinen Schritt, bricht der Generator ab. In
+Rollenbüchern und Formular heisst die Regie Projektleitung; im Druckbild sind andere Rollen und
+Personen blau, Namen aus MyTCO fett, die Legende steht in der Fusszeile.
+
+Die PDFs tragen nur die Rolle, keinen Namen der Testpersonen. Den Link zum Formular schickt die Regie mit dem PDF
 und im Chat.
 Die Ablage liegt unter `intern/` und wird nach dem Lauf gelöscht.
 
@@ -318,7 +325,7 @@ Die Ablage liegt unter `intern/` und wird nach dem Lauf gelöscht.
 
 - Zuerst alleine versuchen, mit Rollenbuch und Hilfe in MyTCO. Erst dann im Chat fragen.
 - Nur das eigene Konto benutzen (die Testperson der CM-Leitung zusätzlich Sepp Spät).
-- Ist der Akt erledigt, im Chat «Akt erledigt» schreiben.
+- Ist der Akt erledigt, im Chat «Akt N erledigt» schreiben.
 - Im Chat sagen, bei welchem Schritt es hakt, gern mit Screenshot. Kein Code und keine Adresse
   auf dem Screenshot; sonst privat an den Projektleiter. Im Gruppenchat sehen alle die
   Telefonnummern der anderen.
@@ -336,7 +343,7 @@ Hoi zäme 👋 Willkommen zum Probelauf von MyTCO!
 Fairgate. Was du wann tust, steht in deinem Rollenbuch (kommt privat von mir).
 Die Rollen: Mitgliederverwaltung [Name], CM-Leitung [Name], Doppel-Sucher [Name],
 Partner [Name], Spätzünder Sepp Spät (spielt [Name] auf dem zweiten Handy).
-Ist dein Akt erledigt, schreib hier «Akt erledigt».
+Ist dein Akt erledigt, schreib hier «Akt N erledigt».
 Regel Nr. 1: zuerst alleine probieren, mit Rollenbuch und Hilfe in MyTCO.
 Kein Code und keine Adresse in den Chat. Hier sehen alle eure Nummern.
 Deine Daten sind wie im echten Betrieb sichtbar: alles für die Admins, Name und Klassierung
@@ -352,7 +359,7 @@ Am Schluss gibt es ein Formular ohne Namen; ich sehe aber, welche Rolle geantwor
 🎬 Akt [N] freigegeben: [Titel]. Schau in dein Rollenbuch, was heute dran ist. Bitte nicht vorarbeiten.
 ```
 
-**Nachfragen (am Abend kein «Akt erledigt»)**
+**Nachfragen (am Abend kein «Akt N erledigt»)**
 
 ```text
 [Rolle], kommst du heute noch zu Akt [N]? Sonst holst du ihn morgen nach.
