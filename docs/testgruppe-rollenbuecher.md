@@ -252,7 +252,7 @@ Am Abig: Formular, Abschnitt «CM-Leitung – Akt 4».
 
 Ab 18 Uhr.
 
-1. Den Anmeldeschluss auf Tag 8 verschieben
+1. Den Anmeldeschluss auf Tag 8 (So 13.12.) verschieben
 2. Otto Ohnehandy die Klassierung R8 geben
 3. Ihn von Hand im Einzel Herren 55+ anmelden
 

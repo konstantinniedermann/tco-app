@@ -125,7 +125,8 @@ das Zusammenlegen durch die CM-Leitung ginge auch danach (FR-46).
 Ein Akt pro Tag, sechs Tage am Stück. Akt 0 braucht zwei Tage und endet am Tag von Akt 1: Am
 ersten Tag legt die Regie die Mitgliederverwaltung an, am zweiten legt diese die übrigen Konten an,
 und die Testpersonen bekommen ihre Briefe. Die Regie eröffnet jeden Akt am Morgen im Chat; am Abend
-füllt jede Person ihren Formular-Abschnitt aus.
+füllt jede Person ihren Formular-Abschnitt aus. Am Tag von Akt 1 eröffnet die Regie den Akt erst nach
+0.3, wenn alle ihren Brief haben.
 
 Daten des Laufs: Akt 0 Sa 5.–So 6.12.2026 · Akt 1 So 6.12. · Akt 2 Mo 7.12. · Akt 3 Di 8.12. · Akt 4 Mi 9.12. · Akt 5 Do 10.12. · Akt 6 Fr 11.12. · Reserve Sa 12.–So 13.12.
 
@@ -240,7 +241,7 @@ der Mitgliederliste lesen.
 |---|---|---|---|
 | 5.1 | S | morgens | Die Meldung zum abgesagten Doppel Plausch finden · versuchen, dich im Einzel Herren 55+ anzumelden (die Anmeldung ist geschlossen) |
 | 5.2 | DS | Akt-Beginn | Die Antwort der Turnierleitung lesen |
-| 5.3 | CM | ab 18 Uhr | Den Anmeldeschluss auf Tag 8 verschieben · Otto Ohnehandy die Klassierung R8 geben · ihn von Hand im Einzel Herren 55+ anmelden |
+| 5.3 | CM | ab 18 Uhr | Den Anmeldeschluss auf Tag 8 (So 13.12.) verschieben · Otto Ohnehandy die Klassierung R8 geben · ihn von Hand im Einzel Herren 55+ anmelden |
 | 5.4 | MV | ab 18 Uhr | Die Sitzungen von Sepp Spät beenden |
 
 ### Akt 6 – Abschluss
