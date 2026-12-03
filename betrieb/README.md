@@ -72,6 +72,11 @@ Passwort wie Test. Er hält höchstens 200 Mails, nur im Container: Er leert sic
 Testdaten) und wenn der Container neu entsteht, etwa mit einem neuen Mailpit-Image. Live startet
 ihn nie.
 
+Vom Probelauf der Testgruppe bis zu seinem Ende versendet Test über einen echten Anbieter, und
+der Mail-Fänger bleibt leer: Alle Mails, auch die Codes der Demo-Konten, gehen an das Postfach der
+Regie. Bis dahin läuft `make test-pruefung` nicht, weil es die Codes im Mail-Fänger sucht
+([Testgruppe](../docs/testgruppe.md#voraussetzungen)).
+
 ### Test neu aufsetzen
 
 Test behält seine Datenbank über Auslieferungen hinweg, wie Live. Ändert ein Branch, wie die

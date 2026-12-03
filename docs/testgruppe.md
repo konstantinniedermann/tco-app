@@ -21,9 +21,14 @@ heisst *Pilot* ([Roadmap](roadmap.md)). Datenschutz: [Testgruppe](datenschutz.md
 Der Lauf startet, sobald diese Punkte erfüllt sind. Getestet wird, was bis dahin gebaut ist; ein
 Einsatz, dessen Funktion fehlt, fällt weg.
 
-- [ ] **Echter Mailversand auf Test.** Weg wird entschieden, wenn der Lauf näher rückt: K-11
-  (Absender `mytco@tcolten.ch` mit DNS-Einträgen) oder ein Übergangs-Absender bei einem Anbieter
-  in der Schweiz oder EU (DS-01), nur für Test
+- [x] **Echter Mailversand auf Test.** `mytco@tcolten.ch` (K-11) steht vor dem Lauf nicht; Test
+  versendet darum über eine Gratis-Adresse bei Infomaniak (my kSuite, Schweiz, DS-01), die nur
+  für den Probelauf besteht. Sie ist zugleich das Postfach der Regie (`MAIL_NUR_AN`). Zugang im
+  Passwortmanager des Projektleiters, auf dem Server als Gerät der Adresse. Höchstens 200 Mails
+  pro 24 Stunden. Eingerichtet und mit einer Code-Mail geprüft am 03.12.2026; bis die
+  Erlaubt-Liste steht, gehen alle Mails von Test an dieses Postfach, auch die Codes der
+  Demo-Konten, und der Mail-Fänger unter `/_mail/` bleibt leer; `make test-pruefung` läuft bis
+  zum Ende des Laufs nicht (es sucht die Codes im Mail-Fänger)
 - [ ] **Erlaubt-Liste auf Test** (`MAIL_ERLAUBT`): Mails an die Adressen der Testpersonen (auch die
   zweiten Adressen fürs «E-Mail ändern» und die Adresse von Sepp Spät) gehen hinaus, alle anderen
   werden umgeleitet (`MAIL_NUR_AN`, während des Laufs an ein Postfach der Regie)
@@ -32,7 +37,8 @@ Einsatz, dessen Funktion fehlt, fällt weg.
   (TESTDATEN=aus)` (sonst entstehen die erfundenen Konten mit Erika als Admin), danach die
   Interclub-Daten neu einlesen und die
   Regie mit `scripts/admin-festlegen.ts` als ersten Admin anlegen; nach dem Lauf den Schalter
-  entfernen, den Mail-Fänger zurückholen und nochmals neu aufsetzen (Demo-Daten)
+  entfernen, den Mail-Fänger zurückholen (Sicherung `test/geheim.env.vor-uebergang` auf dem
+  Server), das Gerät bei Infomaniak löschen und nochmals neu aufsetzen (Demo-Daten)
 - [ ] **Fairgate-Export umgewandelt** (`make fairgate-vorlage`), die Datei liegt in `intern/fairgate/`
 - [ ] Test-Passwort an die Testpersonen (Entscheid Projektleiter)
 - [x] Einverständnis der Testpersonen für ihre Daten auf Test
