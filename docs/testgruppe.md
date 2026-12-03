@@ -124,8 +124,9 @@ das Zusammenlegen durch die CM-Leitung ginge auch danach (FR-46).
 
 Ein Akt pro Tag, sechs Tage am Stück. Akt 0 braucht zwei Tage und endet am Tag von Akt 1: Am
 ersten Tag legt die Regie die Mitgliederverwaltung an, am zweiten legt diese die übrigen Konten an,
-und die Testpersonen bekommen ihre Briefe. Die Regie eröffnet jeden Akt am Morgen im Chat; am Abend
-füllt jede Person ihren Formular-Abschnitt aus (die CM-Leitung zweimal, auch als Sepp Spät). Am Tag von Akt 1 eröffnet die Regie den Akt erst nach
+und die Testpersonen bekommen ihre Briefe. Die Regie eröffnet jeden Akt am Morgen im Chat. Das Formular
+füllt jede Person einmal am Schluss aus, nach Akt 6 (die CM-Leitung zweimal, auch als Sepp Spät);
+was während der Woche nicht geht oder unklar ist, kommt sofort in den Chat. Am Tag von Akt 1 eröffnet die Regie den Akt erst nach
 0.3, wenn alle ihren Brief haben.
 
 Daten des Laufs: Akt 0 Sa 5.–So 6.12.2026 · Akt 1 So 6.12. · Akt 2 Mo 7.12. · Akt 3 Di 8.12. · Akt 4 Mi 9.12. · Akt 5 Do 10.12. · Akt 6 Fr 11.12. · Reserve Sa 12.–So 13.12.
@@ -182,6 +183,8 @@ prüft Rollen, Zeiten, doppelte Nummern, Schritte pro Rolle und Akt (höchstens 
 Namen der früheren Personas nicht mehr in den Schritten stehen. Echte Namen prüft es nicht (sie
 dürfen nie ins Repo, auch nicht in eine Sperrliste); sie gehören nie in die Einsatzliste. Nach jeder Änderung hier neu laufen
 lassen. Schritte sind durch « · » getrennt und stehen wörtlich so im Rollenbuch und im Formular.
+Hinter « → » steht eine kurze Erklärung, nur wo der Schritt sonst unklar wäre; sie erscheint im
+Rollenbuch klein unter dem Schritt, nicht im Formular. «Wo» nennt das Gerät des Einsatzes.
 `alle` heisst: MV, CM, DS, P und S.
 
 ### Akt 0 – Bühne
@@ -189,70 +192,70 @@ lassen. Schritte sind durch « · » getrennt und stehen wörtlich so im Rollenb
 Vorher, auf Ansage der Regie (Claude per SSH): Test leer neu aufsetzen (`TESTDATEN=aus`),
 Interclub-Daten einlesen, die Regie mit `scripts/admin-festlegen.ts` als ersten Admin anlegen.
 
-| Nr | Rolle | Zeit | Schritte |
-|---|---|---|---|
-| 0.1 | R | Akt-Beginn | Mit einem Code per Mail einloggen · die Mitgliederverwaltung mit den Angaben aus dem Export von Hand anlegen · ihr auf der Seite «Rollen» den MyTCO-Admin geben · ihren Brief als PDF erzeugen · ihr privat schicken: Brief, Rollenbuch, Test-Passwort, die umgewandelte Datei und die zweite Adresse der CM-Leitung für Sepp Spät |
-| 0.2 | MV | nach 0.1 | Brief am Laptop öffnen und den QR-Code mit dem Handy scannen · MyTCO auf den Startbildschirm legen · mit dem Code aus dem Brief einloggen · Passkey einrichten · am PC die Verwaltung öffnen und mit dem Code per Mail bestätigen · auf der Seite «Rollen» dir selbst den Mitglieder-Admin geben · die Datei der Regie einlesen: Vorschau prüfen (3 neu, 2 vorhanden), dann einlesen · Sepp Spät von Hand anlegen (Herr, Jahrgang 1958, erfundene Adresse und Telefonnummer, Mail an die zweite Adresse der CM-Leitung, die du von der Regie bekommst) · auf der Seite «Rollen» der CM-Leitung den CM-Admin geben · Briefe von CM-Leitung, Doppel-Sucher, Partner und Sepp Spät als PDF erzeugen und der Regie privat schicken |
-| 0.3 | R | nach 0.2 | Briefe, Rollenbücher und Test-Passwort privat verteilen · Begrüssung mit den Rollen und den Kalender in den Chat |
+| Nr | Rolle | Zeit | Wo | Schritte |
+|---|---|---|---|---|
+| 0.1 | R | Akt-Beginn | PC | Mit einem Code per Mail einloggen · die Mitgliederverwaltung mit den Angaben aus dem Export von Hand anlegen · ihr auf der Seite «Rollen» den MyTCO-Admin geben · ihren Brief als PDF erzeugen · ihr privat schicken: Brief, Rollenbuch, Test-Passwort, die umgewandelte Datei und die zweite Adresse der CM-Leitung für Sepp Spät |
+| 0.2 | MV | nach 0.1 | Handy und PC | Brief am Laptop öffnen und den QR-Code mit dem Handy scannen · MyTCO auf den Startbildschirm legen · mit dem Code aus dem Brief einloggen · Passkey einrichten → danach Login mit Face ID oder Fingerabdruck statt Code · am PC die Verwaltung öffnen und mit dem Code per Mail bestätigen · auf der Seite «Rollen» dir selbst den Mitglieder-Admin geben · die Datei der Regie einlesen: Vorschau prüfen (3 neu, 2 vorhanden), dann einlesen → so kommen im Betrieb die Mitglieder aus Fairgate · Sepp Spät von Hand anlegen (Herr, Jahrgang 1958, erfundene Adresse und Telefonnummer, Mail an die zweite Adresse der CM-Leitung, die du von der Regie bekommst) · auf der Seite «Rollen» der CM-Leitung den CM-Admin geben · Briefe von CM-Leitung, Doppel-Sucher, Partner und Sepp Spät als PDF erzeugen und der Regie privat schicken |
+| 0.3 | R | nach 0.2 | Handy | Briefe, Rollenbücher und Test-Passwort privat verteilen · Begrüssung mit den Rollen und den Kalender in den Chat |
 
 ### Akt 1 – Einstieg
 
-| Nr | Rolle | Zeit | Schritte |
-|---|---|---|---|
-| 1.1 | CM, DS, P, S | Akt-Beginn | Brief am Laptop öffnen und den QR-Code mit dem Handy scannen · MyTCO auf den Startbildschirm legen · mit dem Code aus dem Brief einloggen · Passkey einrichten · Push einschalten · Handy neu starten und MyTCO öffnen: noch angemeldet? · die Hilfe-Seite und den Kontakt für Fragen finden · im Profil prüfen, ob deine Angaben stimmen (Sepp: laut Steckbrief) · deine Lizenznummer eintragen (Sepp: keine) · einen Rufnamen setzen |
-| 1.2 | MV | Akt-Beginn | Push einschalten · im Profil prüfen, ob deine Angaben stimmen · deine Lizenznummer eintragen · einen Rufnamen setzen · die GV als Anlass anlegen (Beginn Fr 18.12., Anmeldeschluss Di 15.12.) · Otto Ohnehandy von Hand anlegen (Herr, Jahrgang 1950, erfundene Adresse und Mail, ohne Telefon) und seinen Brief als PDF ansehen · die Seite «Rollen» ansehen |
-| 1.3 | CM | Akt-Beginn | Am PC die Verwaltung öffnen und mit dem Code per Mail bestätigen · die Probe-CM mit Anmeldeschluss Mi 9.12. anlegen · die sechs Kategorien aus der Liste anlegen · dich als Kontaktperson eintragen · die Anmeldung öffnen |
+| Nr | Rolle | Zeit | Wo | Schritte |
+|---|---|---|---|---|
+| 1.1 | CM, DS, P, S | Akt-Beginn | Handy | Brief am Laptop öffnen und den QR-Code mit dem Handy scannen · MyTCO auf den Startbildschirm legen · mit dem Code aus dem Brief einloggen · Passkey einrichten → danach Login mit Face ID oder Fingerabdruck statt Code · Push einschalten · Handy neu starten und MyTCO öffnen: noch angemeldet? → du sollst auch nach einem Neustart angemeldet bleiben · die Hilfe-Seite und den Kontakt für Fragen finden · im Profil prüfen, ob deine Angaben stimmen (Sepp: laut Steckbrief) · deine Lizenznummer eintragen (Sepp: keine) · einen Rufnamen setzen → freiwillig, z. B. ein Spitzname; erscheint neben deinem Namen |
+| 1.2 | MV | Akt-Beginn | Handy und PC | Push einschalten · im Profil prüfen, ob deine Angaben stimmen · deine Lizenznummer eintragen · einen Rufnamen setzen · die GV als Anlass anlegen (Beginn Fr 18.12., Anmeldeschluss Di 15.12.) · Otto Ohnehandy von Hand anlegen (Herr, Jahrgang 1950, erfundene Adresse und Mail, ohne Telefon) und seinen Brief als PDF ansehen → ein Mitglied ohne Handy, das der Verein von Hand betreut · die Seite «Rollen» ansehen |
+| 1.3 | CM | Akt-Beginn | PC | Am PC die Verwaltung öffnen und mit dem Code per Mail bestätigen · die Probe-CM mit Anmeldeschluss Mi 9.12. anlegen · die sechs Kategorien aus der Liste anlegen · dich als Kontaktperson eintragen → die Mitglieder sehen dich als Ansprechperson der CM · die Anmeldung öffnen |
 
 Zusatz MV (freiwillig): Mitgliederliste am PC nach Name sortieren und nach Ort filtern · Seiteninfo
 der Mitgliederliste lesen.
 
 ### Akt 2 – Anmelden
 
-| Nr | Rolle | Zeit | Schritte |
-|---|---|---|---|
-| 2.1 | MV | Akt-Beginn | Mitteilung an den Verein «Einladung zur GV» schicken (Push, sonst E-Mail) · Mitteilung an den Verein «Die CM ist offen» schicken · beim Partner die Telefonnummer ändern, mit Meldung an ihn · Liste «Für Fairgate» öffnen und die selbst geänderten Angaben abhaken · im Verlauf die Änderungen von heute ansehen · als Mitglied zur GV zusagen · auf der CM-Seite deine Klassierung eintragen |
-| 2.2 | CM | Akt-Beginn | Zur GV zusagen · auf der CM-Seite deine Klassierung eintragen · dich im Einzel Herren B anmelden und die Bestätigung prüfen · im Doppel offen den Doppel-Sucher als Partner anfragen |
-| 2.3 | DS | Akt-Beginn | Zur GV zusagen und sie «In den Kalender» übernehmen · auf der CM-Seite deine Klassierung eintragen · die passenden Kategorien ansehen · dich im Einzel Herren B anmelden und die Bestätigung prüfen · im Herren-Doppel den Partner anfragen · Wenn du eine zweite E-Mail-Adresse hast, kannst du das Ändern der E-Mail-Adresse testen |
-| 2.4 | P | Akt-Beginn | Zur GV zusagen · auf der CM-Seite deine Klassierung eintragen · die passenden Kategorien ansehen · für Herren A eine Wildcard mit Begründung beantragen · im Interclub einem Team folgen |
-| 2.5 | S | Akt-Beginn | Zur GV absagen, mit Bemerkung · auf der CM-Seite die Klassierung R9 eintragen · im Doppel Plausch die Mitgliederverwaltung als Partner anfragen |
+| Nr | Rolle | Zeit | Wo | Schritte |
+|---|---|---|---|---|
+| 2.1 | MV | Akt-Beginn | Handy und PC | Mitteilung an den Verein «Einladung zur GV» schicken (Push, sonst E-Mail) · Mitteilung an den Verein «Die CM ist offen» schicken · beim Partner die Telefonnummer ändern, mit Meldung an ihn → er findet die Meldung morgen · Liste «Für Fairgate» öffnen und die selbst geänderten Angaben abhaken → was sich in MyTCO ändert, trägt jemand in Fairgate nach · im Verlauf die Änderungen von heute ansehen · als Mitglied zur GV zusagen · auf der CM-Seite deine Klassierung eintragen |
+| 2.2 | CM | Akt-Beginn | Handy | Zur GV zusagen · auf der CM-Seite deine Klassierung eintragen · dich im Einzel Herren B anmelden und die Bestätigung prüfen · im Doppel offen den Doppel-Sucher als Partner anfragen |
+| 2.3 | DS | Akt-Beginn | Handy | Zur GV zusagen und sie «In den Kalender» übernehmen · auf der CM-Seite deine Klassierung eintragen · die passenden Kategorien ansehen · dich im Einzel Herren B anmelden und die Bestätigung prüfen · im Herren-Doppel den Partner anfragen · Wenn du eine zweite E-Mail-Adresse hast, kannst du das Ändern der E-Mail-Adresse testen |
+| 2.4 | P | Akt-Beginn | Handy | Zur GV zusagen · auf der CM-Seite deine Klassierung eintragen · die passenden Kategorien ansehen · für Herren A eine Wildcard mit Begründung beantragen → Antrag für eine zu starke Kategorie; die CM-Leitung entscheidet · im Interclub einem Team folgen |
+| 2.5 | S | Akt-Beginn | Handy | Zur GV absagen, mit Bemerkung · auf der CM-Seite die Klassierung R9 eintragen · im Doppel Plausch die Mitgliederverwaltung als Partner anfragen |
 
 ### Akt 3 – Antworten
 
-| Nr | Rolle | Zeit | Schritte |
-|---|---|---|---|
-| 3.1 | alle | Akt-Beginn | Prüfen, ob die Mitteilungen «Einladung zur GV» und «Die CM ist offen» per Push oder Mail ankamen |
-| 3.2 | CM | Akt-Beginn | In der Verwaltung den Wildcard-Antrag des Partners bestätigen |
-| 3.3 | MV | Akt-Beginn | Dich im Doppel offen allein anmelden, mit «sucht Partner» und einem Kommentar · die Anfrage von Sepp Spät im Doppel Plausch nicht beantworten · die Antworten zur GV ansehen · Mitteilung zur GV an «noch keine Antwort» schicken (trifft Otto und die Regie) · den Ort der GV ändern |
-| 3.4 | DS | Akt-Beginn | Die Anfrage der CM-Leitung im Doppel offen finden und ablehnen · im Doppel offen Sepp Spät anfragen und die Anfrage wieder zurückziehen · dich im Doppel offen allein anmelden, mit «sucht Partner» · der Turnierleitung eine Frage schreiben |
-| 3.5 | P | Akt-Beginn | Die Anfrage des Doppel-Suchers im Herren-Doppel annehmen · die Meldung zur geänderten Telefonnummer finden · im Profil wieder deine eigene Nummer eintragen |
+| Nr | Rolle | Zeit | Wo | Schritte |
+|---|---|---|---|---|
+| 3.1 | alle | Akt-Beginn | Handy | Prüfen, ob die Mitteilungen «Einladung zur GV» und «Die CM ist offen» per Push oder Mail ankamen |
+| 3.2 | CM | Akt-Beginn | PC | In der Verwaltung den Wildcard-Antrag des Partners bestätigen |
+| 3.3 | MV | Akt-Beginn | Handy und PC | Dich im Doppel offen allein anmelden, mit «sucht Partner» und einem Kommentar · die Anfrage von Sepp Spät im Doppel Plausch nicht beantworten → sie bleibt absichtlich offen · die Antworten zur GV ansehen · Mitteilung zur GV an «noch keine Antwort» schicken (trifft Otto und die Regie) · den Ort der GV ändern → wer schon geantwortet hat, muss morgen neu bestätigen |
+| 3.4 | DS | Akt-Beginn | Handy | Die Anfrage der CM-Leitung im Doppel offen finden und ablehnen · im Doppel offen Sepp Spät anfragen und die Anfrage wieder zurückziehen · dich im Doppel offen allein anmelden, mit «sucht Partner» · der Turnierleitung eine Frage schreiben |
+| 3.5 | P | Akt-Beginn | Handy | Die Anfrage des Doppel-Suchers im Herren-Doppel annehmen · die Meldung zur geänderten Telefonnummer finden · im Profil wieder deine eigene Nummer eintragen → die Mitgliederverwaltung hat sie gestern zum Test geändert |
 
 ### Akt 4 – Letzter Anmeldetag
 
-| Nr | Rolle | Zeit | Schritte |
-|---|---|---|---|
-| 4.1 | alle | Akt-Beginn | Die GV ist «zu prüfen» (Ort geändert): Antwort neu bestätigen |
-| 4.2 | CM | Akt-Beginn | Doppel-Sucher und Mitgliederverwaltung im Doppel offen zum Paar zusammenlegen · die Frage an die Turnierleitung beantworten und als erledigt markieren · das Doppel Plausch absagen |
-| 4.3 | DS | Akt-Beginn | Ausloggen · einen neuen Code per Mail holen und damit einloggen · ausloggen und mit dem Passkey einloggen |
-| 4.4 | P, S | Akt-Beginn | Push ausschalten und wieder einschalten · freiwillig: am PC mit dem Passkey vom Handy einloggen |
+| Nr | Rolle | Zeit | Wo | Schritte |
+|---|---|---|---|---|
+| 4.1 | alle | Akt-Beginn | Handy | Die GV ist «zu prüfen» (Ort geändert): Antwort neu bestätigen |
+| 4.2 | CM | Akt-Beginn | PC | Doppel-Sucher und Mitgliederverwaltung im Doppel offen zum Paar zusammenlegen · die Frage an die Turnierleitung beantworten und als erledigt markieren · das Doppel Plausch absagen → die offene Anfrage von Sepp verfällt |
+| 4.3 | DS | Akt-Beginn | Handy | Ausloggen · einen neuen Code per Mail holen und damit einloggen · ausloggen und mit dem Passkey einloggen |
+| 4.4 | P, S | Akt-Beginn | Handy | Push ausschalten und wieder einschalten · freiwillig: am PC mit dem Passkey vom Handy einloggen |
 
 ### Akt 5 – Nach dem Schluss
 
-| Nr | Rolle | Zeit | Schritte |
-|---|---|---|---|
-| 5.1 | S | morgens | Die Meldung zum abgesagten Doppel Plausch finden · versuchen, dich im Einzel Herren 55+ anzumelden (die Anmeldung ist geschlossen) |
-| 5.2 | DS | Akt-Beginn | Die Antwort der Turnierleitung lesen |
-| 5.3 | CM | ab 18 Uhr | Den Anmeldeschluss auf Tag 8 (So 13.12.) verschieben · Otto Ohnehandy die Klassierung R8 geben · ihn von Hand im Einzel Herren 55+ anmelden |
-| 5.4 | MV | ab 18 Uhr | Die Sitzungen von Sepp Spät beenden |
+| Nr | Rolle | Zeit | Wo | Schritte |
+|---|---|---|---|---|
+| 5.1 | S | morgens | Handy | Die Meldung zum abgesagten Doppel Plausch finden · versuchen, dich im Einzel Herren 55+ anzumelden (die Anmeldung ist geschlossen) → du spielst den, der zu spät kommt: es soll nicht gehen |
+| 5.2 | DS | Akt-Beginn | Handy | Die Antwort der Turnierleitung lesen |
+| 5.3 | CM | ab 18 Uhr | PC | Den Anmeldeschluss auf Tag 8 (So 13.12.) verschieben → die Anmeldung geht damit wieder auf · Otto Ohnehandy die Klassierung R8 geben · ihn von Hand im Einzel Herren 55+ anmelden |
+| 5.4 | MV | ab 18 Uhr | PC | Die Sitzungen von Sepp Spät beenden → wie bei einem verlorenen Handy: Sepp muss sich neu einloggen |
 
 ### Akt 6 – Abschluss
 
-| Nr | Rolle | Zeit | Schritte |
-|---|---|---|---|
-| 6.1 | S | morgens | MyTCO öffnen und wieder einloggen (die Sitzung wurde beendet) · dich im Einzel Herren 55+ anmelden · dich wieder abmelden |
-| 6.2 | MV | Akt-Beginn | Im Verlauf die Änderungen der Woche ansehen |
-| 6.3 | alle | Akt-Beginn | Deine Anmeldungen ansehen · im Interclub ein Spiel mit Einzelpartien öffnen · die Datenschutzerklärung finden · den Passkey entfernen |
-| 6.4 | CM | ab 18 Uhr | Die Anmeldung schliessen · die Anmeldeliste je Kategorie ansehen |
-| 6.5 | alle | ab 18 Uhr | Formular «Gesamt» ausfüllen |
+| Nr | Rolle | Zeit | Wo | Schritte |
+|---|---|---|---|---|
+| 6.1 | S | morgens | Handy | MyTCO öffnen und wieder einloggen (die Sitzung wurde beendet) · dich im Einzel Herren 55+ anmelden · dich wieder abmelden |
+| 6.2 | MV | Akt-Beginn | PC | Im Verlauf die Änderungen der Woche ansehen |
+| 6.3 | alle | Akt-Beginn | Handy | Deine Anmeldungen ansehen · im Interclub ein Spiel mit Einzelpartien öffnen · die Datenschutzerklärung finden · den Passkey entfernen → Aufräumen; einloggen geht weiter mit Code |
+| 6.4 | CM | ab 18 Uhr | PC | Die Anmeldung schliessen · die Anmeldeliste je Kategorie ansehen |
+| 6.5 | alle | ab 18 Uhr | Handy oder PC | Das Formular für die ganze Woche ausfüllen (Link von der Regie) |
 
 Zusatz MV (freiwillig, als MyTCO-Admin): «Ansicht als …» Mitglied öffnen und wieder beenden ·
 Auskunft für Otto Ohnehandy drucken.
@@ -336,14 +339,14 @@ Kein Code und keine Adresse in den Chat. Hier sehen alle eure Nummern.
 Deine Daten sind wie im echten Betrieb sichtbar: alles für die Admins, Name und Klassierung
 für alle in der Partnersuche und den Anmeldelisten, Handy oder Mail für deinen Doppelpartner
 und für die, die du anfragst. Nach dem Lauf wird Test neu aufgesetzt, dann ist alles gelöscht.
-Das Formular am Abend ist ohne Namen, ich sehe aber, welche Rolle geantwortet hat.
+Läuft etwas nicht oder ist unklar: gleich hier melden, mit der Nummer aus dem Rollenbuch.
+Am Schluss gibt es ein Formular ohne Namen; ich sehe aber, welche Rolle geantwortet hat.
 ```
 
 **Akt beginnt**
 
 ```text
 🎬 Akt [N] beginnt: [Titel]. Schau in dein Rollenbuch, was heute dran ist.
-Formular am Abend: [Link]
 ```
 
 **Nachfragen (am Abend kein «Akt erledigt»)**
@@ -352,10 +355,10 @@ Formular am Abend: [Link]
 [Rolle], kommst du heute noch zu Akt [N]? Sonst holst du ihn morgen nach.
 ```
 
-**Erinnerung**
+**Formular (nach Akt 6)**
 
 ```text
-Kurze Erinnerung: Formular für Akt [N] bitte bis heute Abend. Merci!
+Kurze Erinnerung: Bitte das Formular für die ganze Woche ausfüllen: [Link]. Merci!
 ```
 
 **Dank**
@@ -367,11 +370,12 @@ Mit dem Neuaufsetzen von Test sind eure Daten dort gelöscht.
 
 ## Formular
 
-Ein Google Formular für den ganzen Probelauf, ohne Namen und ohne E-Mail-Adresse. Es fragt
-Geräte, Rolle und Akt und springt in den Abschnitt «Rolle – Akt N». Dort steht pro Schritt
-ein Raster «Hat es funktioniert?» (ging / ging mit Mühe / ging nicht / nicht gemacht) und eines
-«Wie gut gelöst?» (gut gelöst / geht so / umständlich), dazu «Kam die Mail an?» und ein Freitext.
-Nach Akt 6 folgt der Abschnitt «Gesamt».
+Ein Google Formular für den ganzen Probelauf, ohne Namen und ohne E-Mail-Adresse, einmal am
+Schluss auszufüllen (nach Akt 6). Es fragt Geräte und Rolle und führt dann durch die Akte dieser
+Rolle, je ein Abschnitt «Rolle – Akt N»: pro Schritt ein Raster «Hat es funktioniert?» (ging /
+ging mit Mühe / ging nicht / nicht gemacht) und eines «Wie gut gelöst?» (gut gelöst / geht so /
+umständlich), dazu «Kam die Mail an?» und ein Freitext. Danach folgt «Gesamt». Die Erklärungen
+der Einsatzliste stehen nicht im Formular.
 
 Gebaut wird es vom Skript [`testgruppe-formular.gs`](testgruppe-formular.gs), das die Schritte
 wörtlich aus den Rollenbüchern enthält. So legt der Projektleiter es an:
