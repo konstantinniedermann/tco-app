@@ -67,7 +67,7 @@ const SCHRITTE = {
     "6": [
       "Im Verlauf die Änderungen der Woche ansehen",
       "Deine Anmeldungen ansehen",
-      "Im Interclub ein Spiel mit Einzelpartien öffnen",
+      "Unten auf «IC» tippen, dann «2L Herren 1», unter «Runde 1» das Spiel antippen, bei «Einzel» die Nr. 3 aufklappen und das solide Ergebnis bestaunen",
       "Die Datenschutzerklärung finden",
       "Den Passkey entfernen"
     ]
@@ -113,7 +113,7 @@ const SCHRITTE = {
     ],
     "6": [
       "Deine Anmeldungen ansehen",
-      "Im Interclub ein Spiel mit Einzelpartien öffnen",
+      "Unten auf «IC» tippen, dann «2L Herren 1», unter «Runde 1» das Spiel antippen, bei «Einzel» die Nr. 3 aufklappen und das solide Ergebnis bestaunen",
       "Die Datenschutzerklärung finden",
       "Den Passkey entfernen",
       "Die Anmeldung schliessen",
@@ -159,7 +159,7 @@ const SCHRITTE = {
     ],
     "6": [
       "Deine Anmeldungen ansehen",
-      "Im Interclub ein Spiel mit Einzelpartien öffnen",
+      "Unten auf «IC» tippen, dann «2L Herren 1», unter «Runde 1» das Spiel antippen, bei «Einzel» die Nr. 3 aufklappen und das solide Ergebnis bestaunen",
       "Die Datenschutzerklärung finden",
       "Den Passkey entfernen"
     ]
@@ -197,7 +197,7 @@ const SCHRITTE = {
     ],
     "6": [
       "Deine Anmeldungen ansehen",
-      "Im Interclub ein Spiel mit Einzelpartien öffnen",
+      "Unten auf «IC» tippen, dann «2L Herren 1», unter «Runde 1» das Spiel antippen, bei «Einzel» die Nr. 3 aufklappen und das solide Ergebnis bestaunen",
       "Die Datenschutzerklärung finden",
       "Den Passkey entfernen"
     ]
@@ -237,7 +237,7 @@ const SCHRITTE = {
       "Dich im Einzel Herren 55+ anmelden",
       "Dich wieder abmelden",
       "Deine Anmeldungen ansehen",
-      "Im Interclub ein Spiel mit Einzelpartien öffnen",
+      "Unten auf «IC» tippen, dann «2L Herren 1», unter «Runde 1» das Spiel antippen, bei «Einzel» die Nr. 3 aufklappen und das solide Ergebnis bestaunen",
       "Die Datenschutzerklärung finden",
       "Den Passkey entfernen"
     ]

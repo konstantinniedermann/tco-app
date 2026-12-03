@@ -256,7 +256,7 @@ der Mitgliederliste lesen.
 |---|---|---|---|---|
 | 6.1 | S | morgens | Handy | MyTCO öffnen und wieder einloggen (die Sitzung wurde beendet) · dich im Einzel Herren 55+ anmelden · dich wieder abmelden |
 | 6.2 | MV | Akt-Beginn | PC | Im Verlauf die Änderungen der Woche ansehen → testen der Funktion |
-| 6.3 | alle | Akt-Beginn | Handy | Deine Anmeldungen ansehen → testen der Funktion · im Interclub ein Spiel mit Einzelpartien öffnen → testen der Funktion · die Datenschutzerklärung finden → testen der Funktion · den Passkey entfernen → Aufräumen; einloggen geht weiter mit Code |
+| 6.3 | alle | Akt-Beginn | Handy | Deine Anmeldungen ansehen → testen der Funktion · unten auf «IC» tippen, dann «2L Herren 1», unter «Runde 1» das Spiel antippen, bei «Einzel» die Nr. 3 aufklappen und das solide Ergebnis bestaunen · die Datenschutzerklärung finden → testen der Funktion · den Passkey entfernen → Aufräumen; einloggen geht weiter mit Code |
 | 6.4 | CM | ab 18 Uhr | PC | Die Anmeldung schliessen · die Anmeldeliste je Kategorie ansehen → testen der Funktion |
 | 6.5 | alle | ab 18 Uhr | Handy oder PC | Das Formular für die ganze Woche ausfüllen (Link von der Regie) |
 
@@ -311,9 +311,9 @@ node docs/testgruppe-werkzeug/pdf.mjs intern/rollenbuecher
 ```
 
 Was nur ins Druckbild soll, aber nicht ins Repo (z. B. ein Scherz mit einem echten Namen), steht
-im gitignorierten `intern/rollenbuecher/zusatz-druck.txt`, je Zeile `Anfang des Schritts | Text`,
-den Anfang so geschrieben wie im Rollenbuch; der Text erscheint in jedem PDF mit diesem Schritt direkt
-danach, mit Stern statt Kästchen. Trifft eine Zeile keinen Schritt, bricht der Generator ab. In
+im gitignorierten `intern/rollenbuecher/zusatz-druck.txt`, je Zeile `Text im Rollenbuch | Text im Druck`;
+im PDF ersetzt der zweite Text den ersten, in jedem Schritt, der ihn enthält. Trifft eine Zeile keinen
+Schritt, bricht der Generator ab. In
 Rollenbüchern und Formular heisst die Regie Projektleitung; im Druckbild sind andere Rollen und
 Personen blau, Namen aus MyTCO fett, die Legende steht in der Fusszeile.
 
