@@ -36,13 +36,6 @@ LETZTER_AKT = 6
 # Namen der früheren erfundenen Personas: Echte Namen stehen nie im Repo, alte Personas nicht mehr.
 GESPERRT = ['Corinne', 'Markus', 'Daniela', 'Pascal', 'Zora', 'Stefan', 'Olga', 'Erika', 'Rolf']
 
-# Gerät je Rolle aus der Rollentabelle
-gerate = {}
-for zeile in TG.split('## Rollen\n')[1].split('###')[0].splitlines():
-    teile = [t.strip() for t in zeile.strip().strip('|').split('|')]
-    if len(teile) == 4 and teile[0] in ROLLE:
-        gerate[teile[0]] = teile[3]
-
 # Einsatzliste lesen
 liste = TG.split('## Einsatzliste')[1].split('## Abdeckung')[0]
 akte = re.split(r'\n### Akt (\d) – ([^\n]+)\n', liste)
@@ -175,13 +168,13 @@ def buch(rollen):
                         stuecke[-1][1].append(schritt(x))
                     else:
                         stuecke.append((pc, [schritt(x)]))
-                for pc, liste in stuecke:
+                for i, (pc, liste) in enumerate(stuecke):
                     teile = (['Als Sepp, 2. Handy'] if w == 'S' else []) + (['Verwaltung am besten am PC'] if pc else [])
-                    teile += [z] if z else []
+                    teile += [z] if z and i == 0 else []  # Zeit nur beim ersten Stück
                     if schluss and rollen == ['CM', 'S']:
                         liste = [(liste[0][0], 'Zweimal: einmal als CM-Leitung, einmal als Sepp')]
                     if e['Nr'] in schon and len(liste) > 2:  # derselbe lange Einsatz für beide Rollen
-                        liste = [(f'Die gleichen Schritte wie oben ab «{liste[0][0]}»', '')]
+                        liste = [(f'Die gleichen Schritte wie oben, von «{liste[0][0]}» bis «{liste[-1][0]}»', '')]
                     etikett = ' · '.join(teile)
                     bloecke.append((reihe, etikett[:1].upper() + etikett[1:], liste))
                 schon.add(e['Nr'])
@@ -207,6 +200,11 @@ def buch(rollen):
 
 WICHTIG = ('Halte dich an die Akte und arbeite nicht vor. Ein Akt beginnt erst, wenn die Regie im Chat '
            '«Akt N freigegeben» schreibt.')
+WICHTIG_MV = ' Akt 0 beginnt, wenn die Regie dir Bescheid gibt.'
+
+
+def wichtig(rollen):
+    return WICHTIG + (WICHTIG_MV if rollen == ['MV'] else '')
 
 
 def kopf(rollen):
@@ -231,7 +229,7 @@ druck = {}
 for name, rollen in BUECHER:
     satz, regeln = kopf(rollen)
     tage = buch(rollen)
-    out += [f'## Rollenbuch {name}', '', satz, '', f'> **Wichtig:** {WICHTIG}', ''] + [f'- **{a}** {b}' for a, b in regeln] + ['']
+    out += [f'## Rollenbuch {name}', '', satz, '', f'> **Wichtig:** {wichtig(rollen)}', ''] + [f'- **{a}** {b}' for a, b in regeln] + ['']
     for ueberschrift, bloecke in tage:
         out += [f'### {ueberschrift}', '']
         for etikett, liste in bloecke:
@@ -240,7 +238,7 @@ for name, rollen in BUECHER:
             for i, (x, erkl) in enumerate(liste, 1):
                 out += [f'{i}. {x}' + (f'  \n   *→ {erkl}*' if erkl else '')]
             out += ['']
-    druck[name] = (satz, regeln, tage)
+    druck[name] = (satz, regeln, tage, wichtig(rollen))
 (W / 'docs/testgruppe-rollenbuecher.md').write_text('\n'.join(out).rstrip() + '\n')
 
 
@@ -263,9 +261,9 @@ if len(sys.argv) > 2:
             'font-weight:600}ul{list-style:none;margin:0;padding:0}li{margin:0 0 3pt;padding-left:16pt;'
             'text-indent:-16pt}li::before{content:"☐";display:inline-block;width:16pt;text-indent:0}'
             '.erkl{display:block;text-indent:0;font-size:8.5pt;color:#777;font-style:italic;margin-top:1pt}')
-    for name, (satz, regeln, tage) in druck.items():
+    for name, (satz, regeln, tage, hinweis) in druck.items():
         teile = [f'<h1>MyTCO-Probelauf · {html.escape(name)}</h1><p class="satz">{fett(satz)}</p>',
-                 f'<div class="wichtig"><b>Wichtig:</b> {html.escape(WICHTIG)}</div>',
+                 f'<div class="wichtig"><b>Wichtig:</b> {html.escape(hinweis)}</div>',
                  '<div class="regeln">' + ''.join(f'<p><b>{html.escape(a)}</b> {html.escape(b)}</p>'
                                                   for a, b in regeln) + '</div>']
         for ueberschrift, bloecke in tage:

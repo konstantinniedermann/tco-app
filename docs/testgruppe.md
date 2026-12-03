@@ -41,7 +41,7 @@ Einsatz, dessen Funktion fehlt, fällt weg.
   entfernen, den Mail-Fänger zurückholen (Sicherung `test/geheim.env.vor-uebergang` auf dem
   Server), das Gerät bei Infomaniak löschen und nochmals neu aufsetzen (Demo-Daten)
 - [ ] **Fairgate-Export umgewandelt** (`make fairgate-vorlage`), die Datei liegt in `intern/fairgate/`
-- [ ] Test-Passwort an die Testpersonen (Entscheid Projektleiter)
+- [ ] Test-Zugang (Benutzer und Passwort) an die Testpersonen (Entscheid Projektleiter)
 - [x] Einverständnis der Testpersonen für ihre Daten auf Test
 - [ ] Liste in `intern/`: Person → Rolle, Fairgate-Kontakt-ID, Gerät, Softwareversion, Mail-Adresse,
   Altersgruppe grob
@@ -124,9 +124,9 @@ das Zusammenlegen durch die CM-Leitung ginge auch danach (FR-46).
 
 Ein Akt pro Tag, sechs Tage am Stück. Akt 0 braucht zwei Tage und endet am Tag von Akt 1: Am
 ersten Tag legt die Regie die Mitgliederverwaltung an, am zweiten legt diese die übrigen Konten an,
-und die Testpersonen bekommen ihre Briefe. Die Regie eröffnet jeden Akt am Morgen im Chat. Das Formular
+und die Testpersonen bekommen ihre Briefe. Die Regie gibt jeden Akt am Morgen im Chat frei («Akt N freigegeben»). Das Formular
 füllt jede Person einmal am Schluss aus, nach Akt 6 (die CM-Leitung zweimal, auch als Sepp Spät);
-was während der Woche nicht geht oder unklar ist, kommt sofort in den Chat. Am Tag von Akt 1 eröffnet die Regie den Akt erst nach
+was während der Woche nicht geht oder unklar ist, kommt sofort in den Chat. Am Tag von Akt 1 gibt die Regie den Akt erst frei nach
 0.3, wenn alle ihren Brief haben.
 
 Daten des Laufs: Akt 0 Sa 5.–So 6.12.2026 · Akt 1 So 6.12. · Akt 2 Mo 7.12. · Akt 3 Di 8.12. · Akt 4 Mi 9.12. · Akt 5 Do 10.12. · Akt 6 Fr 11.12. · Reserve Sa 12.–So 13.12.
@@ -156,7 +156,7 @@ Jeder Akt besteht aus nummerierten **Einsätzen** (`3.4`). Ein Einsatz hat eine 
 Rollen, eine **Zeit** und Schritte. Innerhalb eines Akts wartet niemand auf jemanden; was eine Rolle
 auslöst, beantwortet die andere im nächsten Akt. Zeiten:
 
-- **Akt-Beginn:** sobald die Regie den Akt eröffnet hat; diese Einsätze laufen parallel.
+- **Akt-Beginn:** sobald die Regie den Akt freigegeben hat; diese Einsätze laufen parallel.
 - **morgens:** vor dem Mittag, damit ein Einsatz «ab 18 Uhr» danach kommt.
 - **ab 18 Uhr:** am Abend, damit die anderen vorher fertig sind.
 - **nach 0.N:** nur in Akt 0 (Vorbereitung), sobald der Einsatz 0.N erledigt ist.
@@ -197,15 +197,15 @@ Interclub-Daten einlesen, die Regie mit `scripts/admin-festlegen.ts` als ersten 
 
 | Nr | Rolle | Zeit | Wo | Schritte |
 |---|---|---|---|---|
-| 0.1 | R | Akt-Beginn | PC | Mit einem Code per Mail einloggen · die Mitgliederverwaltung mit den Angaben aus dem Export von Hand anlegen · ihr auf der Seite «Rollen» den MyTCO-Admin geben · ihren Brief als PDF erzeugen · ihr privat schicken: Brief, Rollenbuch, Test-Passwort, die umgewandelte Datei und die zweite Adresse der CM-Leitung für Sepp Spät |
-| 0.2 | MV | nach 0.1 | Handy und PC | Brief am Laptop öffnen und den QR-Code mit dem Handy scannen → im Probelauf fragt MyTCO zuerst nach dem Test-Passwort · MyTCO auf den Startbildschirm legen · mit dem Code aus dem Brief einloggen · Passkey einrichten → danach Login mit Face ID oder Fingerabdruck statt Code · PC: am PC die Verwaltung öffnen und mit dem Code per Mail bestätigen · PC: auf der Seite «Rollen» dir selbst den Mitglieder-Admin geben · PC: die Datei der Regie einlesen: Vorschau prüfen (3 neu, 2 vorhanden), dann einlesen → so kommen im Betrieb die Mitglieder aus Fairgate · PC: Sepp Spät von Hand anlegen (Herr, Jahrgang 1958, erfundene Adresse und Telefonnummer, Mail an die zweite Adresse der CM-Leitung, die du von der Regie bekommst) · PC: auf der Seite «Rollen» der CM-Leitung den CM-Admin geben · PC: Briefe von CM-Leitung, Doppel-Sucher, Partner und Sepp Spät als PDF erzeugen und der Regie privat schicken |
-| 0.3 | R | nach 0.2 | Handy | Briefe, Rollenbücher und Test-Passwort privat verteilen · Begrüssung mit den Rollen und den Kalender in den Chat |
+| 0.1 | R | Akt-Beginn | PC | Mit einem Code per Mail einloggen · die Mitgliederverwaltung mit den Angaben aus dem Export von Hand anlegen · ihr auf der Seite «Rollen» den MyTCO-Admin geben · ihren Brief als PDF erzeugen · ihr privat schicken: Brief, Rollenbuch, Test-Zugang (Benutzer und Passwort), die umgewandelte Datei und die zweite Adresse der CM-Leitung für Sepp Spät |
+| 0.2 | MV | nach 0.1 | Handy und PC | Brief am Laptop öffnen und den QR-Code mit dem Handy scannen → Im Probelauf fragt jedes Gerät einmal nach Benutzer und Passwort für den Test · MyTCO auf den Startbildschirm legen · mit dem Code aus dem Brief einloggen · Passkey einrichten → danach Login mit Face ID oder Fingerabdruck statt Code · PC: am PC die Verwaltung öffnen und mit dem Code per Mail bestätigen · PC: auf der Seite «Rollen» dir selbst den Mitglieder-Admin geben · PC: die Datei der Regie einlesen: Vorschau prüfen (3 neu, 2 vorhanden), dann einlesen → so kommen im Betrieb die Mitglieder aus Fairgate · PC: Sepp Spät von Hand anlegen (Herr, Jahrgang 1958, erfundene Adresse und Telefonnummer, Mail an die zweite Adresse der CM-Leitung, die du von der Regie bekommst) · PC: auf der Seite «Rollen» der CM-Leitung den CM-Admin geben · PC: Briefe von CM-Leitung, Doppel-Sucher, Partner und Sepp Spät als PDF erzeugen und der Regie privat schicken |
+| 0.3 | R | nach 0.2 | Handy | Briefe, Rollenbücher und Test-Zugang (Benutzer und Passwort) privat verteilen · Begrüssung mit den Rollen und den Kalender in den Chat |
 
 ### Akt 1 – Einstieg
 
 | Nr | Rolle | Zeit | Wo | Schritte |
 |---|---|---|---|---|
-| 1.1 | CM, DS, P, S | Akt-Beginn | Handy | Brief am Laptop öffnen und den QR-Code mit dem Handy scannen → im Probelauf fragt MyTCO zuerst nach dem Test-Passwort · MyTCO auf den Startbildschirm legen · mit dem Code aus dem Brief einloggen · Passkey einrichten → danach Login mit Face ID oder Fingerabdruck statt Code · Push einschalten · Handy neu starten und MyTCO öffnen: noch angemeldet? → du sollst auch nach einem Neustart angemeldet bleiben · die Hilfe-Seite und den Kontakt für Fragen finden · im Profil prüfen, ob deine Angaben stimmen (Sepp: laut Steckbrief) · deine Lizenznummer eintragen (Sepp: keine) · einen Rufnamen setzen → freiwillig, z. B. ein Spitzname; erscheint neben deinem Namen |
+| 1.1 | CM, DS, P, S | Akt-Beginn | Handy | Brief am Laptop öffnen und den QR-Code mit dem Handy scannen → Im Probelauf fragt jedes Gerät einmal nach Benutzer und Passwort für den Test · MyTCO auf den Startbildschirm legen · mit dem Code aus dem Brief einloggen · Passkey einrichten → danach Login mit Face ID oder Fingerabdruck statt Code · Push einschalten · Handy neu starten und MyTCO öffnen: noch angemeldet? → du sollst auch nach einem Neustart angemeldet bleiben · die Hilfe-Seite und den Kontakt für Fragen finden · im Profil prüfen, ob deine Angaben stimmen (Sepp: laut Steckbrief) · deine Lizenznummer eintragen (Sepp: keine) · einen Rufnamen setzen → freiwillig, z. B. ein Spitzname; erscheint neben deinem Namen |
 | 1.2 | MV | Akt-Beginn | Handy und PC | Push einschalten · im Profil prüfen, ob deine Angaben stimmen · deine Lizenznummer eintragen · einen Rufnamen setzen · PC: die GV als Anlass anlegen (Beginn Fr 18.12., Anmeldeschluss Di 15.12.) · PC: Otto Ohnehandy von Hand anlegen (Herr, Jahrgang 1950, erfundene Adresse und Mail, ohne Telefon) und seinen Brief als PDF ansehen → ein Mitglied ohne Handy, das der Verein von Hand betreut · PC: die Seite «Rollen» ansehen |
 | 1.3 | CM | Akt-Beginn | PC | Am PC die Verwaltung öffnen und mit dem Code per Mail bestätigen · die Probe-CM mit Anmeldeschluss Mi 9.12. anlegen · die sechs Kategorien aus der Liste anlegen · dich als Kontaktperson eintragen → die Mitglieder sehen dich als Kontaktperson der CM · die Anmeldung öffnen |
 
@@ -319,10 +319,10 @@ Die Ablage liegt unter `intern/` und wird nach dem Lauf gelöscht.
 - Zuerst alleine versuchen, mit Rollenbuch und Hilfe in MyTCO. Erst dann im Chat fragen.
 - Nur das eigene Konto benutzen (die Testperson der CM-Leitung zusätzlich Sepp Spät).
 - Ist der Akt erledigt, im Chat «Akt erledigt» schreiben.
-- Im Chat sagen, bei welchem Einsatz es hakt, gern mit Screenshot. Kein Code und keine Adresse
+- Im Chat sagen, bei welchem Schritt es hakt, gern mit Screenshot. Kein Code und keine Adresse
   auf dem Screenshot; sonst privat an den Projektleiter. Im Gruppenchat sehen alle die
   Telefonnummern der anderen.
-- Test-Passwort, Brief und Rollenbuch kommen privat vom Projektleiter. Die Mails von MyTCO kommen
+- Test-Zugang (Benutzer und Passwort), Brief und Rollenbuch kommen privat vom Projektleiter. Die Mails von MyTCO kommen
   echt an die eigene Adresse.
 - Der Projektleiter notiert jede Frage als Befund, auch wenn sie sich sofort klären lässt.
 
@@ -342,7 +342,7 @@ Kein Code und keine Adresse in den Chat. Hier sehen alle eure Nummern.
 Deine Daten sind wie im echten Betrieb sichtbar: alles für die Admins, Name und Klassierung
 für alle in der Partnersuche und den Anmeldelisten, Handy oder Mail für deinen Doppelpartner
 und für die, die du anfragst. Nach dem Lauf wird Test neu aufgesetzt, dann ist alles gelöscht.
-Läuft etwas nicht oder ist unklar: gleich hier melden, mit der Nummer aus dem Rollenbuch.
+Läuft etwas nicht oder ist unklar: gleich hier melden, mit Tag und Schritt aus dem Rollenbuch.
 Am Schluss gibt es ein Formular ohne Namen; ich sehe aber, welche Rolle geantwortet hat.
 ```
 

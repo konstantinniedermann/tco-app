@@ -12,7 +12,7 @@ wörtlich so im [Formular](testgruppe.md#formular). Versand als PDF:
 
 Du spielst dich selbst als **Mitgliederverwaltung**.
 
-> **Wichtig:** Halte dich an die Akte und arbeite nicht vor. Ein Akt beginnt erst, wenn die Regie im Chat «Akt N freigegeben» schreibt.
+> **Wichtig:** Halte dich an die Akte und arbeite nicht vor. Ein Akt beginnt erst, wenn die Regie im Chat «Akt N freigegeben» schreibt. Akt 0 beginnt, wenn die Regie dir Bescheid gibt.
 
 - **Fertig?** «Akt erledigt» in den Chat.
 - **Kommst du nicht weiter?** Zuerst «Hilfe» in MyTCO (Fusszeile), dann im Chat fragen, mit Tag und Schritt.
@@ -22,13 +22,13 @@ Du spielst dich selbst als **Mitgliederverwaltung**.
 **Wenn die Regie Bescheid gibt**
 
 1. Brief am Laptop öffnen und den QR-Code mit dem Handy scannen  
-   *→ Im Probelauf fragt MyTCO zuerst nach dem Test-Passwort*
+   *→ Im Probelauf fragt jedes Gerät einmal nach Benutzer und Passwort für den Test*
 2. MyTCO auf den Startbildschirm legen
 3. Mit dem Code aus dem Brief einloggen
 4. Passkey einrichten  
    *→ Danach Login mit Face ID oder Fingerabdruck statt Code*
 
-**Verwaltung am besten am PC · wenn die Regie Bescheid gibt**
+**Verwaltung am besten am PC**
 
 1. Am PC die Verwaltung öffnen und mit dem Code per Mail bestätigen
 2. Auf der Seite «Rollen» dir selbst den Mitglieder-Admin geben
@@ -140,7 +140,7 @@ Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **S
 **Als Mitglied**
 
 1. Brief am Laptop öffnen und den QR-Code mit dem Handy scannen  
-   *→ Im Probelauf fragt MyTCO zuerst nach dem Test-Passwort*
+   *→ Im Probelauf fragt jedes Gerät einmal nach Benutzer und Passwort für den Test*
 2. MyTCO auf den Startbildschirm legen
 3. Mit dem Code aus dem Brief einloggen
 4. Passkey einrichten  
@@ -165,7 +165,7 @@ Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **S
 
 **Als Sepp, 2. Handy**
 
-1. Die gleichen Schritte wie oben ab «Brief am Laptop öffnen und den QR-Code mit dem Handy scannen»
+1. Die gleichen Schritte wie oben, von «Brief am Laptop öffnen und den QR-Code mit dem Handy scannen» bis «Einen Rufnamen setzen»
 
 ### Mo 7.12. · Akt 2 – Anmelden
 
@@ -248,7 +248,7 @@ Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **S
 
 **Als Sepp, 2. Handy**
 
-1. Die gleichen Schritte wie oben ab «Deine Anmeldungen ansehen»
+1. Die gleichen Schritte wie oben, von «Deine Anmeldungen ansehen» bis «Den Passkey entfernen»
 
 **Verwaltung am besten am PC · ab 18 Uhr**
 
@@ -276,7 +276,7 @@ Du spielst dich selbst als **Doppel-Sucher**.
 ### So 6.12. · Akt 1 – Einstieg
 
 1. Brief am Laptop öffnen und den QR-Code mit dem Handy scannen  
-   *→ Im Probelauf fragt MyTCO zuerst nach dem Test-Passwort*
+   *→ Im Probelauf fragt jedes Gerät einmal nach Benutzer und Passwort für den Test*
 2. MyTCO auf den Startbildschirm legen
 3. Mit dem Code aus dem Brief einloggen
 4. Passkey einrichten  
@@ -342,7 +342,7 @@ Du spielst dich selbst als **Partner**.
 ### So 6.12. · Akt 1 – Einstieg
 
 1. Brief am Laptop öffnen und den QR-Code mit dem Handy scannen  
-   *→ Im Probelauf fragt MyTCO zuerst nach dem Test-Passwort*
+   *→ Im Probelauf fragt jedes Gerät einmal nach Benutzer und Passwort für den Test*
 2. MyTCO auf den Startbildschirm legen
 3. Mit dem Code aus dem Brief einloggen
 4. Passkey einrichten  
