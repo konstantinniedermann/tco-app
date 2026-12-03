@@ -129,8 +129,7 @@ Du spielst dich selbst als **Mitgliederverwaltung**.
 
 1. Deine Anmeldungen ansehen  
    *→ Testen der Funktion*
-2. Im Interclub ein Spiel mit Einzelpartien öffnen  
-   *→ Testen der Funktion*
+2. Unten auf «IC» tippen, dann «2L Herren 1», unter «Runde 1» das Spiel antippen, bei «Einzel» die Nr. 3 aufklappen und das solide Ergebnis bestaunen
 3. Die Datenschutzerklärung finden  
    *→ Testen der Funktion*
 4. Den Passkey entfernen  
@@ -274,8 +273,7 @@ Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **S
 
 1. Deine Anmeldungen ansehen  
    *→ Testen der Funktion*
-2. Im Interclub ein Spiel mit Einzelpartien öffnen  
-   *→ Testen der Funktion*
+2. Unten auf «IC» tippen, dann «2L Herren 1», unter «Runde 1» das Spiel antippen, bei «Einzel» die Nr. 3 aufklappen und das solide Ergebnis bestaunen
 3. Die Datenschutzerklärung finden  
    *→ Testen der Funktion*
 4. Den Passkey entfernen  
@@ -371,8 +369,7 @@ Du spielst dich selbst als **Doppel-Sucher**.
 
 1. Deine Anmeldungen ansehen  
    *→ Testen der Funktion*
-2. Im Interclub ein Spiel mit Einzelpartien öffnen  
-   *→ Testen der Funktion*
+2. Unten auf «IC» tippen, dann «2L Herren 1», unter «Runde 1» das Spiel antippen, bei «Einzel» die Nr. 3 aufklappen und das solide Ergebnis bestaunen
 3. Die Datenschutzerklärung finden  
    *→ Testen der Funktion*
 4. Den Passkey entfernen  
@@ -448,8 +445,7 @@ Du spielst dich selbst als **Partner**.
 
 1. Deine Anmeldungen ansehen  
    *→ Testen der Funktion*
-2. Im Interclub ein Spiel mit Einzelpartien öffnen  
-   *→ Testen der Funktion*
+2. Unten auf «IC» tippen, dann «2L Herren 1», unter «Runde 1» das Spiel antippen, bei «Einzel» die Nr. 3 aufklappen und das solide Ergebnis bestaunen
 3. Die Datenschutzerklärung finden  
    *→ Testen der Funktion*
 4. Den Passkey entfernen  

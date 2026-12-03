@@ -292,7 +292,7 @@ def hervor(text, rollen):
 
 
 def zusatz_druck(ziel):
-    """Zeilen «Schrittanfang | Text» aus zusatz-druck.txt im Zielordner (gitignoriert, nur im Druck)."""
+    """Zeilen «Text im Rollenbuch | Text im Druck» aus zusatz-druck.txt im Zielordner (gitignoriert)."""
     datei = ziel / 'zusatz-druck.txt'
     if not datei.exists():
         return []
@@ -317,7 +317,7 @@ if len(sys.argv) > 2:
             '.erkl{display:block;text-indent:0;font-size:8.5pt;color:#777;font-style:italic;margin-top:1pt}'
             '.rolle{color:#1565c0;font-weight:600}.ende{margin:2pt 8pt 6pt;padding:4pt 8pt;background:#eef4ee;'
             'border-radius:3pt;font-size:10pt;color:#1b5e20}.ende b{color:#1b5e20}'
-            'li.extra::before{content:"★";color:#e08a00}')
+            '')
     extra = zusatz_druck(ziel)
     getroffen = set()
     for name, (satz, regeln, tage, hinweis, rollen) in druck.items():
@@ -330,12 +330,12 @@ if len(sys.argv) > 2:
             for e, liste in bloecke:
                 punkte = []
                 for x, erkl in liste:
+                    for alt, neu in extra:
+                        if alt in x:
+                            x = x.replace(alt, neu)
+                            getroffen.add(alt)
                     punkte.append(f'<li>{hervor(x, rollen)}'
                                   + (f'<span class="erkl">→ {html.escape(erkl)}</span>' if erkl else '') + '</li>')
-                    for anfang, t in extra:
-                        if x.startswith(anfang):
-                            punkte.append(f'<li class="extra">{hervor(t, rollen)}</li>')
-                            getroffen.add(anfang)
                 b += ('<div class="block">' + (f'<p class="etikett">{html.escape(e)}</p>' if e else '')
                       + '<ul>' + ''.join(punkte) + '</ul></div>')
             teile.append(f'<div class="tag"><h2>{html.escape(ueberschrift)}</h2>{b}'
@@ -348,7 +348,7 @@ if len(sys.argv) > 2:
 
     for anfang, _ in extra:
         if anfang not in getroffen:
-            print(f'zusatz-druck.txt: kein Schritt beginnt mit «{anfang}» (Schreibweise wie im Rollenbuch)')
+            print(f'zusatz-druck.txt: kein Schritt enthält «{anfang}» (Schreibweise wie im Rollenbuch)')
             sys.exit(1)
 
 # Daten fürs Formular
