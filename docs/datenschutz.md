@@ -169,8 +169,8 @@ Vor dem Briefversand spielt eine Testgruppe die ganze App in einem Probelauf auf
   Geschlecht, Jahrgang, E-Mail, Handy, Adresse und die Fairgate-Kontakt-ID als Mitgliedernummer,
   aus dem Fairgate-Export. Klassierung und Lizenznummer tragen sie selbst ein. Geburtsdatum,
   Mitgliedschaft und Lizenzart aus dem Export kommen nicht nach MyTCO, weil MyTCO sie nicht
-  speichert. Versand der Mails über einen Anbieter in der Schweiz oder EU (DS-01); nur die
-  Adressen der Erlaubt-Liste (`MAIL_ERLAUBT`) bekommen ihre Mails echt.
+  speichert. Versand der Mails über eine Adresse bei Infomaniak (Schweiz, DS-01), die nur für den
+  Lauf besteht; nur die Adressen der Erlaubt-Liste (`MAIL_ERLAUBT`) bekommen ihre Mails echt.
 - **Wer die Daten sieht:** wie im Betrieb. Alles sehen der Mitglieder-Admin und die Regie
   (Projektleiter, MyTCO-Admin); der CM-Admin sieht die Spieler des Turniers. Name und Klassierung
   sehen alle Mitglieder mit Login in der Partnersuche und in den Listen der Angemeldeten; Telefon
