@@ -240,7 +240,10 @@ def kopf(rollen):
                 '(erfunden: Herr, Jahrgang 1958, R9; seine Mails kommen an deine zweite Adresse).')
     else:
         satz = f'Du spielst dich selbst als **{ROLLE[rollen[0]]}**.'
-    return satz, [('Kommst du nicht weiter?', 'Zuerst «Hilfe» in MyTCO (Fusszeile), dann im Chat fragen, '
+    return satz, [('Test-Zugang', 'Beim ersten Öffnen fragt jedes Gerät (Handy, PC'
+                   + (', Sepps Handy' if 'S' in rollen else '') + ') einmal nach Benutzer und Passwort. '
+                   'Du bekommst beides von der Projektleitung.'),
+                  ('Kommst du nicht weiter?', 'Zuerst «Hilfe» in MyTCO (Fusszeile), dann im Chat fragen, '
                    'mit Tag und Schritt.')]
 
 
@@ -306,7 +309,7 @@ if len(sys.argv) > 2:
     stil = ('body{font:11pt/1.35 -apple-system,Helvetica,Arial,sans-serif;margin:0;color:#111}'
             'h1{font-size:16pt;margin:0 0 4pt}.satz{margin:0 0 8pt}'
             '.regeln{background:#eef4ee;border-left:4pt solid #2e7d32;border-radius:3pt;padding:6pt 10pt;'
-            'margin:0 0 12pt}.regeln p{margin:2pt 0;display:grid;grid-template-columns:140pt 1fr;column-gap:6pt}'
+            'margin:0 0 12pt}.regeln p{margin:2pt 0;display:grid;grid-template-columns:150pt 1fr;column-gap:6pt}'
             '.wichtig{background:#fff4e0;border-left:4pt solid #e08a00;border-radius:3pt;padding:5pt 10pt;margin:0 0 8pt}'
             '.tag{border:1px solid #bbb;border-radius:4pt;margin:0 0 10pt;break-inside:avoid}'
             '.tag h2{font-size:12pt;margin:0;padding:4pt 8pt;background:#f0f0f0;border-radius:4pt 4pt 0 0;'
