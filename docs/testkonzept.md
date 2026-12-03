@@ -365,7 +365,7 @@ Nach dem Release einmal `my.tcolten.ch` öffnen: Die Fusszeile zeigt die neue Ve
 Eine Testgruppe des Projektleiters spielt vor dem Briefversand die ganze App in einem
 Probelauf auf Test durch (Etappe *Pilot*): Die Testpersonen spielen sich selbst mit ihren
 Angaben aus Fairgate, in Rollen, nach einem Drehbuch in sechs Akten, mit einem Rollenbuch pro
-Rolle und einem Formular pro Akt ([Datenschutz](datenschutz.md#testgruppe)). Was nur auf
+Person und einem Formular pro Akt ([Datenschutz](datenschutz.md#testgruppe)). Was nur auf
 Live prüfbar ist, steht oben unter [Einmal vor 1.0.0](#einmal-vor-100-live).
 
 **Älteres Handy:** ein iPhone mit iOS 16 oder 17 oder ein Android-Handy mit Android 9 bis 11

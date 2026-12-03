@@ -11,6 +11,8 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 ## Unveröffentlicht
 
+- Rollenbücher der Testgruppe kurz, eines pro Person nach Datum, mit PDF zum Versand; E-Mail
+  ändern in Akt 2 nur mit zweiter Adresse (#40). An der App ändert sich nichts.
 - Test einmal leer neu aufgesetzt für den Probelauf der Testgruppe; das Werkzeug für die
   Rollenbücher setzt die Daten des Laufs ein (#40). An der App ändert sich nichts.
 - Test kann für den Probelauf Mails an eine Liste erlaubter Adressen echt verschicken

@@ -37,7 +37,7 @@ const SCHRITTE = {
       "1.2 · Im Profil prüfen, ob deine Angaben stimmen",
       "1.2 · Deine Lizenznummer eintragen",
       "1.2 · Einen Rufnamen setzen",
-      "1.2 · Die GV als Anlass laut Kalender anlegen",
+      "1.2 · Die GV als Anlass anlegen (Beginn Fr 18.12., Anmeldeschluss Di 15.12.)",
       "1.2 · Otto Ohnehandy von Hand anlegen (Herr, Jahrgang 1950, erfundene Adresse und Mail, ohne Telefon) und seinen Brief als PDF ansehen",
       "1.2 · Die Seite «Rollen» ansehen"
     ],
@@ -86,7 +86,7 @@ const SCHRITTE = {
       "1.1 · Deine Lizenznummer eintragen (Sepp: keine)",
       "1.1 · Einen Rufnamen setzen",
       "1.3 · Am PC die Verwaltung öffnen und mit dem Code per Mail bestätigen",
-      "1.3 · Die Probe-CM mit Anmeldeschluss laut Kalender anlegen",
+      "1.3 · Die Probe-CM mit Anmeldeschluss Mi 9.12. anlegen",
       "1.3 · Die sechs Kategorien aus der Liste anlegen",
       "1.3 · Dich als Kontaktperson eintragen",
       "1.3 · Die Anmeldung öffnen"
@@ -141,7 +141,7 @@ const SCHRITTE = {
       "2.3 · Die passenden Kategorien ansehen",
       "2.3 · Dich im Einzel Herren B anmelden und die Bestätigung prüfen",
       "2.3 · Im Herren-Doppel den Partner anfragen",
-      "2.3 · E-Mail-Adresse auf deine zweite Adresse ändern (nur wenn du eine hast)"
+      "2.3 · Wenn du eine zweite E-Mail-Adresse hast, kannst du das Ändern der E-Mail-Adresse testen"
     ],
     "3": [
       "3.1 · Prüfen, ob die Mitteilungen «Einladung zur GV» und «Die CM ist offen» per Push oder Mail ankamen",
