@@ -128,11 +128,17 @@ if fehler:
 
 def zeit_text(e):
     m = re.fullmatch(r'nach (0\.\d+)', e['Zeit'])
-    return f'wenn die Regie Bescheid gibt, nach {m.group(1)}' if m else ZEITEN[e['Zeit']]
+    return 'wenn die Regie Bescheid gibt' if m else ZEITEN[e['Zeit']]
+
+
+def ist_pc(text):
+    return text.startswith('PC: ')
 
 
 def schritt(text):
-    """«Schritt → Erklärung» in (Schritt, Erklärung oder '')."""
+    """«Schritt → Erklärung» in (Schritt, Erklärung oder ''), ohne die Marke «PC: »."""
+    text = text[4:] if ist_pc(text) else text
+    text = text[:1].upper() + text[1:]
     teil, _, erkl = text.partition(' → ')
     return teil.strip(), (erkl.strip()[:1].upper() + erkl.strip()[1:]) if erkl else ''
 
@@ -147,49 +153,72 @@ if sum(1 for e in einsaetze if ist_schlussformular(e)) != 1:
 
 
 def buch(rollen):
-    """Ein Rollenbuch als Liste von Tagen: (Überschrift, [(Etikett, [(Schritt, Erklärung)])])."""
+    """Ein Rollenbuch als Liste von Tagen: (Überschrift, [(Etikett oder '', [(Schritt, Erklärung)])]).
+    Ohne Einsatz-Nummern und Gerät; nur Sepp, die Zeit, der Zusatz und bei den Admins der Hinweis
+    auf den PC stehen als Etikett."""
     tage = []
     for akt in range(0, LETZTER_AKT + 1):
-        bloecke = []
+        bloecke = []  # (Reihenfolge, Etikett, Schritte)
         schon = set()
         for w in rollen:
             for e in [e for e in einsaetze if e['akt'] == akt and w in e['wer']]:
-                if e['Nr'] in schon and ist_schlussformular(e):  # das Formular steht schon beim eigenen Teil
+                schluss = ist_schlussformular(e)
+                if e['Nr'] in schon and schluss:  # das Formular steht schon beim eigenen Teil
                     continue
-                wo = 'Als Sepp, 2. Handy' if w == 'S' else 'Am ' + e.get('Wo', 'Handy')
                 z = zeit_text(e)
-                liste = [schritt(x) for x in e['liste']]
-                if e['Nr'] in schon:  # derselbe Einsatz für beide Rollen: nur einmal ausschreiben
-                    liste = [(f'Dasselbe wie {e["Nr"]} oben', '')]
+                reihe = 4 if schluss else 0 if e['Zeit'] == 'morgens' else 2 if e['Zeit'] == 'ab 18 Uhr' else 1
+                # Teilstücke: in gemischten Einsätzen die mit «PC: » markierten Schritte für sich
+                stuecke = []
+                for x in e['liste']:
+                    pc = w in ('MV', 'CM') and (e.get('Wo') == 'PC' or ist_pc(x))
+                    if stuecke and stuecke[-1][0] == pc:
+                        stuecke[-1][1].append(schritt(x))
+                    else:
+                        stuecke.append((pc, [schritt(x)]))
+                for pc, liste in stuecke:
+                    teile = (['Als Sepp, 2. Handy'] if w == 'S' else []) + (['Verwaltung am besten am PC'] if pc else [])
+                    teile += [z] if z else []
+                    if schluss and rollen == ['CM', 'S']:
+                        liste = [(liste[0][0], 'Zweimal: einmal als CM-Leitung, einmal als Sepp')]
+                    if e['Nr'] in schon and len(liste) > 2:  # derselbe lange Einsatz für beide Rollen
+                        liste = [(f'Die gleichen Schritte wie oben ab «{liste[0][0]}»', '')]
+                    etikett = ' · '.join(teile)
+                    bloecke.append((reihe, etikett[:1].upper() + etikett[1:], liste))
                 schon.add(e['Nr'])
-                bloecke.append((f'{wo} · {e["Nr"]}' + (f' · {z}' if z else ''), liste))
             if (w, akt) in zusatz:
-                bloecke.append((('Als Sepp · ' if w == 'S' else '') + 'Zusatz, freiwillig',
+                bloecke.append((3, ('Als Sepp · ' if w == 'S' else '') + 'Zusatz, freiwillig',
                                 [schritt(x) for x in zusatz[(w, akt)]]))
         # Reihenfolge im Tag: morgens, ab Akt-Beginn, ab 18 Uhr, der freiwillige Zusatz, zuletzt das Schlussformular
-        bloecke.sort(key=lambda b: 4 if b[1] and 'ganze Woche' in b[1][0][0] else 3 if 'Zusatz' in b[0]
-                     else 0 if b[0].endswith('morgens') else 2 if b[0].endswith('ab 18 Uhr') else 1)
-        if bloecke:
-            tage.append((f'{DATUM.get(akt, f"Tag {akt}")} · Akt {akt} – {titel[akt]}', bloecke))
+        bloecke.sort(key=lambda b: b[0])
+        # Bei den Admins: Schritte als Mitglied von Verwaltung und Sepp unterscheiden
+        if ('MV' in rollen or 'CM' in rollen) and any(e for _, e, _ in bloecke):
+            bloecke = [(r, e or 'Als Mitglied', l) for r, e, l in bloecke]
+        # Aufeinanderfolgende Blöcke mit gleichem Etikett zusammenlegen
+        tag = []
+        for _, etikett, liste in bloecke:
+            if tag and tag[-1][0] == etikett:
+                tag[-1] = (etikett, tag[-1][1] + liste)
+            else:
+                tag.append((etikett, liste))
+        if tag:
+            tage.append((f'{DATUM.get(akt, f"Tag {akt}")} · Akt {akt} – {titel[akt]}', tag))
     return tage
+
+
+WICHTIG = ('Halte dich an die Akte und arbeite nicht vor. Ein Akt beginnt erst, wenn die Regie im Chat '
+           '«Akt N freigegeben» schreibt.')
 
 
 def kopf(rollen):
     """Einleitungssatz und die Regeln als (Stichwort, Text)."""
     if rollen == ['CM', 'S']:
         satz = ('Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **Sepp Spät** '
-                '(erfunden: Herr, Jahrgang 1958, R9; seine Mails kommen an deine zweite Adresse). '
-                f'Gerät: {gerate["CM"]}, für Sepp das zweite Handy.')
-        schluss = 'Das Formular für die ganze Woche (Link von der Regie), zweimal: als CM-Leitung und als Sepp.'
+                '(erfunden: Herr, Jahrgang 1958, R9; seine Mails kommen an deine zweite Adresse).')
     else:
-        satz = f'Du spielst dich selbst als **{ROLLE[rollen[0]]}**. Gerät: {gerate[rollen[0]]}.'
-        schluss = 'Das Formular für die ganze Woche (Link von der Regie).'
-    return satz, [('Zeit', 'Pro Tag etwa 15 Minuten. Ein Akt beginnt, wenn die Regie ihn im Chat eröffnet.'),
-                  ('Fertig?', '«Akt erledigt» in den Chat.'),
+        satz = f'Du spielst dich selbst als **{ROLLE[rollen[0]]}**.'
+    return satz, [('Fertig?', '«Akt erledigt» in den Chat.'),
                   ('Kommst du nicht weiter?', 'Zuerst «Hilfe» in MyTCO (Fusszeile), dann im Chat fragen, '
-                   'mit der Nummer des Blocks (z. B. 2.3).'),
-                  ('Nie in den Chat', 'Codes und Adressen.'),
-                  ('Am Schluss', schluss)]
+                   'mit Tag und Schritt.')]
 
 
 out = ['[← Übersicht](index.md)', '', '# Rollenbücher der Testgruppe', '',
@@ -202,11 +231,12 @@ druck = {}
 for name, rollen in BUECHER:
     satz, regeln = kopf(rollen)
     tage = buch(rollen)
-    out += [f'## Rollenbuch {name}', '', satz, ''] + [f'- **{a}** {b}' for a, b in regeln] + ['']
+    out += [f'## Rollenbuch {name}', '', satz, '', f'> **Wichtig:** {WICHTIG}', ''] + [f'- **{a}** {b}' for a, b in regeln] + ['']
     for ueberschrift, bloecke in tage:
         out += [f'### {ueberschrift}', '']
         for etikett, liste in bloecke:
-            out += [f'**{etikett}**', '']
+            if etikett:
+                out += [f'**{etikett}**', '']
             for i, (x, erkl) in enumerate(liste, 1):
                 out += [f'{i}. {x}' + (f'  \n   *→ {erkl}*' if erkl else '')]
             out += ['']
@@ -225,6 +255,7 @@ if len(sys.argv) > 2:
             'h1{font-size:16pt;margin:0 0 4pt}.satz{margin:0 0 8pt}'
             '.regeln{background:#eef4ee;border-left:4pt solid #2e7d32;border-radius:3pt;padding:6pt 10pt;'
             'margin:0 0 12pt}.regeln p{margin:2pt 0;display:grid;grid-template-columns:140pt 1fr;column-gap:6pt}'
+            '.wichtig{background:#fff4e0;border-left:4pt solid #e08a00;border-radius:3pt;padding:5pt 10pt;margin:0 0 8pt}'
             '.tag{border:1px solid #bbb;border-radius:4pt;margin:0 0 10pt;break-inside:avoid}'
             '.tag h2{font-size:12pt;margin:0;padding:4pt 8pt;background:#f0f0f0;border-radius:4pt 4pt 0 0;'
             'border-bottom:1px solid #bbb}.block{padding:3pt 8pt 4pt}'
@@ -234,10 +265,11 @@ if len(sys.argv) > 2:
             '.erkl{display:block;text-indent:0;font-size:8.5pt;color:#777;font-style:italic;margin-top:1pt}')
     for name, (satz, regeln, tage) in druck.items():
         teile = [f'<h1>MyTCO-Probelauf · {html.escape(name)}</h1><p class="satz">{fett(satz)}</p>',
+                 f'<div class="wichtig"><b>Wichtig:</b> {html.escape(WICHTIG)}</div>',
                  '<div class="regeln">' + ''.join(f'<p><b>{html.escape(a)}</b> {html.escape(b)}</p>'
                                                   for a, b in regeln) + '</div>']
         for ueberschrift, bloecke in tage:
-            b = ''.join(f'<div class="block"><p class="etikett">{html.escape(e)}</p><ul>'
+            b = ''.join('<div class="block">' + (f'<p class="etikett">{html.escape(e)}</p>' if e else '') + '<ul>'
                         + ''.join(f'<li>{html.escape(x)}'
                                   + (f'<span class="erkl">→ {html.escape(erkl)}</span>' if erkl else '')
                                   + '</li>' for x, erkl in liste) + '</ul></div>' for e, liste in bloecke)
@@ -254,7 +286,10 @@ for w in REIHENFOLGE:
     daten['ROLLEN'].append(n)
     akte_w = {}
     for a, l in sorted(schritte.get(w, {}).items()):
-        zeilen = [f'{nr} · {schritt(x)[0]}' for nr, x in l if not any(ist_schlussformular(e) for e in einsaetze if e['Nr'] == nr)]
+        zeilen = [schritt(x)[0] for nr, x in l if not any(ist_schlussformular(e) for e in einsaetze if e['Nr'] == nr)]
+        if len(set(zeilen)) != len(zeilen):
+            print(f'{n} Akt {a}: ein Schritt steht doppelt (das Formular braucht eindeutige Zeilen)')
+            sys.exit(1)
         if zeilen:
             akte_w[str(a)] = zeilen
     daten['SCHRITTE'][n] = akte_w
