@@ -141,6 +141,11 @@ def ist_schlussformular(e):
     return 'ganze Woche' in e['Schritte']
 
 
+if sum(1 for e in einsaetze if ist_schlussformular(e)) != 1:
+    print('Einsatzliste: genau ein Einsatz muss «Formular für die ganze Woche» enthalten')
+    sys.exit(1)
+
+
 def buch(rollen):
     """Ein Rollenbuch als Liste von Tagen: (Überschrift, [(Etikett, [(Schritt, Erklärung)])])."""
     tage = []
@@ -161,9 +166,9 @@ def buch(rollen):
             if (w, akt) in zusatz:
                 bloecke.append((('Als Sepp · ' if w == 'S' else '') + 'Zusatz, freiwillig',
                                 [schritt(x) for x in zusatz[(w, akt)]]))
-        # Reihenfolge im Tag: morgens, ab Akt-Beginn, ab 18 Uhr, zuletzt der freiwillige Zusatz
-        bloecke.sort(key=lambda b: 3 if 'Zusatz' in b[0] else 0 if b[0].endswith('morgens')
-                     else 2 if b[0].endswith('ab 18 Uhr') else 1)
+        # Reihenfolge im Tag: morgens, ab Akt-Beginn, ab 18 Uhr, der freiwillige Zusatz, zuletzt das Schlussformular
+        bloecke.sort(key=lambda b: 4 if b[1] and 'ganze Woche' in b[1][0][0] else 3 if 'Zusatz' in b[0]
+                     else 0 if b[0].endswith('morgens') else 2 if b[0].endswith('ab 18 Uhr') else 1)
         if bloecke:
             tage.append((f'{DATUM.get(akt, f"Tag {akt}")} · Akt {akt} – {titel[akt]}', bloecke))
     return tage
@@ -259,6 +264,5 @@ for w in REIHENFOLGE:
 vorlage = (Path(__file__).parent / 'formular-vorlage.gs').read_text()
 for k in ('ROLLEN', 'SCHRITTE', 'ZUSATZ'):
     vorlage = vorlage.replace(f'__{k}__', json.dumps(daten[k], ensure_ascii=False, indent=2))
-vorlage = vorlage.replace('__LETZTER_AKT__', str(LETZTER_AKT))
 (W / 'docs/testgruppe-formular.gs').write_text(vorlage)
 print('ok: Rollenbücher und Formular-Skript erzeugt')

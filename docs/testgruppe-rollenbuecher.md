@@ -62,7 +62,7 @@ Du spielst dich selbst als **Mitgliederverwaltung**. Gerät: Handy + PC.
 3. Beim Partner die Telefonnummer ändern, mit Meldung an ihn  
    *→ Er findet die Meldung morgen*
 4. Liste «Für Fairgate» öffnen und die selbst geänderten Angaben abhaken  
-   *→ Was sich in MyTCO ändert, trägt jemand in Fairgate nach*
+   *→ Hier steht, was Mitglieder selbst an Mail, Telefon oder Adresse ändern; deine Änderung beim Partner nicht*
 5. Im Verlauf die Änderungen von heute ansehen
 6. Als Mitglied zur GV zusagen
 7. Auf der CM-Seite deine Klassierung eintragen
@@ -110,14 +110,14 @@ Du spielst dich selbst als **Mitgliederverwaltung**. Gerät: Handy + PC.
 4. Den Passkey entfernen  
    *→ Aufräumen; einloggen geht weiter mit Code*
 
-**Am Handy oder PC · 6.5 · ab 18 Uhr**
-
-1. Das Formular für die ganze Woche ausfüllen (Link von der Regie)
-
 **Zusatz, freiwillig**
 
 1. «Ansicht als …» Mitglied öffnen und wieder beenden
 2. Auskunft für Otto Ohnehandy drucken
+
+**Am Handy oder PC · 6.5 · ab 18 Uhr**
+
+1. Das Formular für die ganze Woche ausfüllen (Link von der Regie)
 
 ## Rollenbuch CM-Leitung (+ Sepp Spät)
 
@@ -153,7 +153,7 @@ Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **S
 2. Die Probe-CM mit Anmeldeschluss Mi 9.12. anlegen
 3. Die sechs Kategorien aus der Liste anlegen
 4. Dich als Kontaktperson eintragen  
-   *→ Die Mitglieder sehen dich als Ansprechperson der CM*
+   *→ Die Mitglieder sehen dich als Kontaktperson der CM*
 5. Die Anmeldung öffnen
 
 **Als Sepp, 2. Handy · 1.1**
@@ -251,13 +251,13 @@ Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **S
 1. Die Anmeldung schliessen
 2. Die Anmeldeliste je Kategorie ansehen
 
-**Am Handy oder PC · 6.5 · ab 18 Uhr**
-
-1. Das Formular für die ganze Woche ausfüllen (Link von der Regie)
-
 **Zusatz, freiwillig**
 
 1. Bei Otto Ohnehandy die Anmeldung ins Einzel Herren B verschieben und zurück
+
+**Am Handy oder PC · 6.5 · ab 18 Uhr**
+
+1. Das Formular für die ganze Woche ausfüllen (Link von der Regie)
 
 ## Rollenbuch Doppel-Sucher
 
