@@ -11,6 +11,9 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 ## Unveröffentlicht
 
+- Rollenbücher der Testgruppe übersichtlicher: Regeln im Kasten, ein Rahmen pro Tag, Gerät pro
+  Block, kurze Erklärungen wo nötig; das Formular füllt jede Person einmal am Schluss aus (#40).
+  An der App ändert sich nichts.
 - Rollenbücher der Testgruppe kurz, eines pro Person nach Datum, mit PDF zum Versand; E-Mail
   ändern in Akt 2 nur mit zweiter Adresse (#40). An der App ändert sich nichts.
 - Test einmal leer neu aufgesetzt für den Probelauf der Testgruppe; das Werkzeug für die

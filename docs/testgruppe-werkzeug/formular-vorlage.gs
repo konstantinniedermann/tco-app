@@ -25,28 +25,25 @@ const KEINE_NAMEN = 'Bitte keine Namen.';
 function erstelleFormular() {
   const form = FormApp.create('MyTCO Probelauf – Rückmeldung');
   form.setDescription(
-    'Ohne Namen. Bitte keine Namen in die Textfelder. Pro Akt einmal ausfüllen, am Abend.'
+    'Ohne Namen. Bitte keine Namen in die Textfelder. Einmal am Schluss ausfüllen, nach Akt 6, für die ganze Woche. ' +
+      'Wer zwei Rollen spielt, füllt es pro Rolle einmal aus.'
   );
   form.setCollectEmail(false);
   form.setLimitOneResponsePerUser(false);
 
   form
     .addCheckboxItem()
-    .setTitle('Mit welchen Geräten hast du heute gearbeitet?')
+    .setTitle('Mit welchen Geräten hast du diese Woche gearbeitet?')
     .setChoiceValues(['iPhone', 'Android', 'PC'])
     .setRequired(true);
   const personaFrage = form.addMultipleChoiceItem().setTitle('Deine Rolle').setRequired(true);
 
   // Seiten in der Reihenfolge, in der sie im Formular stehen; `danach` = wohin es nach der Seite geht.
+  // Pro Rolle folgen ihre Akte nacheinander, nach dem letzten geht es zu «Gesamt».
   const seiten = [];
-  const aktSeiten = {};
+  const ersteSeite = {};
   for (const persona of ROLLEN) {
     const akte = Object.keys(SCHRITTE[persona]);
-    const seite = form.addPageBreakItem().setTitle(persona);
-    const aktFrage = form.addMultipleChoiceItem().setTitle(persona + ': Welcher Akt?').setRequired(true);
-    aktSeiten[persona] = seite;
-    seiten.push({ seite: seite, danach: null });
-    const abschnitte = [];
     for (const akt of akte) {
       const titel = persona + ' – Akt ' + akt;
       const abschnitt = form.addPageBreakItem().setTitle(titel);
@@ -60,10 +57,9 @@ function erstelleFormular() {
       }
       form.addMultipleChoiceItem().setTitle(titel + ': Kam die Mail an?').setChoiceValues(MAIL);
       form.addParagraphTextItem().setTitle(titel + ': Was war unklar oder hat gefehlt?').setHelpText(KEINE_NAMEN);
-      abschnitte.push({ akt: akt, seite: abschnitt });
-      seiten.push({ seite: abschnitt, danach: akt === '__LETZTER_AKT__' ? 'gesamt' : 'absenden' });
+      if (!ersteSeite[persona]) ersteSeite[persona] = abschnitt;
+      seiten.push({ seite: abschnitt, danach: akt === akte[akte.length - 1] ? 'gesamt' : null });
     }
-    aktFrage.setChoices(abschnitte.map((a) => aktFrage.createChoice('Akt ' + a.akt, a.seite)));
   }
 
   const gesamt = form.addPageBreakItem().setTitle('Gesamt');
@@ -78,10 +74,9 @@ function erstelleFormular() {
   for (let i = 0; i < seiten.length - 1; i++) {
     const ziel = seiten[i].danach;
     if (ziel === 'gesamt' && seiten[i + 1].seite !== gesamt) seiten[i + 1].seite.setGoToPage(gesamt);
-    else if (ziel === 'absenden') seiten[i + 1].seite.setGoToPage(FormApp.PageNavigationType.SUBMIT);
   }
 
-  personaFrage.setChoices(ROLLEN.map((p) => personaFrage.createChoice(p, aktSeiten[p])));
+  personaFrage.setChoices(ROLLEN.map((p) => personaFrage.createChoice(p, ersteSeite[p])));
 
   const tabelle = SpreadsheetApp.create('MyTCO Probelauf – Antworten');
   form.setDestination(FormApp.DestinationType.SPREADSHEET, tabelle.getId());

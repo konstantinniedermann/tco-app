@@ -131,48 +131,65 @@ def zeit_text(e):
     return f'wenn die Regie Bescheid gibt, nach {m.group(1)}' if m else ZEITEN[e['Zeit']]
 
 
-def buch(name, rollen):
-    """Ein Rollenbuch als Liste von Tagen: (Überschrift, [(Etikett, [Schritte])])."""
+def schritt(text):
+    """«Schritt → Erklärung» in (Schritt, Erklärung oder '')."""
+    teil, _, erkl = text.partition(' → ')
+    return teil.strip(), (erkl.strip()[:1].upper() + erkl.strip()[1:]) if erkl else ''
+
+
+def ist_schlussformular(e):
+    return 'ganze Woche' in e['Schritte']
+
+
+if sum(1 for e in einsaetze if ist_schlussformular(e)) != 1:
+    print('Einsatzliste: genau ein Einsatz muss «Formular für die ganze Woche» enthalten')
+    sys.exit(1)
+
+
+def buch(rollen):
+    """Ein Rollenbuch als Liste von Tagen: (Überschrift, [(Etikett, [(Schritt, Erklärung)])])."""
     tage = []
     for akt in range(0, LETZTER_AKT + 1):
         bloecke = []
         schon = set()
         for w in rollen:
             for e in [e for e in einsaetze if e['akt'] == akt and w in e['wer']]:
-                teile = (['Sepp, 2. Handy'] if w == 'S' else []) + [e['Nr']]
-                z = zeit_text(e)
-                liste = e['liste']
-                if e['Nr'] in schon and '«Gesamt»' in e['Schritte']:  # das Gesamt-Formular nur einmal pro Person
+                if e['Nr'] in schon and ist_schlussformular(e):  # das Formular steht schon beim eigenen Teil
                     continue
+                wo = 'Als Sepp, 2. Handy' if w == 'S' else 'Am ' + e.get('Wo', 'Handy')
+                z = zeit_text(e)
+                liste = [schritt(x) for x in e['liste']]
                 if e['Nr'] in schon:  # derselbe Einsatz für beide Rollen: nur einmal ausschreiben
-                    liste = [f'Dasselbe wie {e["Nr"]} oben, auf dem zweiten Handy als Sepp']
+                    liste = [(f'Dasselbe wie {e["Nr"]} oben', '')]
                 schon.add(e['Nr'])
-                bloecke.append((' · '.join(teile) + (f' – {z}' if z else ''), liste))
+                bloecke.append((f'{wo} · {e["Nr"]}' + (f' · {z}' if z else ''), liste))
             if (w, akt) in zusatz:
-                bloecke.append((('Sepp · ' if w == 'S' else '') + 'Zusatz, freiwillig', zusatz[(w, akt)]))
-        # Reihenfolge im Tag: morgens, dann ab Akt-Beginn, dann ab 18 Uhr (Sepp morgens vor der CM am Abend)
-        bloecke.sort(key=lambda b: 0 if '– morgens' in b[0] else 2 if '– ab 18 Uhr' in b[0] else 1)
+                bloecke.append((('Als Sepp · ' if w == 'S' else '') + 'Zusatz, freiwillig',
+                                [schritt(x) for x in zusatz[(w, akt)]]))
+        # Reihenfolge im Tag: morgens, ab Akt-Beginn, ab 18 Uhr, der freiwillige Zusatz, zuletzt das Schlussformular
+        bloecke.sort(key=lambda b: 4 if b[1] and 'ganze Woche' in b[1][0][0] else 3 if 'Zusatz' in b[0]
+                     else 0 if b[0].endswith('morgens') else 2 if b[0].endswith('ab 18 Uhr') else 1)
         if bloecke:
             tage.append((f'{DATUM.get(akt, f"Tag {akt}")} · Akt {akt} – {titel[akt]}', bloecke))
     return tage
 
 
 def kopf(rollen):
-    zeilen = []
+    """Einleitungssatz und die Regeln als (Stichwort, Text)."""
     if rollen == ['CM', 'S']:
-        zeilen.append('Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **Sepp Spät** '
-                      '(erfunden: Herr, Jahrgang 1958, R9; seine Mails kommen an deine zweite Adresse). '
-                      f'Gerät: {gerate["CM"]}, für Sepp das zweite Handy.')
+        satz = ('Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **Sepp Spät** '
+                '(erfunden: Herr, Jahrgang 1958, R9; seine Mails kommen an deine zweite Adresse). '
+                f'Gerät: {gerate["CM"]}, für Sepp das zweite Handy.')
+        schluss = 'Das Formular für die ganze Woche (Link von der Regie), zweimal: als CM-Leitung und als Sepp.'
     else:
-        zeilen.append(f'Du spielst dich selbst als **{ROLLE[rollen[0]]}**. Gerät: {gerate[rollen[0]]}.')
-    abschnitte = ' und '.join(f'«{ROLLE[w]} – Akt N»' for w in rollen)
-    formular = (f'- Abends das Formular (Link von der Regie) zweimal, als CM-Leitung und als Sepp: Abschnitt {abschnitte}.'
-                if len(rollen) > 1 else f'- Abends das Formular (Link von der Regie), Abschnitt {abschnitte}.')
-    return zeilen + ['',
-                     '- Pro Tag etwa 15 Minuten. Ein Akt beginnt, wenn die Regie ihn im Chat eröffnet.',
-                     '- Fertig: «Akt erledigt» in den Chat. Kein Code und keine Adresse in den Chat.',
-                     '- Klemmt es: zuerst «Hilfe» (Fusszeile in MyTCO), dann im Chat mit der Nummer in Klammern.',
-                     formular]
+        satz = f'Du spielst dich selbst als **{ROLLE[rollen[0]]}**. Gerät: {gerate[rollen[0]]}.'
+        schluss = 'Das Formular für die ganze Woche (Link von der Regie).'
+    return satz, [('Zeit', 'Pro Tag etwa 15 Minuten. Ein Akt beginnt, wenn die Regie ihn im Chat eröffnet.'),
+                  ('Fertig?', '«Akt erledigt» in den Chat.'),
+                  ('Kommst du nicht weiter?', 'Zuerst «Hilfe» in MyTCO (Fusszeile), dann im Chat fragen, '
+                   'mit der Nummer des Blocks (z. B. 2.3).'),
+                  ('Nie in den Chat', 'Codes und Adressen.'),
+                  ('Am Schluss', schluss)]
 
 
 out = ['[← Übersicht](index.md)', '', '# Rollenbücher der Testgruppe', '',
@@ -183,12 +200,17 @@ out = ['[← Übersicht](index.md)', '', '# Rollenbücher der Testgruppe', '',
        '[Rollenbücher verschicken](testgruppe.md#rollenbücher-verschicken).', '']
 druck = {}
 for name, rollen in BUECHER:
-    out += [f'## Rollenbuch {name}', ''] + kopf(rollen) + ['']
-    for ueberschrift, bloecke in buch(name, rollen):
+    satz, regeln = kopf(rollen)
+    tage = buch(rollen)
+    out += [f'## Rollenbuch {name}', '', satz, ''] + [f'- **{a}** {b}' for a, b in regeln] + ['']
+    for ueberschrift, bloecke in tage:
         out += [f'### {ueberschrift}', '']
         for etikett, liste in bloecke:
-            out += [f'*({etikett})*', ''] + [f'{i}. {x}' for i, x in enumerate(liste, 1)] + ['']
-    druck[name] = (kopf(rollen), buch(name, rollen))
+            out += [f'**{etikett}**', '']
+            for i, (x, erkl) in enumerate(liste, 1):
+                out += [f'{i}. {x}' + (f'  \n   *→ {erkl}*' if erkl else '')]
+            out += ['']
+    druck[name] = (satz, regeln, tage)
 (W / 'docs/testgruppe-rollenbuecher.md').write_text('\n'.join(out).rstrip() + '\n')
 
 
@@ -200,17 +222,25 @@ if len(sys.argv) > 2:
     ziel = Path(sys.argv[2])
     ziel.mkdir(parents=True, exist_ok=True)
     stil = ('body{font:11pt/1.35 -apple-system,Helvetica,Arial,sans-serif;margin:0;color:#111}'
-            'h1{font-size:15pt;margin:0 0 6pt}h2{font-size:12pt;margin:12pt 0 3pt;'
-            'border-bottom:1px solid #999;break-after:avoid}p,ul{margin:3pt 0}'
-            '.etikett{color:#555;font-size:9.5pt;margin:5pt 0 1pt}ol{margin:0 0 2pt;padding-left:18pt}'
-            '.tag{break-inside:avoid}')
-    for name, (k, tage) in druck.items():
-        teile = [f'<h1>MyTCO-Probelauf · {html.escape(name)}</h1>']
-        listen = [z[2:] for z in k if z.startswith('- ')]
-        teile.append(f'<p>{fett(k[0])}</p><ul>' + ''.join(f'<li>{fett(z)}</li>' for z in listen) + '</ul>')
+            'h1{font-size:16pt;margin:0 0 4pt}.satz{margin:0 0 8pt}'
+            '.regeln{background:#eef4ee;border-left:4pt solid #2e7d32;border-radius:3pt;padding:6pt 10pt;'
+            'margin:0 0 12pt}.regeln p{margin:2pt 0;display:grid;grid-template-columns:140pt 1fr;column-gap:6pt}'
+            '.tag{border:1px solid #bbb;border-radius:4pt;margin:0 0 10pt;break-inside:avoid}'
+            '.tag h2{font-size:12pt;margin:0;padding:4pt 8pt;background:#f0f0f0;border-radius:4pt 4pt 0 0;'
+            'border-bottom:1px solid #bbb}.block{padding:3pt 8pt 4pt}'
+            '.etikett{font-size:8.5pt;letter-spacing:.04em;text-transform:uppercase;color:#555;margin:4pt 0 2pt;'
+            'font-weight:600}ul{list-style:none;margin:0;padding:0}li{margin:0 0 3pt;padding-left:16pt;'
+            'text-indent:-16pt}li::before{content:"☐";display:inline-block;width:16pt;text-indent:0}'
+            '.erkl{display:block;text-indent:0;font-size:8.5pt;color:#777;font-style:italic;margin-top:1pt}')
+    for name, (satz, regeln, tage) in druck.items():
+        teile = [f'<h1>MyTCO-Probelauf · {html.escape(name)}</h1><p class="satz">{fett(satz)}</p>',
+                 '<div class="regeln">' + ''.join(f'<p><b>{html.escape(a)}</b> {html.escape(b)}</p>'
+                                                  for a, b in regeln) + '</div>']
         for ueberschrift, bloecke in tage:
-            b = ''.join(f'<p class="etikett">{html.escape(e)}</p><ol>'
-                        + ''.join(f'<li>{html.escape(x)}</li>' for x in liste) + '</ol>' for e, liste in bloecke)
+            b = ''.join(f'<div class="block"><p class="etikett">{html.escape(e)}</p><ul>'
+                        + ''.join(f'<li>{html.escape(x)}'
+                                  + (f'<span class="erkl">→ {html.escape(erkl)}</span>' if erkl else '')
+                                  + '</li>' for x, erkl in liste) + '</ul></div>' for e, liste in bloecke)
             teile.append(f'<div class="tag"><h2>{html.escape(ueberschrift)}</h2>{b}</div>')
         datei = re.sub(r'[^a-z]+', '-', name.lower().replace('ä', 'ae')).strip('-') + '.html'
         (ziel / datei).write_text('<!doctype html><html lang="de"><meta charset="utf-8">'
@@ -222,13 +252,17 @@ daten = {'ROLLEN': [], 'SCHRITTE': {}, 'ZUSATZ': {}}
 for w in REIHENFOLGE:
     n = ROLLE[w]
     daten['ROLLEN'].append(n)
-    daten['SCHRITTE'][n] = {str(a): [f'{nr} · {s}' for nr, s in l] for a, l in sorted(schritte.get(w, {}).items())}
-    z = {str(a): l for (k, a), l in zusatz.items() if k == w}
+    akte_w = {}
+    for a, l in sorted(schritte.get(w, {}).items()):
+        zeilen = [f'{nr} · {schritt(x)[0]}' for nr, x in l if not any(ist_schlussformular(e) for e in einsaetze if e['Nr'] == nr)]
+        if zeilen:
+            akte_w[str(a)] = zeilen
+    daten['SCHRITTE'][n] = akte_w
+    z = {str(a): [schritt(x)[0] for x in l] for (k, a), l in zusatz.items() if k == w}
     if z:
         daten['ZUSATZ'][n] = z
 vorlage = (Path(__file__).parent / 'formular-vorlage.gs').read_text()
 for k in ('ROLLEN', 'SCHRITTE', 'ZUSATZ'):
     vorlage = vorlage.replace(f'__{k}__', json.dumps(daten[k], ensure_ascii=False, indent=2))
-vorlage = vorlage.replace('__LETZTER_AKT__', str(LETZTER_AKT))
 (W / 'docs/testgruppe-formular.gs').write_text(vorlage)
 print('ok: Rollenbücher und Formular-Skript erzeugt')
