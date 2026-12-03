@@ -12,6 +12,9 @@ from pathlib import Path
 
 W = Path(sys.argv[1])
 TG = (W / 'docs/testgruppe.md').read_text()
+# Daten des Laufs aus dem Abschnitt Kalender; fehlen sie, bleibt der Platzhalter stehen
+m_daten = re.search(r'^Daten des Laufs: (.+)$', TG, re.M)
+KALENDER = m_daten.group(1).strip().rstrip('.') if m_daten else '[Kalender]'
 
 ROLLE = {
     'MV': 'Mitgliederverwaltung', 'CM': 'CM-Leitung', 'DS': 'Doppel-Sucher', 'P': 'Partner',
@@ -137,7 +140,7 @@ for w in REIHENFOLGE:
         out += [f'Du spielst dich selbst, als **{ROLLE[w]}**. Gerät: {gerate[w]}.', '']
     out += ['**So gaht\'s**', '',
             f'- {LETZTER_AKT} Täg, jede Tag en Akt, öppe 15 Minute'
-            + (', dezue Akt 0 vorher' if 0 in schritte.get(w, {}) else '') + '. Date: [Kalender].',
+            + (', dezue Akt 0 vorher' if 0 in schritte.get(w, {}) else '') + '. Date: ' + KALENDER + '.',
             '- Zerscht allei probiere, mit dem Rollebuech und de Hilfe in MyTCO (Fusszeile «Hilfe»).',
             '- Wenn din Akt fertig isch: «Akt erledigt» in Chat. Kei Code und kei Adresse in Chat.',
             '- Wenn öppis nöd gaht: im Chat säge, bi welem Isatz, und im Formular verzelle.',

@@ -15,7 +15,7 @@ Du spielst dich selbst, als **Mitgliederverwaltung**. Gerät: Handy + PC.
 
 **So gaht's**
 
-- 6 Täg, jede Tag en Akt, öppe 15 Minute, dezue Akt 0 vorher. Date: [Kalender].
+- 6 Täg, jede Tag en Akt, öppe 15 Minute, dezue Akt 0 vorher. Date: Akt 0 Sa 5.–So 6.12.2026 · Akt 1 So 6.12. · Akt 2 Mo 7.12. · Akt 3 Di 8.12. · Akt 4 Mi 9.12. · Akt 5 Do 10.12. · Akt 6 Fr 11.12. · Reserve Sa 12.–So 13.12.
 - Zerscht allei probiere, mit dem Rollebuech und de Hilfe in MyTCO (Fusszeile «Hilfe»).
 - Wenn din Akt fertig isch: «Akt erledigt» in Chat. Kei Code und kei Adresse in Chat.
 - Wenn öppis nöd gaht: im Chat säge, bi welem Isatz, und im Formular verzelle.
@@ -160,7 +160,7 @@ Du spielst dich selbst, als **CM-Leitung**. Gerät: Handy + PC.
 
 **So gaht's**
 
-- 6 Täg, jede Tag en Akt, öppe 15 Minute. Date: [Kalender].
+- 6 Täg, jede Tag en Akt, öppe 15 Minute. Date: Akt 0 Sa 5.–So 6.12.2026 · Akt 1 So 6.12. · Akt 2 Mo 7.12. · Akt 3 Di 8.12. · Akt 4 Mi 9.12. · Akt 5 Do 10.12. · Akt 6 Fr 11.12. · Reserve Sa 12.–So 13.12.
 - Zerscht allei probiere, mit dem Rollebuech und de Hilfe in MyTCO (Fusszeile «Hilfe»).
 - Wenn din Akt fertig isch: «Akt erledigt» in Chat. Kei Code und kei Adresse in Chat.
 - Wenn öppis nöd gaht: im Chat säge, bi welem Isatz, und im Formular verzelle.
@@ -296,7 +296,7 @@ Du spielst dich selbst, als **Doppel-Sucher**. Gerät: Handy.
 
 **So gaht's**
 
-- 6 Täg, jede Tag en Akt, öppe 15 Minute. Date: [Kalender].
+- 6 Täg, jede Tag en Akt, öppe 15 Minute. Date: Akt 0 Sa 5.–So 6.12.2026 · Akt 1 So 6.12. · Akt 2 Mo 7.12. · Akt 3 Di 8.12. · Akt 4 Mi 9.12. · Akt 5 Do 10.12. · Akt 6 Fr 11.12. · Reserve Sa 12.–So 13.12.
 - Zerscht allei probiere, mit dem Rollebuech und de Hilfe in MyTCO (Fusszeile «Hilfe»).
 - Wenn din Akt fertig isch: «Akt erledigt» in Chat. Kei Code und kei Adresse in Chat.
 - Wenn öppis nöd gaht: im Chat säge, bi welem Isatz, und im Formular verzelle.
@@ -414,7 +414,7 @@ Du spielst dich selbst, als **Partner**. Gerät: Handy.
 
 **So gaht's**
 
-- 6 Täg, jede Tag en Akt, öppe 15 Minute. Date: [Kalender].
+- 6 Täg, jede Tag en Akt, öppe 15 Minute. Date: Akt 0 Sa 5.–So 6.12.2026 · Akt 1 So 6.12. · Akt 2 Mo 7.12. · Akt 3 Di 8.12. · Akt 4 Mi 9.12. · Akt 5 Do 10.12. · Akt 6 Fr 11.12. · Reserve Sa 12.–So 13.12.
 - Zerscht allei probiere, mit dem Rollebuech und de Hilfe in MyTCO (Fusszeile «Hilfe»).
 - Wenn din Akt fertig isch: «Akt erledigt» in Chat. Kei Code und kei Adresse in Chat.
 - Wenn öppis nöd gaht: im Chat säge, bi welem Isatz, und im Formular verzelle.
@@ -519,7 +519,7 @@ Gerät: zweites Handy. Die Mails für Sepp kommen an deine zweite Adresse.
 
 **So gaht's**
 
-- 6 Täg, jede Tag en Akt, öppe 15 Minute. Date: [Kalender].
+- 6 Täg, jede Tag en Akt, öppe 15 Minute. Date: Akt 0 Sa 5.–So 6.12.2026 · Akt 1 So 6.12. · Akt 2 Mo 7.12. · Akt 3 Di 8.12. · Akt 4 Mi 9.12. · Akt 5 Do 10.12. · Akt 6 Fr 11.12. · Reserve Sa 12.–So 13.12.
 - Zerscht allei probiere, mit dem Rollebuech und de Hilfe in MyTCO (Fusszeile «Hilfe»).
 - Wenn din Akt fertig isch: «Akt erledigt» in Chat. Kei Code und kei Adresse in Chat.
 - Wenn öppis nöd gaht: im Chat säge, bi welem Isatz, und im Formular verzelle.

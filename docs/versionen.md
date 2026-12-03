@@ -11,6 +11,8 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 ## Unveröffentlicht
 
+- Test einmal leer neu aufgesetzt für den Probelauf der Testgruppe; das Werkzeug für die
+  Rollenbücher setzt die Daten des Laufs ein (#40). An der App ändert sich nichts.
 - Test kann für den Probelauf Mails an eine Liste erlaubter Adressen echt verschicken
   (`MAIL_ERLAUBT`) und beim Neuaufsetzen leer starten (`TESTDATEN=aus`, #40). Neu ist das Werkzeug
   `make fairgate-vorlage` für den Fairgate-Export. Für Mitglieder ändert sich nichts; ein
