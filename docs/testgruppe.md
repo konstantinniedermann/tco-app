@@ -45,7 +45,7 @@ Einsatz, dessen Funktion fehlt, fällt weg.
 - [x] Einverständnis der Testpersonen für ihre Daten auf Test
 - [ ] Liste in `intern/`: Person → Rolle, Fairgate-Kontakt-ID, Gerät, Softwareversion, Mail-Adresse,
   Altersgruppe grob
-- [ ] Besetzung bekannt, Einsatzliste und Rollenbücher darauf zugeschnitten, Kalender mit echten
+- [x] Besetzung bekannt, Einsatzliste und Rollenbücher darauf zugeschnitten, Kalender mit echten
   Daten
 - [ ] [Formular](#formular) angelegt und einmal selbst durchgespielt
 
@@ -200,8 +200,8 @@ Interclub-Daten einlesen, die Regie mit `scripts/admin-festlegen.ts` als ersten 
 | Nr | Rolle | Zeit | Schritte |
 |---|---|---|---|
 | 1.1 | CM, DS, P, S | Akt-Beginn | Brief am Laptop öffnen und den QR-Code mit dem Handy scannen · MyTCO auf den Startbildschirm legen · mit dem Code aus dem Brief einloggen · Passkey einrichten · Push einschalten · Handy neu starten und MyTCO öffnen: noch angemeldet? · die Hilfe-Seite und den Kontakt für Fragen finden · im Profil prüfen, ob deine Angaben stimmen (Sepp: laut Steckbrief) · deine Lizenznummer eintragen (Sepp: keine) · einen Rufnamen setzen |
-| 1.2 | MV | Akt-Beginn | Push einschalten · im Profil prüfen, ob deine Angaben stimmen · deine Lizenznummer eintragen · einen Rufnamen setzen · die GV als Anlass laut Kalender anlegen · Otto Ohnehandy von Hand anlegen (Herr, Jahrgang 1950, erfundene Adresse und Mail, ohne Telefon) und seinen Brief als PDF ansehen · die Seite «Rollen» ansehen |
-| 1.3 | CM | Akt-Beginn | Am PC die Verwaltung öffnen und mit dem Code per Mail bestätigen · die Probe-CM mit Anmeldeschluss laut Kalender anlegen · die sechs Kategorien aus der Liste anlegen · dich als Kontaktperson eintragen · die Anmeldung öffnen |
+| 1.2 | MV | Akt-Beginn | Push einschalten · im Profil prüfen, ob deine Angaben stimmen · deine Lizenznummer eintragen · einen Rufnamen setzen · die GV als Anlass anlegen (Beginn Fr 18.12., Anmeldeschluss Di 15.12.) · Otto Ohnehandy von Hand anlegen (Herr, Jahrgang 1950, erfundene Adresse und Mail, ohne Telefon) und seinen Brief als PDF ansehen · die Seite «Rollen» ansehen |
+| 1.3 | CM | Akt-Beginn | Am PC die Verwaltung öffnen und mit dem Code per Mail bestätigen · die Probe-CM mit Anmeldeschluss Mi 9.12. anlegen · die sechs Kategorien aus der Liste anlegen · dich als Kontaktperson eintragen · die Anmeldung öffnen |
 
 Zusatz MV (freiwillig): Mitgliederliste am PC nach Name sortieren und nach Ort filtern · Seiteninfo
 der Mitgliederliste lesen.
@@ -212,7 +212,7 @@ der Mitgliederliste lesen.
 |---|---|---|---|
 | 2.1 | MV | Akt-Beginn | Mitteilung an den Verein «Einladung zur GV» schicken (Push, sonst E-Mail) · Mitteilung an den Verein «Die CM ist offen» schicken · beim Partner die Telefonnummer ändern, mit Meldung an ihn · Liste «Für Fairgate» öffnen und die selbst geänderten Angaben abhaken · im Verlauf die Änderungen von heute ansehen · als Mitglied zur GV zusagen · auf der CM-Seite deine Klassierung eintragen |
 | 2.2 | CM | Akt-Beginn | Zur GV zusagen · auf der CM-Seite deine Klassierung eintragen · dich im Einzel Herren B anmelden und die Bestätigung prüfen · im Doppel offen den Doppel-Sucher als Partner anfragen |
-| 2.3 | DS | Akt-Beginn | Zur GV zusagen und sie «In den Kalender» übernehmen · auf der CM-Seite deine Klassierung eintragen · die passenden Kategorien ansehen · dich im Einzel Herren B anmelden und die Bestätigung prüfen · im Herren-Doppel den Partner anfragen · E-Mail-Adresse auf deine zweite Adresse ändern (nur wenn du eine hast) |
+| 2.3 | DS | Akt-Beginn | Zur GV zusagen und sie «In den Kalender» übernehmen · auf der CM-Seite deine Klassierung eintragen · die passenden Kategorien ansehen · dich im Einzel Herren B anmelden und die Bestätigung prüfen · im Herren-Doppel den Partner anfragen · Wenn du eine zweite E-Mail-Adresse hast, kannst du das Ändern der E-Mail-Adresse testen |
 | 2.4 | P | Akt-Beginn | Zur GV zusagen · auf der CM-Seite deine Klassierung eintragen · die passenden Kategorien ansehen · für Herren A eine Wildcard mit Begründung beantragen · im Interclub einem Team folgen |
 | 2.5 | S | Akt-Beginn | Zur GV absagen, mit Bemerkung · auf der CM-Seite die Klassierung R9 eintragen · im Doppel Plausch die Mitgliederverwaltung als Partner anfragen |
 
@@ -292,6 +292,19 @@ Alle gebauten Funktionen eines Mitglieds und die Schritte der Admins dazu (Inven
 
 Nicht dabei: Mixed, Damen-Kategorien und Damen-Doppel (keine Spielerinnen), Austritt und
 Wiedereintritt (gestrichen), Lizenzen, Resultate, Junioren, CM-Betrieb (nicht gebaut).
+
+## Rollenbücher verschicken
+
+Pro Person ein [Rollenbuch](testgruppe-rollenbuecher.md) mit nur ihren Schritten, nach Datum; die
+CM-Leitung bekommt das von Sepp Spät im selben Dokument. Als PDF für den Versand (in Akt 0.3, privat):
+
+```
+python3 docs/testgruppe-werkzeug/erzeuge.py . intern/rollenbuecher
+node docs/testgruppe-werkzeug/pdf.mjs intern/rollenbuecher
+```
+
+Die PDFs tragen nur die Rolle, keinen Namen. Den Link zum Formular schickt die Regie im Chat mit.
+Die Ablage liegt unter `intern/` und wird nach dem Lauf gelöscht.
 
 ## Regeln
 
