@@ -99,7 +99,8 @@
 		plz: { inputmode: 'numeric' },
 		email: { type: 'email', inputmode: 'email' },
 		telefon: { type: 'tel', inputmode: 'tel' },
-		jahrgang: { inputmode: 'numeric' }
+		jahrgang: { inputmode: 'numeric' },
+		lizenznummer: { inputmode: 'numeric' }
 	};
 
 	const geaendert = $derived(REIHE.some((f) => werte[f] !== start[f]));

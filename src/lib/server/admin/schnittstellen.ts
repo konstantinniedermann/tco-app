@@ -172,10 +172,14 @@ export function postMitglied(d: MitteilungAdminDienste, e: AdminEreignis): Promi
 		const id = parseId(e.params.id);
 		if (id === null) return nichtGefunden();
 		const t = jetzt(d);
-		const p = pruefeAngaben(koerper, { nummerPflicht: false, jahr: jahrInZuerich(t) });
-		if (!p.ok) return antwort(400, { fehler: 'eingabe', felder: p.fehler });
 		// Der Stand, den die Seite geladen hat: schützt vor dem Überschreiben fremder Änderungen.
 		const vorher = leseStand(koerper.vorher);
+		const p = pruefeAngaben(koerper, {
+			nummerPflicht: false,
+			jahr: jahrInZuerich(t),
+			lizenznummerBisher: vorher?.lizenznummer
+		});
+		if (!p.ok) return antwort(400, { fehler: 'eingabe', felder: p.fehler });
 		const benachrichtigen = leseBenachrichtigen(koerper, false);
 		if (vorher === null || benachrichtigen === null) return eingabeFehler();
 		const r = await aendereAngaben(d.db, urheber, id, p.angaben, vorher, t);

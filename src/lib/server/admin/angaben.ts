@@ -1,3 +1,5 @@
+import { LIZENZNUMMER_FEHLER, lizenznummerInForm } from '../../lizenznummer.ts';
+
 export const FELDER = [
 	'mitgliedernummer',
 	'vorname',
@@ -84,11 +86,13 @@ export function leseDatum(text: string, jahr: number): string | null | 'unguelti
 /**
  * Prüft und normalisiert Mitgliederangaben aus Formular, CSV oder Befehl. Leere freiwillige
  * Felder werden `null` (die Datenbank kennt keine leeren Zeichenketten). Unbekannte Schlüssel
- * werden ignoriert.
+ * werden ignoriert. `lizenznummerBisher` ist die gespeicherte Lizenznummer: Bleibt sie
+ * unverändert, gilt sie auch in einer älteren Form, damit sie das Speichern anderer Angaben nicht
+ * sperrt.
  */
 export function pruefeAngaben(
 	roh: unknown,
-	opt: { nummerPflicht: boolean; jahr: number }
+	opt: { nummerPflicht: boolean; jahr: number; lizenznummerBisher?: string | null }
 ): Pruefung {
 	if (roh === null || typeof roh !== 'object' || Array.isArray(roh)) {
 		return { ok: false, fehler: { vorname: 'fehlt' } };
@@ -192,7 +196,13 @@ export function pruefeAngaben(
 		else if (jahrgang !== jahrDesDatums) fehler.jahrgang = 'passt nicht zum Geburtsdatum';
 	}
 
-	const lizenznummer = kennung('lizenznummer', false);
+	// Nur Text: Als Zahl ginge eine führende Null verloren.
+	let lizenznummer: string | null = lies('lizenznummer');
+	if (fehler.lizenznummer || lizenznummer === '') lizenznummer = null;
+	else if (lizenznummer !== opt.lizenznummerBisher) {
+		lizenznummer = lizenznummerInForm(lizenznummer);
+		if (lizenznummer === null) fehler.lizenznummer = LIZENZNUMMER_FEHLER;
+	}
 
 	if (Object.keys(fehler).length > 0) return { ok: false, fehler };
 	return {

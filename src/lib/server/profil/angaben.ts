@@ -56,7 +56,11 @@ export async function aendereEigeneAngaben(
 		}
 		const pruefung = pruefeAngaben(
 			{ ...gespeichert, ...eigene },
-			{ nummerPflicht: false, jahr: jahrInZuerich(jetzt) }
+			{
+				nummerPflicht: false,
+				jahr: jahrInZuerich(jetzt),
+				lizenznummerBisher: gespeichert.lizenznummer
+			}
 		);
 		if (!pruefung.ok) return { ergebnis: 'eingabe' as const, fehler: pruefung.fehler };
 

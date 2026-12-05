@@ -86,15 +86,66 @@ describe('aendereEigeneAngaben', () => {
 
 	test('A-KONTO-01: Lizenznummer ändern und leeren markiert nicht für Fairgate', async () => {
 		const { mitgliedId, vorher } = await lea();
-		const r1 = await aendereEigeneAngaben(db, mitgliedId, { lizenznummer: 'AB123' }, vorher, jetzt);
+		const r1 = await aendereEigeneAngaben(
+			db,
+			mitgliedId,
+			{ lizenznummer: '123.45.678.9' },
+			vorher,
+			jetzt
+		);
 		expect(r1).toEqual({ ergebnis: 'ok', geaendert: ['lizenznummer'] });
-		expect((await zeile(mitgliedId)).lizenznummer).toBe('AB123');
+		expect((await zeile(mitgliedId)).lizenznummer).toBe('123.45.678.9');
 		const mitLizenz = await ladeEigeneAngaben(db, mitgliedId);
 		const r2 = await aendereEigeneAngaben(db, mitgliedId, { lizenznummer: '' }, mitLizenz!, jetzt);
 		expect(r2).toEqual({ ergebnis: 'ok', geaendert: ['lizenznummer'] });
 		const z = await zeile(mitgliedId);
 		expect(z.lizenznummer).toBeNull();
 		expect(z.fairgateOffenSeit).toBeNull();
+	});
+
+	test('A-KONTO-01: Lizenznummer ohne Punkte wird wie bei Swiss Tennis gespeichert', async () => {
+		const { mitgliedId, vorher } = await lea();
+		const r = await aendereEigeneAngaben(
+			db,
+			mitgliedId,
+			{ lizenznummer: '123456789' },
+			vorher,
+			jetzt
+		);
+		expect(r).toEqual({ ergebnis: 'ok', geaendert: ['lizenznummer'] });
+		expect((await zeile(mitgliedId)).lizenznummer).toBe('123.45.678.9');
+	});
+
+	test('A-KONTO-01: alte Lizenznummer sperrt das Telefon nicht und bleibt, wie sie ist', async () => {
+		for (const alt of ['AB123', '123456789']) {
+			const { mitgliedId } = await lea();
+			await db.update(mitglied).set({ lizenznummer: alt }).where(eq(mitglied.id, mitgliedId));
+			const vorher = (await ladeEigeneAngaben(db, mitgliedId))!;
+			const r = await aendereEigeneAngaben(
+				db,
+				mitgliedId,
+				{ telefon: '000 123 45 67', lizenznummer: alt },
+				vorher,
+				jetzt
+			);
+			expect(r).toEqual({ ergebnis: 'ok', geaendert: ['telefon'] });
+			expect((await zeile(mitgliedId)).lizenznummer).toBe(alt);
+		}
+	});
+
+	test('A-KONTO-01: falsche Lizenznummer wird abgewiesen', async () => {
+		const { mitgliedId, vorher } = await lea();
+		const r = await aendereEigeneAngaben(
+			db,
+			mitgliedId,
+			{ lizenznummer: '12345678' },
+			vorher,
+			jetzt
+		);
+		expect(r).toEqual({
+			ergebnis: 'eingabe',
+			fehler: { lizenznummer: '9 Ziffern, z. B. 123.45.678.9' }
+		});
 	});
 
 	test('A-KONTO-01: Telefon leeren ist erlaubt', async () => {

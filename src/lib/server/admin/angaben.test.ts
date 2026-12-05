@@ -29,7 +29,7 @@ describe('pruefeAngaben', () => {
 				telefon: '+41 00 000 00 00',
 				geschlecht: 'w',
 				jahrgang: 1962,
-				lizenznummer: 'AB12',
+				lizenznummer: '123456789',
 				unbekannt: 'x'
 			},
 			OPT
@@ -48,7 +48,7 @@ describe('pruefeAngaben', () => {
 				geschlecht: 'w',
 				geburtsdatum: null,
 				jahrgang: 1962,
-				lizenznummer: 'AB12'
+				lizenznummer: '123.45.678.9'
 			}
 		});
 	});
@@ -116,17 +116,41 @@ describe('pruefeAngaben', () => {
 		expect(r.ok && r.angaben.telefon).toBe('123456');
 	});
 
-	it('Mitgliedernummer und Lizenznummer 1–20 Ziffern oder Buchstaben', () => {
-		for (const wert of ['a-b', 'x'.repeat(21), 'ä1']) {
-			const f = fehlerVon({ ...gueltig, mitgliedernummer: wert, lizenznummer: wert });
-			expect(f.mitgliedernummer).toBeTruthy();
-			expect(f.lizenznummer).toBeTruthy();
+	it('Mitgliedernummer 1–20 Ziffern oder Buchstaben', () => {
+		for (const mitgliedernummer of ['a-b', 'x'.repeat(21), 'ä1', '12.3']) {
+			expect(fehlerVon({ ...gueltig, mitgliedernummer }).mitgliedernummer).toBeTruthy();
 		}
-		const r = pruefeAngaben(
-			{ ...gueltig, mitgliedernummer: 'A1', lizenznummer: '9'.repeat(20) },
-			OPT
-		);
+		const r = pruefeAngaben({ ...gueltig, mitgliedernummer: 'A1' }, OPT);
 		expect(r.ok).toBe(true);
+	});
+
+	it('Lizenznummer: neun Ziffern, gespeichert wie bei Swiss Tennis 123.45.678.9', () => {
+		const r = pruefeAngaben({ ...gueltig, lizenznummer: '123 45 678 9' }, OPT);
+		expect(r.ok && r.angaben.lizenznummer).toBe('123.45.678.9');
+		for (const lizenznummer of ['12345678', 'AB123', '9'.repeat(20), '123.45.678.X']) {
+			expect(fehlerVon({ ...gueltig, lizenznummer }).lizenznummer).toBe(
+				'9 Ziffern, z. B. 123.45.678.9'
+			);
+		}
+	});
+
+	it('Lizenznummer als Zahl statt Text ist ungültig (führende Null ginge verloren)', () => {
+		expect(fehlerVon({ ...gueltig, lizenznummer: 12345678 }).lizenznummer).toBe('ungültig');
+	});
+
+	it('Lizenznummer: der bisherige Wert bleibt unverändert gültig, auch in alter Form', () => {
+		for (const bisher of ['AB123', '900001', '123456789']) {
+			const r = pruefeAngaben(
+				{ ...gueltig, lizenznummer: ` ${bisher} ` },
+				{ ...OPT, lizenznummerBisher: bisher }
+			);
+			expect(r.ok && r.angaben.lizenznummer).toBe(bisher);
+		}
+		const neu = pruefeAngaben(
+			{ ...gueltig, lizenznummer: 'AB124' },
+			{ ...OPT, lizenznummerBisher: 'AB123' }
+		);
+		expect(neu.ok).toBe(false);
 	});
 
 	it('Texte höchstens 100 Zeichen', () => {
@@ -232,9 +256,9 @@ describe('pruefeAngaben', () => {
 		});
 	});
 
-	it('Mitglieds- und Lizenznummer als nicht negative ganze Zahl → Dezimalzeichenkette', () => {
-		const r = pruefeAngaben({ ...gueltig, mitgliedernummer: 42, lizenznummer: 0 }, OPT);
-		expect(r.ok && [r.angaben.mitgliedernummer, r.angaben.lizenznummer]).toEqual(['42', '0']);
+	it('Mitgliedernummer als nicht negative ganze Zahl → Dezimalzeichenkette', () => {
+		const r = pruefeAngaben({ ...gueltig, mitgliedernummer: 42 }, OPT);
+		expect(r.ok && r.angaben.mitgliedernummer).toBe('42');
 		for (const n of [-1, 1.5, NaN, 2 ** 60]) {
 			expect(
 				fehlerVon({ ...gueltig, mitgliedernummer: n }).mitgliedernummer,

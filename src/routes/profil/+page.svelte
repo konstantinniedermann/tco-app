@@ -68,7 +68,8 @@
 	};
 	const ART: Partial<Record<EigenesFeld, { type?: string; inputmode?: 'numeric' | 'tel' }>> = {
 		telefon: { type: 'tel', inputmode: 'tel' },
-		plz: { inputmode: 'numeric' }
+		plz: { inputmode: 'numeric' },
+		lizenznummer: { inputmode: 'numeric' }
 	};
 	const AUTOCOMPLETE: Record<EigenesFeld, FullAutoFill> = {
 		telefon: 'tel',
