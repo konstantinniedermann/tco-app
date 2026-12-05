@@ -59,8 +59,8 @@
 {#if sichtbar}
 	<div class="hinweis">
 		<strong>Nächstes Mal ohne Code?</strong><br />
-		Mit einem Passkey meldest du dich mit Face ID, Fingerabdruck oder der Handy-PIN an. Das empfehlen
-		wir: Es ist schneller und sicherer als ein Code.
+		Mit einem Passkey meldest du dich mit Face ID, Fingerabdruck, PIN oder Muster an. Das empfehlen wir:
+		Es ist schneller und sicherer als ein Code.
 		<p>
 			<button
 				type="button"

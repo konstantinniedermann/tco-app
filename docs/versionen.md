@@ -11,6 +11,8 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 ## Unveröffentlicht
 
+- Passkey: Die Texte nennen neben Face ID und Fingerabdruck auch PIN und Muster, damit klar ist,
+  dass jede Bildschirmsperre reicht.
 - Lizenznummer in vier Kästchen (3, 2, 3 und 1 Ziffer) mit den Punkten schon dazwischen, im Profil
   und in der Verwaltung: Man tippt nur Ziffern, der Cursor springt von selbst weiter; eine
   eingefügte Nummer verteilt sich auf alle vier.

@@ -59,7 +59,7 @@
 {#if passkeyMoeglich}
 	<div class="karte">
 		<h2>Mit Passkey</h2>
-		<p>Am schnellsten: mit Face ID, Fingerabdruck oder Handy-PIN.</p>
+		<p>Am schnellsten: mit Face ID, Fingerabdruck, PIN oder Muster.</p>
 		<button
 			type="button"
 			class="taste-neben taste-breit"
