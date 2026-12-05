@@ -121,6 +121,22 @@ Letzte Auswertung: 24.11.2026
 
 ## Offen
 
+### 2026-12-05 — Lizenznummern in alter Form bleiben bis zur nächsten Eingabe
+
+**Thema:** Daten
+
+**Fundort:** `src/lib/server/admin/angaben.ts` (`lizenznummerBisher`), Tabelle `mitglied`
+
+**Beobachtung:** Seit der Lizenznummer in der Form von Swiss Tennis (123.45.678.9) bleibt eine schon
+gespeicherte Nummer in alter Form (z. B. ohne Punkte, oder Beispieldaten mit sechs Ziffern auf Test)
+unverändert, bis jemand sie neu eingibt. In der Datenbank stehen also gemischte Formen.
+
+**Ursprung:** Review des Fixes «Lizenznummer mit Punkten».
+
+**Einschätzung:** Heute ohne Folgen (die Nummer wird nur angezeigt). Vor der Liste zum Einfügen in
+Advantage (#74) einmal vereinheitlichen oder beim Ausgeben in Form bringen; Altbestand auf Test
+vorher zählen (nur Formen, keine Nummern ausgeben).
+
 ### 2026-12-05 — Geburtsdatum später im laufenden Jahr wird angenommen
 
 **Thema:** Code

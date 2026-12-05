@@ -79,8 +79,8 @@ export function beispielMitglieder(jetzt: Date): Werte[] {
 			geschlecht,
 			jahrgang: 1946 + ((i * 7) % 64),
 			klassierung,
-			// Erfundene Nummern in der Form von Swiss Tennis (123.45.678.9).
-			lizenznummer: lizenziert ? `990.00.${String(i).padStart(3, '0')}.0` : null,
+			// Erfundene Nummern in der Form von Swiss Tennis; echte enden auf 0, diese auf 9.
+			lizenznummer: lizenziert ? `990.00.${String(i).padStart(3, '0')}.9` : null,
 			// Format +41 00 …, das es nicht gibt (Testkonzept, Testdaten).
 			telefon: i % 3 === 2 ? null : `+41 00 ${String(100 + i)} ${String(10 + ((i * 3) % 90))}`,
 			...(ausgetreten
