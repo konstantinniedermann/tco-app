@@ -121,6 +121,36 @@ Letzte Auswertung: 24.11.2026
 
 ## Offen
 
+### 2026-12-05 — Geburtsdatum später im laufenden Jahr wird angenommen
+
+**Thema:** Code
+
+**Fundort:** `src/lib/server/admin/angaben.ts` (`leseDatum`)
+
+**Beobachtung:** Die Prüfung «nicht in der Zukunft» vergleicht nur das Jahr. Am 05.12.2026 geht
+z. B. der 24.12.2026 durch. Spec und Plan von #46 sahen «nicht nach heute» vor.
+
+**Ursprung:** Finales Review von #46 (Entscheid in der Umsetzung: Jahr statt eigener Zeit-Option).
+
+**Einschätzung:** Praktisch ohne Folgen (ein Geburtsdatum in den nächsten Wochen kommt in Fairgate
+nicht vor). Wäre mit `jetzt` aus den Diensten in wenigen Zeilen genau.
+
+### 2026-12-05 — Excel-Kurzdatum macht beim Einlesen alle Geburtsdaten zu Zeilenfehlern
+
+**Thema:** Code
+
+**Fundort:** `src/routes/verwaltung/einlesen/+page.svelte` (Klappe «Aufbau der Datei»)
+
+**Beobachtung:** Öffnet jemand den Fairgate-Export in Excel und speichert ihn neu, schreibt Excel
+das Datum je nach Systemeinstellung zweistellig (01.02.80). Jede Zeile mit Geburtsdatum wird dann
+fehlerhaft. Die Seite sagt nicht, dass das Jahr vierstellig sein muss.
+
+**Ursprung:** Finales Review von #46.
+
+**Einschätzung:** Abweisen ist richtig (zweistelliges Jahr ist mehrdeutig). Offen ist nur ein
+Hinweis im Aufbau-Text, etwa «Geburtsdatum vierstellig, die Datei nicht in Excel neu speichern».
+Erst angehen, wenn es im Probelauf vorkommt.
+
 ### 2026-11-30 — Ein Rückfall beim Neuaufsetzen legt trotz TESTDATEN=aus die Testdaten an
 
 **Thema:** Betrieb
