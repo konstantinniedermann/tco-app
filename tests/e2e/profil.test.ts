@@ -93,7 +93,7 @@ test('A-KONTO-01, A-KONTO-02: Mitglied ändert Telefon und Adresse im Profil', a
 	expect(fehler).toEqual([]);
 });
 
-test('A-KONTO-01: Lizenznummer wie bei Swiss Tennis, mit oder ohne Punkte', async ({
+test('A-KONTO-01: Lizenznummer in vier Kästchen, die Punkte stehen schon da', async ({
 	page
 }, info) => {
 	const fehler = sammleKonsolenfehler(page);
@@ -101,19 +101,37 @@ test('A-KONTO-01: Lizenznummer wie bei Swiss Tennis, mit oder ohne Punkte', asyn
 	await oeffneProfil(page);
 
 	await kachel(page, 'Lizenznummer').getByRole('button', { name: 'Ändern' }).click();
-	const feld = page.getByLabel('Lizenznummer (freiwillig)');
-	await expect(feld).toHaveAttribute('inputmode', 'numeric');
-	await feld.fill('12345678');
+	const gruppe = page.getByRole('group', { name: 'Lizenznummer (freiwillig)' });
+	const teil = (n: number) => gruppe.getByRole('textbox', { name: `Teil ${n} von 4` });
+	await expect(teil(1)).toBeFocused();
+	for (const n of [1, 2, 3, 4]) await expect(teil(n)).toHaveAttribute('inputmode', 'numeric');
+
+	// Nur Ziffern tippen: ist ein Kästchen voll, geht es im nächsten weiter.
+	await page.keyboard.type('12345678');
+	await expect(teil(4)).toBeFocused();
 	await page.getByRole('button', { name: 'Lizenznummer speichern' }).click();
 	await expect(page.getByText('9 Ziffern, z. B. 123.45.678.9')).toBeVisible();
 
-	await feld.fill('123 45 678 9');
+	// Löschen im leeren Kästchen nimmt die letzte Ziffer davor weg.
+	await teil(4).focus();
+	await page.keyboard.press('Backspace');
+	await expect(teil(3)).toBeFocused();
+	await expect(teil(3)).toHaveValue('67');
+	await page.keyboard.type('89');
+	await expect(teil(4)).toHaveValue('9');
+	await pruefeBildschirm(page, info, 'profil-lizenznummer-kaestchen');
 	await page.getByRole('button', { name: 'Lizenznummer speichern' }).click();
 	await expect(kachel(page, 'Lizenznummer')).toContainText('123.45.678.9');
-	await pruefeBildschirm(page, info, 'profil-lizenznummer');
 
+	// Eine ganze Nummer mit Punkten verteilt sich auf alle vier.
 	await kachel(page, 'Lizenznummer').getByRole('button', { name: 'Ändern' }).click();
-	await expect(feld).toHaveValue('123.45.678.9');
+	await expect(teil(1)).toHaveValue('123');
+	await teil(1).fill('987.65.432.1');
+	await expect(teil(2)).toHaveValue('65');
+	await expect(teil(3)).toHaveValue('432');
+	await expect(teil(4)).toHaveValue('1');
+	await page.getByRole('button', { name: 'Lizenznummer speichern' }).click();
+	await expect(kachel(page, 'Lizenznummer')).toContainText('987.65.432.1');
 	expect(fehler).toEqual([]);
 });
 

@@ -1,6 +1,7 @@
 <script lang="ts" module>
 	import type { Feld } from './api.ts';
 	import { geburtsdatumText } from '../geburtsdatum.ts';
+	import Lizenznummer from '../ui/Lizenznummer.svelte';
 	import type { Angaben } from './mitglieder-api.ts';
 
 	/** Alle Felder als Text, wie sie in den Eingabefeldern stehen. */
@@ -99,8 +100,7 @@
 		plz: { inputmode: 'numeric' },
 		email: { type: 'email', inputmode: 'email' },
 		telefon: { type: 'tel', inputmode: 'tel' },
-		jahrgang: { inputmode: 'numeric' },
-		lizenznummer: { inputmode: 'numeric' }
+		jahrgang: { inputmode: 'numeric' }
 	};
 
 	const geaendert = $derived(REIHE.some((f) => werte[f] !== start[f]));
@@ -150,8 +150,16 @@
 {#snippet felder()}
 	{#each REIHE as f (f)}
 		<div class="feld-zeile">
-			<label for="feld-{f}">{bezeichnung(f)}</label>
-			{#if f === 'geschlecht'}
+			<label for="feld-{f}" id="feld-{f}-bezeichnung">{bezeichnung(f)}</label>
+			{#if f === 'lizenznummer'}
+				<Lizenznummer
+					id="feld-{f}"
+					bezeichnungId="feld-{f}-bezeichnung"
+					bind:wert={werte[f]}
+					ungueltig={!!fehler[f]}
+					beschreibung={fehler[f] ? `fehler-${f}` : undefined}
+				/>
+			{:else if f === 'geschlecht'}
 				<select
 					id="feld-{f}"
 					bind:value={werte[f]}

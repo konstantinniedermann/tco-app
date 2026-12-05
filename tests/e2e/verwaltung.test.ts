@@ -126,6 +126,14 @@ test('SI-08, A-MITGLIED-01, A-MITGLIED-02, A-ROLLE-01, A-MITGLIED-06: Admin best
 	await expect(page.getByLabel('Geburtsdatum', { exact: false })).toHaveValue('01.02.1980');
 	await expect(page.getByLabel('Jahrgang', { exact: false })).toHaveValue('1980');
 	await expect(speichern).toBeDisabled();
+	// Lizenznummer in vier Kästchen; eine eingefügte Nummer verteilt sich auf alle vier.
+	const lizenz = page.getByRole('group', { name: 'Lizenznummer (freiwillig)' });
+	await lizenz.getByRole('textbox', { name: 'Teil 1 von 4' }).fill('123.45.678.9');
+	await expect(lizenz.getByRole('textbox', { name: 'Teil 3 von 4' })).toHaveValue('678');
+	await speichern.click();
+	await expect(page.getByText('Gespeichert', { exact: true })).toBeVisible();
+	await expect(lizenz.getByRole('textbox', { name: 'Teil 4 von 4' })).toHaveValue('9');
+	await expect(speichern).toBeDisabled();
 
 	// A-ROLLE-01 (#96): Rollen stehen hier nur zum Lesen; ändern geht auf der Seite «Rollen».
 	await expect(page.getByText('Rollen: Mitglied', { exact: false })).toBeVisible();
