@@ -11,6 +11,9 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 ## Unveröffentlicht
 
+- Lizenznummer wie bei Swiss Tennis: neun Ziffern, mit oder ohne Punkte eingetippt, gespeichert als
+  123.45.678.9; auf dem Handy mit Zifferntastatur. Eine schon gespeicherte Nummer in alter Form
+  bleibt, bis sie jemand ändert, und sperrt das Speichern anderer Angaben nicht.
 - Einlesen nimmt den Fairgate-Export («Aktualisierungsexport Privatpersonen», CSV) direkt, ohne
   Umbau von Hand; Geschlecht 1/2, Handy und Geburtsdatum werden übernommen, weitere Spalten nennt
   die Vorschau. Neues Feld Geburtsdatum (Verwaltung, Auskunft, Profil); der Jahrgang folgt daraus.

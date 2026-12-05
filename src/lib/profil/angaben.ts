@@ -5,6 +5,7 @@
 
 import { rufeAb, woerterAus, type Holen, type Vertrag } from '../abruf.ts';
 import { jsonPost } from '../json-post.ts';
+import { lizenznummerInForm } from '../lizenznummer.ts';
 import type { EigeneAngaben, EigenesFeld } from '../server/profil/angaben.ts';
 import { istKlassierung, type Klassierung } from '../turnier/klassierung.ts';
 
@@ -64,7 +65,9 @@ export function mitAenderung(
 	const stand = { ...angaben };
 	for (const [feld, roh] of Object.entries(neu) as [EigenesFeld, string][]) {
 		const wert = roh.trim();
-		if (feld === 'telefon' || feld === 'lizenznummer') stand[feld] = wert === '' ? null : wert;
+		if (feld === 'lizenznummer')
+			stand[feld] = wert === '' ? null : (lizenznummerInForm(wert) ?? wert);
+		else if (feld === 'telefon') stand[feld] = wert === '' ? null : wert;
 		else stand[feld] = wert;
 	}
 	return stand;

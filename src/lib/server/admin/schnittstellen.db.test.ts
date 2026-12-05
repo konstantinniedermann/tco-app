@@ -401,6 +401,25 @@ describe('Admin-Schnittstellen', () => {
 		expect(s.hinweis).toHaveBeenCalledWith(angaben.email);
 	});
 
+	test('postMitglied: alte Lizenznummer sperrt das Speichern nicht und bleibt, wie sie ist', async () => {
+		const s = baue();
+		const admin = await bestaetigterAdmin(s);
+		const { angaben, id } = await angelegt(s, admin.konto);
+		await db.update(mitglied).set({ lizenznummer: '900001' }).where(eq(mitglied.id, id));
+		const vorher = (await ladeMitglied(db, id, start))!.angaben;
+		const r = await postMitglied(
+			s.d,
+			ereignis({
+				body: { ...angaben, lizenznummer: '900001', ort: 'Aarau', vorher },
+				params: { id: String(id) },
+				konto: admin.konto
+			})
+		);
+		expect(r.status).toBe(200);
+		expect(await r.json()).toEqual({ geaendert: ['ort'] });
+		expect((await ladeMitglied(db, id, start))!.angaben.lizenznummer).toBe('900001');
+	});
+
 	test('SI-09: kein Hinweis an die alte Adresse bei vergeben/veraltet', async () => {
 		const s = baue();
 		const admin = await bestaetigterAdmin(s);

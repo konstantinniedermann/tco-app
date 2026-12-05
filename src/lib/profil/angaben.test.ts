@@ -200,6 +200,11 @@ describe('A-KONTO-01: Meldungen und Stand', () => {
 		);
 		expect(stand).toEqual({ ...LEA, telefon: null, lizenznummer: null, ort: 'Trimbach' });
 	});
+
+	it('Stand nach dem Speichern: Lizenznummer in der Form von Swiss Tennis', () => {
+		const stand = mitAenderung(LEA, { lizenznummer: ' 123 45 678 9 ' });
+		expect(stand.lizenznummer).toBe('123.45.678.9');
+	});
 });
 
 describe('UI-06: Prüfung im Browser vor dem E-Mail-Wechsel', () => {

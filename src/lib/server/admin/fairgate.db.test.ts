@@ -115,7 +115,7 @@ describe('Liste Für Fairgate', () => {
 
 	test('A-KONTO-02: Lizenznummer allein erzeugt keinen Eintrag', async () => {
 		const { mitgliedId } = await neuesMitglied();
-		await selbst(mitgliedId, { lizenznummer: '12345678' }, t1);
+		await selbst(mitgliedId, { lizenznummer: '123.45.678.9' }, t1);
 		expect(await zeileVon(mitgliedId)).toBeUndefined();
 	});
 
