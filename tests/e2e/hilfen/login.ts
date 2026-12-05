@@ -63,6 +63,14 @@ export async function setzeTelefon(mitgliedId: number, telefon: string): Promise
 	await hole().db.update(mitglied).set({ telefon }).where(eq(mitglied.id, mitgliedId));
 }
 
+/** Geburtsdatum (ISO) und der Jahrgang daraus, wie das Einlesen sie setzt (#46). */
+export async function setzeGeburtsdatum(mitgliedId: number, iso: string): Promise<void> {
+	await hole()
+		.db.update(mitglied)
+		.set({ geburtsdatum: iso, jahrgang: Number(iso.slice(0, 4)) })
+		.where(eq(mitglied.id, mitgliedId));
+}
+
 export async function setzeJahrgang(mitgliedId: number, jahrgang: number | null): Promise<void> {
 	await hole().db.update(mitglied).set({ jahrgang }).where(eq(mitglied.id, mitgliedId));
 }

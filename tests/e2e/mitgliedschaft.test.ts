@@ -5,7 +5,8 @@ import {
 	legeAdminMitBriefCodeAn,
 	legeEhemaligesAn,
 	legeKontoAn,
-	schliesseLoginHilfen
+	schliesseLoginHilfen,
+	setzeGeburtsdatum
 } from './hilfen/login.ts';
 import { folgeTeam } from './hilfen/interclub.ts';
 import { holeMailCode, mailTexte, warteAufMail } from './hilfen/mail.ts';
@@ -69,6 +70,7 @@ test('FR-04, A-MITGLIED-03: Austritt, Wiedereintritt, Vormerken, Rückgängig un
 	const fehler = sammleKonsolenfehler(page);
 	const projekt = info.project.name;
 	const ziel = await legeKontoAn('Gerda', `Beispiel${projekt}`);
+	await setzeGeburtsdatum(ziel.mitgliedId, '1980-02-01');
 	// Ein gefolgtes Team, das nicht in der Datenbank steht: die Auskunft nennt es mit «seit wann».
 	const team = 900_000 + ziel.mitgliedId;
 	await folgeTeam(ziel.kontoId, team, new Date('2026-11-07T08:00:00Z'));
@@ -162,6 +164,8 @@ test('FR-04, A-MITGLIED-03: Austritt, Wiedereintritt, Vormerken, Rückgängig un
 	).toBeVisible();
 	for (const abschnitt of ['Angaben', 'Mitgliedschaft und Rollen', 'Login und Geräte'])
 		await expect(page.getByRole('heading', { level: 2, name: abschnitt })).toBeVisible();
+	// #46: Die Auskunft nennt das Geburtsdatum.
+	await expect(page.getByRole('row', { name: /^Geburtsdatum/ })).toContainText('01.02.1980');
 	await expect(page.getByRole('row', { name: /^Interclub-Teams/ })).toContainText(
 		`Team ${team} (seit 7.11.2026)`
 	);

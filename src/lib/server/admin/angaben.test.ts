@@ -341,6 +341,12 @@ describe('leseStand', () => {
 		expect(leseStand({ ...stand, vorname: ' Erika ' })).toEqual({ ...stand, vorname: ' Erika ' });
 	});
 
+	it('#46: Stand ohne Geburtsdatum (Seite vor dem Update geladen) gilt als ohne Datum', () => {
+		const alt: Record<string, unknown> = { ...stand };
+		delete alt.geburtsdatum;
+		expect(leseStand(alt)).toEqual({ ...stand, geburtsdatum: null });
+	});
+
 	it('kein Objekt, fehlendes Feld oder falscher Typ → null', () => {
 		const ohneOrt: Record<string, unknown> = { ...stand };
 		delete ohneOrt.ort;

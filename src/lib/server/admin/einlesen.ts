@@ -4,7 +4,7 @@ import { inArray, sql } from 'drizzle-orm';
 import { jahrInZuerich } from '../datum.ts';
 import type { Db, DbOderTx } from '../db/index.ts';
 import { konto, mitglied } from '../db/schema.ts';
-import { pruefeAngaben, type Angaben, type Feld } from './angaben.ts';
+import { pruefeAngaben, TELEFON, type Angaben, type Feld } from './angaben.ts';
 import { leseCsv } from './csv.ts';
 import { vergebenesFeld } from './mitglieder.ts';
 import { schreibeVerlaufFuer, type Urheber } from './verlauf.ts';
@@ -48,7 +48,11 @@ const MAX_UEBERSPRUNGEN = 5;
 const MAX_SPALTENNAME = 30;
 // Fairgate-Name (klein, wie `leseCsv` den Kopf liefert) → Feld.
 const NACH_NAME = new Map(SPALTEN.map((s) => [s.spalte.toLowerCase(), s]));
-const GESCHLECHT: Record<string, string> = { '1': 'm', '2': 'w', '3': '' };
+const GESCHLECHT = new Map([
+	['1', 'm'],
+	['2', 'w'],
+	['3', '']
+]);
 
 type Kopf = { felder: (Feld | null)[] } & Spaltenhinweise;
 
@@ -73,9 +77,14 @@ function pruefeKopf(kopf: string[], original: string[]): Kopf | DateiFehler {
 	if (fehlend.length + doppelt.size > 0)
 		return { grund: 'spalten', fehlend, doppelt: [...doppelt] };
 	const ohne = SPALTEN.filter((s) => !s.pflicht && !gesehen.has(s.spalte)).map((s) => s.spalte);
+	const benannt = uebersprungen.filter((s) => s !== '');
+	const mehr = benannt.length - MAX_UEBERSPRUNGEN;
 	return {
 		felder,
-		uebersprungen: uebersprungen.filter((s) => s !== '').slice(0, MAX_UEBERSPRUNGEN),
+		uebersprungen: [
+			...benannt.slice(0, MAX_UEBERSPRUNGEN),
+			...(mehr > 0 ? [`und ${mehr} weitere`] : [])
+		],
 		ohne
 	};
 }
@@ -139,10 +148,10 @@ export function pruefeDatei(text: string, jahr: number): Dateipruefung {
 		}
 		const eigene: FehlerZeile['fehler'] = {};
 		const code = (roh.geschlecht ?? '').trim();
-		const geschlecht = GESCHLECHT[code === '' ? '3' : code];
+		const geschlecht = GESCHLECHT.get(code === '' ? '3' : code);
 		if (geschlecht === undefined) eigene.geschlecht = '1, 2, 3 oder leer';
 		const telefon = handy(roh.telefon ?? '');
-		const handyPasst = /^[\d +]{6,20}$/.test(telefon);
+		const handyPasst = TELEFON.test(telefon);
 		const handyLeer = (roh.telefon ?? '').trim() !== '' && !handyPasst;
 		const p = pruefeAngaben(
 			{ ...roh, geschlecht: geschlecht ?? '', telefon: handyPasst ? telefon : '' },

@@ -78,6 +78,18 @@ describe('pruefeDatei', () => {
 		]);
 	});
 
+	it('#46: Geschlecht mit dem Namen einer Objekt-Eigenschaft ist derselbe Zeilenfehler', () => {
+		const r = ok(`${KOPF}\n${fg({ geschlecht: 'constructor' })}\n`);
+		expect(r.fehlerhaft[0].fehler).toEqual({ geschlecht: '1, 2, 3 oder leer' });
+	});
+
+	it('#46: Spaltennamen mit doppeltem Leerzeichen oder zerlegtem Umlaut werden erkannt', () => {
+		const kopf =
+			'Kontakt-ID;Vorname;Nachname;Strasse  (Rg.);PLZ (Rg.);Ort (Rg.);Prima\u0308re E-Mail';
+		const r = ok(`${kopf}\n1000001;Erika;Beispiel;Weg 1;4600;Olten;e@example.org\n`);
+		expect(r.gueltig[0].angaben).toMatchObject({ strasse: 'Weg 1', email: 'e@example.org' });
+	});
+
 	it('#46: Geburtsdatum TT.MM.JJJJ wird gespeichert, der Jahrgang folgt daraus', () => {
 		const r = ok(`${KOPF}\n${fg({ geburtsdatum: '01.02.1980' })}\n`);
 		expect(r.gueltig[0].angaben).toMatchObject({ geburtsdatum: '1980-02-01', jahrgang: 1980 });
@@ -272,7 +284,7 @@ describe('pruefeDatei', () => {
 		expect(JSON.stringify(r)).not.toContain('Beispiel');
 	});
 
-	it('#46: übersprungene Spalten höchstens fünf, je höchstens 30 Zeichen', () => {
+	it('#46: übersprungene Spalten höchstens fünf mit Namen, je höchstens 30 Zeichen, dann die Zahl', () => {
 		const viele = Array.from(
 			{ length: 8 },
 			(_, i) => `Zusatzspalte ${i} mit einem sehr langen Namen`
@@ -280,8 +292,9 @@ describe('pruefeDatei', () => {
 		const r = ok(
 			`${PFLICHT};${viele.join(';')}\n1000001;Erika;Beispiel;Weg 1;4600;Olten;e@example.org${';'.repeat(8)}\n`
 		);
-		expect(r.uebersprungen).toHaveLength(5);
+		expect(r.uebersprungen).toHaveLength(6);
 		expect(r.uebersprungen.every((s) => s.length <= 30)).toBe(true);
+		expect(r.uebersprungen.at(-1)).toBe('und 3 weitere');
 	});
 
 	it('A-MITGLIED-07: Name höchstens 100 Zeichen, ohne Leerraum am Rand', () => {

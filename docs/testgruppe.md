@@ -40,7 +40,7 @@ Einsatz, dessen Funktion fehlt, fällt weg.
   Regie mit `scripts/admin-festlegen.ts` als ersten Admin anlegen; nach dem Lauf den Schalter
   entfernen, den Mail-Fänger zurückholen (Sicherung `test/geheim.env.vor-uebergang` auf dem
   Server), das Gerät bei Infomaniak löschen und nochmals neu aufsetzen (Demo-Daten)
-- [x] **Fairgate-Export umgewandelt** (`make fairgate-vorlage`), die Datei liegt in `intern/fairgate/`. Ab dem nächsten Lauf entfällt das: MyTCO liest den Export direkt ein (#46); er braucht die Spalten Strasse (Rg.), PLZ (Rg.) und Ort (Rg.)
+- [x] **Fairgate-Export umgewandelt** (mit dem damaligen Werkzeug, das es nicht mehr gibt), die Datei liegt in `intern/fairgate/`. Ab dem nächsten Lauf entfällt das: MyTCO liest den Export direkt ein (#46); er braucht die Spalten Strasse (Rg.), PLZ (Rg.) und Ort (Rg.)
 - [ ] Test-Zugang (Benutzer und Passwort) an die Testpersonen (Entscheid Projektleiter)
 - [x] Einverständnis der Testpersonen für ihre Daten auf Test
 - [x] Liste in `intern/`: Person → Rolle, Fairgate-Kontakt-ID, Gerät, Softwareversion, Mail-Adresse,

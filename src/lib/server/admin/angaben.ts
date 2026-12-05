@@ -53,6 +53,9 @@ export function emailFehler(email: string): string | null {
 
 const DATUM_FEHLER = 'TT.MM.JJJJ, ein echtes Datum ab 1900';
 
+/** Form einer Telefonnummer; das Einlesen lässt ein Handy, das nicht passt, leer. */
+export const TELEFON = /^[\d +]{6,20}$/;
+
 /**
  * Liest ein Geburtsdatum als `TT.MM.JJJJ`, `T.M.JJJJ` (Fairgate, Excel) oder `JJJJ-MM-TT` (wie
  * gespeichert). Ergibt ISO, `null` für leer oder `'ungueltig'`: kein echtes Datum, vor 1900 oder
@@ -157,7 +160,7 @@ export function pruefeAngaben(
 
 	let telefon: string | null = lies('telefon');
 	if (telefon === '') telefon = null;
-	else if (!/^[\d +]{6,20}$/.test(telefon)) {
+	else if (!TELEFON.test(telefon)) {
 		fehler.telefon = '6–20 Zeichen aus Ziffern, Leerzeichen und +';
 		telefon = null;
 	}
@@ -227,7 +230,8 @@ export function leseStand(roh: unknown): Angaben | null {
 	if (roh === null || typeof roh !== 'object' || Array.isArray(roh)) return null;
 	const s = roh as Record<string, unknown>;
 	for (const feld of FELDER) {
-		const wert = s[feld];
+		// Eine Seite, die vor dem Update geladen wurde, kennt das Geburtsdatum noch nicht (#46).
+		const wert = feld === 'geburtsdatum' ? (s[feld] ?? null) : s[feld];
 		const ok =
 			feld === 'jahrgang'
 				? wert === null || typeof wert === 'number'
@@ -236,5 +240,8 @@ export function leseStand(roh: unknown): Angaben | null {
 					: typeof wert === 'string' || (wert === null && TEXT_ODER_LEER.has(feld));
 		if (!ok) return null;
 	}
-	return Object.fromEntries(FELDER.map((f) => [f, s[f]])) as Angaben;
+	return {
+		...Object.fromEntries(FELDER.map((f) => [f, s[f]])),
+		geburtsdatum: s.geburtsdatum ?? null
+	} as Angaben;
 }
