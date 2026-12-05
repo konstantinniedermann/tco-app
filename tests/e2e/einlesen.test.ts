@@ -61,7 +61,9 @@ async function oeffneEinlesen(page: Page) {
 	await expect(page.getByRole('heading', { level: 1, name: 'Einlesen' })).toBeVisible();
 }
 
-const KOPF = 'mitgliedernummer;vorname;nachname;strasse;plz;ort;email;jahrgang';
+// Kopfzeile wie im «Aktualisierungsexport Privatpersonen» von Fairgate (#46).
+const KOPF =
+	'Kontakt-ID;Vorname;Nachname;Geschlecht;Primäre E-Mail;Handy;Geburtsdatum;Mitgliedschaft;PLZ (Rg.);Ort (Rg.);Strasse (Rg.);Lizenzen [2/2]';
 
 async function waehleDatei(page: Page, inhalt: Buffer) {
 	await page
@@ -69,7 +71,9 @@ async function waehleDatei(page: Page, inhalt: Buffer) {
 		.setInputFiles({ name: 'mitglieder.csv', mimeType: 'text/csv', buffer: inhalt });
 }
 
-test('A-MITGLIED-07: Einlesen – Vorschau, Rückfrage, Übernahme, Briefe', async ({ page }, info) => {
+test('A-MITGLIED-07, #46: Einlesen des Fairgate-Exports – Vorschau, Rückfrage, Übernahme, Briefe', async ({
+	page
+}, info) => {
 	const fehler = sammleKonsolenfehler(page);
 	const id = eindeutig(info);
 	const nachname = `Einlese${id}`;
@@ -80,10 +84,10 @@ test('A-MITGLIED-07: Einlesen – Vorschau, Rückfrage, Übernahme, Briefe', asy
 
 	const csv = [
 		KOPF,
-		`A${id};Anna;${nachname};Erfundenweg 1;4600;Olten;anna-${id}@example.org;1980`,
-		`B${id};Beat;${nachname};Erfundenweg 2;4600;Olten;beat-${id}@example.org;`,
-		`C${id};Cora;${nachname};Erfundenweg 3;46;Olten;cora-${id}@example.org;`,
-		`D${id};Bea;Bestand${id};Erfundenweg 4;4600;Olten;${bestehend.email};`
+		`A${id};Anna;${nachname};2;anna-${id}@example.org;+41 (0)00 000 00 00;01.02.1980;Aktivmitglied;4600;Olten;Erfundenweg 1;`,
+		`B${id};Beat;${nachname};1;beat-${id}@example.org;keine;;Aktivmitglied;4600;Olten;Erfundenweg 2;`,
+		`C${id};Cora;${nachname};2;cora-${id}@example.org;;;Aktivmitglied;46;Olten;Erfundenweg 3;`,
+		`D${id};Bea;Bestand${id};2;${bestehend.email};;;Aktivmitglied;4600;Olten;Erfundenweg 4;`
 	].join('\r\n');
 	await waehleDatei(page, Buffer.from(`\uFEFF${csv}\r\n`, 'utf8'));
 
@@ -92,7 +96,12 @@ test('A-MITGLIED-07: Einlesen – Vorschau, Rückfrage, Übernahme, Briefe', asy
 	await expect(zahl('neu')).toContainText('2');
 	await expect(zahl('fehlerhaft')).toContainText('1');
 	await expect(zahl('schon vorhanden')).toContainText('1');
-	await expect(page.getByText(`Zeile 4 · Cora ${nachname} · PLZ: 4 Ziffern`)).toBeVisible();
+	await expect(page.getByText(`Zeile 4 · Cora ${nachname} · PLZ (Rg.): 4 Ziffern`)).toBeVisible();
+	await expect(page.getByText('Nicht übernommen: Mitgliedschaft, Lizenzen [2/2].')).toBeVisible();
+	await klappeAuf(page, 'Handy nicht übernommen');
+	// Dieselbe Zeile steht auch unter «Neu»: in der Klappe suchen (ohne Rolle, wie `klappeAuf`).
+	const ohneHandy = page.locator('details.klappe', { hasText: 'Handy nicht übernommen' });
+	await expect(ohneHandy.getByText(`Zeile 3 · Beat ${nachname}`)).toBeVisible();
 	await klappeAuf(page, 'Schon vorhanden');
 	await expect(page.getByText(`Zeile 5 · Bea Bestand${id} · gleiche E-Mail`)).toBeVisible();
 	await pruefeBildschirm(page, info, 'einlesen-vorschau');
@@ -124,7 +133,7 @@ test('A-MITGLIED-07: Einlesen – Vorschau, Rückfrage, Übernahme, Briefe', asy
 	expect(ohneScreenshotStil(fehler)).toEqual([]);
 });
 
-test('A-MITGLIED-07: Vorlage herunterladen, Datei aus Excel ohne UTF-8 wird abgewiesen', async ({
+test('A-MITGLIED-07, #46: Export ohne Adressspalten und Datei aus Excel ohne UTF-8 werden abgewiesen', async ({
 	page
 }, info) => {
 	const fehler = sammleKonsolenfehler(page);
@@ -132,14 +141,16 @@ test('A-MITGLIED-07: Vorlage herunterladen, Datei aus Excel ohne UTF-8 wird abge
 	await meldeAdminAn(page);
 	await oeffneEinlesen(page);
 
-	await klappeAuf(page, 'Aufbau der Datei');
-	const laden = page.waitForEvent('download');
-	await page.getByRole('link', { name: 'Vorlage herunterladen' }).click();
-	const vorlage = await laden;
-	expect(vorlage.suggestedFilename()).toBe('mytco-einlesen-vorlage.csv');
+	// Fairgate exportiert nur die sichtbaren Spalten: ohne Adresse fehlen drei Pflichtspalten.
+	const ohneAdresse = `Kontakt-ID;Vorname;Nachname;Primäre E-Mail\r\nV${id};Vera;Ohne${id};vera-${id}@example.org\r\n`;
+	await waehleDatei(page, Buffer.from(`\uFEFF${ohneAdresse}`, 'utf8'));
+	await expect(page.getByRole('alert')).toContainText(
+		'Im Fairgate-Export fehlen Spalten: Strasse (Rg.), PLZ (Rg.), Ort (Rg.).'
+	);
+	await expect(page.getByRole('heading', { name: 'Vorschau' })).toBeHidden();
 
 	// Windows-1252: «ü» als ein Byte, im Browser als UTF-8 gelesen ein Ersatzzeichen.
-	const csv = `${KOPF}\r\nW${id};Jürg;Müller${id};Erfundenweg 1;4600;Olten;juerg-${id}@example.org;\r\n`;
+	const csv = `Kontakt-ID;Vorname;Nachname;PLZ (Rg.);Ort (Rg.);Strasse (Rg.);Primäre E-Mail\r\nW${id};Jürg;Müller${id};4600;Olten;Erfundenweg 1;juerg-${id}@example.org\r\n`;
 	await waehleDatei(page, Buffer.from(csv, 'latin1'));
 	await expect(page.getByRole('alert')).toContainText('«CSV UTF-8»');
 	await expect(page.getByRole('heading', { name: 'Vorschau' })).toBeHidden();
@@ -155,7 +166,9 @@ test('RR-07: MyTCO-Admin sieht die Seite ohne Dateiwahl', async ({ page }, info)
 	await expect(page.getByText('Nur ansehen.')).toBeVisible();
 	await expect(page.getByLabel('CSV-Datei')).toHaveCount(0);
 	await klappeAuf(page, 'Aufbau der Datei');
-	await expect(page.getByRole('link', { name: 'Vorlage herunterladen' })).toBeVisible();
+	await expect(
+		page.getByRole('region', { name: 'Spalten der Datei' }).getByText('Kontakt-ID', { exact: true })
+	).toBeVisible();
 	await pruefeBildschirm(page, info, 'einlesen-nur-ansehen');
 	expect(ohneScreenshotStil(fehler)).toEqual([]);
 });

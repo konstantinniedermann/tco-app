@@ -23,6 +23,7 @@
 		type EigeneAngaben,
 		type EigenesFeld
 	} from '../../lib/profil/angaben.ts';
+	import { geburtsdatumText } from '../../lib/geburtsdatum.ts';
 	import { pruefeRufname } from '../../lib/name.ts';
 	import { vergissWechsel } from '../../lib/profil/wechselanfrage.ts';
 	import Benachrichtigungen from '../../lib/push/Benachrichtigungen.svelte';
@@ -117,11 +118,13 @@
 	let emailHinweis = $state(true);
 	let angabenTitel: HTMLElement | undefined;
 
-	// Hinter dem Namen (Baustein Name) stehen Jahrgang und Mitgliedernummer als Text.
+	// Hinter dem Namen (Baustein Name) stehen Geburtsdatum (sonst Jahrgang) und Mitgliedernummer als Text.
 	const personRest = $derived.by(() => {
 		if (!angaben) return '';
 		const teile: string[] = [];
-		if (angaben.jahrgang !== null) teile.push(`Jahrgang ${angaben.jahrgang}`);
+		if (angaben.geburtsdatum !== null)
+			teile.push(`Geboren ${geburtsdatumText(angaben.geburtsdatum)}`);
+		else if (angaben.jahrgang !== null) teile.push(`Jahrgang ${angaben.jahrgang}`);
 		if (angaben.mitgliedernummer) teile.push(`Mitgliedernummer ${angaben.mitgliedernummer}`);
 		return teile.map((t) => ` · ${t}`).join('');
 	});
@@ -483,7 +486,7 @@
 				>
 			</p>
 			<p class="leise">
-				Name, Jahrgang und Nummer ändert die Mitgliederverwaltung. Stimmt etwas nicht?
+				Name, Geburtsdatum, Jahrgang und Nummer ändert die Mitgliederverwaltung. Stimmt etwas nicht?
 				{#if data.kontakt}Schreib an {data.kontakt}.{:else}Den Kontakt findest du in deinem Brief.{/if}
 			</p>
 		{/if}

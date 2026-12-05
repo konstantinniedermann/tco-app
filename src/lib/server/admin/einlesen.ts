@@ -1,14 +1,14 @@
-// A-MITGLIED-07, Etappe 2b: Mitglieder aus einer CSV-Datei im MyTCO-Schema einlesen. Die Datei
+// A-MITGLIED-07, Etappe 2b: Mitglieder aus dem Fairgate-Export (CSV) einlesen (#46). Die Datei
 // lebt nur im Arbeitsspeicher; sie wird weder gespeichert noch geloggt (SI-05, DS-06).
 import { inArray, sql } from 'drizzle-orm';
 import { jahrInZuerich } from '../datum.ts';
 import type { Db, DbOderTx } from '../db/index.ts';
 import { konto, mitglied } from '../db/schema.ts';
-import { FELDER, pruefeAngaben, type Angaben, type Feld } from './angaben.ts';
+import { pruefeAngaben, TELEFON, type Angaben, type Feld } from './angaben.ts';
 import { leseCsv } from './csv.ts';
 import { vergebenesFeld } from './mitglieder.ts';
 import { schreibeVerlaufFuer, type Urheber } from './verlauf.ts';
-import { MAX_BYTES, MAX_ZEILEN, PFLICHT_SPALTEN } from '../../verwaltung/einlesen.ts';
+import { MAX_BYTES, MAX_ZEILEN, PFLICHT_SPALTEN, SPALTEN } from '../../verwaltung/einlesen.ts';
 
 export { MAX_BYTES, MAX_ZEILEN, PFLICHT_SPALTEN };
 
@@ -22,9 +22,13 @@ export type DateiFehler =
 				| 'anfuehrungszeichen'
 				| 'keine-zeilen';
 	  }
-	| { grund: 'spalten'; unbekannt: string[]; fehlend: string[]; doppelt: string[] };
+	| { grund: 'spalten'; fehlend: string[]; doppelt: string[] };
 
-export type GueltigeZeile = { zeile: number; angaben: Angaben };
+/** `handyLeer`: Fairgate hatte ein Handy, das nicht zur Regel passt; Telefon bleibt leer. */
+export type GueltigeZeile = { zeile: number; angaben: Angaben; handyLeer: boolean };
+
+/** Spalten, die MyTCO nicht übernimmt (`uebersprungen`) oder die als freiwillige fehlen (`ohne`). */
+type Spaltenhinweise = { uebersprungen: string[]; ohne: string[] };
 
 /** Fehler je Feld ohne den Wert; `zeile` für eine falsche Zahl der Felder. */
 export type FehlerZeile = {
@@ -34,28 +38,64 @@ export type FehlerZeile = {
 };
 
 export type Dateipruefung =
-	{ ok: true; gueltig: GueltigeZeile[]; fehlerhaft: FehlerZeile[] } | ({ ok: false } & DateiFehler);
+	| ({ ok: true; gueltig: GueltigeZeile[]; fehlerhaft: FehlerZeile[] } & Spaltenhinweise)
+	| ({ ok: false } & DateiFehler);
 
 const MEHRFACH = 'kommt in der Datei mehrfach vor';
 const MAX_NAME = 100;
-// Unbekannte Spaltennamen gehen gekürzt zurück: Fehlt die Kopfzeile, stünden sonst die Angaben des
-// ersten Mitglieds in der Antwort.
-const MAX_UNBEKANNT = 5;
+// Übersprungene Spaltennamen gehen gekürzt zurück, wie sie in der Datei stehen.
+const MAX_UEBERSPRUNGEN = 5;
 const MAX_SPALTENNAME = 30;
-const BEKANNT = new Set<string>(FELDER);
+// Fairgate-Name (klein, wie `leseCsv` den Kopf liefert) → Feld.
+const NACH_NAME = new Map(SPALTEN.map((s) => [s.spalte.toLowerCase(), s]));
+const GESCHLECHT = new Map([
+	['1', 'm'],
+	['2', 'w'],
+	['3', '']
+]);
 
-function pruefeKopf(kopf: string[]): DateiFehler | null {
+type Kopf = { felder: (Feld | null)[] } & Spaltenhinweise;
+
+/** Bildet die Kopfzeile auf die Felder ab; `null` steht für eine übersprungene Spalte. */
+function pruefeKopf(kopf: string[], original: string[]): Kopf | DateiFehler {
 	const gesehen = new Set<string>();
 	const doppelt = new Set<string>();
-	for (const s of kopf) (gesehen.has(s) ? doppelt : gesehen).add(s);
-	const unbekannt = [...gesehen]
-		.filter((s) => !BEKANNT.has(s))
-		.slice(0, MAX_UNBEKANNT)
-		.map((s) => (s.length > MAX_SPALTENNAME ? `${s.slice(0, MAX_SPALTENNAME - 1)}…` : s));
+	const uebersprungen: string[] = [];
+	const felder = kopf.map((s, i) => {
+		const spalte = NACH_NAME.get(s);
+		if (!spalte) {
+			const name = original[i]?.trim() ?? s;
+			uebersprungen.push(
+				name.length > MAX_SPALTENNAME ? `${name.slice(0, MAX_SPALTENNAME - 1)}…` : name
+			);
+			return null;
+		}
+		(gesehen.has(spalte.spalte) ? doppelt : gesehen).add(spalte.spalte);
+		return spalte.feld;
+	});
 	const fehlend = PFLICHT_SPALTEN.filter((s) => !gesehen.has(s));
-	const doppeltBekannt = [...doppelt].filter((s) => BEKANNT.has(s));
-	if (unbekannt.length + fehlend.length + doppeltBekannt.length === 0) return null;
-	return { grund: 'spalten', unbekannt, fehlend, doppelt: doppeltBekannt };
+	if (fehlend.length + doppelt.size > 0)
+		return { grund: 'spalten', fehlend, doppelt: [...doppelt] };
+	const ohne = SPALTEN.filter((s) => !s.pflicht && !gesehen.has(s.spalte)).map((s) => s.spalte);
+	const benannt = uebersprungen.filter((s) => s !== '');
+	const mehr = benannt.length - MAX_UEBERSPRUNGEN;
+	return {
+		felder,
+		uebersprungen: [
+			...benannt.slice(0, MAX_UEBERSPRUNGEN),
+			...(mehr > 0 ? [`und ${mehr} weitere`] : [])
+		],
+		ohne
+	};
+}
+
+/** Wie das Formular es verlangt: nur Ziffern, Leerzeichen und +; «(0)» fällt weg. */
+function handy(roh: string): string {
+	return roh
+		.replace(/\(0\)/g, '')
+		.replace(/[^\d +]/g, '')
+		.replace(/\s+/g, ' ')
+		.trim();
 }
 
 type Gelesen = {
@@ -64,6 +104,7 @@ type Gelesen = {
 	roh: Record<string, string>;
 	angaben: Angaben | null;
 	fehler: FehlerZeile['fehler'];
+	handyLeer: boolean;
 };
 
 /** Zeilen mit einem Wert, der in der Datei mehrfach vorkommt (getrimmt, ohne Gross-/Kleinschreibung). */
@@ -87,25 +128,39 @@ export function pruefeDatei(text: string, jahr: number): Dateipruefung {
 
 	const kopf = [...csv.kopf];
 	while (kopf.length > 0 && kopf.at(-1) === '') kopf.pop();
-	const kopfFehler = pruefeKopf(kopf);
-	if (kopfFehler) return { ok: false, ...kopfFehler };
+	const k = pruefeKopf(kopf, csv.kopfOriginal);
+	if ('grund' in k) return { ok: false, ...k };
 	if (csv.zeilen.length === 0) return { ok: false, grund: 'keine-zeilen' };
 	if (csv.zeilen.length > MAX_ZEILEN) return { ok: false, grund: 'zu-viele-zeilen' };
 
 	const gelesen: Gelesen[] = csv.zeilen.map(({ nummer, felder }) => {
-		const roh = Object.fromEntries(kopf.map((s, i) => [s, felder[i] ?? '']));
+		const roh: Record<string, string> = {};
+		k.felder.forEach((f, i) => {
+			if (f) roh[f] = felder[i] ?? '';
+		});
 		const name = `${(roh.vorname ?? '').trim()} ${(roh.nachname ?? '').trim()}`
 			.trim()
 			.slice(0, MAX_NAME);
 		const zuViel = felder.slice(kopf.length).some((f) => f.trim() !== '');
 		if (felder.length < kopf.length || zuViel) {
 			const fehler = { zeile: `${felder.length} Felder statt ${kopf.length}` };
-			return { zeile: nummer, name, roh, angaben: null, fehler };
+			return { zeile: nummer, name, roh, angaben: null, fehler, handyLeer: false };
 		}
-		const p = pruefeAngaben(roh, { nummerPflicht: true, jahr });
-		return p.ok
-			? { zeile: nummer, name, roh, angaben: p.angaben, fehler: {} }
-			: { zeile: nummer, name, roh, angaben: null, fehler: p.fehler };
+		const eigene: FehlerZeile['fehler'] = {};
+		const code = (roh.geschlecht ?? '').trim();
+		const geschlecht = GESCHLECHT.get(code === '' ? '3' : code);
+		if (geschlecht === undefined) eigene.geschlecht = '1, 2, 3 oder leer';
+		const telefon = handy(roh.telefon ?? '');
+		const handyPasst = TELEFON.test(telefon);
+		const handyLeer = (roh.telefon ?? '').trim() !== '' && !handyPasst;
+		const p = pruefeAngaben(
+			{ ...roh, geschlecht: geschlecht ?? '', telefon: handyPasst ? telefon : '' },
+			{ nummerPflicht: true, jahr }
+		);
+		const fehler = { ...(p.ok ? {} : p.fehler), ...eigene };
+		return p.ok && Object.keys(eigene).length === 0
+			? { zeile: nummer, name, roh, angaben: p.angaben, fehler: {}, handyLeer }
+			: { zeile: nummer, name, roh, angaben: null, fehler, handyLeer };
 	});
 
 	// Eindeutigkeit über alle Zeilen, auch fehlerhafte: Sonst käme eine Zeile durch, deren Doppel
@@ -119,29 +174,31 @@ export function pruefeDatei(text: string, jahr: number): Dateipruefung {
 		if (nummern.has(z.zeile)) fehler.mitgliedernummer ??= MEHRFACH;
 		if (emails.has(z.zeile)) fehler.email ??= MEHRFACH;
 		if (z.angaben && Object.keys(fehler).length === 0) {
-			gueltig.push({ zeile: z.zeile, angaben: z.angaben });
+			gueltig.push({ zeile: z.zeile, angaben: z.angaben, handyLeer: z.handyLeer });
 		} else fehlerhaft.push({ zeile: z.zeile, name: z.name, fehler });
 	}
-	return { ok: true, gueltig, fehlerhaft };
+	return { ok: true, gueltig, fehlerhaft, uebersprungen: k.uebersprungen, ohne: k.ohne };
 }
 
 export type Vorschau = {
 	neu: { zeile: number; name: string }[];
 	fehlerhaft: FehlerZeile[];
 	vorhanden: { zeile: number; name: string; grund: 'nummer' | 'email' | 'beides' }[];
-};
+	/** Neue Zeilen, deren Handy nicht übernommen wird. */
+	handyLeer: { zeile: number; name: string }[];
+} & Spaltenhinweise;
 
 type Aufteilung = Vorschau & { anzulegen: Angaben[] };
 
 /** Nur der Fehler der Datei, ohne `ok` oder `ergebnis` (für Antworten). */
 export function nurFehler(f: DateiFehler): DateiFehler {
 	return f.grund === 'spalten'
-		? { grund: 'spalten', unbekannt: f.unbekannt, fehlend: f.fehlend, doppelt: f.doppelt }
+		? { grund: 'spalten', fehlend: f.fehlend, doppelt: f.doppelt }
 		: { grund: f.grund };
 }
 
 // Bekannte Nummern und Adressen (klein) unter allen Mitgliedern, jeder Status: Wer schon da ist,
-// wird nicht geändert (Abgleich erst in #46).
+// wird nicht geändert (Abgleich im Rest von #46).
 async function bekannte(db: DbOderTx, gueltig: GueltigeZeile[]) {
 	const nummern = gueltig.flatMap((z) =>
 		z.angaben.mitgliedernummer ? [z.angaben.mitgliedernummer.toLowerCase()] : []
@@ -168,8 +225,9 @@ async function teileAuf(
 	const schon = await bekannte(db, p.gueltig);
 	const neu: Vorschau['neu'] = [];
 	const vorhanden: Vorschau['vorhanden'] = [];
+	const handyLeer: Vorschau['handyLeer'] = [];
 	const anzulegen: Angaben[] = [];
-	for (const { zeile, angaben } of p.gueltig) {
+	for (const { zeile, angaben, handyLeer: ohneHandy } of p.gueltig) {
 		const name = `${angaben.vorname} ${angaben.nachname}`.slice(0, MAX_NAME);
 		const nummer = schon.nummern.has(angaben.mitgliedernummer?.toLowerCase() ?? '');
 		const email = schon.emails.has(angaben.email);
@@ -181,10 +239,20 @@ async function teileAuf(
 			});
 		} else {
 			neu.push({ zeile, name });
+			if (ohneHandy) handyLeer.push({ zeile, name });
 			anzulegen.push(angaben);
 		}
 	}
-	return { ok: true, neu, fehlerhaft: p.fehlerhaft, vorhanden, anzulegen };
+	return {
+		ok: true,
+		neu,
+		fehlerhaft: p.fehlerhaft,
+		vorhanden,
+		handyLeer,
+		uebersprungen: p.uebersprungen,
+		ohne: p.ohne,
+		anzulegen
+	};
 }
 
 /** Vorschau in drei Gruppen; liest nur. */
@@ -195,7 +263,8 @@ export async function zeigeVorschau(
 ): Promise<({ ok: true } & Vorschau) | ({ ok: false } & DateiFehler)> {
 	const a = await teileAuf(db, text, jetzt);
 	if (!a.ok) return a;
-	return { ok: true, neu: a.neu, fehlerhaft: a.fehlerhaft, vorhanden: a.vorhanden };
+	const { neu, fehlerhaft, vorhanden, handyLeer, uebersprungen, ohne } = a;
+	return { ok: true, neu, fehlerhaft, vorhanden, handyLeer, uebersprungen, ohne };
 }
 
 /**

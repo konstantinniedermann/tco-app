@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Seitenkopf from '../../../lib/verwaltung/Seitenkopf.svelte';
 	import Seiteninfo from '../../../lib/verwaltung/Seiteninfo.svelte';
-	import { asset, resolve } from '$app/paths';
+	import { resolve } from '$app/paths';
 	import {
 		liesMitgliederEin,
 		zeigeEinleseVorschau,
@@ -13,14 +13,13 @@
 		MAX_BYTES,
 		SPALTEN,
 		VORHANDEN_GRUND,
-		VORLAGE,
 		zeilenFehlerText
 	} from '../../../lib/verwaltung/einlesen.ts';
 	import { leiteUm } from '../../../lib/verwaltung/umleiten.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
-	// Regel 3: Der MyTCO-Admin sieht Beschreibung und Vorlage, einlesen kann nur der Mitglieder-Admin.
+	// Regel 3: Der MyTCO-Admin sieht die Beschreibung, einlesen kann nur der Mitglieder-Admin.
 	const darfEinlesen = $derived(data.darfSchreiben.mitglieder);
 
 	// DS-06: Der Text der Datei lebt nur in diesem Zustand, bis zur Übernahme oder zur nächsten Wahl.
@@ -114,8 +113,8 @@
 </Seitenkopf>
 <Seiteninfo>
 	<p>
-		Für das erste Einlesen oder wenn viele Mitglieder auf einmal dazukommen: neue Mitglieder aus
-		einer CSV-Datei anlegen; wer schon in MyTCO ist, bleibt unverändert.
+		Für das erste Einlesen oder wenn viele Mitglieder auf einmal dazukommen: neue Mitglieder aus dem
+		Fairgate-Export anlegen; wer schon in MyTCO ist, bleibt unverändert.
 	</p>
 	<p>Einzelne Mitglieder kommen unter «Mitglieder» über «Mitglied anlegen» dazu.</p>
 </Seiteninfo>
@@ -132,7 +131,7 @@
 	<div class="feld">
 		<label for="einlesen-datei">CSV-Datei</label>
 		<span class="feld-hilfe" id="einlesen-hilfe"
-			>Höchstens 400 KB, gespeichert als «CSV UTF-8». Noch wird nichts angelegt.</span
+			>Der Fairgate-Export als CSV, höchstens 400 KB. Noch wird nichts angelegt.</span
 		>
 		<input
 			id="einlesen-datei"
@@ -164,6 +163,13 @@
 			<strong>{vorschau.vorhanden.length}</strong><span class="leise">schon vorhanden</span>
 		</div>
 	</div>
+
+	{#if vorschau.ohne.length > 0}
+		<p>Fehlt in der Datei, wird nicht übernommen: {vorschau.ohne.join(', ')}.</p>
+	{/if}
+	{#if vorschau.uebersprungen.length > 0}
+		<p class="leise">Nicht übernommen: {vorschau.uebersprungen.join(', ')}.</p>
+	{/if}
 
 	{#if vorschau.neu.length > 0}
 		<div class="leiste">
@@ -200,6 +206,21 @@
 			</ul>
 		</details>
 	{/if}
+	{#if vorschau.handyLeer.length > 0}
+		<details class="karte klappe">
+			<summary class="klappe-titel"
+				>Handy nicht übernommen <span class="leise">Telefon bleibt leer</span></summary
+			>
+			<p class="leise">
+				Die Nummer passt nicht zur Form; das Mitglied kann sie im Profil eintragen.
+			</p>
+			<ul>
+				{#each vorschau.handyLeer as z (z.zeile)}
+					<li>Zeile {z.zeile} · {z.name}</li>
+				{/each}
+			</ul>
+		</details>
+	{/if}
 	{#if vorschau.neu.length > 0}
 		<details class="karte klappe">
 			<summary class="klappe-titel">Neu <span class="leise">werden angelegt</span></summary>
@@ -215,16 +236,23 @@
 <details class="karte klappe">
 	<summary class="klappe-titel">Aufbau der Datei</summary>
 	<p>
-		Eine Zeile je Mitglied, die erste Zeile nennt die Spalten. Trennzeichen Semikolon oder Komma,
-		die Reihenfolge der Spalten ist frei.
+		In Fairgate den «Aktualisierungsexport Privatpersonen» als CSV herunterladen und hier auswählen.
+		Fairgate exportiert die Spalten, die in der Kontakttabelle sichtbar sind: Die Pflichtspalten
+		unten müssen dort eingeblendet sein.
 	</p>
-	<p><a href={asset(VORLAGE)} download>Vorlage herunterladen</a></p>
-	<p class="leise">In Excel: Datei › Speichern unter › «CSV UTF-8».</p>
+	<p class="leise">
+		Weitere Spalten (z. B. Mitgliedschaft) übernimmt MyTCO nicht. Die Reihenfolge ist frei. Wurde
+		die Datei in Excel bearbeitet: Datei › Speichern unter › «CSV UTF-8».
+	</p>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 	<div class="tabelle" role="region" aria-label="Spalten der Datei" tabindex="0">
 		<table>
 			<thead>
-				<tr><th scope="col">Spalte</th><th scope="col">Pflicht</th><th scope="col">Form</th></tr>
+				<tr
+					><th scope="col">Spalte in Fairgate</th><th scope="col">Pflicht</th><th scope="col"
+						>Form</th
+					></tr
+				>
 			</thead>
 			<tbody>
 				{#each SPALTEN as s (s.spalte)}

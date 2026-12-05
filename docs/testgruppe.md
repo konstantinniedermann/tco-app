@@ -40,7 +40,7 @@ Einsatz, dessen Funktion fehlt, fällt weg.
   Regie mit `scripts/admin-festlegen.ts` als ersten Admin anlegen; nach dem Lauf den Schalter
   entfernen, den Mail-Fänger zurückholen (Sicherung `test/geheim.env.vor-uebergang` auf dem
   Server), das Gerät bei Infomaniak löschen und nochmals neu aufsetzen (Demo-Daten)
-- [x] **Fairgate-Export umgewandelt** (`make fairgate-vorlage`), die Datei liegt in `intern/fairgate/`
+- [x] **Fairgate-Export umgewandelt** (mit dem damaligen Werkzeug, das es nicht mehr gibt), die Datei liegt in `intern/fairgate/`. Ab dem nächsten Lauf entfällt das: MyTCO liest den Export direkt ein (#46); er braucht die Spalten Strasse (Rg.), PLZ (Rg.) und Ort (Rg.)
 - [ ] Test-Zugang (Benutzer und Passwort) an die Testpersonen (Entscheid Projektleiter)
 - [x] Einverständnis der Testpersonen für ihre Daten auf Test
 - [x] Liste in `intern/`: Person → Rolle, Fairgate-Kontakt-ID, Gerät, Softwareversion, Mail-Adresse,
@@ -198,7 +198,7 @@ Interclub-Daten einlesen, die Regie mit `scripts/admin-festlegen.ts` als ersten 
 
 | Nr | Rolle | Zeit | Wo | Schritte |
 |---|---|---|---|---|
-| 0.1 | R | Akt-Beginn | PC | Die Verwaltung öffnen und mit dem Code per Mail bestätigen (gilt 30 Tage pro Gerät) · die Mitgliederverwaltung mit den Angaben aus dem Export von Hand anlegen · ihr auf der Seite «Rollen» den MyTCO-Admin geben · ihren Brief als PDF erzeugen · ihr privat schicken: Brief, Rollenbuch, Test-Zugang (Benutzer und Passwort), die umgewandelte Datei und die zweite Adresse der CM-Leitung für Sepp Spät |
+| 0.1 | R | Akt-Beginn | PC | Die Verwaltung öffnen und mit dem Code per Mail bestätigen (gilt 30 Tage pro Gerät) · die Mitgliederverwaltung mit den Angaben aus dem Export von Hand anlegen · ihr auf der Seite «Rollen» den MyTCO-Admin geben · ihren Brief als PDF erzeugen · ihr privat schicken: Brief, Rollenbuch, Test-Zugang (Benutzer und Passwort), die umgewandelte Datei (ab dem nächsten Lauf den Fairgate-Export selbst) und die zweite Adresse der CM-Leitung für Sepp Spät |
 | 0.2 | MV | nach 0.1 | Handy und PC | Brief am Laptop öffnen und den QR-Code mit dem Handy scannen → Das PDF steht für den Brief, der später per Post kommt · MyTCO auf den Startbildschirm legen · mit dem Code aus dem Brief einloggen · Passkey einrichten → danach Login mit Face ID oder Fingerabdruck statt Code · PC: am PC die Verwaltung öffnen und mit dem Code per Mail bestätigen → Vorher am PC in MyTCO einloggen (eigener Code per Mail). Die Verwaltung will auf jedem Gerät eine Bestätigung, zum Schutz der Mitgliederdaten; sie gilt 30 Tage · PC: auf der Seite «Rollen» dir selbst den Mitglieder-Admin geben · PC: die Datei der Regie einlesen: Vorschau prüfen (3 neu, 2 vorhanden), dann einlesen → so kommen im Betrieb die Mitglieder aus Fairgate · PC: Sepp Spät von Hand anlegen (Herr, Jahrgang 1958, erfundene Adresse und Telefonnummer, Mail an die zweite Adresse der CM-Leitung, die du von der Regie bekommst) · PC: auf der Seite «Rollen» der CM-Leitung den CM-Admin geben · PC: Briefe von CM-Leitung, Doppel-Sucher, Partner und Sepp Spät als PDF erzeugen und der Regie privat schicken → Das PDF ersetzt den Brief per Post: Später druckst du die Briefe und verschickst sie |
 | 0.3 | R | nach 0.2 | Handy | Briefe, Rollenbücher und Test-Zugang (Benutzer und Passwort) privat verteilen (das Brief-PDF simuliert den Brief per Post) · Begrüssung mit den Rollen und den Kalender in den Chat |
 

@@ -1325,7 +1325,7 @@ describe('Mitgliedschaft: Austritt, Wiedereintritt, Löschung', () => {
 });
 
 describe('Einlesen', () => {
-	const KOPF = 'mitgliedernummer;vorname;nachname;strasse;plz;ort;email';
+	const KOPF = 'Kontakt-ID;Vorname;Nachname;Strasse (Rg.);PLZ (Rg.);Ort (Rg.);Primäre E-Mail';
 	const zeile = () => {
 		const id = crypto.randomUUID().replaceAll('-', '').slice(0, 12);
 		return `S${id};Sina;Schnittstelle;Erfundenweg 1;4600;Olten;schnitt-${id}@example.org`;
@@ -1341,9 +1341,18 @@ describe('Einlesen', () => {
 			neu: unknown[];
 			fehlerhaft: unknown[];
 			vorhanden: unknown[];
+			handyLeer: unknown[];
+			uebersprungen: string[];
+			ohne: string[];
 		};
 		expect([vorschau.neu.length, vorschau.fehlerhaft.length, vorschau.vorhanden.length]).toEqual([
 			2, 0, 0
+		]);
+		// #46: Die Hinweise der Vorschau kommen bis zur Seite durch.
+		expect([vorschau.handyLeer, vorschau.uebersprungen, vorschau.ohne]).toEqual([
+			[],
+			[],
+			['Geschlecht', 'Handy', 'Geburtsdatum']
 		]);
 		const r = await postEinlesen(
 			s.d,
@@ -1367,7 +1376,18 @@ describe('Einlesen', () => {
 			expect(r.status).toBe(400);
 			expect(antwort).toMatchObject({
 				fehler: 'datei',
-				datei: { grund: 'spalten', unbekannt: ['iban'] }
+				datei: {
+					grund: 'spalten',
+					fehlend: [
+						'Kontakt-ID',
+						'Nachname',
+						'Strasse (Rg.)',
+						'PLZ (Rg.)',
+						'Ort (Rg.)',
+						'Primäre E-Mail'
+					],
+					doppelt: []
+				}
 			});
 			expect(JSON.stringify(antwort)).not.toContain('CH00');
 		}

@@ -1,5 +1,6 @@
 <script lang="ts" module>
 	import type { Feld } from './api.ts';
+	import { geburtsdatumText } from '../geburtsdatum.ts';
 	import type { Angaben } from './mitglieder-api.ts';
 
 	/** Alle Felder als Text, wie sie in den Eingabefeldern stehen. */
@@ -15,6 +16,7 @@
 		email: '',
 		telefon: '',
 		geschlecht: '',
+		geburtsdatum: '',
 		jahrgang: '',
 		lizenznummer: ''
 	};
@@ -30,6 +32,7 @@
 			email: a.email,
 			telefon: a.telefon ?? '',
 			geschlecht: a.geschlecht ?? '',
+			geburtsdatum: geburtsdatumText(a.geburtsdatum),
 			jahrgang: a.jahrgang === null ? '' : String(a.jahrgang),
 			lizenznummer: a.lizenznummer ?? ''
 		};
@@ -74,6 +77,7 @@
 		'mitgliedernummer',
 		'telefon',
 		'geschlecht',
+		'geburtsdatum',
 		'jahrgang',
 		'lizenznummer'
 	];
@@ -87,6 +91,7 @@
 		'email',
 		'telefon',
 		'geschlecht',
+		'geburtsdatum',
 		'jahrgang',
 		'lizenznummer'
 	];
@@ -103,7 +108,11 @@
 		return geaendert;
 	}
 	const bezeichnung = (f: Feld) =>
-		FREIWILLIG.includes(f) ? `${FELD_NAMEN[f]} (freiwillig)` : FELD_NAMEN[f];
+		f === 'geburtsdatum'
+			? `${FELD_NAMEN[f]} (freiwillig, TT.MM.JJJJ)`
+			: FREIWILLIG.includes(f)
+				? `${FELD_NAMEN[f]} (freiwillig)`
+				: FELD_NAMEN[f];
 
 	// UI-06: nach einer Rückmeldung des Servers steht der Fokus im ersten Feld mit Fehler.
 	$effect(() => {

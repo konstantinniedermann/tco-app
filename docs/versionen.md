@@ -11,6 +11,10 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 ## Unveröffentlicht
 
+- Einlesen nimmt den Fairgate-Export («Aktualisierungsexport Privatpersonen», CSV) direkt, ohne
+  Umbau von Hand; Geschlecht 1/2, Handy und Geburtsdatum werden übernommen, weitere Spalten nennt
+  die Vorschau. Neues Feld Geburtsdatum (Verwaltung, Auskunft, Profil); der Jahrgang folgt daraus.
+  Die MyTCO-Vorlage und `make fairgate-vorlage` fallen weg (#46).
 - Rollenbücher mit Hinweis am Ende jedes Akts, Hervorhebungen und Legende, «Testen der Funktion» bei
   Schritten ohne erkennbaren Zweck (#40). An der App ändert sich nichts.
 - Rollenbücher ohne Nummern und Gerät; Hinweis «nicht vorarbeiten», bei den Admins «Verwaltung am

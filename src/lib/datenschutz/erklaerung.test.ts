@@ -80,6 +80,14 @@ describe('Datenschutzerklärung aus der Doku (DS-09)', () => {
 		);
 	});
 
+	it('DS-09: Erklärung nennt das Geburtsdatum und wer es sieht', () => {
+		const text = JSON.stringify(leseErklaerung(roh));
+		expect(text).toContain('Geschlecht, Geburtsdatum, Jahrgang');
+		expect(text).toContain(
+			'Dein Geburtsdatum sehen nur du, die Mitglieder-Admins und die MyTCO-Admins'
+		);
+	});
+
 	it('meldet einen fehlenden Titel als Fehler statt eine leere Seite zu zeigen', () => {
 		expect(() => leseErklaerung('ohne Trennlinie')).toThrow();
 	});

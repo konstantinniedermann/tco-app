@@ -31,7 +31,8 @@ Nur diese Felder (vom Vorstand bestätigt, K-07):
 | Postadresse | Login-Briefe | ja |
 | E-Mail-Adresse | Bestätigungen, Benachrichtigungen, neuer Einmal-Code (A-LOGIN-10); je Mitglied eine eigene (FR-25) | ja, ausser bei Junioren, die ein Elternteil führt (Vorschlag K-08) |
 | Telefonnummer | Absprache der Gruppenspiele | für die CM ja |
-| Geschlecht, Jahrgang | Zulassung zu Kategorien; Empfänger von Mitteilungen zur CM auswählen (über die Spielberechtigung); für die CM reicht der Jahrgang (K-40.2); volles Geburtsdatum nur, falls Swiss Tennis es für Lizenzanträge verlangt (hängt an K-40.1) | für die CM ja, beim Anlegen freiwillig; leer trägt das Mitglied sie einmal selbst ein (FR-37) |
+| Geschlecht, Jahrgang | Zulassung zu Kategorien; Empfänger von Mitteilungen zur CM auswählen (über die Spielberechtigung); für die CM reicht der Jahrgang (K-40.2) | für die CM ja, beim Anlegen freiwillig; leer trägt das Mitglied sie einmal selbst ein (FR-37) |
+| Geburtsdatum | Dieselben Stammdaten wie in der Mitgliederliste des Vereins (Fairgate); ist es gesetzt, folgt der Jahrgang daraus (Entscheid Projektleiter, 05.12.2026). Sehen nur das Mitglied, der Mitglieder-Admin und lesend der MyTCO-Admin; alle anderen Rollen höchstens den Jahrgang | nein; kommt nur aus dem Einlesen oder vom Mitglieder-Admin, das Mitglied trägt es nicht selbst ein |
 | Mitgliedernummer aus Fairgate | Wiedererkennen beim Einlesen (A-MITGLIED-07) | Pflicht beim Einlesen und beim Befehl *Admin festlegen*, sonst freiwillig |
 | Lizenznummer, Klassierung | Anmeldung (die Klassierung fragt die CM-Seite vor der ersten Anmeldung ab, FR-37), Empfänger von Mitteilungen zur CM auswählen (über die Spielberechtigung), Lizenzanträge, Export an Swiss Tennis | nein; Klassierung für die CM ja |
 | Konto, Rollen, Benachrichtigungs-Einstellungen: Themen *Anlässe*, *Clubmeisterschaft*, *Verein* (für neue Konten an); gefolgte Interclub-Teams (Team-Nummer von Swiss Tennis, seit wann) | Login, Berechtigungen, Empfänger von Mitteilungen an eine Rolle, Mitteilungen abstellen; Push nach neuem Endstand (A-INTERCLUB-02); Hilfe bei Problemen (der Mitglieder-Admin sieht den Stand der Themen auf der Detailseite, die gefolgten Teams nicht) | ja; Folgen ist freiwillig |
@@ -71,7 +72,7 @@ Die Liste der bereits gemeldeten Interclub-Begegnungen (Saison, Begegnung, gemel
 | Elternteil, der ein Kind führt | alle Daten des Kindes, ändert sie und meldet es an (Vorschlag K-08) |
 | Mitglieder-Admin | alle Daten der Mitglieder (von der CM nur bestätigte Anmeldungen, ohne Wildcard-Anträge, Kommentare und Gespräche mit der Turnierleitung) und den Änderungsverlauf; in der Liste *Für Fairgate* die selbst geänderten Kontaktangaben, bis er sie abhakt; alle Anmeldungen zu Anlässen mit Bemerkung (**Annahme K-50:** nur Mitglieder- und MyTCO-Admins, nicht der ganze Vorstand); Einmal-Codes sind nach der Ausgabe für niemanden abrufbar. Die Druckansicht der Login-Briefe hält Name, Adresse und Code nur im Browser des Mitglieder-Admins; eine als PDF gespeicherte Datei löscht er nach dem Druck |
 | MyTCO-Admin | alles, was eine der anderen Rollen sieht, auch Bemerkungen zu Anlässen und Wildcard-Kommentare, und den Änderungsverlauf, auch die Gespräche mit der Turnierleitung; nur lesend. **Zweck:** die anderen Rollen unterstützen, Fehler suchen, die Rollenvergabe prüfen. *Ansicht als …* zeigt ihm nichts darüber hinaus. Die Rolle erhalten nur Personen, die MyTCO technisch betreuen: zum Start Projektleiter und Hauptansprechperson im Vorstand als Stellvertretung (K-18.4, vgl. SI-16), nicht weitere Vorstandsmitglieder; eine Abmachung des Vereins, die App erzwingt sie nicht |
-| CM-Admin | Namen aller Mitglieder; E-Mail und Telefon nur der Spieler eines Turniers: wer eine aktive Anmeldung hat (bestätigt oder als Wildcard beantragt, auch *sucht Partner*) oder an einer offenen Partner-Anfrage beteiligt ist, auch nach Austritt oder Löschvormerkung, bis zum 1.1. nach dem Turnierjahr (K-42, eingegrenzt); Anmeldungen mit Kommentar und Wildcard-Antrag; Klassierung, Geschlecht und Jahrgang der Spieler (zum Zuordnen in Kategorien), ebenso der Treffer der Suche beim Anmelden von Hand (jedes aktive Mitglied, höchstens 20 Treffer). Die Klassierung korrigiert auch der CM-Admin (A-ANMELDUNG-06, Matrix in `rollen-und-rechte.md`); Geschlecht und Jahrgang ändert nur der Mitglieder-Admin; offene Partner-Anfragen (von, an, seit wann); alle Gespräche mit der Turnierleitung, auch wer geantwortet hat; den Verlauf der Mitteilungen zur CM (ohne Empfängernamen) |
+| CM-Admin | Namen aller Mitglieder; E-Mail und Telefon nur der Spieler eines Turniers: wer eine aktive Anmeldung hat (bestätigt oder als Wildcard beantragt, auch *sucht Partner*) oder an einer offenen Partner-Anfrage beteiligt ist, auch nach Austritt oder Löschvormerkung, bis zum 1.1. nach dem Turnierjahr (K-42, eingegrenzt); Anmeldungen mit Kommentar und Wildcard-Antrag; Klassierung, Geschlecht und Jahrgang der Spieler (zum Zuordnen in Kategorien; nie das Geburtsdatum), ebenso der Treffer der Suche beim Anmelden von Hand (jedes aktive Mitglied, höchstens 20 Treffer). Die Klassierung korrigiert auch der CM-Admin (A-ANMELDUNG-06, Matrix in `rollen-und-rechte.md`); Geschlecht und Jahrgang ändert nur der Mitglieder-Admin; offene Partner-Anfragen (von, an, seit wann); alle Gespräche mit der Turnierleitung, auch wer geantwortet hat; den Verlauf der Mitteilungen zur CM (ohne Empfängernamen) |
 | Lizenz-Admin | Name, E-Mail und Telefon der Mitglieder mit Lizenz oder Lizenzantrag (K-42, eingegrenzt; umgesetzt mit [#53](https://github.com/konstantinniedermann/tco-app/issues/53)); Lizenzanträge |
 | Alle Mitglieder | Name und Rufname, Kategorien (Namen der bestätigten Anmeldungen) und Resultate der Clubmeisterschaft; Name und Rufname der Kontaktperson, die der CM-Admin für das Turnier gewählt hat (die Seite zeigt Vor- und Nachname), ohne E-Mail und Telefon, solange sie als Kontaktperson gültig ist (FR-55); wer in einer Doppelkategorie *sucht Partner* mit seinem Kommentar; bei der Wahl des Doppelpartners die Namen und die Klassierung der Mitglieder, die für die Kategorie passen, dazu den Vermerk *Klassierung fehlt* oder *Angaben fehlen* (im Doppel: Geschlecht fehlt); die Interclub-Resultate der TCO-Teams mit den Einzelpartien, darin Name und Klassierung der Spieler beider Teams (Rangliste- und Personennummer zeigt MyTCO nicht) |
 | Angefragter Doppelpartner | mit der Anfrage Name, Klassierung und Telefonnummer (sonst E-Mail) des Anfragenden, den dieser damit freigibt; die Kontaktdaten des Angefragten sieht der Anfragende erst nach dem Annehmen |
@@ -132,7 +133,9 @@ Angefragten); sie gehen einzeln an die Beteiligten, wie es die Ausnahme in DS-05
 - **Verlauf der Mitteilungen:** 365 Tage nach dem Versand, ohne Hintergrund-Job: Jeder neue Versand löscht ältere Einträge mit; mit dem Anlass, wenn er gelöscht wird.
 - **Merker «Push-Hinweis abgelehnt»:** nur im Gerätespeicher.
 - **Eingelesene Mitgliederliste** (A-MITGLIED-07): wird nach dem Einlesen nicht aufbewahrt;
-  übernommen werden nur Felder aus [Welche Daten](#welche-daten).
+  übernommen werden nur Felder aus [Welche Daten](#welche-daten). Weitere Spalten des
+  Fairgate-Exports (z. B. Mitgliedschaft, Lizenzart) laufen nur durch den Arbeitsspeicher; die
+  Vorschau nennt nur ihre Spaltennamen.
 - **Logs und Backups:** höchstens 30 Tage.
 - **Änderungsverlauf:** 12 Monate, vom Zeitgeber gelöscht; Einträge zu einem Mitglied früher, sobald es den Status *gelöscht* hat (FR-04).
 - **IP-Adressen** (Schutz vor Durchprobieren von Codes, Logs): höchstens 24 Stunden.
@@ -166,10 +169,10 @@ Vor dem Briefversand spielt eine Testgruppe die ganze App in einem Probelauf auf
 ([Testgruppe](testgruppe.md)). Die Testpersonen spielen sich selbst, mit ihren Angaben aus Fairgate.
 
 - **Echte Daten der Testpersonen auf Test** (Ausnahme zu DS-08), mit ihrem Einverständnis: Name,
-  Geschlecht, Jahrgang, E-Mail, Handy, Adresse und die Fairgate-Kontakt-ID als Mitgliedernummer,
-  aus dem Fairgate-Export. Klassierung und Lizenznummer tragen sie selbst ein. Geburtsdatum,
-  Mitgliedschaft und Lizenzart aus dem Export kommen nicht nach MyTCO, weil MyTCO sie nicht
-  speichert. Versand der Mails über eine Adresse bei Infomaniak (Schweiz, DS-01), die nur für den
+  Geschlecht, Geburtsdatum (mit ihrem Einverständnis, Projektleiter, 05.12.2026), Jahrgang,
+  E-Mail, Handy, Adresse und die Fairgate-Kontakt-ID als Mitgliedernummer, aus dem
+  Fairgate-Export. Klassierung und Lizenznummer tragen sie selbst ein. Mitgliedschaft und
+  Lizenzart aus dem Export kommen nicht nach MyTCO, weil MyTCO sie nicht speichert. Versand der Mails über eine Adresse bei Infomaniak (Schweiz, DS-01), die nur für den
   Lauf besteht; nur die Adressen der Erlaubt-Liste (`MAIL_ERLAUBT`) bekommen ihre Mails echt.
 - **Wer die Daten sieht:** wie im Betrieb. Alles sehen der Mitglieder-Admin und die Regie
   (Projektleiter, MyTCO-Admin); der CM-Admin sieht die Spieler des Turniers. Name und Klassierung
@@ -177,9 +180,10 @@ Vor dem Briefversand spielt eine Testgruppe die ganze App in einem Probelauf auf
   oder E-Mail sehen der Doppelpartner und, wer angefragt wird, die Angaben dessen, der anfragt
   (FR-19). Die Admin-Rollen spielen die künftigen Admins.
 - **Export und umgewandelte Datei** liegen nur im gitignorierten Ordner `intern/`. Die
-  umgewandelte Datei schickt der Projektleiter privat an die Testperson der Mitgliederverwaltung,
-  nicht in den Gruppenchat; sie löscht sie nach dem Einlesen, der Projektleiter Export und Datei
-  nach dem Lauf.
+  Datei zum Einlesen (im ersten Lauf die umgewandelte, ab dem nächsten Lauf der Export selbst,
+  weil MyTCO ihn direkt einliest) schickt der Projektleiter privat an die Testperson der
+  Mitgliederverwaltung, nicht in den Gruppenchat; sie löscht sie nach dem Einlesen, der
+  Projektleiter Export und Datei nach dem Lauf.
 - **Gelöscht** wird alles in MyTCO mit dem Neuaufsetzen von Test nach dem Lauf.
 - **Erfundene Konten:** nur *Sepp Spät* und *Otto Ohnehandy*, keine Testdaten-Konten (Test startet
   leer, `TESTDATEN=aus`). Mails an Otto gehen umgeleitet an ein Postfach der Regie, nicht in den
@@ -270,6 +274,7 @@ neuen Dienst gibt oder länger aufbewahrt: dieses Konzept und die
 [Abklärungen](abklaerungen.md) eintragen. Jedes Issue prüft das im Abschnitt *Datenschutz*
 der Issue-Vorlage.
 
+- 05.12.2026: Neue Datenart Geburtsdatum (Zweck: dieselben Stammdaten wie Fairgate; sichtbar für Mitglied, Mitglieder-Admin, lesend MyTCO-Admin); das Einlesen nimmt den Fairgate-Export direkt; die Testpersonen haben in ihr Geburtsdatum auf Test eingewilligt (Entscheid Projektleiter, #46). Die Feldliste aus K-07 ist damit erweitert; die geänderte Erklärung geht mit der nächsten Gesamtfreigabe an den Vorstand (K-06.2).
 - 24.11.2026: Zusagen präzisiert (Entscheid Projektleiter, Beobachtungs-Auswertung): Interclub ab der Saison 2021 mit früheren Spielern, ein Spielbericht wird einmal übernommen und auf Hinweis von Hand nachgeführt; gefolgte Teams im Profil nur, solange sie in der neusten Saison spielen; die Verwaltung speichert die Spaltenbreiten ihrer Listen im Browser. Die Auskunft (DS-07) nennt bei gefolgten Teams jetzt auch «seit wann».
 - 24.11.2026: Neue Zwecke «Empfänger von Mitteilungen zur CM auswählen» (über Anmeldung und Spielberechtigung: Geschlecht, Jahrgang, Klassierung) für den CM-Admin und «Empfänger von Mitteilungen an eine Rolle» (Rollen) für den Mitglieder-Admin; der Verlauf der Mitteilungen zur CM nennt den Namen der Kategorie, keine Empfängernamen, und ist sichtbar für die CM-Admins, lesend für den MyTCO-Admin (#95, #97).
 - 30.11.2026: Probelauf mit echten Daten der Testpersonen aus Fairgate statt erfundener Personas; an Claude zusätzlich die Fairgate-Kontakt-ID (Entscheid Projektleiter, #40).

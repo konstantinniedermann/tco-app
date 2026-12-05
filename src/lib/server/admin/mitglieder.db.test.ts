@@ -37,6 +37,7 @@ function angaben(teil: Partial<Angaben> = {}): Angaben {
 		email: `neu-${u}@example.org`,
 		telefon: null,
 		geschlecht: null,
+		geburtsdatum: null,
 		jahrgang: null,
 		lizenznummer: null,
 		...teil
@@ -123,6 +124,24 @@ describe('aendereAngaben', () => {
 		const felder = verlauf.filter((v) => v.aktion === 'feld-geaendert').map((v) => v.detail);
 		expect(felder.sort()).toEqual(['ort', 'telefon']);
 		expect(JSON.stringify(verlauf)).not.toContain('Aarau');
+	});
+
+	test('Geburtsdatum speichern: Detail zeigt es, der Verlauf nennt nur das Feld (#46)', async () => {
+		const id = await anlegen();
+		const d = await ladeMitglied(db, id, jetzt);
+		const r = await aendereAngaben(
+			db,
+			urheber,
+			id,
+			{ ...d!.angaben, geburtsdatum: '1980-02-01', jahrgang: 1980 },
+			d!.angaben,
+			jetzt
+		);
+		expect(r.ergebnis).toBe('ok');
+		expect((await ladeMitglied(db, id, jetzt))!.angaben.geburtsdatum).toBe('1980-02-01');
+		const verlauf = await ladeVerlauf(db, { mitgliedId: id, grenze: 10 });
+		expect(verlauf.map((v) => v.detail)).toContain('geburtsdatum');
+		expect(JSON.stringify(verlauf)).not.toContain('1980');
 	});
 
 	test('SI-09: aendereAngaben meldet die alte Adresse nur bei geänderter E-Mail', async () => {

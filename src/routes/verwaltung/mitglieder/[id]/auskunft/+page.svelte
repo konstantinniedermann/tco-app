@@ -9,6 +9,7 @@
 		datumText,
 		datumZeitText
 	} from '../../../../../lib/verwaltung/anzeige.ts';
+	import { geburtsdatumText } from '../../../../../lib/geburtsdatum.ts';
 	import { ANSICHT_NAME, ROLLEN_NAME } from '../../../../../lib/verwaltung/rollen-namen.ts';
 	import type { PageProps } from './$types';
 
@@ -87,6 +88,9 @@
 					><th scope="row">Geschlecht, Jahrgang</th><td
 						>{ang.geschlecht ? GESCHLECHT_NAME[ang.geschlecht] : '–'}, {ang.jahrgang ?? '–'}</td
 					></tr
+				>
+				<tr
+					><th scope="row">Geburtsdatum</th><td>{geburtsdatumText(ang.geburtsdatum) || '–'}</td></tr
 				>
 				<tr
 					><th scope="row">Klassierung, Lizenznummer</th><td

@@ -169,6 +169,13 @@
       "when": 1795509506373,
       "tag": "0023_curvy_darkhawk",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796464044910,
+      "tag": "0024_wandering_raza",
+      "breakpoints": true
     }
   ]
 }

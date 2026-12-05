@@ -12,6 +12,8 @@ describe('leseCsv', () => {
 		const r = ok(' Vorname ,NACHNAME\nErika,Beispiel\n');
 		expect(r.kopf).toEqual(['vorname', 'nachname']);
 		expect(r.zeilen).toEqual([{ nummer: 2, felder: ['Erika', 'Beispiel'] }]);
+		// #46: Übersprungene Spalten nennt die Vorschau so, wie sie in der Datei stehen.
+		expect(r.kopfOriginal).toEqual(['Vorname', 'NACHNAME']);
 	});
 
 	it('A-MITGLIED-07: Semikolon aus der Kopfzeile erkannt, Kommas im Feld bleiben', () => {

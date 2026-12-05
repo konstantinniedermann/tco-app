@@ -13,7 +13,7 @@ naheliegende Angriffe, kein Hochsicherheitsbetrieb.
 
 | Was | Warum |
 |-----|-------|
-| Mitgliederdaten | Adressen, E-Mail, Telefon, Jahrgang aller Mitglieder ([Welche Daten](datenschutz.md#welche-daten)) |
+| Mitgliederdaten | Adressen, E-Mail, Telefon, Geburtsdatum, Jahrgang aller Mitglieder ([Welche Daten](datenschutz.md#welche-daten)) |
 | Konten mit erweiterten Rollen | Die Admin-Rollen sehen Daten aller Mitglieder, der MyTCO-Admin alle Bereiche und vergibt die Rollen ([Rollen und Rechte](rollen-und-rechte.md)) |
 | Server und Auslieferung | Wer ausliefern kann, kommt an alle Daten ([CI/CD](ci-cd-und-release.md#schutz-des-auslieferungswegs)) |
 

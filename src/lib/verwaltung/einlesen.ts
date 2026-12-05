@@ -8,26 +8,48 @@ import { FELD_NAMEN } from '../feld-namen.ts';
 export const MAX_BYTES = 400 * 1024;
 export const MAX_ZEILEN = 2000;
 
-export const VORLAGE = 'mytco-einlesen-vorlage.csv';
-
-/** Die Spalten in der Reihenfolge der Vorlage, mit der Regel für die Seite. */
-export const SPALTEN: readonly { spalte: Feld; pflicht: boolean; form: string }[] = [
-	{ spalte: 'mitgliedernummer', pflicht: true, form: '1–20 Ziffern oder Buchstaben, aus Fairgate' },
-	{ spalte: 'vorname', pflicht: true, form: 'höchstens 100 Zeichen' },
-	{ spalte: 'nachname', pflicht: true, form: 'höchstens 100 Zeichen' },
-	{ spalte: 'strasse', pflicht: true, form: 'höchstens 100 Zeichen' },
-	{ spalte: 'plz', pflicht: true, form: '4 Ziffern' },
-	{ spalte: 'ort', pflicht: true, form: 'höchstens 100 Zeichen' },
-	{ spalte: 'email', pflicht: true, form: 'eine Adresse je Mitglied' },
-	{ spalte: 'telefon', pflicht: false, form: '6–20 Zeichen aus Ziffern, Leerzeichen und +' },
-	{ spalte: 'geschlecht', pflicht: false, form: 'w, m oder leer' },
-	{ spalte: 'jahrgang', pflicht: false, form: 'vierstellig, z. B. 1980' },
-	{ spalte: 'lizenznummer', pflicht: false, form: '1–20 Ziffern oder Buchstaben' }
+/**
+ * #46: Die Spalten des Fairgate-Exports «Aktualisierungsexport Privatpersonen», in der Reihenfolge
+ * des Exports, mit dem Feld in MyTCO und der Regel für die Seite. Weitere Spalten übernimmt MyTCO
+ * nicht.
+ */
+export const SPALTEN: readonly { spalte: string; feld: Feld; pflicht: boolean; form: string }[] = [
+	{
+		spalte: 'Kontakt-ID',
+		feld: 'mitgliedernummer',
+		pflicht: true,
+		form: 'die Kontakt-ID, nicht «Kontakt-ID Verein»'
+	},
+	{ spalte: 'Vorname', feld: 'vorname', pflicht: true, form: 'höchstens 100 Zeichen' },
+	{ spalte: 'Nachname', feld: 'nachname', pflicht: true, form: 'höchstens 100 Zeichen' },
+	{
+		spalte: 'Geschlecht',
+		feld: 'geschlecht',
+		pflicht: false,
+		form: '1 männlich, 2 weiblich; 3 oder leer bleibt leer'
+	},
+	{ spalte: 'Primäre E-Mail', feld: 'email', pflicht: true, form: 'eine Adresse je Mitglied' },
+	{
+		spalte: 'Handy',
+		feld: 'telefon',
+		pflicht: false,
+		form: 'passt die Nummer nicht, bleibt das Telefon leer'
+	},
+	{
+		spalte: 'Geburtsdatum',
+		feld: 'geburtsdatum',
+		pflicht: false,
+		form: 'TT.MM.JJJJ; der Jahrgang folgt daraus'
+	},
+	{ spalte: 'PLZ (Rg.)', feld: 'plz', pflicht: true, form: '4 Ziffern' },
+	{ spalte: 'Ort (Rg.)', feld: 'ort', pflicht: true, form: 'höchstens 100 Zeichen' },
+	{ spalte: 'Strasse (Rg.)', feld: 'strasse', pflicht: true, form: 'höchstens 100 Zeichen' }
 ];
 
-export const PFLICHT_SPALTEN: readonly Feld[] = SPALTEN.filter((s) => s.pflicht).map(
-	(s) => s.spalte
-);
+/** Die Pflichtspalten mit Fairgate-Namen, in der Reihenfolge der Angaben. */
+export const PFLICHT_SPALTEN: readonly string[] = (
+	['mitgliedernummer', 'vorname', 'nachname', 'strasse', 'plz', 'ort', 'email'] as const
+).map((f) => SPALTEN.find((s) => s.feld === f)!.spalte);
 
 /** Satz zum Fehler der ganzen Datei (UI-06: was tun). */
 export function dateiFehlerText(f: DateiFehler): string {
@@ -46,24 +68,31 @@ export function dateiFehlerText(f: DateiFehler): string {
 			return 'In der Datei ist ein Anführungszeichen nicht geschlossen.';
 		case 'spalten': {
 			const teile = [
-				f.unbekannt.length ? `unbekannt: ${f.unbekannt.map((s) => s || '(leer)').join(', ')}` : '',
-				f.fehlend.length ? `fehlt: ${f.fehlend.join(', ')}` : '',
-				f.doppelt.length ? `doppelt: ${f.doppelt.join(', ')}` : ''
+				f.fehlend.length
+					? `Im Fairgate-Export fehlen Spalten: ${f.fehlend.join(', ')}. In Fairgate die Spalten in der Kontakttabelle einblenden und neu exportieren.`
+					: '',
+				f.doppelt.length
+					? `Im Fairgate-Export kommen Spalten mehrfach vor: ${f.doppelt.join(', ')}.`
+					: ''
 			].filter(Boolean);
-			return `Die Kopfzeile passt nicht zur Vorlage (${teile.join(' · ')}).`;
+			return teile.join(' ');
 		}
 	}
 }
 
-/** «PLZ: 4 Ziffern · E-Mail: fehlt»; eine falsche Feldzahl steht ohne Feldname. */
+/** Fairgate-Name der Spalte eines Felds; Felder ohne Spalte (Jahrgang) mit ihrem Namen in MyTCO. */
+const spaltenName = (feld: Feld) =>
+	SPALTEN.find((s) => s.feld === feld)?.spalte ?? FELD_NAMEN[feld];
+
+/** «PLZ (Rg.): 4 Ziffern · Primäre E-Mail: fehlt»; eine falsche Feldzahl steht ohne Feldname. */
 export function zeilenFehlerText(fehler: Partial<Record<Feld | 'zeile', string>>): string {
 	return Object.entries(fehler)
-		.map(([feld, text]) => (feld === 'zeile' ? text : `${FELD_NAMEN[feld as Feld]}: ${text}`))
+		.map(([feld, text]) => (feld === 'zeile' ? text : `${spaltenName(feld as Feld)}: ${text}`))
 		.join(' · ');
 }
 
 export const VORHANDEN_GRUND = {
-	nummer: 'gleiche Mitgliedernummer',
+	nummer: 'gleiche Kontakt-ID',
 	email: 'gleiche E-Mail',
-	beides: 'gleiche Mitgliedernummer und E-Mail'
+	beides: 'gleiche Kontakt-ID und E-Mail'
 } as const;

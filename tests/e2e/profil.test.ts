@@ -1,7 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import { formatiereBriefCode } from '../../src/lib/server/login/codes.ts';
-import { legeKontoMitBriefCodeAn, schliesseLoginHilfen } from './hilfen/login.ts';
+import {
+	legeKontoMitBriefCodeAn,
+	schliesseLoginHilfen,
+	setzeGeburtsdatum
+} from './hilfen/login.ts';
 import { holeMailCode } from './hilfen/mail.ts';
 import { startetVomSymbol } from './hilfen/geraet.ts';
 import { klappeAuf, pruefeBildschirm, sammleKonsolenfehler } from './hilfen/seite.ts';
@@ -20,8 +24,13 @@ test.beforeEach(async ({ page }, info) => {
 	await startetVomSymbol(page);
 });
 
-async function meldeAn(page: Page, vorname: string) {
+async function meldeAn(
+	page: Page,
+	vorname: string,
+	vorher?: (mitgliedId: number) => Promise<void>
+) {
 	const konto = await legeKontoMitBriefCodeAn(vorname);
+	await vorher?.(konto.mitgliedId);
 	await page.goto('/login');
 	await page.getByLabel('Code aus dem Brief').fill(formatiereBriefCode(konto.code));
 	await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
@@ -38,7 +47,7 @@ async function oeffneProfil(page: Page) {
 	await klappeAuf(page, 'Meine Angaben');
 	await expect(page.getByText('zugleich dein Login')).toBeVisible();
 	await expect(
-		page.getByText('Name, Jahrgang und Nummer ändert die Mitgliederverwaltung.')
+		page.getByText('Name, Geburtsdatum, Jahrgang und Nummer ändert die Mitgliederverwaltung.')
 	).toBeVisible();
 }
 
@@ -139,6 +148,13 @@ test('SI-09, A-KONTO-01: Mitglied wechselt die E-Mail mit zwei Codes', async ({ 
 	await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Hoi Noah' })).toBeVisible();
 	expect(fehler).toEqual([]);
+});
+
+test('#46: hinter dem Namen steht das Geburtsdatum statt des Jahrgangs', async ({ page }) => {
+	await meldeAn(page, 'Gina', (id) => setzeGeburtsdatum(id, '1980-02-01'));
+	await oeffneProfil(page);
+	await expect(page.getByText('Geboren 01.02.1980', { exact: false })).toBeVisible();
+	await expect(page.getByText('Jahrgang 1980', { exact: false })).toHaveCount(0);
 });
 
 test('Rufname setzen und löschen', async ({ page }, info) => {

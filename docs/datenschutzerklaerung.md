@@ -19,7 +19,7 @@ Stand: [Datum]
 MyTCO ist die Mitglieder-App des Tennis-Club Olten (TCO). Fragen zum Datenschutz an:
 [Ansprechperson], [E-Mail-Adresse des Vereins].
 
-**Welche Daten:** Name, freiwillig ein Rufname, Postadresse, E-Mail, Telefon, Geschlecht, Jahrgang, Mitgliedernummer,
+**Welche Daten:** Name, freiwillig ein Rufname, Postadresse, E-Mail, Telefon, Geschlecht, Geburtsdatum, Jahrgang, Mitgliedernummer,
 Lizenznummer und Klassierung, deine Anmeldungen zur Clubmeisterschaft (im Doppel auch Anfragen an Partner), deine Nachrichten an die Turnierleitung, Resultate und Lizenzanträge, deine An- oder
 Abmeldung zu Anlässen wie der Generalversammlung mit einer freiwilligen Bemerkung. Deine Grunddaten übernimmt
 der Verein aus seiner Mitgliederliste. Legt die Verwaltung einen Anlass an, speichert MyTCO, wer ihn
@@ -43,6 +43,8 @@ du selbst einschaltest. Für nichts anderes.
   wenn du eine Lizenz hast oder beantragst. Die CM-Admins sehen dazu
   dein Geschlecht und deinen Jahrgang, um dich in die passenden Kategorien einzuordnen; ändern
   können sie beides nicht.
+- Dein Geburtsdatum sehen nur du, die Mitglieder-Admins und die MyTCO-Admins. Es kommt aus der
+  Mitgliederliste des Vereins; alle anderen Rollen sehen höchstens deinen Jahrgang.
 - Deinen Einmal-Code kann nach dem Versand niemand mehr abrufen.
 - Deine An- oder Abmeldung zu einem Anlass und deine Bemerkung sehen nur du, die
   Mitglieder-Admins und die MyTCO-Admins. Schreib in die Bemerkung bitte keine Angaben zur
@@ -130,4 +132,4 @@ der App; geänderte Kontaktangaben überträgt der Verein von Hand in seine Mitg
 (Fairgate). Deine Klassierung änderst du jederzeit im Profil; stimmt sie nicht, korrigieren sie
 auch die CM-Admins.
 Geschlecht und Jahrgang trägst du einmal auf der Seite der Clubmeisterschaft ein, falls sie
-fehlen; danach ändert sie nur die Mitgliederverwaltung.
+fehlen; danach ändert sie nur die Mitgliederverwaltung. Dein Geburtsdatum ändert nur die Mitgliederverwaltung.
