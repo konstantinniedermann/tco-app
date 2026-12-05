@@ -26,7 +26,7 @@ Du spielst dich selbst als **Mitgliederverwaltung**.
 2. MyTCO auf den Startbildschirm legen
 3. Mit dem Code aus dem Brief einloggen
 4. Passkey einrichten  
-   *→ Danach Login mit Face ID oder Fingerabdruck statt Code*
+   *→ Danach Login mit Face ID, Fingerabdruck, PIN oder Muster statt Code, wie beim Entsperren des Handys*
 
 **Verwaltung am besten am PC**
 
@@ -166,7 +166,7 @@ Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **S
 2. MyTCO auf den Startbildschirm legen
 3. Mit dem Code aus dem Brief einloggen
 4. Passkey einrichten  
-   *→ Danach Login mit Face ID oder Fingerabdruck statt Code*
+   *→ Danach Login mit Face ID, Fingerabdruck, PIN oder Muster statt Code, wie beim Entsperren des Handys*
 5. Push einschalten
 6. Handy neu starten und MyTCO öffnen: noch angemeldet?  
    *→ Du sollst auch nach einem Neustart angemeldet bleiben*
@@ -320,7 +320,7 @@ Du spielst dich selbst als **Doppel-Sucher**.
 2. MyTCO auf den Startbildschirm legen
 3. Mit dem Code aus dem Brief einloggen
 4. Passkey einrichten  
-   *→ Danach Login mit Face ID oder Fingerabdruck statt Code*
+   *→ Danach Login mit Face ID, Fingerabdruck, PIN oder Muster statt Code, wie beim Entsperren des Handys*
 5. Push einschalten
 6. Handy neu starten und MyTCO öffnen: noch angemeldet?  
    *→ Du sollst auch nach einem Neustart angemeldet bleiben*
@@ -402,7 +402,7 @@ Du spielst dich selbst als **Partner**.
 2. MyTCO auf den Startbildschirm legen
 3. Mit dem Code aus dem Brief einloggen
 4. Passkey einrichten  
-   *→ Danach Login mit Face ID oder Fingerabdruck statt Code*
+   *→ Danach Login mit Face ID, Fingerabdruck, PIN oder Muster statt Code, wie beim Entsperren des Handys*
 5. Push einschalten
 6. Handy neu starten und MyTCO öffnen: noch angemeldet?  
    *→ Du sollst auch nach einem Neustart angemeldet bleiben*

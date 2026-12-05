@@ -619,8 +619,8 @@
 				</div>
 			{:else}
 				<p>
-					Mit einem Passkey meldest du dich ohne Code an: mit Face ID, Fingerabdruck oder der
-					Handy-PIN.
+					Mit einem Passkey meldest du dich ohne Code an: mit Face ID, Fingerabdruck, PIN oder
+					Muster.
 				</p>
 			{/each}
 		{/if}
