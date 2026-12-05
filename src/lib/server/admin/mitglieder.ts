@@ -207,6 +207,7 @@ export function angabenAusZeile(z: typeof mitglied.$inferSelect): Angaben {
 		email: z.email ?? '',
 		telefon: z.telefon,
 		geschlecht: z.geschlecht as Angaben['geschlecht'],
+		geburtsdatum: z.geburtsdatum,
 		jahrgang: z.jahrgang,
 		lizenznummer: z.lizenznummer
 	};

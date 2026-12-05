@@ -8,6 +8,7 @@ export const FELDER = [
 	'email',
 	'telefon',
 	'geschlecht',
+	'geburtsdatum',
 	'jahrgang',
 	'lizenznummer'
 ] as const;
@@ -24,6 +25,8 @@ export type Angaben = {
 	email: string;
 	telefon: string | null;
 	geschlecht: 'w' | 'm' | null;
+	/** ISO `JJJJ-MM-TT`. */
+	geburtsdatum: string | null;
 	jahrgang: number | null;
 	lizenznummer: string | null;
 };
@@ -46,6 +49,33 @@ export function emailFehler(email: string): string | null {
 		return 'keine gültige E-Mail-Adresse';
 	}
 	return null;
+}
+
+const DATUM_FEHLER = 'TT.MM.JJJJ, ein echtes Datum ab 1900';
+
+/**
+ * Liest ein Geburtsdatum als `TT.MM.JJJJ`, `T.M.JJJJ` (Fairgate, Excel) oder `JJJJ-MM-TT` (wie
+ * gespeichert). Ergibt ISO, `null` für leer oder `'ungueltig'`: kein echtes Datum, vor 1900 oder
+ * nach dem Jahr `jahr`.
+ */
+export function leseDatum(text: string, jahr: number): string | null | 'ungueltig' {
+	if (text === '') return null;
+	const punkt = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(text);
+	const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+	const [t, m, j] = punkt
+		? [punkt[1], punkt[2], punkt[3]]
+		: iso
+			? [iso[3], iso[2], iso[1]]
+			: ['', '', ''];
+	const [tag, monat, jj] = [Number(t), Number(m), Number(j)];
+	if (!punkt && !iso) return 'ungueltig';
+	const datum = new Date(Date.UTC(jj, monat - 1, tag));
+	const echt =
+		datum.getUTCFullYear() === jj &&
+		datum.getUTCMonth() === monat - 1 &&
+		datum.getUTCDate() === tag;
+	if (!echt || jj < 1900 || jj > jahr) return 'ungueltig';
+	return `${j}-${String(monat).padStart(2, '0')}-${String(tag).padStart(2, '0')}`;
 }
 
 /**
@@ -137,12 +167,26 @@ export function pruefeAngaben(
 	if (g === 'w' || g === 'm') geschlecht = g;
 	else if (g !== '') fehler.geschlecht = 'w, m oder leer';
 
+	let geburtsdatum: string | null = null;
+	const dText = lies('geburtsdatum');
+	if (!fehler.geburtsdatum) {
+		const d = leseDatum(dText, opt.jahr);
+		if (d === 'ungueltig') fehler.geburtsdatum = DATUM_FEHLER;
+		else geburtsdatum = d;
+	}
+
 	let jahrgang: number | null = null;
 	const jText = lies('jahrgang', 'jahr');
 	if (jText !== '') {
 		const zahl = /^\d{4}$/.test(jText) ? Number(jText) : NaN;
 		if (zahl >= 1900 && zahl <= opt.jahr) jahrgang = zahl;
 		else fehler.jahrgang = `vierstellig, zwischen 1900 und ${opt.jahr}`;
+	}
+	// Ist ein Geburtsdatum gesetzt, ist der Jahrgang sein Jahr.
+	if (geburtsdatum !== null && !fehler.jahrgang) {
+		const jahrDesDatums = Number(geburtsdatum.slice(0, 4));
+		if (jahrgang === null) jahrgang = jahrDesDatums;
+		else if (jahrgang !== jahrDesDatums) fehler.jahrgang = 'passt nicht zum Geburtsdatum';
 	}
 
 	const lizenznummer = kennung('lizenznummer', false);
@@ -160,13 +204,19 @@ export function pruefeAngaben(
 			email,
 			telefon,
 			geschlecht,
+			geburtsdatum,
 			jahrgang,
 			lizenznummer
 		}
 	};
 }
 
-const TEXT_ODER_LEER = new Set<Feld>(['mitgliedernummer', 'telefon', 'lizenznummer']);
+const TEXT_ODER_LEER = new Set<Feld>([
+	'mitgliedernummer',
+	'telefon',
+	'geburtsdatum',
+	'lizenznummer'
+]);
 
 /**
  * Liest den Stand, den die Seite beim Laden erhalten hat (`Detail.angaben`, mitgeschickt beim

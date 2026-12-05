@@ -38,7 +38,7 @@ async function oeffneProfil(page: Page) {
 	await klappeAuf(page, 'Meine Angaben');
 	await expect(page.getByText('zugleich dein Login')).toBeVisible();
 	await expect(
-		page.getByText('Name, Jahrgang und Nummer ändert die Mitgliederverwaltung.')
+		page.getByText('Name, Geburtsdatum, Jahrgang und Nummer ändert die Mitgliederverwaltung.')
 	).toBeVisible();
 }
 

@@ -34,6 +34,8 @@ export const mitglied = pgTable(
 		mitgliedernummer: text('mitgliedernummer'),
 		telefon: text('telefon'),
 		geschlecht: text('geschlecht'),
+		// Freiwillig, aus Fairgate oder vom Mitglieder-Admin; gesetzt bestimmt es den Jahrgang.
+		geburtsdatum: date('geburtsdatum', { mode: 'string' }),
 		jahrgang: integer('jahrgang'),
 		// Swiss-Tennis-Klassierung (FR-37): N1..N4, R1..R9 oder «keine»; leer = nicht erfasst.
 		klassierung: text('klassierung'),

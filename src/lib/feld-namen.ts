@@ -11,6 +11,7 @@ export const FELD_NAMEN: Record<Feld | 'klassierung' | 'rufname', string> = {
 	email: 'E-Mail',
 	telefon: 'Telefon',
 	geschlecht: 'Geschlecht',
+	geburtsdatum: 'Geburtsdatum',
 	jahrgang: 'Jahrgang',
 	klassierung: 'Klassierung',
 	rufname: 'Rufname',

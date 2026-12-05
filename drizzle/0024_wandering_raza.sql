@@ -1,0 +1,1 @@
+ALTER TABLE "mitglied" ADD COLUMN "geburtsdatum" date;

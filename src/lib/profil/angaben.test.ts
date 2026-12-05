@@ -28,6 +28,7 @@ const LEA: EigeneAngaben = {
 	email: 'lea.beispiel@example.org',
 	telefon: null,
 	geschlecht: null,
+	geburtsdatum: null,
 	jahrgang: 1990,
 	lizenznummer: null
 };

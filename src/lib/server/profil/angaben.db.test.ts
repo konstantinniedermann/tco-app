@@ -50,6 +50,25 @@ describe('aendereEigeneAngaben', () => {
 		});
 	});
 
+	test('Telefon ändern lässt ein gesetztes Geburtsdatum stehen (#46)', async () => {
+		const { mitgliedId } = await lea();
+		await db
+			.update(mitglied)
+			.set({ geburtsdatum: '1980-02-01', jahrgang: 1980 })
+			.where(eq(mitglied.id, mitgliedId));
+		const vorher = await ladeEigeneAngaben(db, mitgliedId);
+		expect(vorher?.geburtsdatum).toBe('1980-02-01');
+		const r = await aendereEigeneAngaben(
+			db,
+			mitgliedId,
+			{ telefon: '000 123 45 67' },
+			vorher!,
+			jetzt
+		);
+		expect(r).toEqual({ ergebnis: 'ok', geaendert: ['telefon'] });
+		expect(await zeile(mitgliedId)).toMatchObject({ geburtsdatum: '1980-02-01', jahrgang: 1980 });
+	});
+
 	test('A-KONTO-02: Adresse ändern markiert für Fairgate', async () => {
 		const { mitgliedId, vorher } = await lea();
 		const r = await aendereEigeneAngaben(

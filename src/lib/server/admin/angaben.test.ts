@@ -46,6 +46,7 @@ describe('pruefeAngaben', () => {
 				email: 'erika.beispiel@example.org',
 				telefon: '+41 00 000 00 00',
 				geschlecht: 'w',
+				geburtsdatum: null,
 				jahrgang: 1962,
 				lizenznummer: 'AB12'
 			}
@@ -273,6 +274,53 @@ describe('pruefeAngaben', () => {
 	});
 });
 
+describe('pruefeAngaben: Geburtsdatum', () => {
+	const mit = (geburtsdatum: string, jahrgang: unknown = '') =>
+		pruefeAngaben({ ...gueltig, geburtsdatum, jahrgang }, OPT);
+
+	it('nimmt TT.MM.JJJJ, T.M.JJJJ und JJJJ-MM-TT, speichert ISO und setzt den Jahrgang', () => {
+		for (const roh of ['01.02.1980', '1.2.1980', ' 1980-02-01 ']) {
+			const r = mit(roh);
+			expect(r.ok && r.angaben.geburtsdatum).toBe('1980-02-01');
+			expect(r.ok && r.angaben.jahrgang).toBe(1980);
+		}
+	});
+
+	it('gleicher Jahrgang wie das Datum ist ok, ein anderer ein Fehler am Jahrgang', () => {
+		const r = mit('01.02.1980', 1980);
+		expect(r.ok && r.angaben.jahrgang).toBe(1980);
+		expect(fehlerVon({ ...gueltig, geburtsdatum: '01.02.1980', jahrgang: 1981 })).toEqual({
+			jahrgang: 'passt nicht zum Geburtsdatum'
+		});
+	});
+
+	it('leer → null, der Jahrgang bleibt, wie er ist', () => {
+		const r = mit('', 1975);
+		expect(r.ok && r.angaben.geburtsdatum).toBeNull();
+		expect(r.ok && r.angaben.jahrgang).toBe(1975);
+	});
+
+	it('kein echtes Datum, vor 1900 oder nach dem laufenden Jahr → Fehler ohne den Wert', () => {
+		for (const roh of [
+			'29.02.2023',
+			'31.04.1990',
+			'01.01.1899',
+			'01.01.2027',
+			'1980',
+			'1.2.80',
+			'x'
+		]) {
+			const f = fehlerVon({ ...gueltig, geburtsdatum: roh });
+			expect(f).toEqual({ geburtsdatum: 'TT.MM.JJJJ, ein echtes Datum ab 1900' });
+		}
+	});
+
+	it('29.02. in einem Schaltjahr gilt', () => {
+		const r = mit('29.02.2024');
+		expect(r.ok && r.angaben.geburtsdatum).toBe('2024-02-29');
+	});
+});
+
 describe('leseStand', () => {
 	const stand = {
 		mitgliedernummer: null,
@@ -284,6 +332,7 @@ describe('leseStand', () => {
 		email: 'erika.beispiel@example.org',
 		telefon: null,
 		geschlecht: 'w',
+		geburtsdatum: '1990-02-01',
 		jahrgang: 1990,
 		lizenznummer: null
 	};
@@ -304,7 +353,8 @@ describe('leseStand', () => {
 			{ ...stand, jahrgang: '1990' },
 			{ ...stand, vorname: null },
 			{ ...stand, telefon: 5 },
-			{ ...stand, geschlecht: 'x' }
+			{ ...stand, geschlecht: 'x' },
+			{ ...stand, geburtsdatum: 19900201 }
 		]) {
 			expect(leseStand(roh)).toBeNull();
 		}

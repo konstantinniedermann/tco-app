@@ -12,6 +12,7 @@ const alt: Angaben = {
 	email: 'erika@example.org',
 	telefon: null,
 	geschlecht: null,
+	geburtsdatum: null,
 	jahrgang: null,
 	lizenznummer: null
 };

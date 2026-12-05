@@ -120,6 +120,12 @@ test('SI-08, A-MITGLIED-01, A-MITGLIED-02, A-ROLLE-01, A-MITGLIED-06: Admin best
 	await expect(page.getByLabel('Ort', { exact: true })).toHaveValue('Olten');
 	await expect(page.getByText('Gespeichert', { exact: true })).toBeVisible();
 	await expect(speichern).toBeDisabled();
+	// #46: Geburtsdatum wie aus Fairgate oder Excel; der Jahrgang folgt daraus.
+	await page.getByLabel('Geburtsdatum', { exact: false }).fill('1.2.1980');
+	await speichern.click();
+	await expect(page.getByLabel('Geburtsdatum', { exact: false })).toHaveValue('01.02.1980');
+	await expect(page.getByLabel('Jahrgang', { exact: false })).toHaveValue('1980');
+	await expect(speichern).toBeDisabled();
 
 	// A-ROLLE-01 (#96): Rollen stehen hier nur zum Lesen; ändern geht auf der Seite «Rollen».
 	await expect(page.getByText('Rollen: Mitglied', { exact: false })).toBeVisible();
@@ -131,6 +137,8 @@ test('SI-08, A-MITGLIED-01, A-MITGLIED-02, A-ROLLE-01, A-MITGLIED-06: Admin best
 	const verlauf = page.getByRole('table', { name: 'Verlauf' });
 	await expect(verlauf).toContainText('angelegt');
 	await expect(verlauf).toContainText('Telefon geändert');
+	await expect(verlauf).toContainText('Geburtsdatum geändert');
+	await expect(verlauf).not.toContainText('1980');
 	await expect(verlauf).not.toContainText('+41 00 000 00 00');
 	// UI-03: Das Auswahlfeld ist so hoch wie die Textfelder, auch in WebKit (iPhone).
 	const hoehe = async (id: string) => (await page.locator(`#${id}`).boundingBox())!.height;
