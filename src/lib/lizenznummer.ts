@@ -31,28 +31,55 @@ export function zusammen(teile: readonly string[]): string {
 	return teile.join('.').replace(/\.+$/, '');
 }
 
-/**
- * Schreibt Ziffern ab Kästchen `ab` und läuft dabei in die folgenden über. Eine ganze Nummer
- * (neun Ziffern) beginnt immer im ersten. `fokus` ist das Kästchen für die nächste Ziffer.
- */
-export function verteile(teile: readonly string[], ab: number, text: string): Kaestchen {
-	const ziffern = nurZiffern(text).slice(0, 9);
-	const neu = [...teile];
+const LETZTES = LIZENZ_TEILE.length - 1;
+
+/** Platz für Ziffern ab Kästchen `ab` bis zum letzten. */
+const platzAb = (ab: number) => LIZENZ_TEILE.slice(ab).reduce((a, b) => a + b, 0);
+
+/** Füllt die Kästchen ab `ab` der Reihe nach mit `ziffern`; gibt das zuletzt beschriebene zurück. */
+function fuelle(teile: string[], ab: number, ziffern: string): number {
 	let rest = ziffern;
-	let i = ziffern.length === 9 ? 0 : ab;
-	let zuletzt = i;
-	if (rest === '') neu[i] = '';
-	while (rest !== '' && i < LIZENZ_TEILE.length) {
-		neu[i] = rest.slice(0, LIZENZ_TEILE[i]);
+	let i = ab;
+	let zuletzt = ab;
+	while (rest !== '' && i <= LETZTES) {
+		teile[i] = rest.slice(0, LIZENZ_TEILE[i]);
 		rest = rest.slice(LIZENZ_TEILE[i]);
 		zuletzt = i;
 		i++;
 	}
-	const voll = neu[zuletzt].length === LIZENZ_TEILE[zuletzt];
-	return { teile: neu, fokus: voll && zuletzt < LIZENZ_TEILE.length - 1 ? zuletzt + 1 : zuletzt };
+	return zuletzt;
 }
 
-/** Neuer Inhalt eines Kästchens nach einer Eingabe; zu viele Ziffern laufen ins nächste über. */
+const naechstes = (teile: readonly string[], i: number) =>
+	teile[i].length === LIZENZ_TEILE[i] && i < LETZTES ? i + 1 : i;
+
+/**
+ * Einfügen ab Kästchen `ab`: Eine ganze Nummer (neun Ziffern) beginnt immer im ersten. Ohne
+ * Ziffer, mit mehr als neun oder mit mehr, als ab `ab` Platz hat, ändert sich nichts.
+ */
+export function verteile(teile: readonly string[], ab: number, text: string): Kaestchen {
+	const ziffern = nurZiffern(text);
+	const start = ziffern.length === 9 ? 0 : ab;
+	if (ziffern === '' || ziffern.length > platzAb(start)) return { teile: [...teile], fokus: ab };
+	const neu = [...teile];
+	return { teile: neu, fokus: naechstes(neu, fuelle(neu, start, ziffern)) };
+}
+
+/**
+ * Neuer Inhalt von Kästchen `i` nach einer Eingabe. Ist es übervoll, rücken die Ziffern der
+ * folgenden Kästchen nach hinten; passt dann nicht mehr alles, bleibt es, wie es war. Wer am Ende
+ * eines vollen Kästchens tippt, schreibt im nächsten weiter.
+ */
 export function setzeTeil(teile: readonly string[], i: number, eingabe: string): Kaestchen {
-	return verteile(teile, i, eingabe);
+	const ziffern = nurZiffern(eingabe);
+	const neu = [...teile];
+	if (ziffern.length <= LIZENZ_TEILE[i]) {
+		neu[i] = ziffern;
+		return { teile: neu, fokus: naechstes(neu, i) };
+	}
+	const alles = ziffern + teile.slice(i + 1).join('');
+	if (alles.length > platzAb(i)) return { teile: neu, fokus: i };
+	fuelle(neu, i, alles);
+	const amEnde = ziffern.startsWith(teile[i]);
+	return { teile: neu, fokus: amEnde && i < LETZTES ? i + 1 : i };
 }

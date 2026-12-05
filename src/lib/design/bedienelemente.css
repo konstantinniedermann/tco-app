@@ -207,7 +207,7 @@
 }
 
 .lizenz-punkt {
-	padding-inline: var(--abstand-1);
+	padding-inline: var(--abstand-2);
 	font-weight: 700;
 }
 

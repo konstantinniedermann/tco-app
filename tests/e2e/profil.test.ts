@@ -4,7 +4,8 @@ import { formatiereBriefCode } from '../../src/lib/server/login/codes.ts';
 import {
 	legeKontoMitBriefCodeAn,
 	schliesseLoginHilfen,
-	setzeGeburtsdatum
+	setzeGeburtsdatum,
+	setzeLizenznummer
 } from './hilfen/login.ts';
 import { holeMailCode } from './hilfen/mail.ts';
 import { startetVomSymbol } from './hilfen/geraet.ts';
@@ -123,15 +124,49 @@ test('A-KONTO-01: Lizenznummer in vier Kästchen, die Punkte stehen schon da', a
 	await page.getByRole('button', { name: 'Lizenznummer speichern' }).click();
 	await expect(kachel(page, 'Lizenznummer')).toContainText('123.45.678.9');
 
-	// Eine ganze Nummer mit Punkten verteilt sich auf alle vier.
+	// Ist die Nummer voll, nimmt kein Kästchen eine weitere Ziffer an.
 	await kachel(page, 'Lizenznummer').getByRole('button', { name: 'Ändern' }).click();
 	await expect(teil(1)).toHaveValue('123');
-	await teil(1).fill('987.65.432.1');
+	await teil(2).focus();
+	await page.keyboard.type('6');
+	await expect(teil(2)).toHaveValue('45');
+	await expect(teil(3)).toHaveValue('678');
+
+	// Bei doppelter Schrift brechen die Kästchen um, nichts ragt seitlich heraus.
+	await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+	expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+		true
+	);
+	await page.evaluate(() => (document.documentElement.style.fontSize = ''));
+
+	// Eingefügt verteilt sich eine ganze Nummer mit Punkten auf alle vier, egal in welchem Kästchen.
+	await teil(3).evaluate((feld) => {
+		const daten = new DataTransfer();
+		daten.setData('text/plain', '987.65.432.1');
+		feld.dispatchEvent(
+			new ClipboardEvent('paste', { clipboardData: daten, bubbles: true, cancelable: true })
+		);
+	});
+	await expect(teil(1)).toHaveValue('987');
 	await expect(teil(2)).toHaveValue('65');
 	await expect(teil(3)).toHaveValue('432');
 	await expect(teil(4)).toHaveValue('1');
 	await page.getByRole('button', { name: 'Lizenznummer speichern' }).click();
 	await expect(kachel(page, 'Lizenznummer')).toContainText('987.65.432.1');
+	expect(fehler).toEqual([]);
+});
+
+test('A-KONTO-01: eine Lizenznummer in alter Form bleibt, bis man sie ändert', async ({ page }) => {
+	const fehler = sammleKonsolenfehler(page);
+	await meldeAn(page, 'Ilse', (id) => setzeLizenznummer(id, '900001'));
+	await oeffneProfil(page);
+	await expect(kachel(page, 'Lizenznummer')).toContainText('900001');
+
+	// Öffnen und unverändert speichern: Die alte Nummer bleibt, kein Fehler.
+	await kachel(page, 'Lizenznummer').getByRole('button', { name: 'Ändern' }).click();
+	await expect(page.locator('form[data-ungespeichert]')).toHaveCount(0);
+	await page.getByRole('button', { name: 'Lizenznummer speichern' }).click();
+	await expect(kachel(page, 'Lizenznummer')).toContainText('900001');
 	expect(fehler).toEqual([]);
 });
 

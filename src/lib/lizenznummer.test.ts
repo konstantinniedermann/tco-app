@@ -66,6 +66,29 @@ describe('Kästchen der Lizenznummer', () => {
 		});
 	});
 
+	it('eine Ziffer in einem vollen Kästchen schiebt die folgenden nach hinten', () => {
+		expect(setzeTeil(['123', '45', '', ''], 0, '1293')).toEqual({
+			teile: ['129', '34', '5', ''],
+			fokus: 0
+		});
+		expect(setzeTeil(['123', '', '', ''], 0, '1234')).toEqual({
+			teile: ['123', '4', '', ''],
+			fokus: 1
+		});
+	});
+
+	it('passt die Nummer dann nicht mehr in die Kästchen, bleibt alles, wie es war', () => {
+		const voll = ['123', '45', '678', '9'];
+		expect(setzeTeil(voll, 0, '1923')).toEqual({ teile: voll, fokus: 0 });
+		expect(setzeTeil(voll, 1, '453')).toEqual({ teile: voll, fokus: 1 });
+	});
+
+	it('Einfügen: mehr als neun Ziffern oder keine Ziffer ändert nichts', () => {
+		const voll = ['123', '45', '678', '9'];
+		expect(verteile(voll, 0, '1234567890')).toEqual({ teile: voll, fokus: 0 });
+		expect(verteile(voll, 1, 'abc')).toEqual({ teile: voll, fokus: 1 });
+	});
+
 	it('Einfügen: eine ganze Nummer füllt alle vier, egal wo, sonst ab dem Kästchen', () => {
 		expect(verteile(['', '', '', ''], 2, ' 123.45.678.9 ')).toEqual({
 			teile: ['123', '45', '678', '9'],

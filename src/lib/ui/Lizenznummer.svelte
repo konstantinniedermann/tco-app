@@ -34,26 +34,40 @@
 		}
 	});
 
-	function uebernimm(neu: string[], fokus?: number) {
+	function uebernimm(neu: string[], fokus?: number, stelle?: number) {
 		teile = neu;
 		gemeldet = zusammen(neu);
 		wert = gemeldet;
-		if (fokus !== undefined) springe(fokus);
+		if (fokus !== undefined) springe(fokus, stelle);
 	}
 
-	function springe(i: number) {
+	/** Fokus ins Kästchen `i`, Cursor an `stelle` (sonst ans Ende). */
+	function springe(i: number, stelle?: number) {
 		const feld = felder[i];
 		if (!feld) return;
 		feld.focus();
-		const ende = feld.value.length;
-		feld.setSelectionRange(ende, ende);
+		const s = Math.min(stelle ?? feld.value.length, feld.value.length);
+		feld.setSelectionRange(s, s);
 	}
 
 	function eingabe(i: number, e: Event & { currentTarget: HTMLInputElement }) {
-		const r = setzeTeil(teile, i, e.currentTarget.value);
+		const feld = e.currentTarget;
+		const roh = feld.value;
+		const stelle = feld.selectionStart ?? roh.length;
+		const r = setzeTeil(teile, i, roh);
+		const abgewiesen = r.teile.every((t, j) => t === teile[j]);
 		// Das Feld zeigt sofort nur Ziffern, auch wenn sich der Inhalt nicht ändert.
-		e.currentTarget.value = r.teile[i];
-		uebernimm(r.teile, r.fokus === i ? undefined : r.fokus);
+		feld.value = r.teile[i];
+		if (r.fokus !== i) {
+			// Am Ende eines vollen Kästchens getippt: im nächsten hinter der übergelaufenen Ziffer.
+			const ueber = roh.replace(/\D/g, '').length - LIZENZ_TEILE[i];
+			uebernimm(r.teile, r.fokus, ueber > 0 ? ueber : undefined);
+			return;
+		}
+		const s = abgewiesen ? stelle - (roh.length - feld.value.length) : stelle;
+		const cursor = Math.max(0, Math.min(s, feld.value.length));
+		feld.setSelectionRange(cursor, cursor);
+		if (!abgewiesen) uebernimm(r.teile);
 	}
 
 	function taste(i: number, e: KeyboardEvent & { currentTarget: HTMLInputElement }) {
