@@ -33,6 +33,7 @@
 		type Klassierung
 	} from '../../lib/turnier/klassierung.ts';
 	import { feldMeldung } from '../../lib/verwaltung/anzeige.ts';
+	import Lizenznummer from '../../lib/ui/Lizenznummer.svelte';
 	import Name from '../../lib/ui/Name.svelte';
 	import { istKlappeOffen, merkeKlappe } from '../../lib/ui/klappe.ts';
 	import type { FullAutoFill } from 'svelte/elements';
@@ -68,8 +69,7 @@
 	};
 	const ART: Partial<Record<EigenesFeld, { type?: string; inputmode?: 'numeric' | 'tel' }>> = {
 		telefon: { type: 'tel', inputmode: 'tel' },
-		plz: { inputmode: 'numeric' },
-		lizenznummer: { inputmode: 'numeric' }
+		plz: { inputmode: 'numeric' }
 	};
 	const AUTOCOMPLETE: Record<EigenesFeld, FullAutoFill> = {
 		telefon: 'tel',
@@ -505,16 +505,26 @@
 			{#if FELDER[a].length > 1}<strong>{titelText}</strong>{/if}
 			{#each FELDER[a] as f (f)}
 				<div class="feld">
-					<label for="angabe-{f}">{BEZEICHNUNG[f]}</label>
-					<input
-						id="angabe-{f}"
-						bind:value={werte[f]}
-						type={ART[f]?.type ?? 'text'}
-						inputmode={ART[f]?.inputmode}
-						autocomplete={AUTOCOMPLETE[f]}
-						aria-invalid={feldFehler[f] ? 'true' : undefined}
-						aria-describedby={feldFehler[f] ? `angabe-fehler-${f}` : undefined}
-					/>
+					<label for="angabe-{f}" id="angabe-{f}-bezeichnung">{BEZEICHNUNG[f]}</label>
+					{#if f === 'lizenznummer'}
+						<Lizenznummer
+							id="angabe-{f}"
+							bezeichnungId="angabe-{f}-bezeichnung"
+							bind:wert={werte[f]}
+							ungueltig={!!feldFehler[f]}
+							beschreibung={feldFehler[f] ? `angabe-fehler-${f}` : undefined}
+						/>
+					{:else}
+						<input
+							id="angabe-{f}"
+							bind:value={werte[f]}
+							type={ART[f]?.type ?? 'text'}
+							inputmode={ART[f]?.inputmode}
+							autocomplete={AUTOCOMPLETE[f]}
+							aria-invalid={feldFehler[f] ? 'true' : undefined}
+							aria-describedby={feldFehler[f] ? `angabe-fehler-${f}` : undefined}
+						/>
+					{/if}
 					{#if feldFehler[f]}
 						<p class="fehler" id="angabe-fehler-{f}">{feldMeldung(feldFehler[f])}</p>
 					{/if}

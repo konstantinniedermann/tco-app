@@ -71,6 +71,11 @@ export async function setzeGeburtsdatum(mitgliedId: number, iso: string): Promis
 		.where(eq(mitglied.id, mitgliedId));
 }
 
+/** Eine Lizenznummer, wie sie vor den vier Kästchen gespeichert sein konnte (alte Form). */
+export async function setzeLizenznummer(mitgliedId: number, nummer: string): Promise<void> {
+	await hole().db.update(mitglied).set({ lizenznummer: nummer }).where(eq(mitglied.id, mitgliedId));
+}
+
 export async function setzeJahrgang(mitgliedId: number, jahrgang: number | null): Promise<void> {
 	await hole().db.update(mitglied).set({ jahrgang }).where(eq(mitglied.id, mitgliedId));
 }

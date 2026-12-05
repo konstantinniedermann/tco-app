@@ -192,6 +192,43 @@
 	resize: vertical;
 }
 
+/* Lizenznummer (UI-Leitbild): vier Kästchen für 3, 2, 3 und 1 Ziffer, feste Punkte dazwischen;
+   bei grosser Schrift bricht ein Kästchen samt seinem Punkt um */
+.lizenznummer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	row-gap: var(--abstand-2);
+}
+
+.lizenz-stueck {
+	display: inline-flex;
+	align-items: center;
+}
+
+.lizenz-punkt {
+	padding-inline: var(--abstand-2);
+	font-weight: 700;
+}
+
+.lizenznummer .lizenz-teil {
+	padding-inline: var(--abstand-2);
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+}
+
+.lizenznummer .lizenz-teil-3 {
+	width: calc(3.5ch + 2 * var(--abstand-2) + 2 * var(--rand-dick));
+}
+
+.lizenznummer .lizenz-teil-2 {
+	width: calc(2.5ch + 2 * var(--abstand-2) + 2 * var(--rand-dick));
+}
+
+.lizenznummer .lizenz-teil-1 {
+	width: max(var(--tippflaeche), calc(1.5ch + 2 * var(--abstand-2) + 2 * var(--rand-dick)));
+}
+
 /* Auswahlfläche: eine Wahl aus wenigen als Fläche (Radio) */
 .auswahl {
 	display: flex;

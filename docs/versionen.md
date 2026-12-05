@@ -11,6 +11,9 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 ## Unveröffentlicht
 
+- Lizenznummer in vier Kästchen (3, 2, 3 und 1 Ziffer) mit den Punkten schon dazwischen, im Profil
+  und in der Verwaltung: Man tippt nur Ziffern, der Cursor springt von selbst weiter; eine
+  eingefügte Nummer verteilt sich auf alle vier.
 - Lizenznummer wie bei Swiss Tennis: neun Ziffern, mit oder ohne Punkte eingetippt, gespeichert als
   123.45.678.9; auf dem Handy mit Zifferntastatur. Eine schon gespeicherte Nummer in alter Form
   bleibt, bis sie jemand ändert, und sperrt das Speichern anderer Angaben nicht.
