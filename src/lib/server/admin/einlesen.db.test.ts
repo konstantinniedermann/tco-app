@@ -13,7 +13,8 @@ afterAll(async () => {
 });
 
 const jetzt = new Date('2026-11-08T09:00:00Z');
-const KOPF = 'mitgliedernummer;vorname;nachname;strasse;plz;ort;email';
+// Nur die Pflichtspalten des Fairgate-Exports, in der Reihenfolge der Zeilen unten (#46).
+const KOPF = 'Kontakt-ID;Vorname;Nachname;Strasse (Rg.);PLZ (Rg.);Ort (Rg.);Primäre E-Mail';
 
 let urheber: { art: 'admin'; mitgliedId: number };
 
@@ -80,6 +81,17 @@ describe('zeigeVorschau', () => {
 		]);
 	});
 
+	test('#46: nennt übersprungene und fehlende Spalten sowie neue Zeilen ohne Handy', async () => {
+		const a = zeile('Hugo');
+		const b = zeile('Heidi');
+		const v = await vorschau(
+			[`${KOPF};Handy;Mitgliedschaft`, `${a.text};+41 00 000 00 00;x`, `${b.text};abc;x`].join('\n')
+		);
+		expect(v.uebersprungen).toEqual(['Mitgliedschaft']);
+		expect(v.ohne).toEqual(['Geschlecht', 'Geburtsdatum']);
+		expect(v.handyLeer).toEqual([{ zeile: 3, name: 'Heidi Einlesetest' }]);
+	});
+
 	test('A-MITGLIED-07: Fehler der Datei kommt durch', async () => {
 		expect(await zeigeVorschau(db, 'vorname\nx', jetzt)).toMatchObject({
 			ok: false,
@@ -131,6 +143,20 @@ describe('liesEin', () => {
 					e.urheberMitgliedId === urheber.mitgliedId
 			)
 		).toBe(true);
+	});
+
+	test('#46: speichert Geburtsdatum, Jahrgang und Geschlecht aus dem Fairgate-Export', async () => {
+		const g = zeile('Greta');
+		const r = await liesEin(
+			db,
+			urheber,
+			[`${KOPF};Geburtsdatum;Geschlecht`, `${g.text};01.02.1980;2`].join('\n'),
+			1,
+			jetzt
+		);
+		expect(r).toEqual({ ergebnis: 'ok', angelegt: 1 });
+		const [m] = await db.select().from(mitglied).where(eq(mitglied.email, g.email));
+		expect(m).toMatchObject({ geburtsdatum: '1980-02-01', jahrgang: 1980, geschlecht: 'w' });
 	});
 
 	test('A-MITGLIED-07: dieselbe Datei zweimal – das zweite Mal veraltet, danach alles vorhanden', async () => {

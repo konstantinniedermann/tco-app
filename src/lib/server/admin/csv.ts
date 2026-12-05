@@ -5,7 +5,7 @@
 export type CsvZeile = { nummer: number; felder: string[] };
 
 export type CsvErgebnis =
-	| { ok: true; kopf: string[]; zeilen: CsvZeile[] }
+	| { ok: true; kopf: string[]; kopfOriginal: string[]; zeilen: CsvZeile[] }
 	| { ok: false; grund: 'leer' | 'anfuehrungszeichen' };
 
 /**
@@ -75,5 +75,6 @@ export function leseCsv(text: string): CsvErgebnis {
 	const belegt = saetze.filter((s) => s.felder.some((f) => f.trim() !== ''));
 	if (belegt.length === 0) return { ok: false, grund: 'leer' };
 	const [kopf, ...zeilen] = belegt;
-	return { ok: true, kopf: kopf.felder.map((f) => f.trim().toLowerCase()), zeilen };
+	const kopfOriginal = kopf.felder.map((f) => f.trim());
+	return { ok: true, kopf: kopfOriginal.map((f) => f.toLowerCase()), kopfOriginal, zeilen };
 }

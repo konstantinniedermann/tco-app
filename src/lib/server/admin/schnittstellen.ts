@@ -458,7 +458,8 @@ export function postEinlesenVorschau(d: AdminDienste, e: AdminEreignis): Promise
 		if (typeof koerper.text !== 'string') return eingabeFehler();
 		const v = await zeigeVorschau(d.db, koerper.text, jetzt(d));
 		if (!v.ok) return antwort(400, { fehler: 'datei', datei: nurFehler(v) });
-		return antwort(200, { neu: v.neu, fehlerhaft: v.fehlerhaft, vorhanden: v.vorhanden });
+		const { neu, fehlerhaft, vorhanden, handyLeer, uebersprungen, ohne } = v;
+		return antwort(200, { neu, fehlerhaft, vorhanden, handyLeer, uebersprungen, ohne });
 	});
 }
 
