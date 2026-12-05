@@ -423,7 +423,8 @@ test('Spielersuche springt nicht', async ({ page }, info) => {
 	await expect(dialog.getByRole('radio', { name: new RegExp(`${nachname}, Bruno`) })).toBeVisible();
 	expect(Math.abs((await hoehe()) - h0)).toBeLessThanOrEqual(1);
 
-	await dialog.getByLabel('Mitglied suchen').fill('zzq');
+	// Mit «#»: Zufällige Testnamen anderer Tests bestehen nur aus Buchstaben und Ziffern.
+	await dialog.getByLabel('Mitglied suchen').fill('zzq#');
 	await expect(dialog.getByText('Keine Treffer.')).toBeVisible();
 	expect(Math.abs((await hoehe()) - h0)).toBeLessThanOrEqual(1);
 	await expect(dialog.getByLabel('Mitglied suchen')).not.toHaveAttribute('aria-describedby');
