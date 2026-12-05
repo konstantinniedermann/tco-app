@@ -93,6 +93,30 @@ test('A-KONTO-01, A-KONTO-02: Mitglied ändert Telefon und Adresse im Profil', a
 	expect(fehler).toEqual([]);
 });
 
+test('A-KONTO-01: Lizenznummer wie bei Swiss Tennis, mit oder ohne Punkte', async ({
+	page
+}, info) => {
+	const fehler = sammleKonsolenfehler(page);
+	await meldeAn(page, 'Lia');
+	await oeffneProfil(page);
+
+	await kachel(page, 'Lizenznummer').getByRole('button', { name: 'Ändern' }).click();
+	const feld = page.getByLabel('Lizenznummer (freiwillig)');
+	await expect(feld).toHaveAttribute('inputmode', 'numeric');
+	await feld.fill('12345678');
+	await page.getByRole('button', { name: 'Lizenznummer speichern' }).click();
+	await expect(page.getByText('9 Ziffern, z. B. 123.45.678.9')).toBeVisible();
+
+	await feld.fill('123 45 678 9');
+	await page.getByRole('button', { name: 'Lizenznummer speichern' }).click();
+	await expect(kachel(page, 'Lizenznummer')).toContainText('123.45.678.9');
+	await pruefeBildschirm(page, info, 'profil-lizenznummer');
+
+	await kachel(page, 'Lizenznummer').getByRole('button', { name: 'Ändern' }).click();
+	await expect(feld).toHaveValue('123.45.678.9');
+	expect(fehler).toEqual([]);
+});
+
 test('SI-09, A-KONTO-01: Mitglied wechselt die E-Mail mit zwei Codes', async ({ page }, info) => {
 	const fehler = sammleKonsolenfehler(page);
 	const konto = await meldeAn(page, 'Noah');
