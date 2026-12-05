@@ -121,6 +121,23 @@ Letzte Auswertung: 24.11.2026
 
 ## Offen
 
+### 2026-12-05 — E2E «Zwei schnelle Reiter-Klicks» wackelt auf der iPhone-CI
+
+**Thema:** Code
+
+**Fundort:** `tests/e2e/bewegung.test.ts` («Zwei schnelle Reiter-Klicks hintereinander», Zeile mit
+`toHaveURL(/\/$/)`)
+
+**Beobachtung:** Nach dem Merge der Lizenz-Kästchen war `dev` rot: auf iPhone (WebKit, Linux) blieb
+die Adresse auf `/profil` statt `/`. Derselbe Stand war auf dem Branch komplett grün; die
+Wiederholung des Jobs war grün. Der Test berührt die Lizenznummer nicht.
+
+**Ursprung:** CI-Lauf auf `dev` nach dem Merge von `feat/lizenznummer-kaestchen`.
+
+**Einschätzung:** Wahrscheinlich Zeitbudget/Reihenfolge der zwei Klicks unter Last. Rote CI auf
+`dev` stoppt die Auslieferung auf Test still; tritt es wieder auf, Trace holen (Netzwerk) und den
+Test robuster machen.
+
 ### 2026-12-05 — Lizenznummern in alter Form bleiben bis zur nächsten Eingabe
 
 **Thema:** Daten
