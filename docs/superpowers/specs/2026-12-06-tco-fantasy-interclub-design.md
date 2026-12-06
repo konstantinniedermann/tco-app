@@ -73,8 +73,10 @@ für ein bestimmtes Team.
 - **Vor Runde 1:** die Spieler, die in der Vorsaison für dieses Team gespielt haben. Zugeordnet
   wird über die Team-Nummer von Swiss Tennis, die über die Saisons gleich bleibt (PL).
 - **Neue Spieler** kommen ab der Runde nach ihrem ersten Einsatz für das Team dazu (PL).
-- **Vor dem Bauen prüfen:** ob Swiss Tennis die gemeldeten Spieler pro Team schon vor der Saison
-  liefert. Wenn ja, ersetzt diese Liste die Vorsaison.
+- **Geprüft (06.12.2026, #102):** Die Schnittstelle von Swiss Tennis liefert keine gemeldeten Spieler
+  pro Team ([ADR-011](../../adr/adr-011-interclub-schnittstelle-swiss-tennis.md)). Es bleibt bei
+  Vorsaison und laufender Ergänzung. In der Kalibrierung standen so 92 % der Einsätze einer Runde
+  auf der Liste.
 - **Ein Spieler in zwei Teams** (2026: zwei Spieler) ist für beide Teams wählbar. Für jedes Team
   zählen nur dessen Begegnungen (Vorschlag).
 - **Angezeigt** wird der Name wie bei Swiss Tennis und die letzte bekannte Klassierung.
@@ -118,20 +120,21 @@ eines TCO-Teams in dieser Runde, um 24 Uhr Schweizer Zeit. Danach ist sie fest.
 - **Fremde Aufstellungen** sieht man erst nach dem Stichtag (Vorschlag: das gibt Stoff zum Necken,
   und niemand kopiert).
 
-**Punkte (PL: Siege, Sätze, Games und verlorene Games, gewichtet nach der Klassierung gegenüber dem
-Gegner; Einzel zählt stärker als Doppel).** Die Form ist ein Vorschlag, die Zahlen sind Platzhalter
-und werden an den Saisons 2021–2026 abgestimmt (Kalibrierung):
+**Punkte (PL: Siege, Sätze und Games, gewichtet nach der Klassierung gegenüber dem Gegner; Einzel
+zählt stärker als Doppel).** Festgelegt vom PL am 06.12.2026 nach der Kalibrierung (#102):
 
-- **Grundpunkte je Partie:** Sieg +10, gewonnener Satz +3, gewonnenes Game +1, verlorenes Game −0,5.
+- **Grundpunkte je Partie:** Sieg +10, gewonnener Satz +3, gewonnenes Game +1. Verlorene Games
+  kosten nichts (PL): Spielerpunkte sind nie negativ, weil alle Mitglieder sie sehen.
+- **Match-Tiebreak:** zählt als ein Game, wie bei Swiss Tennis.
 - **Stufe der Klassierung:** R9 = 1 … R1 = 9, N4 = 10 … N1 = 13. Im Doppel gilt der Durchschnitt des
-  Paars.
-- **Gewicht:** f = 1 + 0,15 × (Stufe des Gegners − eigene Stufe), begrenzt auf 0,4–2,0. Pluspunkte
-  × f, Minuspunkte ÷ f. Gegen Stärkere bringt ein Sieg also mehr, und eine knappe Niederlage kostet
-  wenig.
+  Paars. Fehlt eine Klassierung, ist f = 1.
+- **Gewicht:** f = 1 + 0,15 × (Stufe des Gegners − eigene Stufe), begrenzt auf 0,4–2,0; die Punkte
+  werden mit f multipliziert. Gegen Stärkere bringt eine Partie also mehr.
 - **Doppel:** zählt halb.
-- **w.o. und Aufgabe:** Ein kampfloser Sieg gibt die halben Siegpunkte und keine Games. Wer mitten in
-  der Partie aufgibt, hat sie gespielt: Es zählen die gespielten Games, der Sieg geht an die andere
-  Seite. Vorher entschiedene Partien ohne Spieler zählen für niemanden.
+- **w.o. und Aufgabe:** Ein kampfloser Sieg gibt die halben Siegpunkte (+5) und keine Games. Wer mitten
+  in der Partie aufgibt, hat sie gespielt: Es zählen die gespielten Games, der angefangene Satz zählt
+  für niemanden als gewonnen, und der Sieg geht an die andere Seite. Vorher entschiedene Partien
+  ohne Spieler zählen für niemanden.
 
 **Wertung.**
 - **Ranglisten:** eine Rangliste der Runde und eine Gesamtrangliste (Summe aller Runden). Bei
@@ -239,6 +242,23 @@ Platzhalterzahlen. Die Auswertung geht nach Klassierung und Team, ohne Namen. Da
 Der PL legt danach die Zahlen fest. Kein echter Name gelangt in Repo, Screenshots oder Issues
 (DS-08).
 
+**Ergebnis (06.12.2026, #102).** Gerechnet über 1459 Einsätze 2021–2026 und Aufstellungen in 20 Runden
+2022–2025. Lokal hat 2026 erfundene Personennummern, darum fehlt diese Saison bei den Aufstellungen.
+Verglichen wurden fünf Zahlensätze. Die Werte unten gelten für die festgelegten Zahlen:
+
+| Frage | Ergebnis |
+|---|---|
+| Liegen nur hoch Klassierte vorne? | Nein. Mittel je Einsatz: R1–R5 rund 22, R6 22, R7 20, R8 16, R9 11. In den Top 10 der sechs Saisons belegen R1–R5 mit Gewicht 24 von 60 Plätzen, ohne Gewicht wären es 34. |
+| Haben Doppel- und Senioren-Spieler eine Chance? | Ein reiner Doppel-Einsatz bringt etwa ein Drittel eines Einsatzes mit Einzel und Doppel. Das Doppel bringt ein Drittel aller Punkte. «Spieler der Runde» kamen aus allen Team-Arten. |
+| Wie weit streuen die Punkte? | Eine zufällige Aufstellung holte pro Saison rund 520–680 Punkte, eine Wahl nach den bisherigen Punkten 520–930 und die beste Wahl im Nachhinein rund 1300–1400. Wissen lohnt sich, trotzdem bleibt das Ergebnis offen. |
+| Spielt Prio 2 eine Rolle? | Ja. Prio 1 fehlte in jeder sechsten Runde, in jeder fünften spielte er nur Einzel oder nur Doppel. |
+| Was bringt der Captain? | Rund 15 % der Rundenpunkte. |
+| Wie oft spielen weniger als 6 Teams? | In 2 von 20 Runden. |
+
+Verworfen wurden ein stärkeres Gewicht (0,25: Die Klassierung spielt für die Wahl kaum mehr eine
+Rolle), kein Gewicht (die hoch Klassierten dominieren), Doppel × 0,75 und der Abzug für verlorene
+Games (jeder sechste Einsatz im Minus, bis −10, für alle sichtbar).
+
 ## Zeitpunkt
 
 Eigene Etappe *TCO Fantasy* ohne festen Termin. Die Interclub-Saison 2027 beginnt Anfang Mai (die 65+
@@ -251,8 +271,7 @@ Das entscheidet der PL. Fantasy baut auf dem Interclub-Abruf der Etappe *Intercl
 
 | Punkt | Wer |
 |---|---|
-| Punktezahlen nach der Kalibrierung | PL |
-| Liefert Swiss Tennis die gemeldeten Spieler pro Team schon vor der Saison? | wer baut, vor dem Plan |
+| Runden, Stichtag und Prio-Regel mit dem IC-Verantwortlichen prüfen | PL mit dem IC-Verantwortlichen (#102) |
 | Preise und ob der Vorstand das Spiel ankündigt | PL mit dem Vorstand |
 | Saison 2027 oder 2028 | PL |
 | Aussehen des Bereichs | PL im Design-Entwurf |

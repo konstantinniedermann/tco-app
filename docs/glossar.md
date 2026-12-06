@@ -88,6 +88,18 @@ Was nicht belegt ist, steht als *Vermutung* da.
 | folgen (Interclub) | Ein Mitglied folgt einem Team des Vereins und bekommt nach jedem neuen Endstand mit Spielbericht einen Push. Gilt über die Saisons, weil Swiss Tennis die Team-Nummer behält; nur mit Push | «Diesem Team folgen», Gruppe «Interclub-Teams» im Profil | [A-INTERCLUB-02](anforderungen/anforderungen.md) |
 | gemeldet (Interclub) | Eine Begegnung, deren Endstand der Push schon gemeldet hat; sie wird nie ein zweites Mal gemeldet | — | [Fachmodell](fachmodell.md) |
 
+## TCO Fantasy *(geplant)*
+
+| Begriff | Bedeutung | In MyTCO | Quelle |
+|---------|-----------|----------|--------|
+| TCO Fantasy | Spiel zur Interclub-Saison: Mitglieder stellen jede Runde aus echten TCO-Spielern eine Aufstellung zusammen, die echten Resultate geben Punkte, es gibt eine Rangliste. Ein eigener Bereich der App | TCO Fantasy | [Entwurf](superpowers/specs/2026-12-06-tco-fantasy-interclub-design.md) |
+| Fantasy-Runde | Eine Rundennummer von Swiss Tennis im Interclub der Aktiven und Senioren, mit Gruppen- und Auf-/Abstiegsspielen derselben Nummer | Runde | [FR-58](fachmodell.md#fachregeln) |
+| Aufstellung (Fantasy) | Die Wahl eines Mitglieds für eine Runde: 6 Teams, je Prio 1 und Prio 2, ein Captain. Nicht zu verwechseln mit der Aufstellung eines Interclub-Teams durch seinen Captain | Aufstellung | [FR-59](fachmodell.md#fachregeln) |
+| Prio 1 / Prio 2 | Die zwei gewählten Spieler eines Teams. Prio 2 zählt nur für das, was Prio 1 in der Runde nicht spielt (Einzel oder Doppel) | Prio 1, Prio 2 | [FR-59](fachmodell.md#fachregeln) |
+| Captain (Fantasy) | Der Team-Platz einer Aufstellung, dessen Punkte doppelt zählen. Nicht der Captain eines Interclub-Teams | Captain | [FR-59](fachmodell.md#fachregeln) |
+| Stichtag (Fantasy) | 24 Uhr am letzten freien Tag vor dem ersten Spiel eines TCO-Teams der Runde; danach ist die Aufstellung fest | Stichtag | [FR-58](fachmodell.md#fachregeln) |
+| Fantasy-Punkte | Punkte eines Spielers je Partie nach Sieg, Sätzen und Games, gewichtet nach der Klassierung gegenüber dem Gegner; das Doppel zählt halb | Punkte | [FR-60](fachmodell.md#fachregeln) |
+
 ## Lizenz
 
 | Begriff | Bedeutung | In MyTCO | Quelle |
