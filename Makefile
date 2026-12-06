@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help check check-schnell docs release-check test-pruefung annahmen voraussetzungen voraussetzungen-docker voraussetzungen-env db dev dev-handy seed ic-import admin test e2e build image rauchtest betrieb-nachweis secrets hooks musterbrief css-vergleich
+.PHONY: help check check-schnell docs release-check test-pruefung annahmen voraussetzungen voraussetzungen-docker voraussetzungen-env db dev dev-handy seed ic-import admin fantasy-spieler test e2e build image rauchtest betrieb-nachweis secrets hooks musterbrief css-vergleich
 
 help: ## Diese Übersicht
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-24s\033[0m %s\n", $$1, $$2}'
@@ -70,6 +70,9 @@ ic-import: voraussetzungen-env db ## Interclub-Resultate von Swiss Tennis holen,
 
 admin: voraussetzungen voraussetzungen-env db ## Ersten Admin festlegen, z. B. make admin ARGS='--mitgliedernummer 1 --vorname … --nachname … --strasse … --plz … --ort … --email …'
 	node --env-file=.env scripts/admin-festlegen.ts $(ARGS)
+
+fantasy-spieler: voraussetzungen voraussetzungen-env db ## TCO Fantasy: Handliste für neue Teams, make fantasy-spieler ARGS='--liste' bzw. ARGS='--team <nr> --spieler <st_id,st_id,…>'
+	node --env-file=.env scripts/fantasy-spieler.ts $(ARGS)
 
 test: db ## Einheits- und Datenbanktests mit Abdeckung
 	npm test

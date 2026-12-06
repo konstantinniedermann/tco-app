@@ -36,7 +36,7 @@ export type WaehlbaresTeam = {
 const rundeVon = sql<number | null>`coalesce(${icBegegnung.runde}, ${icEntscheid.runde})`;
 const datumVon = sql<string | null>`coalesce(${icBegegnung.datum}, ${icEntscheid.datum})`;
 
-function mitBegegnung(db: Db) {
+export function mitBegegnung(db: Db) {
 	return db
 		.select({
 			saison: icSpieler.saison,
@@ -68,7 +68,7 @@ function mitBegegnung(db: Db) {
 }
 
 type Eintrag = { saison: number; begegnungId: number; datum: string | null };
-const juenger = (a: Eintrag, b: Eintrag): boolean =>
+export const juenger = (a: Eintrag, b: Eintrag): boolean =>
 	(a.saison - b.saison ||
 		(a.datum ?? '').localeCompare(b.datum ?? '') ||
 		a.begegnungId - b.begegnungId) > 0;
