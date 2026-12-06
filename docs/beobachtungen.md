@@ -121,6 +121,25 @@ Letzte Auswertung: 24.11.2026
 
 ## Offen
 
+### 2026-12-06 — Datenbank-Tests kippen, wenn zwei Sessions gleichzeitig prüfen
+
+**Thema:** Code
+
+**Fundort:** Pre-Push-Prüfung (`make check`), Projekt `datenbank`: `src/lib/server/interclub/abruf.db.test.ts`,
+`import.db.test.ts`, `import-bericht.db.test.ts`, `tests/scripts/beispiel-turnier.db.test.ts`
+
+**Beobachtung:** Beim Push von `docs/issue-103` (nur Doku und ein Einheitstest) waren 15 Datenbank-Tests
+rot, während die Session an #52 gleichzeitig prüfte (Last bis 25). Neben Zeitgrenzen (5 s, 20 s) auch
+falsche Inhalte: leere Listen statt erwarteter Saisons, eine Anmeldung zu viel, «Key is still referenced
+from table partner_anfrage» beim Löschen von Mitgliedern per `like`. Mit niedriger Last lief derselbe
+Stand ganz grün.
+
+**Ursprung:** #103, drei Push-Versuche.
+
+**Einschätzung:** Die Inhaltsfehler deuten darauf, dass parallele Läufe dieselbe Datenbank teilen oder
+gegenseitig Daten mit gleichen Mustern löschen, nicht nur auf Zeitnot. Prüfen, ob jeder Lauf eine
+eigene Datenbank bekommt wie das E2E; bis dahin hilft nur Warten auf niedrige Last.
+
 ### 2026-12-06 — Essen, das bei offener Anlass-Seite dazukommt, ist nur über die Schnittstelle getestet
 
 **Thema:** Code

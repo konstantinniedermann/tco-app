@@ -169,13 +169,35 @@ export async function pruefeBildschirm(page: Page, info: TestInfo, name: string)
 	screenshotLaeuft.add(page);
 	try {
 		await rolleAus(page, true);
-		await page.screenshot({ path: info.outputPath(`${name}.png`), fullPage: true });
+		await page.screenshot({
+			path: info.outputPath(`${name}.png`),
+			fullPage: true,
+			...(await obersterTeil(page))
+		});
 		// Eine Runde zur Seite: Konsolenmeldungen aus dem Screenshot sind danach eingetroffen.
 		await page.evaluate(() => 0);
 	} finally {
 		await rolleAus(page, false);
 		screenshotLaeuft.delete(page);
 	}
+}
+
+/**
+ * WebKit unter Linux (CI) nimmt kein Bild über 32767 Bildpunkte Höhe auf; beim iPhone (Faktor 3)
+ * sind das rund 10900 CSS-Pixel, die Datenschutzerklärung ist länger. Dann zeigt das Bild nur den
+ * obersten Teil der Seite, statt den Test scheitern zu lassen.
+ */
+async function obersterTeil(
+	page: Page
+): Promise<{ clip?: { x: number; y: number; width: number; height: number } }> {
+	const seite = await page.evaluate(() => ({
+		hoehe: document.documentElement.scrollHeight,
+		breite: document.documentElement.clientWidth,
+		faktor: window.devicePixelRatio
+	}));
+	const grenze = Math.floor(32767 / seite.faktor);
+	if (seite.hoehe <= grenze) return {};
+	return { clip: { x: 0, y: 0, width: seite.breite, height: grenze } };
 }
 
 /**
