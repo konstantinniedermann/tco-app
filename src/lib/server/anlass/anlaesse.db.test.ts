@@ -111,6 +111,79 @@ describe('Anlässe', () => {
 		expect(a).toMatchObject({ antwort: 'kommt', bemerkung: null });
 	});
 
+	test('FR-61: mit Essen verlangt kommt die Angabe zum Essen', async () => {
+		const { id } = await neu({ mitEssen: true });
+		const m = await legeMitgliedAn(db);
+		expect(await melde(db, id, m.mitgliedId, { antwort: 'kommt', bemerkung: null }, JETZT)).toBe(
+			'essen-fehlt'
+		);
+		expect(await ladeAnlassFuerMitglied(db, id, m.mitgliedId, JETZT)).toMatchObject({
+			antwort: null,
+			mitEssen: true
+		});
+		expect(
+			await melde(db, id, m.mitgliedId, { antwort: 'kommt', bemerkung: null, essen: false }, JETZT)
+		).toBe('ok');
+		expect(await ladeAnlassFuerMitglied(db, id, m.mitgliedId, JETZT)).toMatchObject({
+			antwort: 'kommt',
+			essen: false
+		});
+	});
+
+	test('FR-61: ohne Essen wird keine Angabe zum Essen gespeichert', async () => {
+		const { id } = await neu();
+		const m = await legeMitgliedAn(db);
+		expect(
+			await melde(db, id, m.mitgliedId, { antwort: 'kommt', bemerkung: null, essen: true }, JETZT)
+		).toBe('ok');
+		expect(await ladeAnlassFuerMitglied(db, id, m.mitgliedId, JETZT)).toMatchObject({
+			mitEssen: false,
+			essen: null
+		});
+	});
+
+	test('FR-61: Wechsel auf kommt nicht löscht die Angabe zum Essen', async () => {
+		const { id } = await neu({ mitEssen: true });
+		const m = await legeMitgliedAn(db);
+		await melde(db, id, m.mitgliedId, { antwort: 'kommt', bemerkung: null, essen: true }, JETZT);
+		await melde(db, id, m.mitgliedId, { antwort: 'kommt-nicht', bemerkung: null }, JETZT);
+		expect(await ladeAnlassFuerMitglied(db, id, m.mitgliedId, JETZT)).toMatchObject({
+			antwort: 'kommt-nicht',
+			essen: null
+		});
+	});
+
+	test('FR-61: Essen entfernt löscht die Angaben, wieder gesetzt sind sie offen', async () => {
+		const { id, w } = await neu({ mitEssen: true });
+		const m = await legeMitgliedAn(db);
+		await melde(db, id, m.mitgliedId, { antwort: 'kommt', bemerkung: null, essen: true }, JETZT);
+		await aendereAnlass(db, id, { ...w, mitEssen: false }, JETZT);
+		await aendereAnlass(db, id, { ...w, mitEssen: true }, JETZT);
+		expect(await ladeAnlassFuerMitglied(db, id, m.mitgliedId, JETZT)).toMatchObject({
+			antwort: 'kommt',
+			mitEssen: true,
+			essen: null,
+			zuPruefen: false
+		});
+		expect((await ladeAnlassAdmin(db, id))?.anmeldungen[0]).toMatchObject({
+			antwort: 'kommt',
+			essen: null
+		});
+	});
+
+	test('FR-61: die Verwaltung zählt, wer mitisst', async () => {
+		const { id } = await neu({ mitEssen: true });
+		const essen = [true, true, false];
+		for (const e of essen) {
+			const m = await legeMitgliedAn(db);
+			await melde(db, id, m.mitgliedId, { antwort: 'kommt', bemerkung: null, essen: e }, JETZT);
+		}
+		const nicht = await legeMitgliedAn(db);
+		await melde(db, id, nicht.mitgliedId, { antwort: 'kommt-nicht', bemerkung: null }, JETZT);
+		const a = await ladeAnlassAdmin(db, id);
+		expect(a).toMatchObject({ mitEssen: true, zahlen: { kommen: 3, kommenNicht: 1, essen: 2 } });
+	});
+
 	test('Austritt: ausgetretene oder vorgemerkte Mitglieder können nicht antworten', async () => {
 		const { id } = await neu();
 		const weg = await legeMitgliedAn(db, { status: 'ausgetreten' });
@@ -197,7 +270,7 @@ describe('Anlässe', () => {
 				await melde(edb, id, kommt.mitgliedId, { antwort: 'kommt', bemerkung: null }, JETZT);
 				await melde(edb, id, nicht.mitgliedId, { antwort: 'kommt-nicht', bemerkung: 'x' }, JETZT);
 				const a = await ladeAnlassAdmin(edb, id);
-				expect(a?.zahlen).toEqual({ kommen: 1, kommenNicht: 1, keineAntwort: 1 });
+				expect(a?.zahlen).toEqual({ kommen: 1, kommenNicht: 1, keineAntwort: 1, essen: 0 });
 				expect(a?.anmeldungen.map((z) => [z.name, z.antwort, z.bemerkung])).toEqual([
 					[{ rufname: 'Hannes', vorname: 'Johannes', nachname: 'Aaa' }, 'kommt', null],
 					[{ rufname: null, vorname: 'Test', nachname: 'Bbb' }, 'kommt-nicht', 'x']
@@ -239,7 +312,7 @@ describe('Anlässe', () => {
 					.set({ status: 'vorgemerkt', vorgemerktAm: JETZT, statusVorher: 'aktiv' })
 					.where(eq(mitglied.id, vorgemerkt.mitgliedId));
 				const a = await ladeAnlassAdmin(edb, id);
-				expect(a?.zahlen).toEqual({ kommen: 1, kommenNicht: 0, keineAntwort: 1 });
+				expect(a?.zahlen).toEqual({ kommen: 1, kommenNicht: 0, keineAntwort: 1, essen: 0 });
 				expect(a?.anmeldungen.map((z) => z.name)).toEqual([
 					{ rufname: null, vorname: 'Test', nachname: 'Aaa' }
 				]);

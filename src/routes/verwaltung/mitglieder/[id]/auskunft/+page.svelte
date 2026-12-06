@@ -185,7 +185,11 @@
 					{#each a.anlaesse as z, i (i)}
 						<tr
 							><td>{z.titel}</td><td>{datumText(z.beginn)}</td><td
-								>{ANTWORT[z.antwort]}{z.bemerkung ? `, «${z.bemerkung}»` : ''}</td
+								>{ANTWORT[z.antwort]}{z.essen === null
+									? ''
+									: z.essen
+										? ', mit Essen'
+										: ', ohne Essen'}{z.bemerkung ? `, «${z.bemerkung}»` : ''}</td
 							><td>{datumText(z.geaendertAm)}</td></tr
 						>
 					{/each}

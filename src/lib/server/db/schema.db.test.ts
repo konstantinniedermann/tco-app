@@ -180,6 +180,21 @@ describe('Schema Anlass und Anmeldung', () => {
 		expect(fehlerCode(f)).toBe('23514');
 	});
 
+	test('FR-61: Essen nur bei kommt', async () => {
+		const anlassId = await neuerAnlass({ mitEssen: true });
+		const { mitgliedId } = await legeMitgliedAn(db);
+		const f = await fang(
+			db.insert(anlassAnmeldung).values({
+				anlassId,
+				mitgliedId,
+				antwort: 'kommt-nicht',
+				essen: true,
+				geaendertAm: new Date()
+			})
+		);
+		expect(fehlerCode(f)).toBe('23514');
+	});
+
 	test('FR-28: Anmeldeschluss nach Beginn wird abgewiesen', async () => {
 		const f = await fang(neuerAnlass({ anmeldeschluss: new Date('2027-03-20T00:00:00Z') }));
 		expect(fehlerCode(f)).toBe('23514');

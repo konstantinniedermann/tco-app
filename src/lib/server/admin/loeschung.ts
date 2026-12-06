@@ -26,7 +26,7 @@ const SPERRE_LOESCHLAUF = 4302;
 
 // Änderungsverlauf: 12 Monate (docs/datenschutz.md).
 const VERLAUF_MONATE = 12;
-// Vorschlag K-50: Antworten zu Anlässen bleiben ein Jahr nach Beginn des Anlasses.
+// Vorschlag K-50.3: Antworten zu Anlässen bleiben ein Jahr nach Beginn des Anlasses.
 const ANTWORTEN_MONATE = 12;
 
 // Von einem gelöschten Mitglied bleiben nur diese Spalten; jede andere wird leer, auch künftige.

@@ -84,8 +84,8 @@ Anmeldung zu einem Turnier (im Code `anlassAnmeldung`).
 
 | Objekt | Attribute | Personendaten |
 |--------|-----------|---|
-| **Anlass** | Titel, Beginn, Ort, Einladung (Text), Anmeldeschluss, Kalender-Kennung (zufällig, für den Link ohne Login), Termin geändert am, erstellt von (Mitglieder-Admin), erstellt am. Gilt für alle aktiven Mitglieder (**Annahme K-50**) | erstellt von |
-| **Anmeldung (Anlass)** | Anlass, Mitglied, Antwort *kommt* / *kommt nicht*, Bemerkung (optional, nur bei *kommt nicht*), geändert am. Auch die Abmeldung heisst *Anmeldung* (Glossar) | Antwort, Bemerkung |
+| **Anlass** | Titel, Beginn, Ort, Einladung (Text), Anmeldeschluss, Kalender-Kennung (zufällig, für den Link ohne Login), Termin geändert am, erstellt von (Mitglieder-Admin), erstellt am, mit Essen (ja/nein, FR-61). Gilt für alle aktiven Mitglieder (K-50.2) | erstellt von |
+| **Anmeldung (Anlass)** | Anlass, Mitglied, Antwort *kommt* / *kommt nicht*, Essen ja/nein (nur bei *kommt* und einem Anlass mit Essen, FR-61), Bemerkung (optional, nur bei *kommt nicht*), geändert am. Auch die Abmeldung heisst *Anmeldung* (Glossar) | Antwort, Essen, Bemerkung |
 
 ### Mitteilungen
 
@@ -202,6 +202,7 @@ Geplant mit #53; noch nicht gebaut.
 | FR-58 | TCO Fantasy, Runde und Stichtag: Eine Runde ist eine Rundennummer von Swiss Tennis, Gruppenspiele und Auf- oder Abstiegsspiele mit derselben Nummer zusammen; ein verschobenes Spiel zählt in seiner Runde. Die Aufstellung schliesst um 24 Uhr Schweizer Zeit am letzten freien Tag vor dem ersten Spiel eines TCO-Teams der Runde, danach ist sie fest. Wer nichts einträgt, spielt mit der Aufstellung der Vorrunde; die erste Teilnahme braucht eine eigene | [Entwurf](superpowers/specs/2026-12-06-tco-fantasy-interclub-design.md), #102 | geplant |
 | FR-59 | TCO Fantasy, Aufstellung: 6 verschiedene Teams, die in der Runde spielen (spielen weniger, alle), je Team Prio 1 und Prio 2 und ein Team als Captain. Pro Team zählt das Einzel von Prio 1, sonst das von Prio 2, und das Doppel von Prio 1, sonst das von Prio 2. Der Captain zählt doppelt, auch wenn die Punkte von Prio 2 kommen | [Entwurf](superpowers/specs/2026-12-06-tco-fantasy-interclub-design.md), #102 | geplant |
 | FR-60 | TCO Fantasy, Punkte je Partie (Entscheid Projektleiter): Sieg +10, gewonnener Satz +3, gewonnenes Game +1 (Match-Tiebreak = gewonnener Satz und 1 Game), kein Abzug, nie negativ. Multipliziert mit f = 1 + 0,15 × (Stufe des Gegners − eigene Stufe), begrenzt auf 0,4–2,0; Stufe R9 = 1 … R1 = 9, N4 = 10 … N1 = 13, im Doppel der Durchschnitt des Paars, ohne Klassierung f = 1. Das Doppel zählt halb. w.o.-Sieg +5 ohne Games, gewichtet und im Doppel halbiert wie jede Partie; bei Aufgabe zählen die gespielten Games, der angefangene Satz für niemanden, der Sieg geht an die andere Seite; vorher entschiedene Partien ohne Spieler zählen nicht | [Entwurf](superpowers/specs/2026-12-06-tco-fantasy-interclub-design.md), #102 | geplant |
+| FR-61 | Ein Anlass kann *mit Essen* sein (Mitglieder-Admin). Dann gehört zu *kommt* die Angabe Essen ja/nein, Pflicht beim Senden; bei *kommt nicht* gibt es keine, ein Wechsel auf *kommt nicht* löscht sie. Entfernt der Admin das Essen, sind die Angaben des Anlasses gelöscht; setzt er es später, sind bestehende Zusagen *offen*, bis das Mitglied sie bis zum Anmeldeschluss ergänzt | A-ANLASS-01 | umgesetzt |
 
 ## Lebenszyklen
 

@@ -11,6 +11,8 @@ export type AnlassWerte = {
 	ort: string;
 	einladung: string;
 	anmeldeschluss: Date;
+	/** FR-61; fehlt es, gilt der Anlass als ohne Essen. */
+	mitEssen?: boolean;
 };
 
 const MAX_KURZ = 120;
@@ -48,20 +50,26 @@ export function pruefeAnlass(
 	else if (beginn && anmeldeschluss > beginn) felder.anmeldeschluss = MELDUNG.schluss;
 
 	if (Object.keys(felder).length > 0 || !beginn || !anmeldeschluss) return { ok: false, felder };
-	return { ok: true, werte: { titel, beginn, ort, einladung, anmeldeschluss } };
+	const mitEssen = roh.mitEssen === true;
+	return { ok: true, werte: { titel, beginn, ort, einladung, anmeldeschluss, mitEssen } };
 }
 
 export function pruefeAntwort(
 	roh: Record<string, unknown>
 ):
-	| { ok: true; antwort: Antwort; bemerkung: string | null }
-	| { ok: false; feld: 'antwort' | 'bemerkung' } {
+	| { ok: true; antwort: Antwort; bemerkung: string | null; essen: boolean | null }
+	| { ok: false; feld: 'antwort' | 'bemerkung' | 'essen' } {
 	const antwort = roh.antwort;
 	if (antwort !== 'kommt' && antwort !== 'kommt-nicht') return { ok: false, feld: 'antwort' };
-	if (antwort === 'kommt') return { ok: true, antwort, bemerkung: null };
+	if (antwort === 'kommt') {
+		// FR-61: ob der Anlass ein Essen hat, prüft `melde`; hier nur die Form.
+		const essen = roh.essen ?? null;
+		if (essen !== null && typeof essen !== 'boolean') return { ok: false, feld: 'essen' };
+		return { ok: true, antwort, bemerkung: null, essen };
+	}
 	if (roh.bemerkung !== undefined && roh.bemerkung !== null && typeof roh.bemerkung !== 'string')
 		return { ok: false, feld: 'bemerkung' };
 	const bemerkung = text(roh.bemerkung);
 	if (bemerkung.length > MAX_BEMERKUNG) return { ok: false, feld: 'bemerkung' };
-	return { ok: true, antwort, bemerkung: bemerkung || null };
+	return { ok: true, antwort, bemerkung: bemerkung || null, essen: null };
 }

@@ -58,6 +58,8 @@ export async function postAnmeldung(d: AnlassDienste, e: AnlassEreignis): Promis
 		const r = await melde(d.db, id, konto.mitgliedId, p, t);
 		if (r === 'geschlossen') return antwort(409, { fehler: 'geschlossen' });
 		if (r === 'nicht-gefunden') return nichtGefunden();
+		if (r === 'essen-fehlt')
+			return antwort(400, { fehler: 'eingabe', felder: { essen: ANTWORT_MELDUNG.essen } });
 		const a = await ladeAnlassFuerMitglied(d.db, id, konto.mitgliedId, t);
 		return a ? antwort(200, fuerBrowser(a)) : nichtGefunden();
 	});

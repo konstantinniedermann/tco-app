@@ -16,8 +16,11 @@ export type AnlassMitglied = {
 	einladung: string;
 	anmeldeschluss: Date;
 	offen: boolean;
+	mitEssen: boolean;
 	antwort: Antwort | null;
 	bemerkung: string | null;
+	/** FR-61: nur bei «kommt» und mit Essen; null heisst offen. */
+	essen: boolean | null;
 	zuPruefen: boolean;
 	kalenderKennung: string;
 };
@@ -33,11 +36,13 @@ export type AnlassListe = {
 
 export type AnlassAdmin = AnlassWerte & {
 	id: number;
-	zahlen: { kommen: number; kommenNicht: number; keineAntwort: number };
+	mitEssen: boolean;
+	zahlen: { kommen: number; kommenNicht: number; keineAntwort: number; essen: number };
 	anmeldungen: {
 		name: Namensteile;
 		antwort: Antwort;
 		bemerkung: string | null;
+		essen: boolean | null;
 		geaendertAm: Date;
 	}[];
 };
@@ -65,16 +70,20 @@ export async function aendereAnlass(
 ): Promise<'ok' | 'nicht-gefunden'> {
 	return db.transaction(async (tx) => {
 		const [alt] = await tx
-			.select({ beginn: anlass.beginn, ort: anlass.ort })
+			.select({ beginn: anlass.beginn, ort: anlass.ort, mitEssen: anlass.mitEssen })
 			.from(anlass)
 			.where(eq(anlass.id, id))
 			.for('update');
 		if (!alt) return 'nicht-gefunden';
 		const terminGeaendert = alt.beginn.getTime() !== w.beginn.getTime() || alt.ort !== w.ort;
+		const mitEssen = w.mitEssen ?? false;
 		await tx
 			.update(anlass)
-			.set({ ...w, ...(terminGeaendert ? { terminGeaendertAm: jetzt } : {}) })
+			.set({ ...w, mitEssen, ...(terminGeaendert ? { terminGeaendertAm: jetzt } : {}) })
 			.where(eq(anlass.id, id));
+		// FR-61: Ohne Essen bleiben keine Angaben dazu stehen.
+		if (alt.mitEssen && !mitEssen)
+			await tx.update(anlassAnmeldung).set({ essen: null }).where(eq(anlassAnmeldung.anlassId, id));
 		return 'ok';
 	});
 }
@@ -114,10 +123,12 @@ function fuerMitglied(db: Db, mitgliedId: number) {
 			ort: anlass.ort,
 			einladung: anlass.einladung,
 			anmeldeschluss: anlass.anmeldeschluss,
+			mitEssen: anlass.mitEssen,
 			kalenderKennung: anlass.kalenderKennung,
 			terminGeaendertAm: anlass.terminGeaendertAm,
 			antwort: anlassAnmeldung.antwort,
 			bemerkung: anlassAnmeldung.bemerkung,
+			essen: anlassAnmeldung.essen,
 			geaendertAm: anlassAnmeldung.geaendertAm
 		})
 		.from(anlass)
@@ -175,14 +186,17 @@ export async function ladeAnlassFuerMitglied(
 	return z ? alsAnsicht(z, jetzt) : null;
 }
 
-/** FR-28 bis FR-30: Antwort setzen oder ersetzen, nur bis und mit Anmeldeschluss. */
+/**
+ * FR-28 bis FR-30, FR-61: Antwort setzen oder ersetzen, nur bis und mit Anmeldeschluss. Bei einem
+ * Anlass mit Essen braucht «kommt» die Angabe zum Essen; ohne Essen wird keine gespeichert.
+ */
 export async function melde(
 	db: Db,
 	anlassId: number,
 	mitgliedId: number,
-	a: { antwort: Antwort; bemerkung: string | null },
+	a: { antwort: Antwort; bemerkung: string | null; essen?: boolean | null },
 	jetzt: Date
-): Promise<'ok' | 'geschlossen' | 'nicht-gefunden'> {
+): Promise<'ok' | 'geschlossen' | 'nicht-gefunden' | 'essen-fehlt'> {
 	return db.transaction(async (tx) => {
 		// Zuerst das Mitglied, dann der Anlass: eine Antwort kann nicht nach einem Austritt landen.
 		const [m] = await tx
@@ -192,15 +206,19 @@ export async function melde(
 			.for('share');
 		if (m?.status !== 'aktiv') return 'nicht-gefunden';
 		const [z] = await tx
-			.select({ anmeldeschluss: anlass.anmeldeschluss })
+			.select({ anmeldeschluss: anlass.anmeldeschluss, mitEssen: anlass.mitEssen })
 			.from(anlass)
 			.where(eq(anlass.id, anlassId))
 			.for('share');
 		if (!z) return 'nicht-gefunden';
 		if (!istOffen(z.anmeldeschluss, jetzt)) return 'geschlossen';
+		const mitEssen = a.antwort === 'kommt' && z.mitEssen;
+		const essen = mitEssen ? (a.essen ?? null) : null;
+		if (mitEssen && essen === null) return 'essen-fehlt';
 		const werte = {
 			antwort: a.antwort,
 			bemerkung: a.antwort === 'kommt' ? null : a.bemerkung,
+			essen,
 			geaendertAm: jetzt
 		};
 		await tx
@@ -244,7 +262,8 @@ export async function ladeAnlassAdmin(db: Db, id: number): Promise<AnlassAdmin |
 			beginn: anlass.beginn,
 			ort: anlass.ort,
 			einladung: anlass.einladung,
-			anmeldeschluss: anlass.anmeldeschluss
+			anmeldeschluss: anlass.anmeldeschluss,
+			mitEssen: anlass.mitEssen
 		})
 		.from(anlass)
 		.where(eq(anlass.id, id));
@@ -254,6 +273,7 @@ export async function ladeAnlassAdmin(db: Db, id: number): Promise<AnlassAdmin |
 			name: namensSpalten,
 			antwort: anlassAnmeldung.antwort,
 			bemerkung: anlassAnmeldung.bemerkung,
+			essen: anlassAnmeldung.essen,
 			geaendertAm: anlassAnmeldung.geaendertAm
 		})
 		.from(anlassAnmeldung)
@@ -273,7 +293,12 @@ export async function ladeAnlassAdmin(db: Db, id: number): Promise<AnlassAdmin |
 	const zahl = (antwort: Antwort) => anmeldungen.filter((z) => z.antwort === antwort).length;
 	return {
 		...a,
-		zahlen: { kommen: zahl('kommt'), kommenNicht: zahl('kommt-nicht'), keineAntwort },
+		zahlen: {
+			kommen: zahl('kommt'),
+			kommenNicht: zahl('kommt-nicht'),
+			keineAntwort,
+			essen: anmeldungen.filter((z) => z.essen === true).length
+		},
 		anmeldungen
 	};
 }

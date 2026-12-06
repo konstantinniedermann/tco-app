@@ -11,6 +11,8 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 ## Unveröffentlicht
 
+- Anlässe können ein Essen haben: Wer zusagt, sagt auch Essen ja oder nein; die Verwaltung sieht
+  pro Person die Angabe und die Zahl, wer mitisst (#52, K-50.2).
 - Passkey: Die Texte nennen neben Face ID und Fingerabdruck auch PIN und Muster, damit klar ist,
   dass jede Bildschirmsperre reicht.
 - Ein E2E-Test der Spielersuche scheitert nicht mehr zufällig an Testnamen anderer Tests. An der

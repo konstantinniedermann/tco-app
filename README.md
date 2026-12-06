@@ -14,7 +14,7 @@ oder die Website tcolten.ch.
 Die Etappe **Pilot** läuft, das *Fundament* ist erledigt; noch nicht ausgeliefert (aktuelle Nummer: [Versionen](docs/versionen.md)). Gebaut sind: Login per Einmal-Code mit
 Musterbrief und freiwilligem Passkey, Hilfe beim Start, Mitgliederverwaltung für Mitglieder-Admins mit
 Liste «Für Fairgate», Einlesen einer Mitgliederliste als CSV-Datei, Login-Briefen einzeln und als Serie aus einer Druckansicht, Austritt, Löschen mit Bedenkzeit, Auskunft und automatischen Löschfristen, Rollen mit *Ansicht als …* für MyTCO-Admins, eigene Angaben im Profil ändern (mit freiwilligem Rufnamen, der überall vor dem amtlichen Namen steht), Datenschutzerklärung in der App,
-Anmeldung zu Anlässen wie der Generalversammlung (Vorschlag für den Vorstand, K-50),
+Anmeldung zu Anlässen wie der Generalversammlung, auf Wunsch mit Essen (vom Vorstand bestätigt, K-50.2),
 Turnier der Clubmeisterschaft mit Kategorien anlegen und Anmeldungen verwalten (Wildcard-Anträge
 entscheiden, von Hand anmelden) für die CM-Admins, Einzel- und Doppel-Anmeldung der Mitglieder
 zur Clubmeisterschaft (Wildcard-Antrag im Einzel, Doppel mit Partner-Anfrage), Gespräch mit der

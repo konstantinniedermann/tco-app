@@ -8,7 +8,7 @@ import {
 	legeKontoMitBriefCodeAn,
 	schliesseLoginHilfen
 } from './hilfen/login.ts';
-import { meldeZumAnlass } from './hilfen/anlass.ts';
+import { aendereOffenenAnlass, legeOffenenAnlassAn, meldeZumAnlass } from './hilfen/anlass.ts';
 import { holeMailCode } from './hilfen/mail.ts';
 import { startetVomSymbol } from './hilfen/geraet.ts';
 import {
@@ -44,7 +44,7 @@ async function oeffneVerwaltung(page: Page, konto: Konto) {
 	await expect(page.getByRole('heading', { level: 1, name: 'Mitglieder' })).toBeVisible();
 }
 
-test('A-ANLASS-01, FR-27, FR-29, FR-30: Admin erstellt Anlass, Mitglied meldet sich ab und wieder an, Admin sieht die Antwort', async ({
+test('A-ANLASS-01, FR-27, FR-29, FR-30, FR-61: Admin erstellt Anlass mit Essen, Mitglied meldet sich ab und mit Essen wieder an, Admin sieht die Antwort', async ({
 	page,
 	browser,
 	baseURL
@@ -72,9 +72,10 @@ test('A-ANLASS-01, FR-27, FR-29, FR-30: Admin erstellt Anlass, Mitglied meldet s
 	await page.getByLabel('Beginn').fill('2099-03-19T19:30');
 	await page.getByLabel('Ort').fill('Clubhaus, Musterweg 1, Olten');
 	await page.getByLabel('Beginn').blur();
-	// Annahme K-50: Vorschlag drei Tage vor dem Beginn.
+	// Vorschlag drei Tage vor dem Beginn (K-50.2).
 	await expect(page.getByLabel('Anmeldeschluss')).toHaveValue('2099-03-16T23:59');
 	await page.getByLabel('Einladung (freiwillig)').fill('Traktanden\n1. Protokoll\n2. Wahlen');
+	await page.getByLabel('Mit Essen danach').check();
 	await pruefeBildschirm(page, info, 'anlass-neu');
 	await page.getByRole('button', { name: 'Anlass erstellen' }).click();
 	await expect(page).toHaveURL(/\/verwaltung\/anlaesse\/\d+$/);
@@ -101,7 +102,10 @@ test('A-ANLASS-01, FR-27, FR-29, FR-30: Admin erstellt Anlass, Mitglied meldet s
 
 	await expect(seite.getByRole('heading', { level: 1, name: titel })).toBeVisible();
 	await expect(seite.getByText('2. Wahlen', { exact: false })).toBeVisible();
+	const essen = seite.getByRole('group', { name: 'Essen danach?' });
 	await seite.getByLabel('Ich komme nicht').check();
+	// FR-61: Bei einer Abmeldung gibt es keine Frage zum Essen.
+	await expect(essen).toBeHidden();
 	// Wie in der Datenschutzerklärung: wer die Bemerkung sieht, in Worten für Mitglieder.
 	await expect(
 		seite.getByText('Die Bemerkung sehen nur du, die Mitgliederverwaltung und wer MyTCO')
@@ -117,8 +121,14 @@ test('A-ANLASS-01, FR-27, FR-29, FR-30: Admin erstellt Anlass, Mitglied meldet s
 	await seite.getByRole('button', { name: 'Antwort ändern' }).click();
 	await seite.getByLabel('Ich komme', { exact: true }).check();
 	await expect(seite.getByLabel('Bemerkung (freiwillig)')).toBeHidden();
+	// FR-61: Wer zusagt, sagt auch, ob er zum Essen kommt; ohne Angabe geht es nicht.
+	await seite.getByRole('button', { name: 'Antwort senden' }).click();
+	await expect(seite.getByRole('alert')).toHaveText('Bitte wähle, ob du zum Essen kommst.');
+	await essen.getByLabel('Ja', { exact: true }).check();
+	await pruefeBildschirm(seite, info, 'anlass-essen');
 	await seite.getByRole('button', { name: 'Antwort senden' }).click();
 	await expect(seite.getByText('Du kommst', { exact: true })).toBeVisible();
+	await expect(seite.getByText('mit Essen')).toBeVisible();
 
 	// SI-19: Kalenderdatei über den Link, auch ohne Sitzung, ohne Personendaten.
 	const href = await seite.getByRole('link', { name: 'In den Kalender' }).getAttribute('href');
@@ -165,6 +175,10 @@ test('A-ANLASS-01, FR-27, FR-29, FR-30: Admin erstellt Anlass, Mitglied meldet s
 	await expect(tabelle).toContainText(`${nachname}, Hugo`);
 	await expect(tabelle).toContainText('kommt');
 	await expect(tabelle).not.toContainText('Bin in den Ferien.');
+	// FR-61: Spalte und Zahl fürs Essen.
+	await expect(tabelle.getByRole('columnheader', { name: 'Essen' })).toBeVisible();
+	await expect(tabelle.getByRole('cell', { name: 'ja', exact: true })).toBeVisible();
+	await expect(page.getByText('essen mit')).toBeVisible();
 	await pruefeBildschirm(page, info, 'anlass-verwaltung');
 	// PC: Zeile der Antworten ohne Tasten einzeilig (≤ 48 hoch), auch mit langer Bemerkung; der
 	// Text endet mit «…», der volle steht im title.
@@ -183,6 +197,13 @@ test('A-ANLASS-01, FR-27, FR-29, FR-30: Admin erstellt Anlass, Mitglied meldet s
 		expect((await zeileAntwort.boundingBox())?.height).toBeLessThanOrEqual(48);
 		expect(await text.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
 	}
+	// FR-61: Wer das Häkchen entfernt, erfährt vor dem Speichern, dass die Angaben wegfallen.
+	const essenHaken = page.getByLabel('Mit Essen danach');
+	await essenHaken.uncheck();
+	await expect(
+		page.getByText('Beim Speichern werden die Angaben zum Essen gelöscht.')
+	).toBeVisible();
+	await essenHaken.check();
 	await pruefePfad(page, ['Anlässe'], titel);
 	await page
 		.getByRole('main')
@@ -190,5 +211,38 @@ test('A-ANLASS-01, FR-27, FR-29, FR-30: Admin erstellt Anlass, Mitglied meldet s
 		.click();
 	await expect(page.getByRole('link', { name: titel })).toBeVisible();
 	await pruefeBildschirm(page, info, 'anlass-liste');
+	expect(fehler).toEqual([]);
+});
+
+test('FR-61: Essen kommt nach der Zusage dazu – Mitglied sagt nur noch Ja oder Nein zum Essen', async ({
+	page
+}, info) => {
+	const fehler = sammleKonsolenfehler(page);
+	const admin = await legeKontoAn('Greta');
+	const mitglied = await legeKontoMitBriefCodeAn('Hugo', `Probe${randomUUID().slice(0, 6)}`);
+	const titel = `Clubabend ${randomUUID().slice(0, 8)}`;
+	const anlassId = await legeOffenenAnlassAn(admin.mitgliedId, titel);
+	await meldeZumAnlass(anlassId, mitglied.mitgliedId, 'kommt');
+	// Der Admin setzt das Häkchen später und verschiebt zugleich den Ort (FR-32).
+	await aendereOffenenAnlass(anlassId, titel, { mitEssen: true, ort: 'Halle, Musterweg 2' });
+
+	await startetVomSymbol(page);
+	await meldeAn(page, mitglied);
+	await page.goto(`/anlass/${anlassId}`);
+	await expect(page.getByRole('heading', { level: 2, name: 'Du kommst' })).toBeVisible();
+	const essen = page.getByRole('group', { name: 'Essen danach?' });
+	await expect(essen).toBeVisible();
+	// Senden aus dem Formular bestätigt auch den geänderten Ort: keine zweite Taste dafür.
+	await expect(page.getByRole('button', { name: 'Antwort stimmt so' })).toBeHidden();
+	await essen.getByLabel('Ja', { exact: true }).check();
+	await pruefeBildschirm(page, info, 'anlass-essen-nachtraeglich');
+	// «Antwort ändern» zeigt das ganze Formular und behält die Wahl zum Essen.
+	await page.getByRole('button', { name: 'Antwort ändern' }).click();
+	await expect(page.getByLabel('Ich komme', { exact: true })).toBeChecked();
+	await expect(essen.getByLabel('Ja', { exact: true })).toBeChecked();
+	await page.getByRole('button', { name: 'Antwort senden' }).click();
+	await expect(page.getByText('Du kommst', { exact: true })).toBeVisible();
+	await expect(page.getByText('mit Essen')).toBeVisible();
+	await expect(page.getByText('Datum oder Ort geändert')).toBeHidden();
 	expect(fehler).toEqual([]);
 });

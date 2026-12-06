@@ -46,7 +46,8 @@
 		beginn: detail.beginnLokal,
 		ort: detail.ort,
 		anmeldeschluss: detail.schlussLokal,
-		einladung: detail.einladung
+		einladung: detail.einladung,
+		mitEssen: detail.mitEssen
 	});
 
 	async function speichern(werte: AnlassWerte) {
@@ -118,6 +119,11 @@
 	<div class="kennzahl">
 		<strong>{detail.zahlen.keineAntwort}</strong><span class="leise">noch keine Antwort</span>
 	</div>
+	{#if detail.mitEssen}
+		<div class="kennzahl">
+			<strong>{detail.zahlen.essen}</strong><span class="leise">essen mit</span>
+		</div>
+	{/if}
 </div>
 
 <h2>Antworten</h2>
@@ -129,7 +135,10 @@
 	<div class="tabelle" role="region" aria-label="Antworten" tabindex="0">
 		<table>
 			<thead>
-				<tr><th>Name</th><th>Antwort</th><th>Bemerkung</th><th>Geändert</th></tr>
+				<tr
+					><th>Name</th><th>Antwort</th>{#if detail.mitEssen}<th>Essen</th>{/if}<th>Bemerkung</th
+					><th>Geändert</th></tr
+				>
 			</thead>
 			<tbody>
 				{#each detail.anmeldungen as z, i (i)}
@@ -142,6 +151,15 @@
 								<span class="plakette plakette-offen">kommt nicht</span>
 							{/if}
 						</td>
+						{#if detail.mitEssen}
+							<td>
+								{#if z.antwort === 'kommt'}{z.essen === null
+										? 'offen'
+										: z.essen
+											? 'ja'
+											: 'nein'}{/if}
+							</td>
+						{/if}
 						<td>
 							{#if z.bemerkung}<span class="zelle-kurz" title={z.bemerkung}>{z.bemerkung}</span
 								>{/if}

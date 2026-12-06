@@ -24,9 +24,17 @@ describe('Beispiel-GV für make seed', () => {
 		expect(anlaesse[0]).toMatchObject({
 			titel: 'Generalversammlung 2027',
 			beginn: new Date('2027-03-19T18:30:00Z'),
-			anmeldeschluss: new Date('2027-03-16T22:59:00Z')
+			anmeldeschluss: new Date('2027-03-16T22:59:00Z'),
+			mitEssen: true
 		});
 		const antworten = await eigene.db.select().from(anlassAnmeldung);
+		// FR-61: Die Zusagen sagen ja oder nein zum Essen.
+		expect(
+			antworten
+				.filter((a) => a.antwort === 'kommt')
+				.map((a) => a.essen)
+				.sort()
+		).toEqual([false, true, true]);
 		expect(antworten.map((a) => a.antwort).sort()).toEqual([
 			'kommt',
 			'kommt',

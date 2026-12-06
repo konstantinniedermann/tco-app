@@ -145,6 +145,21 @@ Letzte Auswertung: 24.11.2026
 
 **Einschätzung:** Kleinigkeit für den nächsten Doku-Abgleich vor einem Release.
 
+### 2026-12-06 — Nach einem nachträglichen Essen gibt es keine Erinnerung nur an «Essen offen»
+
+**Thema:** Code
+
+**Fundort:** Mitteilungen zu einem Anlass (`src/lib/server/mitteilung/empfaenger.ts`), FR-61
+
+**Beobachtung:** Setzt der Mitglieder-Admin «Mit Essen danach» erst nach den ersten Zusagen, stehen
+diese beim Essen auf «offen». Die Kachel fragt nach, eine gezielte Mitteilung nur an Zusagen ohne
+Angabe zum Essen gibt es aber nicht; möglich ist nur die Auswahl aller Zusagen.
+
+**Ursprung:** Review von #52 (Essen ja/nein).
+
+**Einschätzung:** Selten (Haken meist von Anfang an); eine Auswahl «Essen offen» wäre klein, wenn
+der Vorstand das Essen oft spät beschliesst.
+
 ### 2026-12-06 — Echte CM kennt nur Herren-, Damen- und Mixed-Doppel
 
 **Thema:** Testgruppe

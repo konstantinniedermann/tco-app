@@ -19,7 +19,8 @@ describe('Angaben eines Anlasses', () => {
 				beginn: new Date('2027-03-19T18:30:00Z'),
 				ort: 'Clubhaus',
 				einladung: 'Traktanden',
-				anmeldeschluss: new Date('2027-03-16T22:59:00Z')
+				anmeldeschluss: new Date('2027-03-16T22:59:00Z'),
+				mitEssen: false
 			}
 		});
 	});
@@ -66,6 +67,13 @@ describe('Angaben eines Anlasses', () => {
 		});
 	});
 
+	test('FR-61: mit Essen nur bei true, sonst ohne', () => {
+		const mit = pruefeAnlass({ ...GUT, mitEssen: true });
+		expect(mit.ok && mit.werte.mitEssen).toBe(true);
+		const ohne = pruefeAnlass({ ...GUT, mitEssen: 'ja' });
+		expect(ohne.ok && ohne.werte.mitEssen).toBe(false);
+	});
+
 	test('Zeit, die es wegen der Umstellung nicht gibt, gilt als fehlend', () => {
 		const r = pruefeAnlass({ ...GUT, beginn: '2027-03-28T02:30' });
 		expect(r.ok === false && r.felder.beginn).toBe('Bitte Datum und Zeit angeben.');
@@ -77,12 +85,14 @@ describe('Antwort zu einem Anlass', () => {
 		expect(pruefeAntwort({ antwort: 'kommt-nicht', bemerkung: '  Ferien  ' })).toEqual({
 			ok: true,
 			antwort: 'kommt-nicht',
-			bemerkung: 'Ferien'
+			bemerkung: 'Ferien',
+			essen: null
 		});
 		expect(pruefeAntwort({ antwort: 'kommt-nicht', bemerkung: '   ' })).toEqual({
 			ok: true,
 			antwort: 'kommt-nicht',
-			bemerkung: null
+			bemerkung: null,
+			essen: null
 		});
 	});
 
@@ -98,7 +108,35 @@ describe('Antwort zu einem Anlass', () => {
 		expect(pruefeAntwort({ antwort: 'kommt', bemerkung: 'Hallo' })).toEqual({
 			ok: true,
 			antwort: 'kommt',
-			bemerkung: null
+			bemerkung: null,
+			essen: null
+		});
+	});
+
+	test('FR-61: Essen bei kommt als ja/nein, fehlend als null', () => {
+		expect(pruefeAntwort({ antwort: 'kommt', essen: true })).toMatchObject({
+			ok: true,
+			essen: true
+		});
+		expect(pruefeAntwort({ antwort: 'kommt', essen: false })).toMatchObject({
+			ok: true,
+			essen: false
+		});
+		expect(pruefeAntwort({ antwort: 'kommt', essen: null })).toMatchObject({
+			ok: true,
+			essen: null
+		});
+	});
+
+	test('FR-61: Essen mit falschem Typ ist ein Feldfehler', () => {
+		expect(pruefeAntwort({ antwort: 'kommt', essen: 'ja' })).toEqual({ ok: false, feld: 'essen' });
+		expect(pruefeAntwort({ antwort: 'kommt', essen: 1 })).toEqual({ ok: false, feld: 'essen' });
+	});
+
+	test('FR-61: bei kommt nicht fällt das Essen weg', () => {
+		expect(pruefeAntwort({ antwort: 'kommt-nicht', essen: true })).toMatchObject({
+			ok: true,
+			essen: null
 		});
 	});
 

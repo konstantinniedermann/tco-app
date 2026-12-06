@@ -1,18 +1,22 @@
 <script lang="ts" module>
 	import type { AnlassFeld } from './api.ts';
 
-	/** Alle Felder als Text; Zeiten in Schweizer Zeit wie `<input type="datetime-local">`. */
-	export type AnlassWerte = Record<AnlassFeld, string>;
+	/**
+	 * Die Textfelder als Text, Zeiten in Schweizer Zeit wie `<input type="datetime-local">`; dazu das
+	 * Häkchen «Mit Essen danach» (FR-61).
+	 */
+	export type AnlassWerte = Record<AnlassFeld, string> & { mitEssen: boolean };
 
 	export const LEERER_ANLASS: AnlassWerte = {
 		titel: '',
 		beginn: '',
 		ort: '',
 		anmeldeschluss: '',
-		einladung: ''
+		einladung: '',
+		mitEssen: false
 	};
 
-	/** Annahme K-50: Vorschlag für den Anmeldeschluss, drei Tage vor dem Beginn um 23.59 Uhr. */
+	/** Vorschlag für den Anmeldeschluss (K-50.2), drei Tage vor dem Beginn um 23.59 Uhr. */
 	export function vorgeschlagenerSchluss(beginn: string): string {
 		const m = /^(\d{4})-(\d{2})-(\d{2})T/.exec(beginn);
 		if (!m) return '';
@@ -57,7 +61,9 @@
 		einladung: 'Einladung (freiwillig)'
 	};
 
-	const geaendert = $derived(REIHE.some((f) => werte[f] !== start[f]));
+	const geaendert = $derived(
+		REIHE.some((f) => werte[f] !== start[f]) || werte.mitEssen !== start.mitEssen
+	);
 
 	// UI-06: nach einer Rückmeldung des Servers steht der Fokus im ersten Feld mit Fehler.
 	$effect(() => {
@@ -129,5 +135,15 @@
 				<p class="fehler" id="fehler-anlass-{f}">{fehler[f]}</p>
 			{/if}
 		</div>
+		{#if f === 'anmeldeschluss'}
+			<label class="auswahl">
+				<input type="checkbox" bind:checked={werte.mitEssen} />Mit Essen danach
+				<br /><span class="leise auswahl-hilfe"
+					>{start.mitEssen && !werte.mitEssen
+						? 'Beim Speichern werden die Angaben zum Essen gelöscht.'
+						: 'Wer zusagt, sagt auch Ja oder Nein zum Essen.'}</span
+				>
+			</label>
+		{/if}
 	{/each}
 {/snippet}
