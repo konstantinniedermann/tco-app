@@ -241,10 +241,11 @@ Der PL legt danach die Zahlen fest. Kein echter Name gelangt in Repo, Screenshot
 
 ## Zeitpunkt
 
-Kandidat für eine eigene Etappe im Backlog. Die Interclub-Saison 2027 beginnt Ende April. Bis dahin
+Eigene Etappe *TCO Fantasy* ohne festen Termin. Die Interclub-Saison 2027 beginnt Anfang Mai (die 65+
+schon Ende April). Bis dahin
 laufen die Etappen *Mitglieder-Login* (28.02.) und *CM-Anmeldung* (15.04.), während der Saison
 *CM-Betrieb* (bis 01.06.). Start zur Saison 2027 nur, wenn die CM-Etappen es zulassen, sonst 2028.
-Das entscheidet der PL.
+Das entscheidet der PL. Fantasy baut auf dem Interclub-Abruf der Etappe *Interclub* auf (#81).
 
 ## Offen
 
