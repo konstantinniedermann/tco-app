@@ -125,7 +125,7 @@ Letzte Auswertung: 24.11.2026
 
 **Thema:** Code
 
-**Fundort:** Mitteilungen zu einem Anlass (`src/lib/server/mitteilung/empfaenger.ts`), FR-57
+**Fundort:** Mitteilungen zu einem Anlass (`src/lib/server/mitteilung/empfaenger.ts`), FR-61
 
 **Beobachtung:** Setzt der Mitglieder-Admin «Mit Essen danach» erst nach den ersten Zusagen, stehen
 diese beim Essen auf «offen». Die Kachel fragt nach, eine gezielte Mitteilung nur an Zusagen ohne

@@ -34,7 +34,7 @@
 **Files:**
 - Modify: `docs/abklaerungen.md` (K-50.1, K-50.2 unter *Beantwortet*, Rolle statt Name; K-50 im offenen Teil bleibt mit K-50.3/K-50.4)
 - Modify: `docs/datenschutz.md:49,73,130`, `docs/datenschutzerklaerung.md:49,92`
-- Modify: `docs/fachmodell.md:87,176` (+ neue Regel FR-57), `docs/rollen-und-rechte.md:24-32,127`
+- Modify: `docs/fachmodell.md:87,176` (+ neue Regel FR-61), `docs/rollen-und-rechte.md:24-32,127`
 - Modify: `docs/anforderungen/anforderungen.md:136-141`, `docs/anforderungen/README.md` (Änderungsprotokoll)
 - Modify: `docs/ui-leitbild.md` (Auswahlfläche: Häkchen im Anlassformular; Kennzahl: *essen mit*)
 - Modify: Code-Kommentare mit `Annahme K-50` in `src/lib/server/admin/loeschung.ts:29`, `src/lib/verwaltung/Anlassformular.svelte:15`, `tests/e2e/anlass.test.ts:75`
@@ -42,7 +42,7 @@
 - [ ] **Step 1:** `make annahmen K=K-50` — Ausgangsliste (10 Stellen).
 - [ ] **Step 2:** Antworten eintragen: K-50.1 «Anmeldung heute per Mail oder Telefon, die Liste führt das Präsidium; der Präsident erhält die Rolle Mitglieder-Admin (Entscheid Projektleiter)», K-50.2 «Ablauf wie in der Demo passt; zusätzlich Essen ja/nein bei Anlässen mit Essen (Begleitperson nicht)». Datum 06.12.2026.
 - [ ] **Step 3:** Stellen auflösen: Sichtbarkeit und Löschfrist → `Annahme K-50.3` / `Vorschlag K-50.3`; Anmeldeschluss-Vorschlag und «gilt für alle aktiven Mitglieder» → `(K-50.2)` ohne Stichwort; Anforderungstext entsprechend.
-- [ ] **Step 4:** FR-57 in `docs/fachmodell.md`: «Ein Anlass kann *mit Essen* sein (Mitglieder-Admin). Dann gehört zu *kommt* die Angabe Essen ja/nein, Pflicht beim Senden; bei *kommt nicht* gibt es keine. Entfernt der Admin das Essen, sind die Angaben gelöscht; setzt er es später, sind bestehende Zusagen *offen*, bis das Mitglied sie ergänzt.» Entität *Anlass* um «mit Essen», *Anmeldung* um «Essen» ergänzen.
+- [ ] **Step 4:** FR-61 in `docs/fachmodell.md`: «Ein Anlass kann *mit Essen* sein (Mitglieder-Admin). Dann gehört zu *kommt* die Angabe Essen ja/nein, Pflicht beim Senden; bei *kommt nicht* gibt es keine. Entfernt der Admin das Essen, sind die Angaben gelöscht; setzt er es später, sind bestehende Zusagen *offen*, bis das Mitglied sie ergänzt.» Entität *Anlass* um «mit Essen», *Anmeldung* um «Essen» ergänzen.
 - [ ] **Step 5:** Datenschutz: Zeile 49 «… Antwort *kommt* / *kommt nicht*, bei Anlässen mit Essen Essen ja/nein, freiwillige Bemerkung …»; Erklärung Zeile 49 sinngemäss. Rollen: Besetzung zum Start «Mitglieder-Admin … und der Präsident (führt die Liste der GV, K-50.1)».
 - [ ] **Step 6:** Leitbild-Zeilen ergänzen.
 - [ ] **Step 7:** `make docs` grün (Annahmen-Prüfung). Neue Dateien vorher stagen (Falle).
@@ -67,9 +67,9 @@
   - `AnlassAdmin` + `mitEssen: boolean`; `zahlen.essen: number` (kommt und essen = true); `anmeldungen[].essen: boolean | null`.
 
 - [ ] **Step 1: Failing tests**
-  - schema: `FR-57: Essensangabe nur bei kommt` — Insert `kommt-nicht` mit `essen: true` → Code `23514`.
+  - schema: `FR-61: Essensangabe nur bei kommt` — Insert `kommt-nicht` mit `essen: true` → Code `23514`.
   - angaben: `pruefeAntwort({antwort:'kommt', essen:true})` → `essen: true`; `{antwort:'kommt'}` → `essen: null`; `{antwort:'kommt', essen:'ja'}` → `{ok:false, feld:'essen'}`; `{antwort:'kommt-nicht', essen:true}` → `essen: null`. `pruefeAnlass({...gültig, mitEssen:true})` → `werte.mitEssen === true`; ohne Feld → `false`.
-  - anlaesse.db: `FR-57: mit Essen verlangt die Essensangabe bei kommt` (`'essen-fehlt'`, keine Zeile); `FR-57: ohne Essen wird eine Essensangabe nicht gespeichert`; `FR-57: Wechsel auf kommt nicht löscht die Essensangabe`; `FR-57: Haken entfernt löscht alle Essensangaben, wieder gesetzt sind sie offen` (`ladeAnlassFuerMitglied(...).essen === null`, `ladeAnlassAdmin(...).anmeldungen[0].essen === null`); `FR-57: Verwaltung zählt essen mit` (zwei kommt/ja, eine kommt/nein, eine kommt-nicht → `zahlen.essen === 2`).
+  - anlaesse.db: `FR-61: mit Essen verlangt die Essensangabe bei kommt` (`'essen-fehlt'`, keine Zeile); `FR-61: ohne Essen wird eine Essensangabe nicht gespeichert`; `FR-61: Wechsel auf kommt nicht löscht die Essensangabe`; `FR-61: Haken entfernt löscht alle Essensangaben, wieder gesetzt sind sie offen` (`ladeAnlassFuerMitglied(...).essen === null`, `ladeAnlassAdmin(...).anmeldungen[0].essen === null`); `FR-61: Verwaltung zählt essen mit` (zwei kommt/ja, eine kommt/nein, eine kommt-nicht → `zahlen.essen === 2`).
 - [ ] **Step 2:** `npx vitest run src/lib/server/anlass src/lib/server/db/schema.db.test.ts` → FAIL.
 - [ ] **Step 3:** Schema ändern, `npm run db:generate` (prüfen: nur `ADD COLUMN` und `ADD CONSTRAINT`), Fachlogik nach Interfaces.
 - [ ] **Step 4:** Tests → PASS; `npx tsc --noEmit -p .` bzw. `npm run check` grün (Aufrufer von `melde`/`legeAnlassAn` kompilieren weiter dank optionaler Felder).
@@ -110,7 +110,7 @@
 - Modify: `src/lib/verwaltung/Anlassformular.svelte` (Formularwerte `AnlassWerte` = Textfelder + `mitEssen: boolean`, Häkchen als `label.auswahl` mit `type="checkbox"` nach dem Anmeldeschluss; `geaendert` berücksichtigt es), `src/routes/verwaltung/anlaesse/[id]/+page.svelte` (Kennzahl «essen mit», Spalte «Essen», beides nur bei `mitEssen`), `src/routes/verwaltung/mitglieder/[id]/auskunft/+page.svelte` (Essen in der Antwortzelle), `scripts/beispiel-anlass.ts` (GV `mitEssen: true`, Antworten mit Essen, eine Zusage ohne)
 - Test: `tests/e2e/anlass.test.ts`, `tests/e2e/hilfen/anlass.ts`
 
-- [ ] **Step 1: Failing E2E** `FR-57: Anlass mit Essen — Mitglied sagt zu mit Essen, Verwaltung sieht Spalte und Zahl`: Admin erstellt Anlass mit Häkchen «Mit Essen danach»; Mitglied wählt «Ich komme», sendet ohne Essen → Meldung sichtbar; wählt «Ja», sendet → «Du kommst» und «mit Essen»; Verwaltung zeigt Kennzahl `1` «essen mit» und Zelle «ja». Elemente über Rolle/Beschriftung.
+- [ ] **Step 1: Failing E2E** `FR-61: Anlass mit Essen — Mitglied sagt zu mit Essen, Verwaltung sieht Spalte und Zahl`: Admin erstellt Anlass mit Häkchen «Mit Essen danach»; Mitglied wählt «Ich komme», sendet ohne Essen → Meldung sichtbar; wählt «Ja», sendet → «Du kommst» und «mit Essen»; Verwaltung zeigt Kennzahl `1` «essen mit» und Zelle «ja». Elemente über Rolle/Beschriftung.
 - [ ] **Step 2:** `make e2e` (im Hintergrund) → FAIL an dieser Stelle.
 - [ ] **Step 3:** Umsetzen; Seiteninfo der Anlass-Liste prüfen und bei Bedarf Text dem PL zeigen.
 - [ ] **Step 4:** `make e2e` → PASS.

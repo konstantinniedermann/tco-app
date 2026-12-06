@@ -20,12 +20,12 @@
 	let bearbeiten = $state(false);
 	let wahl = $state<AntwortArt | null>(null);
 	let bemerkung = $state('');
-	// FR-57: Essen ja/nein, nur bei «Ich komme» und einem Anlass mit Essen.
+	// FR-61: Essen ja/nein, nur bei «Ich komme» und einem Anlass mit Essen.
 	let essen = $state<boolean | null>(null);
 	let laeuft = $state(false);
 	let fehler = $state<{ feld: AntwortFeld | 'formular'; text: string } | null>(null);
 
-	// FR-57: Zusage ohne Angabe zum Essen (Essen nachträglich dazugekommen): Die Seite fragt nur
+	// FR-61: Zusage ohne Angabe zum Essen (Essen nachträglich dazugekommen): Die Seite fragt nur
 	// noch nach dem Essen; «Antwort ändern» zeigt wieder das ganze Formular.
 	const nurEssen = $derived(
 		!bearbeiten &&
@@ -55,7 +55,7 @@
 		if (!anlass) return;
 		wahl = anlass.antwort;
 		bemerkung = anlass.bemerkung ?? '';
-		// FR-57: Ist das Essen noch offen, bleibt eine schon getroffene Wahl stehen.
+		// FR-61: Ist das Essen noch offen, bleibt eine schon getroffene Wahl stehen.
 		essen = anlass.essen ?? essen;
 	}
 
@@ -109,7 +109,7 @@
 				fehler = { feld: 'formular', text: 'Die Anmeldung ist geschlossen.' };
 				return;
 			case 'eingabe':
-				// FR-57: Kam das Essen erst nach dem Laden dazu, blendet die Seite die Frage ein.
+				// FR-61: Kam das Essen erst nach dem Laden dazu, blendet die Seite die Frage ein.
 				if (r.feld === 'essen') anlass = { ...anlass, mitEssen: true };
 				fehler = { feld: r.feld, text: ANTWORT_MELDUNG[r.feld] };
 				return;

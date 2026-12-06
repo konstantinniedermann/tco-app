@@ -111,7 +111,7 @@ describe('Anlässe', () => {
 		expect(a).toMatchObject({ antwort: 'kommt', bemerkung: null });
 	});
 
-	test('FR-57: mit Essen verlangt kommt die Angabe zum Essen', async () => {
+	test('FR-61: mit Essen verlangt kommt die Angabe zum Essen', async () => {
 		const { id } = await neu({ mitEssen: true });
 		const m = await legeMitgliedAn(db);
 		expect(await melde(db, id, m.mitgliedId, { antwort: 'kommt', bemerkung: null }, JETZT)).toBe(
@@ -130,7 +130,7 @@ describe('Anlässe', () => {
 		});
 	});
 
-	test('FR-57: ohne Essen wird keine Angabe zum Essen gespeichert', async () => {
+	test('FR-61: ohne Essen wird keine Angabe zum Essen gespeichert', async () => {
 		const { id } = await neu();
 		const m = await legeMitgliedAn(db);
 		expect(
@@ -142,7 +142,7 @@ describe('Anlässe', () => {
 		});
 	});
 
-	test('FR-57: Wechsel auf kommt nicht löscht die Angabe zum Essen', async () => {
+	test('FR-61: Wechsel auf kommt nicht löscht die Angabe zum Essen', async () => {
 		const { id } = await neu({ mitEssen: true });
 		const m = await legeMitgliedAn(db);
 		await melde(db, id, m.mitgliedId, { antwort: 'kommt', bemerkung: null, essen: true }, JETZT);
@@ -153,7 +153,7 @@ describe('Anlässe', () => {
 		});
 	});
 
-	test('FR-57: Essen entfernt löscht die Angaben, wieder gesetzt sind sie offen', async () => {
+	test('FR-61: Essen entfernt löscht die Angaben, wieder gesetzt sind sie offen', async () => {
 		const { id, w } = await neu({ mitEssen: true });
 		const m = await legeMitgliedAn(db);
 		await melde(db, id, m.mitgliedId, { antwort: 'kommt', bemerkung: null, essen: true }, JETZT);
@@ -171,7 +171,7 @@ describe('Anlässe', () => {
 		});
 	});
 
-	test('FR-57: die Verwaltung zählt, wer mitisst', async () => {
+	test('FR-61: die Verwaltung zählt, wer mitisst', async () => {
 		const { id } = await neu({ mitEssen: true });
 		const essen = [true, true, false];
 		for (const e of essen) {

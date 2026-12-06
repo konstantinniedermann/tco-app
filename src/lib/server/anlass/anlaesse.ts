@@ -19,7 +19,7 @@ export type AnlassMitglied = {
 	mitEssen: boolean;
 	antwort: Antwort | null;
 	bemerkung: string | null;
-	/** FR-57: nur bei «kommt» und mit Essen; null heisst offen. */
+	/** FR-61: nur bei «kommt» und mit Essen; null heisst offen. */
 	essen: boolean | null;
 	zuPruefen: boolean;
 	kalenderKennung: string;
@@ -81,7 +81,7 @@ export async function aendereAnlass(
 			.update(anlass)
 			.set({ ...w, mitEssen, ...(terminGeaendert ? { terminGeaendertAm: jetzt } : {}) })
 			.where(eq(anlass.id, id));
-		// FR-57: Ohne Essen bleiben keine Angaben dazu stehen.
+		// FR-61: Ohne Essen bleiben keine Angaben dazu stehen.
 		if (alt.mitEssen && !mitEssen)
 			await tx.update(anlassAnmeldung).set({ essen: null }).where(eq(anlassAnmeldung.anlassId, id));
 		return 'ok';
@@ -187,7 +187,7 @@ export async function ladeAnlassFuerMitglied(
 }
 
 /**
- * FR-28 bis FR-30, FR-57: Antwort setzen oder ersetzen, nur bis und mit Anmeldeschluss. Bei einem
+ * FR-28 bis FR-30, FR-61: Antwort setzen oder ersetzen, nur bis und mit Anmeldeschluss. Bei einem
  * Anlass mit Essen braucht «kommt» die Angabe zum Essen; ohne Essen wird keine gespeichert.
  */
 export async function melde(

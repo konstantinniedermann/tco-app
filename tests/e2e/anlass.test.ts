@@ -44,7 +44,7 @@ async function oeffneVerwaltung(page: Page, konto: Konto) {
 	await expect(page.getByRole('heading', { level: 1, name: 'Mitglieder' })).toBeVisible();
 }
 
-test('A-ANLASS-01, FR-27, FR-29, FR-30, FR-57: Admin erstellt Anlass mit Essen, Mitglied meldet sich ab und mit Essen wieder an, Admin sieht die Antwort', async ({
+test('A-ANLASS-01, FR-27, FR-29, FR-30, FR-61: Admin erstellt Anlass mit Essen, Mitglied meldet sich ab und mit Essen wieder an, Admin sieht die Antwort', async ({
 	page,
 	browser,
 	baseURL
@@ -104,7 +104,7 @@ test('A-ANLASS-01, FR-27, FR-29, FR-30, FR-57: Admin erstellt Anlass mit Essen, 
 	await expect(seite.getByText('2. Wahlen', { exact: false })).toBeVisible();
 	const essen = seite.getByRole('group', { name: 'Essen danach?' });
 	await seite.getByLabel('Ich komme nicht').check();
-	// FR-57: Bei einer Abmeldung gibt es keine Frage zum Essen.
+	// FR-61: Bei einer Abmeldung gibt es keine Frage zum Essen.
 	await expect(essen).toBeHidden();
 	// Wie in der Datenschutzerklärung: wer die Bemerkung sieht, in Worten für Mitglieder.
 	await expect(
@@ -121,7 +121,7 @@ test('A-ANLASS-01, FR-27, FR-29, FR-30, FR-57: Admin erstellt Anlass mit Essen, 
 	await seite.getByRole('button', { name: 'Antwort ändern' }).click();
 	await seite.getByLabel('Ich komme', { exact: true }).check();
 	await expect(seite.getByLabel('Bemerkung (freiwillig)')).toBeHidden();
-	// FR-57: Wer zusagt, sagt auch, ob er zum Essen kommt; ohne Angabe geht es nicht.
+	// FR-61: Wer zusagt, sagt auch, ob er zum Essen kommt; ohne Angabe geht es nicht.
 	await seite.getByRole('button', { name: 'Antwort senden' }).click();
 	await expect(seite.getByRole('alert')).toHaveText('Bitte wähle, ob du zum Essen kommst.');
 	await essen.getByLabel('Ja', { exact: true }).check();
@@ -175,7 +175,7 @@ test('A-ANLASS-01, FR-27, FR-29, FR-30, FR-57: Admin erstellt Anlass mit Essen, 
 	await expect(tabelle).toContainText(`${nachname}, Hugo`);
 	await expect(tabelle).toContainText('kommt');
 	await expect(tabelle).not.toContainText('Bin in den Ferien.');
-	// FR-57: Spalte und Zahl fürs Essen.
+	// FR-61: Spalte und Zahl fürs Essen.
 	await expect(tabelle.getByRole('columnheader', { name: 'Essen' })).toBeVisible();
 	await expect(tabelle.getByRole('cell', { name: 'ja', exact: true })).toBeVisible();
 	await expect(page.getByText('essen mit')).toBeVisible();
@@ -197,7 +197,7 @@ test('A-ANLASS-01, FR-27, FR-29, FR-30, FR-57: Admin erstellt Anlass mit Essen, 
 		expect((await zeileAntwort.boundingBox())?.height).toBeLessThanOrEqual(48);
 		expect(await text.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
 	}
-	// FR-57: Wer das Häkchen entfernt, erfährt vor dem Speichern, dass die Angaben wegfallen.
+	// FR-61: Wer das Häkchen entfernt, erfährt vor dem Speichern, dass die Angaben wegfallen.
 	const essenHaken = page.getByLabel('Mit Essen danach');
 	await essenHaken.uncheck();
 	await expect(
@@ -214,7 +214,7 @@ test('A-ANLASS-01, FR-27, FR-29, FR-30, FR-57: Admin erstellt Anlass mit Essen, 
 	expect(fehler).toEqual([]);
 });
 
-test('FR-57: Essen kommt nach der Zusage dazu – Mitglied sagt nur noch Ja oder Nein zum Essen', async ({
+test('FR-61: Essen kommt nach der Zusage dazu – Mitglied sagt nur noch Ja oder Nein zum Essen', async ({
 	page
 }, info) => {
 	const fehler = sammleKonsolenfehler(page);

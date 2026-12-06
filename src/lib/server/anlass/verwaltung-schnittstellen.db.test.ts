@@ -214,7 +214,7 @@ describe('Anlass-Schnittstellen der Verwaltung', () => {
 		).json();
 		expect(liste.map((a: { id: number }) => a.id)).toContain(id);
 
-		// FR-57: mit Essen speichern, die Verwaltung sieht Haken und Zahl.
+		// FR-61: mit Essen speichern, die Verwaltung sieht Haken und Zahl.
 		await postAdminAnlass(
 			s.d,
 			ereignis({

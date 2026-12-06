@@ -136,7 +136,7 @@ A-ANLASS-01: Erster Anlass neben der Clubmeisterschaft ist die Generalversammlun
 [Design](../superpowers/specs/2026-11-05-gv-anmeldung-design.md)). Der Mitglieder-Admin erstellt
 einen Anlass, alle Mitglieder sehen ihn auf der Startseite, melden sich an oder ab (mit
 freiwilliger Bemerkung) und speichern ihn im Kalender; der Vorstand hat den Ablauf bestätigt
-(K-50.2). Hat der Anlass ein Essen, sagt wer zusagt auch Essen ja/nein (FR-57,
+(K-50.2). Hat der Anlass ein Essen, sagt wer zusagt auch Essen ja/nein (FR-61,
 [Design Essen](../superpowers/specs/2026-12-06-anlass-essen-design.md)). Den Präsidenten, der die
 Liste führt, macht der Projektleiter zum Mitglieder-Admin (K-50.1). Vorschlag K-50.3: Liste nur
 für Mitglieder- und MyTCO-Admins; Anträge, Zielgruppen und Stimmrecht später. Etappe mit \*:

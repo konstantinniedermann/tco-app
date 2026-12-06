@@ -11,7 +11,7 @@ export type AnlassWerte = {
 	ort: string;
 	einladung: string;
 	anmeldeschluss: Date;
-	/** FR-57; fehlt es, gilt der Anlass als ohne Essen. */
+	/** FR-61; fehlt es, gilt der Anlass als ohne Essen. */
 	mitEssen?: boolean;
 };
 
@@ -62,7 +62,7 @@ export function pruefeAntwort(
 	const antwort = roh.antwort;
 	if (antwort !== 'kommt' && antwort !== 'kommt-nicht') return { ok: false, feld: 'antwort' };
 	if (antwort === 'kommt') {
-		// FR-57: ob der Anlass ein Essen hat, prüft `melde`; hier nur die Form.
+		// FR-61: ob der Anlass ein Essen hat, prüft `melde`; hier nur die Form.
 		const essen = roh.essen ?? null;
 		if (essen !== null && typeof essen !== 'boolean') return { ok: false, feld: 'essen' };
 		return { ok: true, antwort, bemerkung: null, essen };

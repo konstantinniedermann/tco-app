@@ -180,7 +180,7 @@ describe('Schema Anlass und Anmeldung', () => {
 		expect(fehlerCode(f)).toBe('23514');
 	});
 
-	test('FR-57: Essen nur bei kommt', async () => {
+	test('FR-61: Essen nur bei kommt', async () => {
 		const anlassId = await neuerAnlass({ mitEssen: true });
 		const { mitgliedId } = await legeMitgliedAn(db);
 		const f = await fang(

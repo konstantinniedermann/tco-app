@@ -67,7 +67,7 @@ describe('Angaben eines Anlasses', () => {
 		});
 	});
 
-	test('FR-57: mit Essen nur bei true, sonst ohne', () => {
+	test('FR-61: mit Essen nur bei true, sonst ohne', () => {
 		const mit = pruefeAnlass({ ...GUT, mitEssen: true });
 		expect(mit.ok && mit.werte.mitEssen).toBe(true);
 		const ohne = pruefeAnlass({ ...GUT, mitEssen: 'ja' });
@@ -113,7 +113,7 @@ describe('Antwort zu einem Anlass', () => {
 		});
 	});
 
-	test('FR-57: Essen bei kommt als ja/nein, fehlend als null', () => {
+	test('FR-61: Essen bei kommt als ja/nein, fehlend als null', () => {
 		expect(pruefeAntwort({ antwort: 'kommt', essen: true })).toMatchObject({
 			ok: true,
 			essen: true
@@ -128,12 +128,12 @@ describe('Antwort zu einem Anlass', () => {
 		});
 	});
 
-	test('FR-57: Essen mit falschem Typ ist ein Feldfehler', () => {
+	test('FR-61: Essen mit falschem Typ ist ein Feldfehler', () => {
 		expect(pruefeAntwort({ antwort: 'kommt', essen: 'ja' })).toEqual({ ok: false, feld: 'essen' });
 		expect(pruefeAntwort({ antwort: 'kommt', essen: 1 })).toEqual({ ok: false, feld: 'essen' });
 	});
 
-	test('FR-57: bei kommt nicht fällt das Essen weg', () => {
+	test('FR-61: bei kommt nicht fällt das Essen weg', () => {
 		expect(pruefeAntwort({ antwort: 'kommt-nicht', essen: true })).toMatchObject({
 			ok: true,
 			essen: null

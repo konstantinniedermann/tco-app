@@ -213,7 +213,7 @@ export const anlass = pgTable(
 		ort: text('ort').notNull(),
 		einladung: text('einladung').notNull().default(''),
 		anmeldeschluss: timestamp('anmeldeschluss', { withTimezone: true }).notNull(),
-		// FR-57: Mit Essen fragt die Anmeldung bei «kommt» nach Essen ja/nein.
+		// FR-61: Mit Essen fragt die Anmeldung bei «kommt» nach Essen ja/nein.
 		mitEssen: boolean('mit_essen').notNull().default(false),
 		kalenderKennung: text('kalender_kennung').notNull().unique('anlass_kalender_kennung_unique'),
 		// Gesetzt, sobald der Admin Beginn oder Ort ändert (FR-32).
@@ -236,7 +236,7 @@ export const anlassAnmeldung = pgTable(
 			.references(() => mitglied.id, { onDelete: 'cascade' }),
 		antwort: text('antwort').$type<Antwort>().notNull(),
 		bemerkung: text('bemerkung'),
-		// FR-57: nur bei «kommt» und einem Anlass mit Essen; leer heisst noch offen.
+		// FR-61: nur bei «kommt» und einem Anlass mit Essen; leer heisst noch offen.
 		essen: boolean('essen'),
 		geaendertAm: timestamp('geaendert_am', { withTimezone: true }).notNull()
 	},

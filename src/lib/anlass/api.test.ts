@@ -77,7 +77,7 @@ describe('Anlässe: Ränder der Deutung', () => {
 		expect(await antwort(json(409, { fehler: 'voll' }))).toEqual(STOERUNG);
 	});
 
-	test('FR-57: sendeAntwort schickt die Angabe zum Essen mit', async () => {
+	test('FR-61: sendeAntwort schickt die Angabe zum Essen mit', async () => {
 		const h = holer(json(200, { id: 7 }));
 		await sendeAntwort(7, { antwort: 'kommt', bemerkung: null, essen: true }, h.holen);
 		expect(JSON.parse(String(h.aufrufe[0].init.body))).toEqual({
@@ -87,7 +87,7 @@ describe('Anlässe: Ränder der Deutung', () => {
 		});
 	});
 
-	test('FR-57: eingabe mit Feld essen', async () => {
+	test('FR-61: eingabe mit Feld essen', async () => {
 		expect(
 			await antwort(json(400, { fehler: 'eingabe', felder: { essen: 'Bitte wählen.' } }))
 		).toEqual({ art: 'eingabe', feld: 'essen' });

@@ -28,7 +28,7 @@ describe('Stand eines Anlasses für das Mitglied', () => {
 		expect(standText({ ...BASIS, antwort: 'kommt-nicht' })).toBe('Du kommst nicht');
 	});
 
-	test('FR-57: mit Essen sagt der Stand, ob mit oder ohne Essen, und fragt nach, wenn offen', () => {
+	test('FR-61: mit Essen sagt der Stand, ob mit oder ohne Essen, und fragt nach, wenn offen', () => {
 		const zusage = { ...BASIS, antwort: 'kommt' as const, mitEssen: true };
 		expect(standText({ ...zusage, essen: true })).toBe('Du kommst, mit Essen');
 		expect(standText({ ...zusage, essen: false })).toBe('Du kommst, ohne Essen');

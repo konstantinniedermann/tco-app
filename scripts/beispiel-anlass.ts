@@ -114,7 +114,7 @@ export async function meldeBeispielAntworten(
 	for (const [i, mitgliedId] of mitgliedIds.entries()) {
 		const n = i + versatz;
 		if (n % 3 === 0) {
-			// FR-57: Bei einem Anlass ohne Essen speichert `melde` die Angabe nicht.
+			// FR-61: Bei einem Anlass ohne Essen speichert `melde` die Angabe nicht.
 			const essen = n % 2 === 0;
 			await melde(db, anlassId, mitgliedId, { antwort: 'kommt', bemerkung: null, essen }, jetzt);
 		} else if (n % 10 === 1) {

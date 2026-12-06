@@ -93,7 +93,7 @@ describe('Schnittstellen für Anlässe (Mitglied)', () => {
 		expect(await an.json()).toMatchObject({ antwort: 'kommt', bemerkung: null });
 	});
 
-	test('FR-57: mit Essen ohne Angabe 400 mit Feld essen, mit Angabe 200', async () => {
+	test('FR-61: mit Essen ohne Angabe 400 mit Feld essen, mit Angabe 200', async () => {
 		const konto = await einloggen();
 		const { id } = await neuerAnlass(undefined, true);
 		const ohne = await postAnmeldung(
@@ -112,7 +112,7 @@ describe('Schnittstellen für Anlässe (Mitglied)', () => {
 		expect(await mit.json()).toMatchObject({ antwort: 'kommt', mitEssen: true, essen: false });
 	});
 
-	test('FR-57: Essen mit falschem Typ 400 mit Feld essen', async () => {
+	test('FR-61: Essen mit falschem Typ 400 mit Feld essen', async () => {
 		const konto = await einloggen();
 		const { id } = await neuerAnlass(undefined, true);
 		const r = await postAnmeldung(

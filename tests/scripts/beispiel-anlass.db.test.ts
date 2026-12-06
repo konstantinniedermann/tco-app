@@ -28,7 +28,7 @@ describe('Beispiel-GV für make seed', () => {
 			mitEssen: true
 		});
 		const antworten = await eigene.db.select().from(anlassAnmeldung);
-		// FR-57: Die Zusagen sagen ja oder nein zum Essen.
+		// FR-61: Die Zusagen sagen ja oder nein zum Essen.
 		expect(
 			antworten
 				.filter((a) => a.antwort === 'kommt')

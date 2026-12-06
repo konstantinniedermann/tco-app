@@ -3,7 +3,7 @@
 
 	/**
 	 * Die Textfelder als Text, Zeiten in Schweizer Zeit wie `<input type="datetime-local">`; dazu das
-	 * Häkchen «Mit Essen danach» (FR-57).
+	 * Häkchen «Mit Essen danach» (FR-61).
 	 */
 	export type AnlassWerte = Record<AnlassFeld, string> & { mitEssen: boolean };
 
