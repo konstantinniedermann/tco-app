@@ -201,10 +201,10 @@ abgeleitet, die alle Mitglieder schon sehen. Neu sind Daten der Teilnehmenden. F
 FR-61:
 
 - **Daten:** Teilnahme je Saison, Aufstellung je Runde, Punkte. Freiwillig, kein Teamname.
-- **Wer sieht was:** Während der Saison sehen alle Mitglieder die ganzen Ranglisten mit Name und
-  Punkten, fremde Aufstellungen nach dem Stichtag und die Fantasy-Punkte der Interclub-Spieler. Ab
-  dem 1.1. nach der Saison sehen sie nur die Top 10 der Endrangliste; jeder sieht seinen eigenen Rang
-  und seine Aufstellungen.
+- **Wer sieht was:** Bis zum 31.12. nach der Saison sehen alle Mitglieder die ganzen Ranglisten mit
+  Name und Punkten und fremde Aufstellungen nach dem Stichtag. Ab dem 1.1. sehen sie nur die Top 10
+  der Endrangliste; jeder sieht seinen eigenen Rang und seine Aufstellungen. Die Fantasy-Punkte der
+  Interclub-Spieler bleiben für alle sichtbar, wie die Einzelpartien.
 - **Aufbewahrung:** Alles bleibt über die Saisons gespeichert, für den eigenen Rückblick und spätere
   Auswertungen wie eine ewige Rangliste (sichtbar erst nach neuem Entscheid).
 - **Austritt mitten in der Saison:** Die Person bleibt mit ihren bisherigen Punkten in der

@@ -132,7 +132,7 @@ Jede Spalte zeigt alle Rechte der Rolle, die der Rolle *Mitglied* eingeschlossen
 | Interclub-Teams folgen und entfolgen (folgen nur mit Push auf einem Gerät, A-INTERCLUB-02) | – | S eigene | S eigene | S eigene | S eigene | S eigene |
 | **TCO Fantasy** *(geplant, FR-57 bis FR-61)* | | | | | | |
 | Beitreten (für eine Saison, kein Aussteigen), eigene Aufstellung bis zum Stichtag, eigene Aufstellungen und Punkte aller Saisons mit Rang | – | S eigene | S eigene | S eigene | S eigene | S eigene |
-| Ranglisten mit Name und Punkten (während der Saison ganz, ab dem 1.1. nach der Saison die Top 10), fremde Aufstellungen nach dem Stichtag, Fantasy-Punkte der Interclub-Spieler | – | L | L | L | L | L |
+| Ranglisten mit Name, Rufname und Punkten (bis zum 31.12. nach der Saison ganz, ab dem 1.1. nur die Top 10), fremde Aufstellungen nach dem Stichtag bis zum 31.12. nach der Saison, Fantasy-Punkte der Interclub-Spieler | – | L | L | L | L | L |
 | **Verein** | | | | | | |
 | Mitteilung an den Verein senden, auch an eine Rolle, Verlauf (FR-42) | – | – | – | – | S | L |
 

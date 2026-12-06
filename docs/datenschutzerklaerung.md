@@ -77,7 +77,7 @@ du selbst einschaltest. Für nichts anderes.
   ab der Saison 2021, auch von Spielern, die heute nicht mehr im Verein sind. Einen Spielbericht übernimmt MyTCO
   einmal nach dem Spiel; korrigiert oder entfernt Swiss Tennis ihn später, bleibt in MyTCO der frühere Stand, bis
   wir ihn auf deinen Hinweis nachführen. Bei den Gegnern stehen ebenfalls Name und Klassierung.
-- Machst du bei TCO Fantasy mit, sehen alle eingeloggten Mitglieder während der Saison deinen Namen mit Rang und
+- Machst du bei TCO Fantasy mit, sehen alle eingeloggten Mitglieder während der Saison und bis Ende Jahr deinen Namen mit Rang und
   Punkten in den Ranglisten und, nach dem Stichtag einer Runde, deine Aufstellung. Ab dem 1. Januar nach der Saison
   sehen sie nur noch die besten 10 der Schlussrangliste; deinen Rang und deine Aufstellungen siehst weiterhin du.
   Mitmachen ist freiwillig, aussteigen während der Saison geht nicht.
@@ -100,7 +100,7 @@ sofort gesperrt, und deine Daten werden nach einer Woche gelöscht. In beiden F�
 Name in vergangenen Resultaten und bei deinen Anmeldungen zur Clubmeisterschaft; die Turniergeschichte ist bei Swiss Tennis ohnehin öffentlich. Deine An- oder Abmeldung zu einem Anlass löschen wir ein Jahr
 nach Beginn des Anlasses [**Vorschlag K-50**]. Interclub-Resultate bleiben über die Saisons, wie bei Swiss Tennis.
 Deine Teilnahme, Aufstellungen und Punkte bei TCO Fantasy bleiben über die Saisons, für deinen Rückblick und spätere
-Auswertungen wie eine ewige Rangliste; wirst du gelöscht, bleibt dort dein Name.
+Auswertungen wie eine ewige Rangliste, die MyTCO heute nicht anzeigt; wirst du gelöscht, bleibt dort dein Name.
 
 Auf Wunsch erhältst du eine Auskunft über alle Daten, die wir von dir gespeichert haben.
 Änderungen, die du bei anderen Mitgliedern ausgelöst hast, stehen nicht darin, weil sie andere
