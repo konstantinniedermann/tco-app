@@ -121,6 +121,22 @@ Letzte Auswertung: 24.11.2026
 
 ## Offen
 
+### 2026-12-06 — Essen, das bei offener Anlass-Seite dazukommt, ist nur über die Schnittstelle getestet
+
+**Thema:** Code
+
+**Fundort:** `src/routes/anlass/[id]/+page.svelte` (Fall `eingabe` mit Feld `essen`), FR-61
+
+**Beobachtung:** Setzt der Mitglieder-Admin «Mit Essen danach», während ein Mitglied die Anlass-Seite
+offen hat, weist der Server die Zusage ohne Essen ab, und die Seite blendet die Frage ein. Den
+Server-Teil prüft `schnittstellen.db.test.ts`; dass die Seite die Frage danach wirklich zeigt, prüft
+kein E2E.
+
+**Ursprung:** Review von #52 (Essen ja/nein).
+
+**Einschätzung:** Seltener Zeitpunkt, Folge nur eine Fehlermeldung statt der Frage. Ein E2E mit
+Änderung des Anlasses zwischen Laden und Senden wäre klein.
+
 ### 2026-12-06 — Lokale Interclub-Daten 2026 ohne echte Personennummern
 
 **Thema:** Daten
