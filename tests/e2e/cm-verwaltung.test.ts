@@ -206,7 +206,7 @@ test('A-ANMELDUNG-06, FR-46, FR-47, FR-10: CM-Admin meldet von Hand an, verschie
 	expect(fehler).toEqual([]);
 });
 
-test('A-ANMELDUNG-10, FR-08, FR-11: Mitglied beantragt eine Wildcard, CM-Admin lehnt mit Grund ab', async ({
+test('A-ANMELDUNG-10, FR-08: Mitglied beantragt eine Wildcard, CM-Admin lehnt mit Grund ab', async ({
 	page
 }, info) => {
 	test.skip(info.project.name === 'desktop', 'nur Handy'); // skip: Mitglieder beantragen am Handy; der Nachweis mit Screenshots läuft auf iPhone und Android
@@ -242,7 +242,7 @@ test('A-ANMELDUNG-10, FR-08, FR-11: Mitglied beantragt eine Wildcard, CM-Admin l
 	await expect(hinweis).toContainText('E-Mail-Adresse und Telefonnummer');
 	await hinweis.getByRole('button', { name: 'Weiter' }).click();
 	const antrag = page.getByRole('dialog', { name: 'Wildcard beantragen' });
-	await expect(antrag).toContainText('Bitte keine Angaben zur Gesundheit.');
+	await expect(antrag).not.toContainText('Gesundheit');
 	await antrag.getByLabel('Warum möchtest du hier spielen?').fill(kommentar);
 	await pruefeBildschirm(page, info, 'cm-wildcard-antrag');
 	await antrag.getByRole('button', { name: 'Beantragen' }).click();
@@ -277,7 +277,7 @@ test('A-ANMELDUNG-10, FR-08, FR-11: Mitglied beantragt eine Wildcard, CM-Admin l
 	await waehleAktion(page, zeile(page, nachname), 'Entscheiden');
 	const entscheid = page.getByRole('dialog', { name: 'Wildcard-Antrag' });
 	await expect(entscheid).toContainText(kommentar);
-	await expect(entscheid).toContainText('bitte keine Angaben zur Gesundheit');
+	await expect(entscheid).not.toContainText('Gesundheit');
 	await entscheid.getByLabel('Grund (freiwillig)').fill('Das Feld ist schon voll.');
 	await pruefeBildschirm(page, info, 'cm-wildcard-entscheid');
 	await entscheid.getByRole('button', { name: 'Ablehnen' }).click();

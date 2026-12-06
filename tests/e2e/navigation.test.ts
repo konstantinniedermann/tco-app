@@ -269,6 +269,9 @@ test.describe('Mitglieder-App', () => {
 		});
 		await setzeTelefon(konto.mitgliedId, '000 000 00 70');
 		await page.goto(`/clubmeisterschaft/${turnierId}/doppel/${kategorieId}`);
+		await expect(page.getByLabel('Kommentar (freiwillig)')).not.toHaveAccessibleDescription(
+			/Gesundheit/
+		);
 		await page.getByLabel('Kommentar (freiwillig)').fill('Eher am Wochenende.');
 		// Bei offener Tastatur sind die Reiter weg (UI-Leitbild); zuerst die Tastatur schliessen.
 		await page.getByLabel('Kommentar (freiwillig)').blur();

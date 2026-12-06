@@ -207,6 +207,7 @@ test('Allein im Doppel: Kommentar ändern mit Feldfehler und Speichern', async (
 	// Das Feld zeigt den alten Text.
 	await eigene.getByRole('button', { name: 'Kommentar ändern' }).click();
 	const dialog = page.getByRole('dialog', { name: 'Kommentar ändern' });
+	await expect(dialog).not.toContainText('Gesundheit');
 	const feld = dialog.getByLabel('Kommentar (freiwillig)');
 	await expect(feld).toHaveValue('Eher abends.');
 
