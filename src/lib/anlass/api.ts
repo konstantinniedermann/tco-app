@@ -12,15 +12,18 @@ export type Ergebnis<T> =
 	| { art: 'abgemeldet' }
 	| { art: 'nicht-gefunden' }
 	| { art: 'geschlossen' }
-	| { art: 'eingabe'; feld: 'antwort' | 'bemerkung' }
+	| { art: 'eingabe'; feld: AntwortFeld }
 	| { art: 'stoerung' };
 
-/** Welches der zwei Felder der Server in `felder` meldet; die Seite schreibt den Satz selbst. */
-function feldAus(felder: unknown): 'antwort' | 'bemerkung' | null {
+export type AntwortFeld = 'antwort' | 'bemerkung' | 'essen';
+
+/** Welches Feld der Server in `felder` meldet; die Seite schreibt den Satz selbst. */
+function feldAus(felder: unknown): AntwortFeld | null {
 	if (typeof felder !== 'object' || felder === null) return null;
 	const f = felder as Record<string, unknown>;
 	if (typeof f.antwort === 'string') return 'antwort';
 	if (typeof f.bemerkung === 'string') return 'bemerkung';
+	if (typeof f.essen === 'string') return 'essen';
 	return null;
 }
 
@@ -59,6 +62,6 @@ export const holeAnlass = (id: number, holen: Holen = fetch) =>
 
 export const sendeAntwort = (
 	id: number,
-	a: { antwort: AntwortArt; bemerkung: string | null },
+	a: { antwort: AntwortArt; bemerkung: string | null; essen?: boolean | null },
 	holen: Holen = fetch
 ) => rufe<AnlassAnsicht>(`/api/anlaesse/${id}/anmeldung`, jsonPost(a), holen);

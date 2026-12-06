@@ -1,6 +1,11 @@
 <script lang="ts">
 	import Zurueck from '../../../lib/ui/Zurueck.svelte';
-	import { sendeAntwort, type AnlassAnsicht, type AntwortArt } from '../../../lib/anlass/api.ts';
+	import {
+		sendeAntwort,
+		type AnlassAnsicht,
+		type AntwortArt,
+		type AntwortFeld
+	} from '../../../lib/anlass/api.ts';
 	import { ANTWORT_MELDUNG, MAX_BEMERKUNG } from '../../../lib/anlass/antwort.ts';
 	import { formatiereBeginn } from '../../../lib/anlass/zeit.ts';
 	import { leiteUmNachAktion } from '../../../lib/login/waechter.ts';
@@ -15,24 +20,46 @@
 	let bearbeiten = $state(false);
 	let wahl = $state<AntwortArt | null>(null);
 	let bemerkung = $state('');
+	// FR-57: Essen ja/nein, nur bei «Ich komme» und einem Anlass mit Essen.
+	let essen = $state<boolean | null>(null);
 	let laeuft = $state(false);
-	let fehler = $state<{ feld: 'antwort' | 'bemerkung' | 'formular'; text: string } | null>(null);
+	let fehler = $state<{ feld: AntwortFeld | 'formular'; text: string } | null>(null);
 
+	// FR-57: Zusage ohne Angabe zum Essen (Essen nachträglich dazugekommen): Die Seite fragt nur
+	// noch nach dem Essen; «Antwort ändern» zeigt wieder das ganze Formular.
+	const nurEssen = $derived(
+		!bearbeiten &&
+			anlass !== null &&
+			anlass.mitEssen &&
+			anlass.antwort === 'kommt' &&
+			anlass.essen === null
+	);
+	const antwortWahl = $derived<AntwortArt | null>(nurEssen ? 'kommt' : wahl);
+	const mitEssen = $derived(anlass !== null && anlass.mitEssen && antwortWahl === 'kommt');
 	const zeigeFormular = $derived(
-		!nurAnsehen && anlass !== null && anlass.offen && (anlass.antwort === null || bearbeiten)
+		!nurAnsehen &&
+			anlass !== null &&
+			anlass.offen &&
+			(anlass.antwort === null || bearbeiten || nurEssen)
 	);
 	// Ungespeichert (UI-Leitbild): Die Wahl oder die Bemerkung, die mitgeschickt würde, weicht
 	// von der gespeicherten Antwort ab.
 	const geaendert = $derived(
 		zeigeFormular &&
-			(wahl !== (anlass?.antwort ?? null) ||
-				(wahl === 'kommt-nicht' && bemerkung !== (anlass?.bemerkung ?? '')))
+			(antwortWahl !== (anlass?.antwort ?? null) ||
+				(antwortWahl === 'kommt-nicht' && bemerkung !== (anlass?.bemerkung ?? '')) ||
+				(mitEssen && essen !== (anlass?.essen ?? null)))
 	);
 
-	function aendern() {
+	function uebernimmGespeichertes() {
 		if (!anlass) return;
 		wahl = anlass.antwort;
 		bemerkung = anlass.bemerkung ?? '';
+		essen = anlass.essen;
+	}
+
+	function aendern() {
+		uebernimmGespeichertes();
 		fehler = null;
 		bearbeiten = true;
 	}
@@ -40,22 +67,27 @@
 	// FR-32: Die bisherige Antwort gilt auch nach der Änderung; erneut senden hebt «zu prüfen» auf.
 	async function bestaetige() {
 		if (!anlass?.antwort) return;
-		wahl = anlass.antwort;
-		bemerkung = anlass.bemerkung ?? '';
+		uebernimmGespeichertes();
 		await senden();
 	}
 
 	async function senden() {
 		if (!anlass || laeuft) return;
-		if (wahl === null) {
+		const antwort = antwortWahl;
+		if (antwort === null) {
 			fehler = { feld: 'antwort', text: ANTWORT_MELDUNG.antwort };
+			return;
+		}
+		if (mitEssen && essen === null) {
+			fehler = { feld: 'essen', text: ANTWORT_MELDUNG.essen };
 			return;
 		}
 		laeuft = true;
 		fehler = null;
 		const r = await sendeAntwort(anlass.id, {
-			antwort: wahl,
-			bemerkung: wahl === 'kommt-nicht' ? bemerkung : null
+			antwort,
+			bemerkung: antwort === 'kommt-nicht' ? bemerkung : null,
+			essen: mitEssen ? essen : null
 		});
 		laeuft = false;
 		switch (r.art) {
@@ -76,10 +108,9 @@
 				fehler = { feld: 'formular', text: 'Die Anmeldung ist geschlossen.' };
 				return;
 			case 'eingabe':
-				fehler =
-					r.feld === 'bemerkung'
-						? { feld: 'bemerkung', text: ANTWORT_MELDUNG.bemerkung }
-						: { feld: 'antwort', text: ANTWORT_MELDUNG.antwort };
+				// FR-57: Kam das Essen erst nach dem Laden dazu, blendet die Seite die Frage ein.
+				if (r.feld === 'essen') anlass = { ...anlass, mitEssen: true };
+				fehler = { feld: r.feld, text: ANTWORT_MELDUNG[r.feld] };
 				return;
 			default:
 				fehler = {
@@ -129,21 +160,44 @@
 
 	{#if zeigeFormular}
 		<section class="karte" aria-labelledby="kommst" data-ungespeichert={geaendert ? '' : undefined}>
-			<h2 id="kommst">Kommst du?</h2>
-			<fieldset
-				class="auswahl-gruppe"
-				aria-describedby={fehler?.feld === 'antwort' ? 'fehler-antwort' : undefined}
-			>
-				<legend class="leise">Deine Antwort</legend>
-				<label class="auswahl">
-					<input type="radio" name="antwort" value="kommt" bind:group={wahl} />Ich komme
-				</label>
-				<label class="auswahl">
-					<input type="radio" name="antwort" value="kommt-nicht" bind:group={wahl} />Ich komme nicht
-				</label>
-			</fieldset>
-			{#if fehler?.feld === 'antwort'}
-				<p class="fehler" id="fehler-antwort" role="alert">{fehler.text}</p>
+			{#if nurEssen}
+				<h2 id="kommst">Du kommst</h2>
+				<p>Neu gibt es ein Essen danach. Bitte sag noch, ob du dabei bist.</p>
+			{:else}
+				<h2 id="kommst">Kommst du?</h2>
+				<fieldset
+					class="auswahl-gruppe"
+					aria-describedby={fehler?.feld === 'antwort' ? 'fehler-antwort' : undefined}
+				>
+					<legend class="leise">Deine Antwort</legend>
+					<label class="auswahl">
+						<input type="radio" name="antwort" value="kommt" bind:group={wahl} />Ich komme
+					</label>
+					<label class="auswahl">
+						<input type="radio" name="antwort" value="kommt-nicht" bind:group={wahl} />Ich komme
+						nicht
+					</label>
+				</fieldset>
+				{#if fehler?.feld === 'antwort'}
+					<p class="fehler" id="fehler-antwort" role="alert">{fehler.text}</p>
+				{/if}
+			{/if}
+			{#if mitEssen}
+				<fieldset
+					class="auswahl-gruppe"
+					aria-describedby={fehler?.feld === 'essen' ? 'fehler-essen' : undefined}
+				>
+					<legend>Essen danach?</legend>
+					<label class="auswahl">
+						<input type="radio" name="essen" value={true} bind:group={essen} />Ja
+					</label>
+					<label class="auswahl">
+						<input type="radio" name="essen" value={false} bind:group={essen} />Nein
+					</label>
+				</fieldset>
+				{#if fehler?.feld === 'essen'}
+					<p class="fehler" id="fehler-essen" role="alert">{fehler.text}</p>
+				{/if}
 			{/if}
 			{#if wahl === 'kommt-nicht'}
 				<div class="feld">
@@ -168,6 +222,9 @@
 			<button type="button" class="taste-haupt taste-breit" onclick={senden} disabled={laeuft}
 				>Antwort senden</button
 			>
+			{#if nurEssen}
+				<button type="button" class="taste-neben" onclick={aendern}>Antwort ändern</button>
+			{/if}
 		</section>
 	{:else if anlass.antwort}
 		<section class="karte" aria-labelledby="antwort">
@@ -175,6 +232,9 @@
 			<p>
 				{#if anlass.antwort === 'kommt'}
 					<span class="plakette plakette-ok">Du kommst</span>
+					{#if anlass.mitEssen && anlass.essen !== null}
+						{anlass.essen ? 'mit Essen' : 'ohne Essen'}
+					{/if}
 				{:else}
 					<span class="plakette plakette-offen">Du kommst nicht</span>
 				{/if}

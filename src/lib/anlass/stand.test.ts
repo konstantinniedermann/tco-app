@@ -28,6 +28,14 @@ describe('Stand eines Anlasses für das Mitglied', () => {
 		expect(standText({ ...BASIS, antwort: 'kommt-nicht' })).toBe('Du kommst nicht');
 	});
 
+	test('FR-57: mit Essen sagt der Stand, ob mit oder ohne Essen, und fragt nach, wenn offen', () => {
+		const zusage = { ...BASIS, antwort: 'kommt' as const, mitEssen: true };
+		expect(standText({ ...zusage, essen: true })).toBe('Du kommst, mit Essen');
+		expect(standText({ ...zusage, essen: false })).toBe('Du kommst, ohne Essen');
+		expect(standText({ ...zusage, essen: null })).toBe('Bitte sag noch, ob du zum Essen kommst');
+		expect(standText({ ...zusage, essen: null, offen: false })).toBe('Du kommst');
+	});
+
 	test('FR-32: Datum oder Ort geändert geht vor', () => {
 		expect(standText({ ...BASIS, antwort: 'kommt', zuPruefen: true })).toBe(
 			'Datum oder Ort geändert, bitte prüfe deine Antwort'
