@@ -112,7 +112,7 @@ Angefragten); sie gehen einzeln an die Beteiligten, wie es die Ausnahme in DS-05
   eines Turniers wird leer.
 - **Auskunft** (Mitglieder-Admin, DS-07): druckbare Seite mit allen gespeicherten Daten des Mitglieds
   ausser Geheimnissen; Verlauf-Einträge, in denen die Person nur Urheber bei anderen ist, fehlen (sie
-  nennen Dritte). Interclub-Einzelpartien fehlen, weil sie nicht am Konto hängen (Abschnitt *Interclub*). Von TCO Fantasy enthält sie Teilnahmen, Aufstellungen und Punkte aller Saisons. Schritte der Verwaltung zeigt die Auskunft als «Mitgliederverwaltung», nicht mit dem
+  nennen Dritte). Interclub-Einzelpartien fehlen, weil sie nicht am Konto hängen (Abschnitt *Interclub*). Von TCO Fantasy enthält sie Teilnahmen, Aufstellungen und Punkte aller Saisons, auch eine Aufstellung vor ihrem Stichtag (Entscheid Projektleiter). Schritte der Verwaltung zeigt die Auskunft als «Mitgliederverwaltung», nicht mit dem
   Namen des Admins. Von der CM enthält sie nur bestätigte Anmeldungen, ohne Wildcard-Kommentar, weil
   der Mitglieder-Admin Wildcard-Anträge nicht sieht; die übrigen Anmeldungen, Wildcard-Anträge und Kommentare
   gibt auf Wunsch der CM-Admin bekannt, ebenso die Gespräche mit der Turnierleitung. Das Erstellen steht im Änderungsverlauf, auch wenn der MyTCO-Admin
