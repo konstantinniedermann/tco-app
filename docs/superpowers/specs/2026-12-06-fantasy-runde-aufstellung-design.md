@@ -132,8 +132,10 @@ Für Runde *N* der Saison *S* und ein Team *T* (Wettbewerb `ic`, spielt in Runde
   und `fantasy_platz` (Aufstellung, Team-Nummer, Prio 1 und Prio 2 als `st_id`, Captain), wie im
   Fachmodell.
 - **Gültige Aufstellung** einer Runde *N* (eine Fachfunktion, die #106 mitbenutzt): die eigene von
-  *N*; sonst die jüngste eigene mit Runde kleiner *N*, aber nur, wenn das Mitglied am Stichtag von
-  *N* nicht ausgetreten war (`austritt_am`); sonst keine. Herkunft *eigene* / *Vorrunde* geht mit.
+  *N*; sonst die jüngste eigene mit Runde kleiner *N*, aber nur, solange das Mitglied den Status
+  *aktiv* hat und `austritt_am` leer oder nicht vor dem Stichtag von *N* liegt; sonst keine. Die
+  eigene Aufstellung der Runde gilt immer. Die Punkte abgeschlossener Runden schützen die
+  Ranglisten (gespeichert mit #106). Herkunft *eigene* / *Vorrunde* geht mit.
   Plätze für Teams, die in *N* nicht spielen, bleiben drin (0 Punkte in #106).
 
 ### Schnittstellen (Liste der Mitglieder)
@@ -170,14 +172,13 @@ Punkte und Rang ergänzt #106 (Claude).
 
 #105 hat keine Oberfläche; der Nachweis läuft über Tests auf eigener Datenbank. Lokal und auf Test
 ist die neueste Saison 2026 vorbei, es gibt also keine offene Runde, und lokal hat 2026 erfundene
-Personennummern ([Beobachtung vom 06.12.2026](../../beobachtungen.md)). Eine Beispiel-Saison mit
+Personennummern. Eine Beispiel-Saison mit
 offener Runde zum Ausprobieren baut #107, das sie für die Seiten braucht; #105 ändert den Seed nicht
-(Claude, Entscheid zur Beobachtung).
+(Übergabe an #107).
 
 ## Doku im selben Branch
 
 Fachmodell (Tabellen, FR-57 Handliste, Status), Datenschutz (Handliste, Spieler-Schlüssel),
-Beobachtung «Lokale Interclub-Daten 2026» mit dem Entscheid (→ #107),
 `docs/versionen.md` «Unveröffentlicht», Einstellungen (`FANTASY`) wo `IC_ABRUF` beschrieben ist,
 neue Migration.
 
@@ -185,3 +186,14 @@ neue Migration.
 
 Namen von Funktionen und Feldern, Form der JSON-Antwort im Einzelnen, Aufteilung in Dateien,
 Name des `make`-Ziels, ob der Befehl interaktiv fragt oder Argumente nimmt.
+
+## Abweichungen beim Bau
+
+- **POST statt PUT** beim Speichern der Aufstellung: Das Projekt kennt nur GET und POST.
+- **Fehlerwörter:** `passt-nicht` und neu `nicht-dabei` (Teilnahme fehlt) in `src/lib/fehler.ts`.
+- **Schalter:** `FANTASY` ist auf Test bis #107 aus; Live bleibt aus.
+- **Übernahme:** nur für aktive Mitglieder (siehe «Gültige Aufstellung»), nicht nur nach dem
+  Austrittsdatum; entschieden vom Projektleiter, weil `austritt_am` bei der Löschung direkt aus
+  *aktiv* leer ist und bei der endgültigen Löschung geleert wird.
+- **Lokale Beispiel-Saison:** liegt bei #107, das sie für die Seiten braucht; #105 ändert den Seed
+  nicht.
