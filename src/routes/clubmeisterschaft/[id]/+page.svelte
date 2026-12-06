@@ -608,7 +608,7 @@
 	id="cm-kommentar"
 	titel="Wildcard beantragen"
 	ziel={wildcardZiel?.name ?? null}
-	hinweis="Bitte keine Angaben zur Gesundheit. Den Kommentar sehen nur du, die CM-Admins und wer MyTCO technisch betreut."
+	hinweis="Den Kommentar sehen nur du, die CM-Admins und wer MyTCO technisch betreut."
 	zeilen={4}
 	laenge={KOMMENTAR_MAX}
 	pflicht
@@ -626,7 +626,7 @@
 	id="cm-suchtext"
 	titel="Kommentar ändern"
 	ziel={suchtextZiel?.name ?? null}
-	hinweis="Alle Mitglieder sehen ihn. Bitte keine Angaben zur Gesundheit."
+	hinweis="Alle Mitglieder sehen ihn."
 	zeilen={3}
 	laenge={SUCHTEXT_MAX}
 	zaehler={suchtextZaehlerText(suchtext.length)}

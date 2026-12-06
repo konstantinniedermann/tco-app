@@ -405,9 +405,7 @@
 {#snippet kommentarEingabe()}
 	<div class="feld">
 		<label for="p-kommentar">Kommentar <span class="leise">(freiwillig)</span></label>
-		<span class="feld-hilfe" id="p-kommentar-hinweis"
-			>Alle Mitglieder sehen ihn. Bitte keine Angaben zur Gesundheit.</span
-		>
+		<span class="feld-hilfe" id="p-kommentar-hinweis">Alle Mitglieder sehen ihn.</span>
 		<textarea
 			id="p-kommentar"
 			rows="3"

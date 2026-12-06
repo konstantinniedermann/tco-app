@@ -341,7 +341,7 @@ er nie.
   „Verwaltung ›" trägt für CM-Admins leise «N Nachrichten an die Turnierleitung offen».
 - **Gespräch mit der Turnierleitung** (`/clubmeisterschaft/[id]/kontakt`): Titel «Frage an die
   Turnierleitung», Zurück „‹ <Name der CM>", darunter der Verlauf als *Sprechblasen*, dann in einer
-  Karte das Feld «Deine Nachricht» (Hilfe: «Alle CM-Admins lesen mit. Bitte keine Angaben zur Gesundheit.»)
+  Karte das Feld «Deine Nachricht» (Hilfe: «Alle CM-Admins lesen mit.»)
   und die Haupttaste «Senden». Kann das Mitglied nicht schreiben, steht statt des Felds der Satz
   «Schreiben geht zurzeit nicht.».
 - **Unterseiten:** Zurück-Link mit Ziel oben links (Baustein *Zurück*), die Reiter bleiben.

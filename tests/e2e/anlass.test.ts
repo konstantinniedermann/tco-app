@@ -111,6 +111,9 @@ test('A-ANLASS-01, FR-27, FR-29, FR-30, FR-61: Admin erstellt Anlass mit Essen, 
 		seite.getByText('Die Bemerkung sehen nur du, die Mitgliederverwaltung und wer MyTCO')
 	).toBeVisible();
 	await seite.getByLabel('Bemerkung (freiwillig)').fill('Bin in den Ferien.');
+	await expect(seite.getByLabel('Bemerkung (freiwillig)')).not.toHaveAccessibleDescription(
+		/Gesundheit/
+	);
 	await pruefeBildschirm(seite, info, 'anlass-abmelden');
 	await seite.getByRole('button', { name: 'Antwort senden' }).click();
 	await expect(seite.getByText('Du kommst nicht', { exact: true })).toBeVisible();

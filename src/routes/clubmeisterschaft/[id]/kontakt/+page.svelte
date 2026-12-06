@@ -97,9 +97,7 @@
 	<form onsubmit={senden} novalidate>
 		<div class="feld">
 			<label for="nachricht">Deine Nachricht</label>
-			<span class="feld-hilfe" id="nachricht-hilfe"
-				>Alle CM-Admins lesen mit. Bitte keine Angaben zur Gesundheit.</span
-			>
+			<span class="feld-hilfe" id="nachricht-hilfe">Alle CM-Admins lesen mit.</span>
 			<textarea
 				id="nachricht"
 				rows="3"
