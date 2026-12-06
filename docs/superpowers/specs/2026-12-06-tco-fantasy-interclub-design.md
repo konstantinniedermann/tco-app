@@ -78,11 +78,14 @@ für ein bestimmtes Team.
   Vorsaison und laufender Ergänzung. In der Kalibrierung standen so 92 % der Einsätze einer Runde
   auf der Liste.
 - **Ein Spieler in zwei Teams** (2026: zwei Spieler) ist für beide Teams wählbar. Für jedes Team
-  zählen nur dessen Begegnungen (Vorschlag).
+  zählen nur dessen Begegnungen (PL). Doppelt zählen kann er nie: Pro Interclub-Runde spielt ein
+  Spieler nur in einem Team, als Ersatz hilft er höchstens in einer anderen Runde aus (PL). Wer ihn
+  für beide Teams wählt, bekommt seine Punkte nur im Platz des Teams, in dem er gespielt hat; das
+  wird so akzeptiert (PL).
 - **Angezeigt** wird der Name wie bei Swiss Tennis und die letzte bekannte Klassierung.
 
 **Runde.** Eine Fantasy-Runde ist eine Rundennummer von Swiss Tennis. Gruppenspiele und Auf- oder
-Abstiegsspiele mit derselben Nummer bilden eine Runde (Vorschlag). Ein verschobenes Spiel zählt in
+Abstiegsspiele mit derselben Nummer bilden eine Runde (PL). Ein verschobenes Spiel zählt in
 seiner Runde, auch wenn es Wochen später gespielt wird.
 - **Warum die Teams unterschiedlich viele Runden haben (PL):** Teams in grösseren Gruppen spielen
   mehr Gruppenrunden und keine Auf- oder Abstiegsspiele. Teams in kleineren Gruppen spielen weniger
@@ -95,20 +98,20 @@ seiner Runde, auch wenn es Wochen später gespielt wird.
   12 Spieler.
 - Wählbar sind nur Teams, die in dieser Runde spielen, und nur deren Spieler (PL).
 - Spielen weniger als 6 Teams, wählt man alle, die noch spielen, und entsprechend weniger Spieler
-  (Vorschlag).
+  (PL).
 - Pro Team zählt nur ein Platz. Prio 2 zählt nur, wo Prio 1 fehlt:
 
 | Prio 1 spielt … | Es zählt |
 |---|---|
 | Einzel und Doppel | beides von Prio 1 (PL) |
 | nur Einzel | Einzel von Prio 1 und Doppel von Prio 2 (PL) |
-| nur Doppel | Doppel von Prio 1 und Einzel von Prio 2 (Vorschlag, umgekehrt zur Zeile darüber) |
+| nur Doppel | Doppel von Prio 1 und Einzel von Prio 2 (PL, umgekehrt zur Zeile darüber) |
 | gar nicht | alles von Prio 2 (PL) |
 
-Spielen Prio 1 und Prio 2 im selben Doppel, zählt das Doppel einmal (Vorschlag).
+Spielen Prio 1 und Prio 2 im selben Doppel, zählt das Doppel einmal; das folgt aus der Tabelle.
 
 **Captain (PL).** Ein Team-Platz pro Runde ist Captain. Was in diesem Platz zählt, zählt doppelt,
-auch wenn es von Prio 2 kommt (Vorschlag).
+auch wenn es von Prio 2 kommt (PL).
 
 **Stichtag (PL).** Die Aufstellung schliesst am Ende des letzten freien Tages vor dem ersten Spiel
 eines TCO-Teams in dieser Runde, um 24 Uhr Schweizer Zeit. Danach ist sie fest.
@@ -116,7 +119,7 @@ eines TCO-Teams in dieser Runde, um 24 Uhr Schweizer Zeit. Danach ist sie fest.
   damit einen Tag nach dem Ende von Runde 1.
 - **Vergessen:** Wer nichts einträgt, spielt mit der Aufstellung der Vorrunde (PL). Ein Platz für ein
   Team, das in der neuen Runde nicht spielt, gibt 0 Punkte. Die erste Teilnahme braucht eine
-  eigene Aufstellung (Vorschlag).
+  eigene Aufstellung (PL).
 - **Fremde Aufstellungen** sieht man erst nach dem Stichtag (Vorschlag: das gibt Stoff zum Necken,
   und niemand kopiert).
 
@@ -125,13 +128,14 @@ zählt stärker als Doppel).** Festgelegt vom PL am 06.12.2026 nach der Kalibrie
 
 - **Grundpunkte je Partie:** Sieg +10, gewonnener Satz +3, gewonnenes Game +1. Verlorene Games
   kosten nichts (PL): Spielerpunkte sind nie negativ, weil alle Mitglieder sie sehen.
-- **Match-Tiebreak:** zählt als ein Game, wie bei Swiss Tennis.
+- **Match-Tiebreak:** zählt als gewonnener Satz (+3) und als ein Game, wie bei Swiss Tennis.
 - **Stufe der Klassierung:** R9 = 1 … R1 = 9, N4 = 10 … N1 = 13. Im Doppel gilt der Durchschnitt des
   Paars. Fehlt eine Klassierung, ist f = 1.
 - **Gewicht:** f = 1 + 0,15 × (Stufe des Gegners − eigene Stufe), begrenzt auf 0,4–2,0; die Punkte
   werden mit f multipliziert. Gegen Stärkere bringt eine Partie also mehr.
 - **Doppel:** zählt halb.
-- **w.o. und Aufgabe:** Ein kampfloser Sieg gibt die halben Siegpunkte (+5) und keine Games. Wer mitten
+- **w.o. und Aufgabe:** Ein kampfloser Sieg gibt die halben Siegpunkte (+5) und keine Games, gewichtet und im Doppel
+  halbiert wie jede Partie. Wer mitten
   in der Partie aufgibt, hat sie gespielt: Es zählen die gespielten Games, der angefangene Satz zählt
   für niemanden als gewonnen, und der Sieg geht an die andere Seite. Vorher entschiedene Partien
   ohne Spieler zählen für niemanden.
@@ -233,8 +237,8 @@ Die Bauregeln aus `CLAUDE.md` gelten. Für den Bau heisst das vor allem:
 
 ## Kalibrierung vor dem Bau
 
-Ein Wegwerf-Skript im Scratchpad rechnet die Punkte für alle TCO-Spieler 2021–2026 mit den
-Platzhalterzahlen. Die Auswertung geht nach Klassierung und Team, ohne Namen. Daran sieht man:
+Ein Wegwerf-Skript im Scratchpad rechnete die Punkte für alle TCO-Spieler 2021–2026, zuerst mit
+Platzhalterzahlen, dann mit vier anderen Zahlensätzen. Die Auswertung geht nach Klassierung und Team, ohne Namen. Daran sieht man:
 - ob nur hoch Klassierte vorne liegen;
 - ob Doppel- und Senioren-Spieler eine Chance haben;
 - wie weit die Punkte pro Runde streuen.
@@ -271,7 +275,6 @@ Das entscheidet der PL. Fantasy baut auf dem Interclub-Abruf der Etappe *Intercl
 
 | Punkt | Wer |
 |---|---|
-| Runden, Stichtag und Prio-Regel mit dem IC-Verantwortlichen prüfen | PL mit dem IC-Verantwortlichen (#102) |
 | Preise und ob der Vorstand das Spiel ankündigt | PL mit dem Vorstand |
 | Saison 2027 oder 2028 | PL |
 | Aussehen des Bereichs | PL im Design-Entwurf |

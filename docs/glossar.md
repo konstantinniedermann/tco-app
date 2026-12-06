@@ -97,7 +97,7 @@ Was nicht belegt ist, steht als *Vermutung* da.
 | Aufstellung (Fantasy) | Die Wahl eines Mitglieds für eine Runde: 6 Teams, je Prio 1 und Prio 2, ein Captain. Nicht zu verwechseln mit der Aufstellung eines Interclub-Teams durch seinen Captain | Aufstellung | [FR-59](fachmodell.md#fachregeln) |
 | Prio 1 / Prio 2 | Die zwei gewählten Spieler eines Teams. Prio 2 zählt nur für das, was Prio 1 in der Runde nicht spielt (Einzel oder Doppel) | Prio 1, Prio 2 | [FR-59](fachmodell.md#fachregeln) |
 | Captain (Fantasy) | Der Team-Platz einer Aufstellung, dessen Punkte doppelt zählen. Nicht der Captain eines Interclub-Teams | Captain | [FR-59](fachmodell.md#fachregeln) |
-| Stichtag (Fantasy) | 24 Uhr am letzten freien Tag vor dem ersten Spiel eines TCO-Teams der Runde; danach ist die Aufstellung fest | Stichtag | [FR-58](fachmodell.md#fachregeln) |
+| Stichtag (Fantasy) | 24 Uhr Schweizer Zeit am letzten freien Tag vor dem ersten Spiel eines TCO-Teams der Runde; danach ist die Aufstellung fest | Stichtag | [FR-58](fachmodell.md#fachregeln) |
 | Fantasy-Punkte | Punkte eines Spielers je Partie nach Sieg, Sätzen und Games, gewichtet nach der Klassierung gegenüber dem Gegner; das Doppel zählt halb | Punkte | [FR-60](fachmodell.md#fachregeln) |
 
 ## Lizenz
