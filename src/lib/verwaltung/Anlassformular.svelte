@@ -138,7 +138,11 @@
 		{#if f === 'anmeldeschluss'}
 			<label class="auswahl">
 				<input type="checkbox" bind:checked={werte.mitEssen} />Mit Essen danach
-				<br /><span class="leise auswahl-hilfe">Wer zusagt, sagt auch Ja oder Nein zum Essen.</span>
+				<br /><span class="leise auswahl-hilfe"
+					>{start.mitEssen && !werte.mitEssen
+						? 'Beim Speichern werden die Angaben zum Essen gelöscht.'
+						: 'Wer zusagt, sagt auch Ja oder Nein zum Essen.'}</span
+				>
 			</label>
 		{/if}
 	{/each}

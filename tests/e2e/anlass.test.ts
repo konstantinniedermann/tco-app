@@ -8,7 +8,7 @@ import {
 	legeKontoMitBriefCodeAn,
 	schliesseLoginHilfen
 } from './hilfen/login.ts';
-import { meldeZumAnlass } from './hilfen/anlass.ts';
+import { aendereOffenenAnlass, legeOffenenAnlassAn, meldeZumAnlass } from './hilfen/anlass.ts';
 import { holeMailCode } from './hilfen/mail.ts';
 import { startetVomSymbol } from './hilfen/geraet.ts';
 import {
@@ -197,6 +197,13 @@ test('A-ANLASS-01, FR-27, FR-29, FR-30, FR-57: Admin erstellt Anlass mit Essen, 
 		expect((await zeileAntwort.boundingBox())?.height).toBeLessThanOrEqual(48);
 		expect(await text.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
 	}
+	// FR-57: Wer das Häkchen entfernt, erfährt vor dem Speichern, dass die Angaben wegfallen.
+	const essenHaken = page.getByLabel('Mit Essen danach');
+	await essenHaken.uncheck();
+	await expect(
+		page.getByText('Beim Speichern werden die Angaben zum Essen gelöscht.')
+	).toBeVisible();
+	await essenHaken.check();
 	await pruefePfad(page, ['Anlässe'], titel);
 	await page
 		.getByRole('main')
@@ -204,5 +211,38 @@ test('A-ANLASS-01, FR-27, FR-29, FR-30, FR-57: Admin erstellt Anlass mit Essen, 
 		.click();
 	await expect(page.getByRole('link', { name: titel })).toBeVisible();
 	await pruefeBildschirm(page, info, 'anlass-liste');
+	expect(fehler).toEqual([]);
+});
+
+test('FR-57: Essen kommt nach der Zusage dazu – Mitglied sagt nur noch Ja oder Nein zum Essen', async ({
+	page
+}, info) => {
+	const fehler = sammleKonsolenfehler(page);
+	const admin = await legeKontoAn('Greta');
+	const mitglied = await legeKontoMitBriefCodeAn('Hugo', `Probe${randomUUID().slice(0, 6)}`);
+	const titel = `Clubabend ${randomUUID().slice(0, 8)}`;
+	const anlassId = await legeOffenenAnlassAn(admin.mitgliedId, titel);
+	await meldeZumAnlass(anlassId, mitglied.mitgliedId, 'kommt');
+	// Der Admin setzt das Häkchen später und verschiebt zugleich den Ort (FR-32).
+	await aendereOffenenAnlass(anlassId, titel, { mitEssen: true, ort: 'Halle, Musterweg 2' });
+
+	await startetVomSymbol(page);
+	await meldeAn(page, mitglied);
+	await page.goto(`/anlass/${anlassId}`);
+	await expect(page.getByRole('heading', { level: 2, name: 'Du kommst' })).toBeVisible();
+	const essen = page.getByRole('group', { name: 'Essen danach?' });
+	await expect(essen).toBeVisible();
+	// Senden aus dem Formular bestätigt auch den geänderten Ort: keine zweite Taste dafür.
+	await expect(page.getByRole('button', { name: 'Antwort stimmt so' })).toBeHidden();
+	await essen.getByLabel('Ja', { exact: true }).check();
+	await pruefeBildschirm(page, info, 'anlass-essen-nachtraeglich');
+	// «Antwort ändern» zeigt das ganze Formular und behält die Wahl zum Essen.
+	await page.getByRole('button', { name: 'Antwort ändern' }).click();
+	await expect(page.getByLabel('Ich komme', { exact: true })).toBeChecked();
+	await expect(essen.getByLabel('Ja', { exact: true })).toBeChecked();
+	await page.getByRole('button', { name: 'Antwort senden' }).click();
+	await expect(page.getByText('Du kommst', { exact: true })).toBeVisible();
+	await expect(page.getByText('mit Essen')).toBeVisible();
+	await expect(page.getByText('Datum oder Ort geändert')).toBeHidden();
 	expect(fehler).toEqual([]);
 });

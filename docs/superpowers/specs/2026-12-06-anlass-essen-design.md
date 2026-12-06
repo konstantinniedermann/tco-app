@@ -43,9 +43,13 @@ Mitglieder-Admin und sieht die Anmeldungen in MyTCO (Entscheid Projektleiter).
   nachtragen.
 - **Haken entfernt:** Die Essensangaben des Anlasses werden im selben Schritt gelöscht
   (Datenminimierung).
-- **Verwaltung:** In der Tabelle der Antworten eine Spalte «Essen» (Ja / Nein / offen / –) und eine
+- **Verwaltung:** In der Tabelle der Antworten eine Spalte «Essen» (ja / nein / offen, leer bei «kommt nicht») und eine
   Kennzahl «essen mit», beides nur bei Anlässen mit Essen.
-- Kalenderdatei, Startseiten-Kachel und Mitteilungen ändern sich nicht.
+- Kalenderdatei und Mitteilungen ändern sich nicht. Die Startseiten-Kachel nennt den Stand «Du
+  kommst, mit Essen» bzw. «ohne Essen» und fragt bei offenem Essen nach (Entscheid beim Bau: sonst
+  erfährt das Mitglied von einem nachträglichen Essen nichts).
+- Wer das Häkchen entfernt, sieht vor dem Speichern: «Beim Speichern werden die Angaben zum Essen
+  gelöscht.» (Befund aus dem Review).
 
 ## Datenschutz (vor dem Bau)
 

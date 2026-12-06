@@ -84,8 +84,8 @@ Anmeldung zu einem Turnier (im Code `anlassAnmeldung`).
 
 | Objekt | Attribute | Personendaten |
 |--------|-----------|---|
-| **Anlass** | Titel, Beginn, Ort, Einladung (Text), Anmeldeschluss, Kalender-Kennung (zufällig, für den Link ohne Login), Termin geändert am, erstellt von (Mitglieder-Admin), erstellt am. mit Essen (ja/nein, FR-57). Gilt für alle aktiven Mitglieder (K-50.2) | erstellt von |
-| **Anmeldung (Anlass)** | Anlass, Mitglied, Antwort *kommt* / *kommt nicht*, Essen ja/nein (nur bei *kommt* und einem Anlass mit Essen, FR-57), Bemerkung (optional, nur bei *kommt nicht*), geändert am. Auch die Abmeldung heisst *Anmeldung* (Glossar) | Antwort, Bemerkung |
+| **Anlass** | Titel, Beginn, Ort, Einladung (Text), Anmeldeschluss, Kalender-Kennung (zufällig, für den Link ohne Login), Termin geändert am, erstellt von (Mitglieder-Admin), erstellt am, mit Essen (ja/nein, FR-57). Gilt für alle aktiven Mitglieder (K-50.2) | erstellt von |
+| **Anmeldung (Anlass)** | Anlass, Mitglied, Antwort *kommt* / *kommt nicht*, Essen ja/nein (nur bei *kommt* und einem Anlass mit Essen, FR-57), Bemerkung (optional, nur bei *kommt nicht*), geändert am. Auch die Abmeldung heisst *Anmeldung* (Glossar) | Antwort, Essen, Bemerkung |
 
 ### Mitteilungen
 

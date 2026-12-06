@@ -266,7 +266,7 @@ unter `test-results/test-server/`.
 - Login mit Einmal-Code per E-Mail (A-LOGIN-10)
 - Verwaltung öffnet mit Code per Mail (SI-08, A-ROLLE-02)
 - Hilfe ohne Login über die Fusszeile (A-HILFE-01)
-- Zeitgeber läuft: Löschfristen (FR-26, K-50, K-38) und Interclub-Abruf; die laufende Saison hat
+- Zeitgeber läuft: Löschfristen (FR-26, K-50.3, K-38) und Interclub-Abruf; die laufende Saison hat
   einen Abruf in den letzten 26 Stunden (#81)
 - Ein MyTCO-Admin ist festgelegt (`admin-festlegen`)
 

@@ -55,7 +55,8 @@
 		if (!anlass) return;
 		wahl = anlass.antwort;
 		bemerkung = anlass.bemerkung ?? '';
-		essen = anlass.essen;
+		// FR-57: Ist das Essen noch offen, bleibt eine schon getroffene Wahl stehen.
+		essen = anlass.essen ?? essen;
 	}
 
 	function aendern() {
@@ -147,7 +148,8 @@
 	{#if anlass.zuPruefen && !bearbeiten}
 		<div class="hinweis" role="status">
 			<strong>Datum oder Ort geändert, bitte prüfe deine Antwort</strong>
-			{#if anlass.offen && !nurAnsehen}
+			<!-- Fragt die Seite nur nach dem Essen, bestätigt «Antwort senden» auch den neuen Termin. -->
+			{#if anlass.offen && !nurAnsehen && !nurEssen}
 				<p>
 					<button type="button" class="taste-neben" onclick={bestaetige} disabled={laeuft}
 						>Antwort stimmt so</button
@@ -199,7 +201,7 @@
 					<p class="fehler" id="fehler-essen" role="alert">{fehler.text}</p>
 				{/if}
 			{/if}
-			{#if wahl === 'kommt-nicht'}
+			{#if antwortWahl === 'kommt-nicht'}
 				<div class="feld">
 					<label for="bemerkung">Bemerkung (freiwillig)</label>
 					<span class="feld-hilfe" id="bemerkung-hilfe"
