@@ -13,6 +13,7 @@ import {
 } from '../http.ts';
 import {
 	ladeGueltigeAufstellung,
+	MAX_PLAETZE,
 	ladeTeilnahme,
 	machMit,
 	speichereAufstellung
@@ -24,8 +25,6 @@ import { ladeWaehlbareTeams, schluesselFuer, stIdsFuer } from './spieler.ts';
 import type { FantasyDienste } from './typen.ts';
 
 export type FantasyEreignis = Ereignis & Pick<RequestEvent, 'params'>;
-
-const MAX_PLAETZE = 6;
 
 // Die Aufstellung für die Oberfläche: Prios als Schlüssel, auch für Spieler, die in der
 // aktuellen Runde nicht mehr wählbar sind.

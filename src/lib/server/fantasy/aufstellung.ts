@@ -115,7 +115,7 @@ async function plaetzeVon(db: Db, aufstellungId: number): Promise<Platz[]> {
 }
 
 // Die eigene Aufstellung der Runde gilt immer. Sonst die jüngste eigene einer früheren Runde,
-// solange das Mitglied am Stichtag der Runde noch nicht ausgetreten ist.
+// solange das Mitglied aktiv ist und nicht vor dem Stichtag der Runde ausgetreten war.
 export async function ladeGueltigeAufstellung(
 	db: Db,
 	teilnahmeId: number,
@@ -139,11 +139,12 @@ export async function ladeGueltigeAufstellung(
 	}
 
 	const [m] = await db
-		.select({ austrittAm: mitglied.austrittAm })
+		.select({ status: mitglied.status, austrittAm: mitglied.austrittAm })
 		.from(fantasyTeilnahme)
 		.innerJoin(mitglied, eq(mitglied.id, fantasyTeilnahme.mitgliedId))
 		.where(eq(fantasyTeilnahme.id, teilnahmeId));
 	if (!m) return null;
+	if (m.status !== 'aktiv') return null;
 	if (m.austrittAm !== null && m.austrittAm < runde.stichtag) return null;
 
 	const [frueher] = await db

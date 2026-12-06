@@ -324,13 +324,47 @@ describe('ladeGueltigeAufstellung', () => {
 		expect((await ladeGueltigeAufstellung(db(), t.id, r1))?.herkunft).toBe('eigene');
 	});
 
-	test('Austritt am Stichtag oder später lässt die Übernahme zu', async () => {
+	test('aktiv mit Austrittsdatum am Stichtag oder später lässt die Übernahme zu', async () => {
 		const mitgliedId = await dabei();
 		const t = (await ladeTeilnahme(db(), mitgliedId, S))!;
 		await speichereAufstellung(db(), mitgliedId, sechs(), VOR);
 		await db()
 			.update(mitglied)
-			.set({ status: 'ausgetreten', austrittAm: r2.stichtag })
+			.set({ status: 'aktiv', austrittAm: r2.stichtag })
+			.where(eq(mitglied.id, mitgliedId));
+		expect((await ladeGueltigeAufstellung(db(), t.id, r2))?.herkunft).toBe('vorrunde');
+	});
+
+	test('Status vorgemerkt: keine Übernahme, die eigene Aufstellung bleibt', async () => {
+		const mitgliedId = await dabei();
+		const t = (await ladeTeilnahme(db(), mitgliedId, S))!;
+		await speichereAufstellung(db(), mitgliedId, sechs(), VOR);
+		await db()
+			.update(mitglied)
+			.set({ status: 'vorgemerkt', vorgemerktAm: VOR, statusVorher: 'aktiv', austrittAm: null })
+			.where(eq(mitglied.id, mitgliedId));
+		expect(await ladeGueltigeAufstellung(db(), t.id, r2)).toBeNull();
+		expect((await ladeGueltigeAufstellung(db(), t.id, r1))?.herkunft).toBe('eigene');
+	});
+
+	test('Status gelöscht ohne Austrittsdatum: keine Übernahme', async () => {
+		const mitgliedId = await dabei();
+		const t = (await ladeTeilnahme(db(), mitgliedId, S))!;
+		await speichereAufstellung(db(), mitgliedId, sechs(), VOR);
+		await db()
+			.update(mitglied)
+			.set({ status: 'geloescht', austrittAm: null })
+			.where(eq(mitglied.id, mitgliedId));
+		expect(await ladeGueltigeAufstellung(db(), t.id, r2)).toBeNull();
+	});
+
+	test('wieder aufgenommen (aktiv, ohne Austrittsdatum): Übernahme', async () => {
+		const mitgliedId = await dabei();
+		const t = (await ladeTeilnahme(db(), mitgliedId, S))!;
+		await speichereAufstellung(db(), mitgliedId, sechs(), VOR);
+		await db()
+			.update(mitglied)
+			.set({ status: 'aktiv', austrittAm: null })
 			.where(eq(mitglied.id, mitgliedId));
 		expect((await ladeGueltigeAufstellung(db(), t.id, r2))?.herkunft).toBe('vorrunde');
 	});
