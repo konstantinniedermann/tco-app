@@ -8,6 +8,7 @@ import {
 	schliesseLoginHilfen,
 	setzeGeburtsdatum
 } from './hilfen/login.ts';
+import { legeFantasyAn } from './hilfen/fantasy.ts';
 import { folgeTeam } from './hilfen/interclub.ts';
 import { holeMailCode, mailTexte, warteAufMail } from './hilfen/mail.ts';
 import { MAILPIT_URL } from './hilfen/umgebung.ts';
@@ -74,6 +75,8 @@ test('FR-04, A-MITGLIED-03: Austritt, Wiedereintritt, Vormerken, Rückgängig un
 	// Ein gefolgtes Team, das nicht in der Datenbank steht: die Auskunft nennt es mit «seit wann».
 	const team = 900_000 + ziel.mitgliedId;
 	await folgeTeam(ziel.kontoId, team, new Date('2026-11-07T08:00:00Z'));
+	// TCO Fantasy: eine Teilnahme mit einer Aufstellung (Team und Spieler nicht in `ic_*`).
+	await legeFantasyAn(ziel.mitgliedId, 2094, team);
 	await oeffneVerwaltung(page);
 
 	await page.goto(`/verwaltung/mitglieder/${ziel.mitgliedId}`);
@@ -168,6 +171,12 @@ test('FR-04, A-MITGLIED-03: Austritt, Wiedereintritt, Vormerken, Rückgängig un
 	await expect(page.getByRole('row', { name: /^Geburtsdatum/ })).toContainText('01.02.1980');
 	await expect(page.getByRole('row', { name: /^Interclub-Teams/ })).toContainText(
 		`Team ${team} (seit 7.11.2026)`
+	);
+	// #105: Die Auskunft nennt Teilnahme und Aufstellung von TCO Fantasy.
+	await expect(page.getByRole('heading', { level: 2, name: 'TCO Fantasy' })).toBeVisible();
+	const fantasy = page.getByRole('region', { name: 'TCO Fantasy' });
+	await expect(fantasy.getByRole('row', { name: /^2094 / })).toContainText(
+		`Team ${team}: unbekannter Spieler, unbekannter Spieler (Captain)`
 	);
 	// «Wer» nennt den Admin nicht beim Namen.
 	const verlauf = page.getByRole('region', { name: 'Änderungsverlauf' });
