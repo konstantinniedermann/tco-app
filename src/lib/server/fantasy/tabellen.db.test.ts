@@ -37,7 +37,7 @@ describe('Tabellen von TCO Fantasy', () => {
 		const t = await teilnahme();
 		await expect(
 			e.db.insert(fantasyTeilnahme).values({ mitgliedId: t.mitgliedId, saison: 2027, seit: JETZT })
-		).rejects.toThrow();
+		).rejects.toMatchObject({ cause: { constraint: 'fantasy_teilnahme_mitglied_saison_unique' } });
 		await e.db
 			.insert(fantasyTeilnahme)
 			.values({ mitgliedId: t.mitgliedId, saison: 2028, seit: JETZT });
@@ -50,7 +50,9 @@ describe('Tabellen von TCO Fantasy', () => {
 			.values({ teilnahmeId: t.id, runde: 1, gespeichertAm: JETZT });
 		await expect(
 			e.db.insert(fantasyAufstellung).values({ teilnahmeId: t.id, runde: 1, gespeichertAm: JETZT })
-		).rejects.toThrow();
+		).rejects.toMatchObject({
+			cause: { constraint: 'fantasy_aufstellung_teilnahme_runde_unique' }
+		});
 	});
 
 	test('ein Platz verlangt zwei verschiedene Spieler', async () => {
@@ -63,7 +65,7 @@ describe('Tabellen von TCO Fantasy', () => {
 			e.db
 				.insert(fantasyPlatz)
 				.values({ aufstellungId: a.id, teamId: 1, prio1: 910001, prio2: 910001, captain: false })
-		).rejects.toThrow();
+		).rejects.toMatchObject({ cause: { constraint: 'fantasy_platz_prio_check' } });
 		await e.db
 			.insert(fantasyPlatz)
 			.values({ aufstellungId: a.id, teamId: 1, prio1: 910001, prio2: 910002, captain: true });
@@ -71,10 +73,12 @@ describe('Tabellen von TCO Fantasy', () => {
 
 	test('Spieler und Vorgabe sind eindeutig', async () => {
 		await e.db.insert(fantasySpieler).values({ stId: 910003 });
-		await expect(e.db.insert(fantasySpieler).values({ stId: 910003 })).rejects.toThrow();
+		await expect(e.db.insert(fantasySpieler).values({ stId: 910003 })).rejects.toMatchObject({
+			cause: { constraint: 'fantasy_spieler_st_id_unique' }
+		});
 		await e.db.insert(fantasyVorgabe).values({ saison: 2027, teamId: 1, stId: 910003 });
 		await expect(
 			e.db.insert(fantasyVorgabe).values({ saison: 2027, teamId: 1, stId: 910003 })
-		).rejects.toThrow();
+		).rejects.toMatchObject({ cause: { constraint: 'fantasy_vorgabe_saison_team_id_st_id_pk' } });
 	});
 });

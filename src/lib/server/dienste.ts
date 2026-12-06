@@ -2,7 +2,7 @@
 // und die Versender. Oberste Schicht: Diese Datei darf jedes Modul importieren, und kein Modul unter
 // src/lib/server/ importiert sie (eslint.config.js); sie holen nur Routen, der Hook und Tests.
 //
-// Exportiert sind genau die zehn Einstiege. Bremsen und Versender bleiben privat: Die Bauregel
+// Exportiert sind genau die elf Einstiege. Bremsen und Versender bleiben privat: Die Bauregel
 // verbietet ausserhalb von api/admin/ nur die Einstiege der Verwaltung, nicht weitere Namen.
 //
 // Alles entsteht träge beim ersten Aufruf und wird erst nach gelungenem Bau gemerkt: Wirft

@@ -271,10 +271,9 @@ describe('ladeAuskunft (DS-07)', () => {
 			position: 2
 		});
 		const spaeter = new Date('2096-05-02T10:00:00Z');
-		const [t95] = await db
+		await db
 			.insert(fantasyTeilnahme)
-			.values({ mitgliedId: m.mitgliedId, saison: 2095, seit: jetzt })
-			.returning();
+			.values({ mitgliedId: m.mitgliedId, saison: 2095, seit: jetzt });
 		const [t96] = await db
 			.insert(fantasyTeilnahme)
 			.values({ mitgliedId: m.mitgliedId, saison: 2096, seit: spaeter })
@@ -291,7 +290,6 @@ describe('ladeAuskunft (DS-07)', () => {
 			{ aufstellungId: r1.id, teamId: 9501, prio1: 910001, prio2: 910002, captain: true },
 			{ aufstellungId: r2.id, teamId: 9501, prio1: 910002, prio2: 910001, captain: false }
 		]);
-		void t95;
 
 		const a = await ladeAuskunft(db, m.mitgliedId, jetzt);
 		expect(a!.fantasy.map((f) => f.saison)).toEqual([2096, 2095]);
