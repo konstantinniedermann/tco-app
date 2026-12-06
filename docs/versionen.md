@@ -13,6 +13,8 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 - Passkey: Die Texte nennen neben Face ID und Fingerabdruck auch PIN und Muster, damit klar ist,
   dass jede Bildschirmsperre reicht.
+- Ein E2E-Test der Spielersuche scheitert nicht mehr zufällig an Testnamen anderer Tests. An der
+  App ändert sich nichts.
 - Lizenznummer in vier Kästchen (3, 2, 3 und 1 Ziffer) mit den Punkten schon dazwischen, im Profil
   und in der Verwaltung: Man tippt nur Ziffern, der Cursor springt von selbst weiter; eine
   eingefügte Nummer verteilt sich auf alle vier.
