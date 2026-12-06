@@ -30,14 +30,20 @@ const EINLADUNG = [
 	'5. Anträge',
 	'6. Verschiedenes',
 	'',
-	'Anschliessend Apéro im Clubhaus.'
+	'Anschliessend Nachtessen im Clubhaus.'
 ].join('\n');
 
 // Erfundene Mitglieder ohne Konto, nur für die Antworten.
-const ANTWORTEN: { vorname: string; nachname: string; antwort: Antwort; bemerkung?: string }[] = [
-	{ vorname: 'Lea', nachname: 'Probe', antwort: 'kommt' },
-	{ vorname: 'Nino', nachname: 'Versuch', antwort: 'kommt' },
-	{ vorname: 'Mia', nachname: 'Vorlage', antwort: 'kommt' },
+const ANTWORTEN: {
+	vorname: string;
+	nachname: string;
+	antwort: Antwort;
+	bemerkung?: string;
+	essen?: boolean;
+}[] = [
+	{ vorname: 'Lea', nachname: 'Probe', antwort: 'kommt', essen: true },
+	{ vorname: 'Nino', nachname: 'Versuch', antwort: 'kommt', essen: true },
+	{ vorname: 'Mia', nachname: 'Vorlage', antwort: 'kommt', essen: false },
 	{
 		vorname: 'Sara',
 		nachname: 'Entwurf',
@@ -108,7 +114,9 @@ export async function meldeBeispielAntworten(
 	for (const [i, mitgliedId] of mitgliedIds.entries()) {
 		const n = i + versatz;
 		if (n % 3 === 0) {
-			await melde(db, anlassId, mitgliedId, { antwort: 'kommt', bemerkung: null }, jetzt);
+			// FR-57: Bei einem Anlass ohne Essen speichert `melde` die Angabe nicht.
+			const essen = n % 2 === 0;
+			await melde(db, anlassId, mitgliedId, { antwort: 'kommt', bemerkung: null, essen }, jetzt);
 		} else if (n % 10 === 1) {
 			const bemerkung = n % 20 === 1 ? 'Bin an dem Abend leider verhindert.' : null;
 			await melde(db, anlassId, mitgliedId, { antwort: 'kommt-nicht', bemerkung }, jetzt);
@@ -139,11 +147,13 @@ export async function legeBeispielAnlassAn(
 		beginn,
 		ort: 'Clubhaus, Musterweg 1, Olten',
 		einladung: EINLADUNG,
-		anmeldeschluss
+		anmeldeschluss,
+		mitEssen: true
 	});
 	for (const a of ANTWORTEN) {
 		const mitgliedId = await erfundenesMitglied(db, a.vorname, a.nachname);
-		await melde(db, id, mitgliedId, { antwort: a.antwort, bemerkung: a.bemerkung ?? null }, jetzt);
+		const { antwort, bemerkung = null, essen = null } = a;
+		await melde(db, id, mitgliedId, { antwort, bemerkung, essen }, jetzt);
 	}
 	await erfundenesMitglied(db, OHNE_ANTWORT.vorname, OHNE_ANTWORT.nachname);
 	// Eine erfundene Erinnerung im Verlauf (nur Zahlen, nie Empfängernamen); verschickt wird nichts.

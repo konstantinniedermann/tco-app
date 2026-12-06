@@ -63,6 +63,7 @@ export type Auskunft = {
 		beginn: Date;
 		antwort: Antwort;
 		bemerkung: string | null;
+		essen: boolean | null;
 		geaendertAm: Date;
 	}[];
 	/** Anlässe, die das Mitglied angelegt hat. */

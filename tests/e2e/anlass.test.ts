@@ -44,7 +44,7 @@ async function oeffneVerwaltung(page: Page, konto: Konto) {
 	await expect(page.getByRole('heading', { level: 1, name: 'Mitglieder' })).toBeVisible();
 }
 
-test('A-ANLASS-01, FR-27, FR-29, FR-30: Admin erstellt Anlass, Mitglied meldet sich ab und wieder an, Admin sieht die Antwort', async ({
+test('A-ANLASS-01, FR-27, FR-29, FR-30, FR-57: Admin erstellt Anlass mit Essen, Mitglied meldet sich ab und mit Essen wieder an, Admin sieht die Antwort', async ({
 	page,
 	browser,
 	baseURL
@@ -75,6 +75,7 @@ test('A-ANLASS-01, FR-27, FR-29, FR-30: Admin erstellt Anlass, Mitglied meldet s
 	// Vorschlag drei Tage vor dem Beginn (K-50.2).
 	await expect(page.getByLabel('Anmeldeschluss')).toHaveValue('2099-03-16T23:59');
 	await page.getByLabel('Einladung (freiwillig)').fill('Traktanden\n1. Protokoll\n2. Wahlen');
+	await page.getByLabel('Mit Essen danach').check();
 	await pruefeBildschirm(page, info, 'anlass-neu');
 	await page.getByRole('button', { name: 'Anlass erstellen' }).click();
 	await expect(page).toHaveURL(/\/verwaltung\/anlaesse\/\d+$/);
@@ -101,7 +102,10 @@ test('A-ANLASS-01, FR-27, FR-29, FR-30: Admin erstellt Anlass, Mitglied meldet s
 
 	await expect(seite.getByRole('heading', { level: 1, name: titel })).toBeVisible();
 	await expect(seite.getByText('2. Wahlen', { exact: false })).toBeVisible();
+	const essen = seite.getByRole('group', { name: 'Essen danach?' });
 	await seite.getByLabel('Ich komme nicht').check();
+	// FR-57: Bei einer Abmeldung gibt es keine Frage zum Essen.
+	await expect(essen).toBeHidden();
 	// Wie in der Datenschutzerklärung: wer die Bemerkung sieht, in Worten für Mitglieder.
 	await expect(
 		seite.getByText('Die Bemerkung sehen nur du, die Mitgliederverwaltung und wer MyTCO')
@@ -117,8 +121,14 @@ test('A-ANLASS-01, FR-27, FR-29, FR-30: Admin erstellt Anlass, Mitglied meldet s
 	await seite.getByRole('button', { name: 'Antwort ändern' }).click();
 	await seite.getByLabel('Ich komme', { exact: true }).check();
 	await expect(seite.getByLabel('Bemerkung (freiwillig)')).toBeHidden();
+	// FR-57: Wer zusagt, sagt auch, ob er zum Essen kommt; ohne Angabe geht es nicht.
+	await seite.getByRole('button', { name: 'Antwort senden' }).click();
+	await expect(seite.getByRole('alert')).toHaveText('Bitte wähle, ob du zum Essen kommst.');
+	await essen.getByLabel('Ja', { exact: true }).check();
+	await pruefeBildschirm(seite, info, 'anlass-essen');
 	await seite.getByRole('button', { name: 'Antwort senden' }).click();
 	await expect(seite.getByText('Du kommst', { exact: true })).toBeVisible();
+	await expect(seite.getByText('mit Essen')).toBeVisible();
 
 	// SI-19: Kalenderdatei über den Link, auch ohne Sitzung, ohne Personendaten.
 	const href = await seite.getByRole('link', { name: 'In den Kalender' }).getAttribute('href');
@@ -165,6 +175,10 @@ test('A-ANLASS-01, FR-27, FR-29, FR-30: Admin erstellt Anlass, Mitglied meldet s
 	await expect(tabelle).toContainText(`${nachname}, Hugo`);
 	await expect(tabelle).toContainText('kommt');
 	await expect(tabelle).not.toContainText('Bin in den Ferien.');
+	// FR-57: Spalte und Zahl fürs Essen.
+	await expect(tabelle.getByRole('columnheader', { name: 'Essen' })).toBeVisible();
+	await expect(tabelle.getByRole('cell', { name: 'ja', exact: true })).toBeVisible();
+	await expect(page.getByText('essen mit')).toBeVisible();
 	await pruefeBildschirm(page, info, 'anlass-verwaltung');
 	// PC: Zeile der Antworten ohne Tasten einzeilig (≤ 48 hoch), auch mit langer Bemerkung; der
 	// Text endet mit «…», der volle steht im title.
