@@ -421,7 +421,7 @@ aufgeführt, Teile verteilter Einträge bei ihrem jeweiligen Ausgang. Abschnitt 
 
 **Vereinsthema**
 
-- Nebenbefund — K-50 fragte nicht nach der Löschfrist, die Konzept und Erklärung als «Vorschlag K-50» führen → Frage ergänzt (a2c49e8)
+- Nebenbefund — K-50 fragte nicht nach der Löschfrist, die Konzept und Erklärung als Vorschlag führen (K-50) → Frage ergänzt (a2c49e8)
 
 **Abgehakt** — mit Begründung; wo der Punkt zurückkommen kann, mit Trigger
 

@@ -46,7 +46,8 @@ du selbst einschaltest. Für nichts anderes.
 - Dein Geburtsdatum sehen nur du, die Mitglieder-Admins und die MyTCO-Admins. Es kommt aus der
   Mitgliederliste des Vereins; alle anderen Rollen sehen höchstens deinen Jahrgang.
 - Deinen Einmal-Code kann nach dem Versand niemand mehr abrufen.
-- Deine An- oder Abmeldung zu einem Anlass und deine Bemerkung sehen nur du, die
+- Deine An- oder Abmeldung zu einem Anlass, bei einem Anlass mit Essen deine Angabe zum Essen
+  (ja oder nein) und deine Bemerkung sehen nur du, die
   Mitglieder-Admins und die MyTCO-Admins. Schreib in die Bemerkung bitte keine Angaben zur
   Gesundheit.
 - Deinen Wildcard-Antrag und seinen Kommentar sehen nur du, die CM-Admins und die MyTCO-Admins.
@@ -89,7 +90,7 @@ Daten bleiben noch eine Frist lang, falls du zurückkommst [Frist, **Vorschlag K
 dann gelöscht. Löscht der Verein dein Mitglied, zum Beispiel auf deinen Wunsch, ist dein Konto
 sofort gesperrt, und deine Daten werden nach einer Woche gelöscht. In beiden Fällen bleibt dein
 Name in vergangenen Resultaten und bei deinen Anmeldungen zur Clubmeisterschaft; die Turniergeschichte ist bei Swiss Tennis ohnehin öffentlich. Deine An- oder Abmeldung zu einem Anlass löschen wir ein Jahr
-nach Beginn des Anlasses [**Vorschlag K-50**]. Interclub-Resultate bleiben über die Saisons, wie bei Swiss Tennis.
+nach Beginn des Anlasses [**Vorschlag K-50.3**]. Interclub-Resultate bleiben über die Saisons, wie bei Swiss Tennis.
 
 Auf Wunsch erhältst du eine Auskunft über alle Daten, die wir von dir gespeichert haben.
 Änderungen, die du bei anderen Mitgliedern ausgelöst hast, stehen nicht darin, weil sie andere

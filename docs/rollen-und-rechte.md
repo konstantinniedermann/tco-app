@@ -26,7 +26,8 @@ Der Vorstand hat die Rollen bestätigt und will zwei Admins (K-18.1, K-18.3). St
 gelten die vier Admin-Rollen oben (K-18.4); den MyTCO-Admin bekommen nur Personen, die
 MyTCO technisch betreuen (Projektleiter und seine Stellvertretung, vgl. SI-16). Besetzung zum
 Start: MyTCO-Admin Projektleiter und Hauptansprechperson im Vorstand, Mitglieder-Admin die
-Mitgliederverwaltung (eventuell auch die Aktuarin), CM-Admin die CM-Leitung und der
+Mitgliederverwaltung (eventuell auch die Aktuarin) und der Präsident, der die Liste der GV führt
+(K-50.1; er sieht damit alle Mitgliederdaten wie jeder Mitglieder-Admin), CM-Admin die CM-Leitung und der
 Projektleiter, Lizenz-Admin der Lizenzverantwortliche. Beim Umbau
 wurden bisherige Admins MyTCO- und Mitglieder-Admin, damit niemand Rechte verliert; danach
 verteilt der MyTCO-Admin die Rollen von Hand. Einzelheiten im
@@ -124,7 +125,7 @@ Jede Spalte zeigt alle Rechte der Rolle, die der Rolle *Mitglied* eingeschlossen
 | **Anlässe** | | | | | | |
 | Kommende Anlässe (FR-27) | – | L | L | L | S (erstellen, ändern, löschen) | L |
 | Eigene Anmeldung zum Anlass, bis Anmeldeschluss (FR-28) | – | S eigene | S eigene | S eigene | S eigene | S eigene |
-| Anmeldungen aller zum Anlass: Name, Antwort, Bemerkung (Annahme K-50) | – | – | – | – | L | L |
+| Anmeldungen aller zum Anlass: Name, Antwort, Essen, Bemerkung (Annahme K-50.3) | – | – | – | – | L | L |
 | Kalenderdatei eines Anlasses, ohne Personendaten (SI-19) | L über den Link | L | L | L | L | L |
 | Mitteilung zum Anlass senden, Verlauf (FR-42) | – | – | – | – | S | L |
 | **Interclub** | | | | | | |

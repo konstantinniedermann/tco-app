@@ -72,7 +72,7 @@ test('A-ANLASS-01, FR-27, FR-29, FR-30: Admin erstellt Anlass, Mitglied meldet s
 	await page.getByLabel('Beginn').fill('2099-03-19T19:30');
 	await page.getByLabel('Ort').fill('Clubhaus, Musterweg 1, Olten');
 	await page.getByLabel('Beginn').blur();
-	// Annahme K-50: Vorschlag drei Tage vor dem Beginn.
+	// Vorschlag drei Tage vor dem Beginn (K-50.2).
 	await expect(page.getByLabel('Anmeldeschluss')).toHaveValue('2099-03-16T23:59');
 	await page.getByLabel('Einladung (freiwillig)').fill('Traktanden\n1. Protokoll\n2. Wahlen');
 	await pruefeBildschirm(page, info, 'anlass-neu');

@@ -12,7 +12,7 @@
 		einladung: ''
 	};
 
-	/** Annahme K-50: Vorschlag für den Anmeldeschluss, drei Tage vor dem Beginn um 23.59 Uhr. */
+	/** Vorschlag für den Anmeldeschluss (K-50.2), drei Tage vor dem Beginn um 23.59 Uhr. */
 	export function vorgeschlagenerSchluss(beginn: string): string {
 		const m = /^(\d{4})-(\d{2})-(\d{2})T/.exec(beginn);
 		if (!m) return '';
