@@ -23,7 +23,6 @@ import {
 } from '../db/schema.ts';
 import { ladeRunden } from './runde.ts';
 import type { Runde } from './runde.ts';
-import { ladeWaehlbareTeams } from './spieler.ts';
 import {
 	ladeGueltigeAufstellung,
 	ladeTeilnahme,
@@ -268,9 +267,24 @@ describe('speichereAufstellung', () => {
 		expect(await machMit(db(), mitgliedId, r2.stichtag)).toBe('geschlossen');
 	});
 
-	test('die Prios müssen für das Team wählbar sein, wie ladeWaehlbareTeams sie liefert', async () => {
-		const teams = await ladeWaehlbareTeams(db(), S, r1);
-		expect(teams.map((t) => t.teamId)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+	test('Prio eines anderen Teams wird abgewiesen, die gespeicherte Aufstellung bleibt', async () => {
+		const mitgliedId = await dabei();
+		expect(await speichereAufstellung(db(), mitgliedId, sechs(), VOR)).toBe('ok');
+		const t = (await ladeTeilnahme(db(), mitgliedId, S))!;
+		const vorher = await plaetzeVon(t.id);
+		expect(vorher).toHaveLength(6);
+
+		// sp(5, 1) ist nur in Team 5 wählbar, nicht in Team 1.
+		const fremd1 = sechs();
+		fremd1[0] = { ...fremd1[0], prio1: sp(5, 1) };
+		expect(await speichereAufstellung(db(), mitgliedId, fremd1, VOR)).toBe('unpassend');
+		const fremd2 = sechs();
+		fremd2[0] = { ...fremd2[0], prio2: sp(5, 1) };
+		expect(await speichereAufstellung(db(), mitgliedId, fremd2, VOR)).toBe('unpassend');
+
+		const nachher = await plaetzeVon(t.id);
+		const nachTeam = (a: { teamId: number }, b: { teamId: number }) => a.teamId - b.teamId;
+		expect(nachher.sort(nachTeam)).toEqual(vorher.sort(nachTeam));
 	});
 });
 
