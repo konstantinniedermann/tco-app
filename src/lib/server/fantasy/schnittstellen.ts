@@ -130,7 +130,7 @@ export function postFantasyAufstellung(d: FantasyDienste, e: FantasyEreignis): P
 			const prio1 = stIds.get(p.prio1);
 			const prio2 = stIds.get(p.prio2);
 			if (prio1 === undefined || prio2 === undefined) {
-				return antwort(409, { fehler: 'unpassend', anzahl: 0 });
+				return antwort(409, { fehler: 'passt-nicht' });
 			}
 			plaetze.push({ ...p, prio1, prio2 });
 		}
@@ -138,8 +138,8 @@ export function postFantasyAufstellung(d: FantasyDienste, e: FantasyEreignis): P
 		const r = await speichereAufstellung(d.db, konto.mitgliedId, plaetze, zeit);
 		if (r === 'keine-saison') return nichtGefunden();
 		if (r === 'geschlossen') return antwort(409, { fehler: 'frist-abgelaufen' });
-		if (r === 'nicht-dabei') return antwort(409, { fehler: 'nicht-moeglich', anzahl: 0 });
-		if (r === 'unpassend') return antwort(409, { fehler: 'unpassend', anzahl: 0 });
+		if (r === 'nicht-dabei') return antwort(409, { fehler: 'nicht-dabei' });
+		if (r === 'unpassend') return antwort(409, { fehler: 'passt-nicht' });
 
 		// Gespeichert: dieselbe Form wie in `getFantasy`.
 		const saison = (await ladeFantasySaison(d.db))!;
@@ -148,8 +148,6 @@ export function postFantasyAufstellung(d: FantasyDienste, e: FantasyEreignis): P
 		return antwort(200, (await alsAntwort(d.db, teilnahme.id, runde))!);
 	});
 }
-
-// `unpassend` und `nicht-moeglich` tragen laut `fehler.ts` eine `anzahl`; für Fantasy hat sie keine Bedeutung (0).
 
 // Alle Schnittstellen der Mitglieder zu TCO Fantasy; die Grundprüfung
 // (`src/lib/server/grundpruefung.db.test.ts`) läuft über jeden Eintrag.

@@ -168,7 +168,7 @@ describe('Schnittstellen für TCO Fantasy (Mitglied)', () => {
 		expect(JSON.stringify(danach.json)).not.toMatch(/(?<!Spieler )9\d{5}/);
 	});
 
-	test('Eingaben: falsche Form 400, unbekannter Schlüssel 409 unpassend, nicht dabei 409', async () => {
+	test('Eingaben: falsche Form 400, unbekannter Schlüssel 409 passt-nicht, nicht dabei 409', async () => {
 		const konto = await einloggen();
 		const teams: Teams = (await lade(konto)).json.teams;
 		const ok = sechsPlaetze(teams);
@@ -193,18 +193,15 @@ describe('Schnittstellen für TCO Fantasy (Mitglied)', () => {
 		}
 		// Gültige Form, aber noch nicht dabei.
 		const nicht = await postFantasyAufstellung(d, post(konto, { plaetze: ok }));
-		expect([nicht.status, await nicht.json()]).toEqual([
-			409,
-			{ fehler: 'nicht-moeglich', anzahl: 0 }
-		]);
+		expect([nicht.status, await nicht.json()]).toEqual([409, { fehler: 'nicht-dabei' }]);
 
 		await postFantasyTeilnahme(d, post(konto, {}));
 		const fremd = [{ ...ok[0], prio1: 999999 }, ...ok.slice(1)];
 		const u = await postFantasyAufstellung(d, post(konto, { plaetze: fremd }));
-		expect([u.status, await u.json()]).toEqual([409, { fehler: 'unpassend', anzahl: 0 }]);
+		expect([u.status, await u.json()]).toEqual([409, { fehler: 'passt-nicht' }]);
 		const falsch = ok.map((p) => ({ ...p, captain: false }));
 		const u2 = await postFantasyAufstellung(d, post(konto, { plaetze: falsch }));
-		expect([u2.status, await u2.json()]).toEqual([409, { fehler: 'unpassend', anzahl: 0 }]);
+		expect([u2.status, await u2.json()]).toEqual([409, { fehler: 'passt-nicht' }]);
 	});
 
 	test('übernommene Aufstellung zeigt Schlüssel auch für Spieler ausserhalb der neuen Teams', async () => {
