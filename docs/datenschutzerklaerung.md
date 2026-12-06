@@ -25,8 +25,10 @@ Abmeldung zu Anlässen wie der Generalversammlung mit einer freiwilligen Bemerku
 der Verein aus seiner Mitgliederliste. Legt die Verwaltung einen Anlass an, speichert MyTCO, wer ihn
 angelegt hat, damit sich Rückfragen klären lassen. Spielst du Interclub, übernimmt MyTCO von Swiss Tennis
 deine Einzelpartien mit Name, Klassierung, Platz in der Rangliste und deiner Nummer bei Swiss Tennis.
+Spielst du bei TCO Fantasy mit, dem Spiel zur Interclub-Saison, speichert MyTCO deine Teilnahme, deine
+Aufstellungen und deine Punkte.
 
-**Wozu:** für dein Konto, die Clubmeisterschaft, die Interclub-Resultate, Anlässe, Lizenzanträge und Benachrichtigungen, die
+**Wozu:** für dein Konto, die Clubmeisterschaft, die Interclub-Resultate, TCO Fantasy, Anlässe, Lizenzanträge und Benachrichtigungen, die
 du selbst einschaltest. Für nichts anderes.
 
 **Wer sieht was:**
@@ -75,6 +77,13 @@ du selbst einschaltest. Für nichts anderes.
   ab der Saison 2021, auch von Spielern, die heute nicht mehr im Verein sind. Einen Spielbericht übernimmt MyTCO
   einmal nach dem Spiel; korrigiert oder entfernt Swiss Tennis ihn später, bleibt in MyTCO der frühere Stand, bis
   wir ihn auf deinen Hinweis nachführen. Bei den Gegnern stehen ebenfalls Name und Klassierung.
+- Machst du bei TCO Fantasy mit, sehen alle eingeloggten Mitglieder während der Saison deinen Namen mit Rang und
+  Punkten in den Ranglisten und, nach dem Stichtag einer Runde, deine Aufstellung. Ab dem 1. Januar nach der Saison
+  sehen sie nur noch die besten 10 der Schlussrangliste; deinen Rang und deine Aufstellungen siehst weiterhin du.
+  Mitmachen ist freiwillig, aussteigen während der Saison geht nicht.
+- Spielst du Interclub in einem Team der Aktiven oder Senioren, auch als Junior, kann man dich bei TCO Fantasy
+  wählen. Alle eingeloggten Mitglieder sehen dann deine Fantasy-Punkte, gerechnet aus deinen Einzelpartien. Ausnehmen
+  lassen kannst du dich nicht.
 - Swiss Tennis erhält Anmeldungen, Resultate und Lizenzanträge.
 
 **Wo:** Die Daten liegen bei Infomaniak in der Schweiz; E-Mails versendet [E-Mail-Dienst].
@@ -82,7 +91,7 @@ Push-Nachrichten enthalten keine Daten anderer Mitglieder. Ausnahme: Persönlich
 Doppel nennen deinen Partner bzw. die Person, mit der du eine Anfrage hast, nie Telefonnummer
 oder E-Mail-Adresse (zum Zustellen siehe «Mitteilungen»).
 
-**Mitteilungen:** Der Mitglieder-Admin kann dir Mitteilungen zu Anlässen und zum Verein schicken, als Push und als E-Mail; zum Verein auch an die Inhaber einer Rolle. Der CM-Admin kann dir Mitteilungen zur Clubmeisterschaft schicken, ausgewählt nach deiner Anmeldung und danach, ob du in einer Kategorie mitspielen darfst. Push gibt es nur, wenn du ihn auf einem Gerät selbst einschaltest. Die Nachricht leitet Apple, Google, Mozilla oder Microsoft (je nach deinem Gerät) verschlüsselt weiter; sie sehen, dass eine Nachricht für dein Gerät eintrifft, aber nicht ihren Inhalt. MyTCO speichert dafür je Gerät die Adresse beim Push-Dienst und zwei Schlüssel. Das Abo endet mit dem Abmelden, wenn du Push abschaltest, mit deinem Austritt oder wenn dein Konto zum Löschen vorgemerkt wird, und mit deinem Konto. Im Profil stellst du Mitteilungen je Thema (Anlässe, Clubmeisterschaft, Verein) ab. Folgst du Interclub-Teams, bekommst du nach jedem neuen Endstand einen Push mit Team und Resultat, ohne Namen. MyTCO speichert dafür, welchen Teams du folgst; abwählen kannst du sie auf der Seite des Teams oder, solange das Team in der neusten Saison spielt, im Profil. Bestätigungen, Codes und persönliche Meldungen zu deinen CM-Anmeldungen bleiben davon unberührt. Ändert die Verwaltung etwas an deinen Angaben, deinen Rollen oder deinen CM-Anmeldungen, kann sie dir eine Meldung schicken. Bei deinen Angaben nennt sie nur das geänderte Feld, nie den neuen Wert; bei Rollen und CM-Anmeldungen nennt sie die Änderung (die Rolle, die Kategorie, im Doppel den anderen Spieler). Diese Meldungen gelten unabhängig von deinen Einstellungen je Thema, wie die zu deinen CM-Anmeldungen. Wer wann welche Mitteilung geschickt hat, sehen der Mitglieder-Admin, bei Mitteilungen zur Clubmeisterschaft der CM-Admin und, nur lesend, der MyTCO-Admin ein Jahr lang, ohne Namen der Empfänger.
+**Mitteilungen:** Der Mitglieder-Admin kann dir Mitteilungen zu Anlässen und zum Verein schicken, als Push und als E-Mail; zum Verein auch an die Inhaber einer Rolle. Der CM-Admin kann dir Mitteilungen zur Clubmeisterschaft schicken, ausgewählt nach deiner Anmeldung und danach, ob du in einer Kategorie mitspielen darfst. Push gibt es nur, wenn du ihn auf einem Gerät selbst einschaltest. Die Nachricht leitet Apple, Google, Mozilla oder Microsoft (je nach deinem Gerät) verschlüsselt weiter; sie sehen, dass eine Nachricht für dein Gerät eintrifft, aber nicht ihren Inhalt. MyTCO speichert dafür je Gerät die Adresse beim Push-Dienst und zwei Schlüssel. Das Abo endet mit dem Abmelden, wenn du Push abschaltest, mit deinem Austritt oder wenn dein Konto zum Löschen vorgemerkt wird, und mit deinem Konto. Im Profil stellst du Mitteilungen je Thema (Anlässe, Clubmeisterschaft, Verein) ab. Folgst du Interclub-Teams, bekommst du nach jedem neuen Endstand einen Push mit Team und Resultat, ohne Namen. MyTCO speichert dafür, welchen Teams du folgst; abwählen kannst du sie auf der Seite des Teams oder, solange das Team in der neusten Saison spielt, im Profil. Machst du bei TCO Fantasy mit, geht das Thema Fantasy an: nach jeder Runde ein Push mit deinen Punkten und deinem Rang, vor dem Stichtag eine Erinnerung, nur als Push; abstellen kannst du es im Profil. Bestätigungen, Codes und persönliche Meldungen zu deinen CM-Anmeldungen bleiben davon unberührt. Ändert die Verwaltung etwas an deinen Angaben, deinen Rollen oder deinen CM-Anmeldungen, kann sie dir eine Meldung schicken. Bei deinen Angaben nennt sie nur das geänderte Feld, nie den neuen Wert; bei Rollen und CM-Anmeldungen nennt sie die Änderung (die Rolle, die Kategorie, im Doppel den anderen Spieler). Diese Meldungen gelten unabhängig von deinen Einstellungen je Thema, wie die zu deinen CM-Anmeldungen. Wer wann welche Mitteilung geschickt hat, sehen der Mitglieder-Admin, bei Mitteilungen zur Clubmeisterschaft der CM-Admin und, nur lesend, der MyTCO-Admin ein Jahr lang, ohne Namen der Empfänger.
 
 **Wie lange:** Solange du Mitglied bist. Nach einem Austritt wird dein Konto gesperrt; deine
 Daten bleiben noch eine Frist lang, falls du zurückkommst [Frist, **Vorschlag K-38:** 1 Jahr], und werden
@@ -90,13 +99,15 @@ dann gelöscht. Löscht der Verein dein Mitglied, zum Beispiel auf deinen Wunsch
 sofort gesperrt, und deine Daten werden nach einer Woche gelöscht. In beiden Fällen bleibt dein
 Name in vergangenen Resultaten und bei deinen Anmeldungen zur Clubmeisterschaft; die Turniergeschichte ist bei Swiss Tennis ohnehin öffentlich. Deine An- oder Abmeldung zu einem Anlass löschen wir ein Jahr
 nach Beginn des Anlasses [**Vorschlag K-50**]. Interclub-Resultate bleiben über die Saisons, wie bei Swiss Tennis.
+Deine Teilnahme, Aufstellungen und Punkte bei TCO Fantasy bleiben über die Saisons, für deinen Rückblick und spätere
+Auswertungen wie eine ewige Rangliste; wirst du gelöscht, bleibt dort dein Name.
 
 Auf Wunsch erhältst du eine Auskunft über alle Daten, die wir von dir gespeichert haben.
 Änderungen, die du bei anderen Mitgliedern ausgelöst hast, stehen nicht darin, weil sie andere
 betreffen. Von der Clubmeisterschaft stehen nur bestätigte Anmeldungen darin; über Wildcard-Anträge,
 zurückgezogene Anmeldungen und dein Gespräch mit der Turnierleitung geben dir die CM-Admins Auskunft.
 Interclub-Resultate stehen nicht darin, weil sie nicht an deinem Konto hängen; du findest sie in MyTCO
-und bei Swiss Tennis.
+und bei Swiss Tennis. Von TCO Fantasy stehen deine Teilnahmen, Aufstellungen und Punkte darin.
 
 **Login:** Du loggst dich mit einem Einmal-Code ein, nicht mit einem Passwort. Danach merkt sich
 dein Gerät das Login mit einem Cookie, bis du MyTCO ein Jahr nicht genutzt hast oder dich

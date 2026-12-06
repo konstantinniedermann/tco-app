@@ -88,6 +88,17 @@ describe('Datenschutzerklärung aus der Doku (DS-09)', () => {
 		);
 	});
 
+	it('DS-09: Erklärung nennt TCO Fantasy, wer die Ranglisten sieht und dass niemand ausgenommen wird', () => {
+		const text = JSON.stringify(leseErklaerung(roh));
+		expect(text).toContain('Spielst du bei TCO Fantasy mit');
+		expect(text).toContain('nur noch die besten 10 der Schlussrangliste');
+		expect(text).toContain('aussteigen während der Saison geht nicht');
+		expect(text).toContain('Ausnehmen lassen kannst du dich nicht');
+		expect(text).toContain(
+			'Von TCO Fantasy stehen deine Teilnahmen, Aufstellungen und Punkte darin'
+		);
+	});
+
 	it('meldet einen fehlenden Titel als Fehler statt eine leere Seite zu zeigen', () => {
 		expect(() => leseErklaerung('ohne Trennlinie')).toThrow();
 	});

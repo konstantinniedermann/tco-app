@@ -11,6 +11,9 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 ## Unveröffentlicht
 
+- Datenschutzerklärung: neuer Teil zu TCO Fantasy, dem geplanten Spiel zur Interclub-Saison. Er
+  sagt, wer Ranglisten und Aufstellungen sieht, wie lange sie bleiben, und dass man als
+  Interclub-Spieler wählbar ist (#103).
 - Passkey: Die Texte nennen neben Face ID und Fingerabdruck auch PIN und Muster, damit klar ist,
   dass jede Bildschirmsperre reicht.
 - Ein E2E-Test der Spielersuche scheitert nicht mehr zufällig an Testnamen anderer Tests. An der

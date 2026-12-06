@@ -65,8 +65,8 @@ Punkte lassen sich also vollständig automatisch rechnen.
 
 ## Spielregeln
 
-**Teilnahme.** Jedes Mitglied mit Login kann mitmachen, freiwillig. Beim Einstieg wählt man einen
-Teamnamen (Vorschlag).
+**Teilnahme.** Jedes Mitglied mit Login kann mitmachen, freiwillig, jeweils für eine Saison. Ohne
+Teamnamen; in der Rangliste steht der Name (PL, #103). Aussteigen während der Saison geht nicht (PL).
 
 **Wählbare Spieler (Spielerliste).** Wählbar sind TCO-Spieler der `ic`-Teams einer Saison, jeweils
 für ein bestimmtes Team.
@@ -120,7 +120,7 @@ eines TCO-Teams in dieser Runde, um 24 Uhr Schweizer Zeit. Danach ist sie fest.
 - **Vergessen:** Wer nichts einträgt, spielt mit der Aufstellung der Vorrunde (PL). Ein Platz für ein
   Team, das in der neuen Runde nicht spielt, gibt 0 Punkte. Die erste Teilnahme braucht eine
   eigene Aufstellung (PL).
-- **Fremde Aufstellungen** sieht man erst nach dem Stichtag (Vorschlag: das gibt Stoff zum Necken,
+- **Fremde Aufstellungen** sieht man erst nach dem Stichtag (PL, #103: das gibt Stoff zum Necken,
   und niemand kopiert).
 
 **Punkte (PL: Siege, Sätze und Games, gewichtet nach der Klassierung gegenüber dem Gegner; Einzel
@@ -196,22 +196,22 @@ Vorschlag zur Umsetzung:
 ## Datenschutz
 
 Über die Interclub-Spieler entstehen keine neuen Daten. Ihre Punkte sind aus den Einzelpartien
-abgeleitet, die alle Mitglieder schon sehen. Neu sind Daten der Teilnehmenden. Sie kommen vor dem
-Bauen in `docs/datenschutz.md` und die Datenschutzerklärung (Dauerregel). Vorschlag:
+abgeleitet, die alle Mitglieder schon sehen. Neu sind Daten der Teilnehmenden. Festgelegt vom PL am
+06.12.2026 (#103), verbindlich in [`docs/datenschutz.md`](../../datenschutz.md#tco-fantasy) und
+FR-61:
 
-- **Daten:** Teilnahme (Teamname, seit wann), Aufstellung je Runde (Teams, Prio 1 und 2, Captain)
-  und Punkte. Freiwillig.
-- **Wer sieht was:**
-  - Rangliste mit Teamname, Name und Punkten: alle Mitglieder.
-  - Fremde Aufstellungen: alle Mitglieder, erst nach dem Stichtag.
-  - Fantasy-Punkte der Interclub-Spieler: alle Mitglieder.
-- **Aufbewahrung (Vorschlag):** Die Aufstellungen einer Saison werden am 1.1. nach der Saison
-  gelöscht. Die Ranglisten bleiben wie die Resultate der Clubmeisterschaft.
-- **Austritt mitten in der Saison (Vorschlag):** Die Person bleibt mit ihren bisherigen Punkten in
-  der Rangliste. Ihre Aufstellung wird nicht weiter übernommen, weil das Login gesperrt ist.
-- **Löschen:** Mit dem Konto entfallen Teilnahme und Aufstellungen. Ranglisten vergangener Saisons
-  zeigen danach «gelöschtes Konto».
-- **Auskunft (DS-07):** enthält die eigene Teilnahme und die Aufstellungen.
+- **Daten:** Teilnahme je Saison, Aufstellung je Runde, Punkte. Freiwillig, kein Teamname.
+- **Wer sieht was:** Während der Saison sehen alle Mitglieder die ganzen Ranglisten mit Name und
+  Punkten, fremde Aufstellungen nach dem Stichtag und die Fantasy-Punkte der Interclub-Spieler. Ab
+  dem 1.1. nach der Saison sehen sie nur die Top 10 der Endrangliste; jeder sieht seinen eigenen Rang
+  und seine Aufstellungen.
+- **Aufbewahrung:** Alles bleibt über die Saisons gespeichert, für den eigenen Rückblick und spätere
+  Auswertungen wie eine ewige Rangliste (sichtbar erst nach neuem Entscheid).
+- **Austritt mitten in der Saison:** Die Person bleibt mit ihren bisherigen Punkten in der
+  Rangliste; ihre Aufstellung wird nicht weiter übernommen.
+- **Löschen:** Wie bei der CM bleibt der Name bei Aufstellungen und Punkten.
+- **Auskunft (DS-07):** enthält Teilnahmen, Aufstellungen und Punkte.
+- **Interclub-Spieler:** Ausblenden auf Wunsch gibt es nicht.
 
 ## Technik
 
