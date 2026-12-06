@@ -121,6 +121,42 @@ Letzte Auswertung: 24.11.2026
 
 ## Offen
 
+### 2026-12-06 — Fantasy setzt voraus, dass Gruppen- und Entscheidungsspiele verschiedene Nummern haben
+
+**Thema:** Code
+
+**Fundort:** `src/lib/server/fantasy/spieler.ts` (Rundennummer eines Einsatzes über `ic_begegnung` oder `ic_entscheid` derselben Begegnungsnummer)
+
+**Beobachtung:** Die Runde eines Einsatzes wird über die Begegnungsnummer gesucht, zuerst in den Gruppenspielen, dann in den Auf- und Abstiegsspielen. Hätten beide dieselbe Nummer, nähme der Code still die Gruppenrunde. Der Import prüft die Eindeutigkeit nur innerhalb jeder Liste. In den lokalen Daten 2021–2026 gibt es keine Überschneidung (Gruppe ab 240 774, Entscheide 35 900–46 930).
+
+**Ursprung:** Task-Review #105
+
+**Einschätzung:** Folge wäre ein Spieler, der für ein Team eine Runde zu früh oder zu spät wählbar ist. Klein; eine Prüfung im Import oder ein Test mit gleicher Nummer würde es absichern.
+
+### 2026-12-06 — Lesen der Fantasy-Spielerliste schreibt Spieler-Schlüssel
+
+**Thema:** Code
+
+**Fundort:** `src/lib/server/fantasy/spieler.ts` (`schluesselFuer`, aufgerufen von `GET /api/fantasy`)
+
+**Beobachtung:** Jeder Aufruf von `GET /api/fantasy` legt fehlende Spieler-Schlüssel mit `on conflict do nothing` an. Postgres verbraucht dabei auch bei vorhandenen Schlüsseln Werte der laufenden Nummer; die Schlüssel bekommen Lücken. Ein Lesen mit Schreibwirkung ist im Projekt sonst unüblich.
+
+**Ursprung:** merge-reviewer #105
+
+**Einschätzung:** Harmlos (Lücken stören nicht). Spätestens wenn #107 viele Abrufe bringt, prüfen, ob die Schlüssel besser beim Interclub-Import oder einmal je Saison entstehen.
+
+### 2026-12-06 — Fantasy-Abschnitt der Auskunft im Browser nur mit «unbekannter Spieler» belegt
+
+**Thema:** Code
+
+**Fundort:** `tests/e2e/mitgliedschaft.test.ts` (Auskunft), `src/routes/verwaltung/mitglieder/[id]/auskunft/+page.svelte`
+
+**Beobachtung:** Das E2E prüft die gefüllte Tabelle «TCO Fantasy» nur mit dem Ersatztext «unbekannter Spieler», weil echte `ic_*`-Zeilen im E2E die Interclub-Ansicht aller anderen Tests umschalten würden. Team- und Spielernamen belegt nur der Datenbanktest; ein Bildschirmfoto der gefüllten Tabelle (Handy, Druck) fehlt.
+
+**Ursprung:** Gesamtreview #105
+
+**Einschätzung:** Mit der Beispiel-Saison aus #107 lässt sich die Tabelle mit Namen im Browser zeigen; dann nachholen.
+
 ### 2026-12-06 — Datenbank-Tests kippen, wenn zwei Sessions gleichzeitig prüfen
 
 **Thema:** Code
