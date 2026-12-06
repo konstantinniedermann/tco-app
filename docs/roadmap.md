@@ -23,6 +23,7 @@ Datei aus Fairgate (A-MITGLIED-07); warum: [ADR-006](adr/adr-006-eigenstaendig-o
 | **CM-Betrieb** | 01.06.2027 | Datenaustausch mit Swiss Tennis in beide Richtungen, Spieler melden ihre Resultate selbst |
 | **Interclub** | Saisonstart Interclub, Anfang Mai 2027 | Mitglieder sehen die Interclub-Resultate der TCO-Teams aus Swiss Tennis (Endstände, Spielplan, Tabelle, Einzelpartien); die App holt sie auf Test und Live selbst, in Spielwochen stündlich, und Mitglieder folgen Teams mit Push nach jedem neuen Endstand ([#81](https://github.com/konstantinniedermann/tco-app/issues/81), [ADR-011](adr/adr-011-interclub-schnittstelle-swiss-tennis.md)) |
 | **Lizenzanträge** | 01.04.2028 | Mitglieder beantragen eine Lizenz oder deren Storno. Der Lizenzverantwortliche sieht zu einem Stichtag die Liste der Anträge, exportiert sie und trägt sie von Hand bei Swiss Tennis ein |
+| **TCO Fantasy** | — (Saison 2027 oder 2028, Entscheid Projektleiter) | Fantasy-Spiel zum Interclub in einem eigenen Bereich: Mitglieder wählen pro Runde Spieler aus 6 TCO-Teams (je Prio 1 und 2, ein Captain); die App rechnet die Punkte aus den Interclub-Resultaten, mit Ranglisten und Push ([Entwurf](superpowers/specs/2026-12-06-tco-fantasy-interclub-design.md)) |
 | **Backlog / Optional** | — | Alles ohne festen Termin |
 
 **Termine:** Der Vorstand hat den Fahrplan am 03.11.2026 bestätigt (die Etappe *Pilot* kam
