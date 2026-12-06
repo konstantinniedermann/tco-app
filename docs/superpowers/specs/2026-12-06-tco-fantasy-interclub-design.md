@@ -148,7 +148,7 @@ zählt stärker als Doppel).** Festgelegt vom PL am 06.12.2026 nach der Kalibrie
 - **Vorläufig:** Punkte erscheinen, sobald der Spielbericht da ist, über den stündlichen Abruf
   (ADR-011). Bis alle Begegnungen der Runde einen Bericht haben, gilt der Stand als vorläufig.
 
-**Benachrichtigung (Vorschlag).** Pro Runde ein Push an die Teilnehmenden: «Runde 3: 47 Punkte,
+**Benachrichtigung (Vorschlag).** Pro Runde ein Push an die Teilnehmenden: «Runde 3: 147 Punkte,
 Rang 12». Er geht, sobald alle Begegnungen der Runde einen Bericht haben, spätestens am Stichtag
 der nächsten Runde mit «vorläufig». Dazu am Tag vor dem Stichtag eine Erinnerung an alle, die
 noch nichts eingetragen haben. Nur Push, als neues Thema «Fantasy», das beim Einstieg angeht.
