@@ -6,6 +6,7 @@ import {
 	legeEigeneDatenbankAn,
 	type EigeneDatenbank
 } from '../../../../tests/hilfen/eigene-datenbank.ts';
+import { legeBegegnungAn, legeEinsatzAn, legeTeamAn } from '../../../../tests/hilfen/fantasy.ts';
 import { legeMitgliedAn } from '../../../../tests/hilfen/mitglieder.ts';
 import type { Db } from '../db/index.ts';
 import {
@@ -14,6 +15,9 @@ import {
 	anlassAnmeldung,
 	anmeldung,
 	anmeldungSpieler,
+	fantasyAufstellung,
+	fantasyPlatz,
+	fantasyTeilnahme,
 	icFolgen,
 	icTeam,
 	kategorie,
@@ -228,6 +232,88 @@ describe('ladeAuskunft (DS-07)', () => {
 			])
 		);
 		expect(a!.interclubTeams).toHaveLength(2);
+	});
+
+	test('Auskunft enthält TCO Fantasy: Teilnahmen und Aufstellungen mit Namen, ohne Personennummern', async () => {
+		const m = await legeMitgliedAn(db, {});
+		expect((await ladeAuskunft(db, m.mitgliedId, jetzt))!.fantasy).toEqual([]);
+		for (const saison of [2095, 2096]) {
+			await legeTeamAn(db, { saison, teamId: 9501, teamName: 'Olten 1', liga: '2L Herren' });
+			await legeBegegnungAn(db, {
+				saison,
+				teamId: 9501,
+				begegnungId: 1,
+				runde: 1,
+				datum: `${saison}-05-01`
+			});
+		}
+		// Neuester Eintrag gilt: 910001 hiess 2095 anders.
+		await legeEinsatzAn(db, {
+			saison: 2095,
+			teamId: 9501,
+			begegnungId: 1,
+			stId: 910001,
+			name: 'Alt Eins'
+		});
+		await legeEinsatzAn(db, {
+			saison: 2096,
+			teamId: 9501,
+			begegnungId: 1,
+			stId: 910001,
+			name: 'Neu Eins'
+		});
+		await legeEinsatzAn(db, {
+			saison: 2096,
+			teamId: 9501,
+			begegnungId: 1,
+			stId: 910002,
+			name: 'Neu Zwei',
+			position: 2
+		});
+		const spaeter = new Date('2096-05-02T10:00:00Z');
+		const [t95] = await db
+			.insert(fantasyTeilnahme)
+			.values({ mitgliedId: m.mitgliedId, saison: 2095, seit: jetzt })
+			.returning();
+		const [t96] = await db
+			.insert(fantasyTeilnahme)
+			.values({ mitgliedId: m.mitgliedId, saison: 2096, seit: spaeter })
+			.returning();
+		const [r2] = await db
+			.insert(fantasyAufstellung)
+			.values({ teilnahmeId: t96.id, runde: 2, gespeichertAm: spaeter })
+			.returning();
+		const [r1] = await db
+			.insert(fantasyAufstellung)
+			.values({ teilnahmeId: t96.id, runde: 1, gespeichertAm: jetzt })
+			.returning();
+		await db.insert(fantasyPlatz).values([
+			{ aufstellungId: r1.id, teamId: 9501, prio1: 910001, prio2: 910002, captain: true },
+			{ aufstellungId: r2.id, teamId: 9501, prio1: 910002, prio2: 910001, captain: false }
+		]);
+		void t95;
+
+		const a = await ladeAuskunft(db, m.mitgliedId, jetzt);
+		expect(a!.fantasy.map((f) => f.saison)).toEqual([2096, 2095]);
+		expect(a!.fantasy[0].seit).toEqual(spaeter);
+		expect(a!.fantasy[1].aufstellungen).toEqual([]);
+		expect(a!.fantasy[0].aufstellungen).toEqual([
+			{
+				runde: 1,
+				gespeichertAm: jetzt,
+				plaetze: [
+					{ team: 'Olten 1 (2L Herren)', prio1: 'Neu Eins', prio2: 'Neu Zwei', captain: true }
+				]
+			},
+			{
+				runde: 2,
+				gespeichertAm: spaeter,
+				plaetze: [
+					{ team: 'Olten 1 (2L Herren)', prio1: 'Neu Zwei', prio2: 'Neu Eins', captain: false }
+				]
+			}
+		]);
+		expect(JSON.stringify(a!.fantasy)).not.toMatch(/9100\d\d/);
 	});
 
 	test('enthält Angaben, Rollen, Login, Anlass, bestätigte CM-Anmeldung ohne Wildcard und den ganzen Verlauf', async () => {

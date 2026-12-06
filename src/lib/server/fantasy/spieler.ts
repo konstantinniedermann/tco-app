@@ -73,6 +73,21 @@ export const juenger = (a: Eintrag, b: Eintrag): boolean =>
 		(a.datum ?? '').localeCompare(b.datum ?? '') ||
 		a.begegnungId - b.begegnungId) > 0;
 
+// Neuester Eintrag je Person: höchste Saison, dann spätestes Datum, dann höchste Begegnung.
+export async function neuesteEintraege(db: Db, stIds: number[]) {
+	const neuester = new Map<number, Awaited<ReturnType<typeof mitBegegnung>>[number]>();
+	if (stIds.length === 0) return neuester;
+	const eintraege = await mitBegegnung(db).where(
+		and(eq(icSpieler.seite, 'tco'), inArray(icSpieler.stId, stIds))
+	);
+	for (const e of eintraege) {
+		if (e.stId === null) continue;
+		const b = neuester.get(e.stId);
+		if (!b || juenger(e, b)) neuester.set(e.stId, e);
+	}
+	return neuester;
+}
+
 export async function ladeWaehlbareTeams(
 	db: Db,
 	saison: number,
@@ -117,16 +132,7 @@ export async function ladeWaehlbareTeams(
 	const alleStIds = [...new Set([...proTeam.values()].flatMap((m) => [...m]))];
 	if (alleStIds.length === 0) return [];
 
-	// Neuester Eintrag je Person: höchste Saison, dann spätestes Datum, dann höchste Begegnung.
-	const eintraege = await mitBegegnung(db).where(
-		and(eq(icSpieler.seite, 'tco'), inArray(icSpieler.stId, alleStIds))
-	);
-	const neuester = new Map<number, (typeof eintraege)[number]>();
-	for (const e of eintraege) {
-		if (e.stId === null) continue;
-		const b = neuester.get(e.stId);
-		if (!b || juenger(e, b)) neuester.set(e.stId, e);
-	}
+	const neuester = await neuesteEintraege(db, alleStIds);
 
 	// Wer nie im Interclub gespielt hat (nur in einer Vorgabe), hat keinen Namen und fällt weg.
 	const schluessel = await schluesselFuer(db, [...neuester.keys()]);
