@@ -11,6 +11,8 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 ## Unveröffentlicht
 
+- Das Bildschirmfoto im E2E bricht bei sehr langen Seiten (Datenschutzerklärung auf dem iPhone) in
+  der CI nicht mehr ab, es zeigt dann den obersten Teil. An der App ändert sich nichts.
 - Anlässe können ein Essen haben: Wer zusagt, sagt auch Essen ja oder nein; die Verwaltung sieht
   pro Person die Angabe und die Zahl, wer mitisst (#52, K-50.2).
 - Datenschutzerklärung: neuer Teil zu TCO Fantasy, dem geplanten Spiel zur Interclub-Saison. Er
