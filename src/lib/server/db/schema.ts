@@ -723,3 +723,69 @@ export const icSpieler = pgTable(
 		)
 	]
 );
+
+// TCO Fantasy (#105): Spieler, die ein Mitglied wählen darf. `stId` ist die Nummer von Swiss Tennis;
+// die Oberfläche bekommt sie nie.
+export const fantasySpieler = pgTable('fantasy_spieler', {
+	id: serial('id').primaryKey(),
+	stId: integer('st_id').notNull().unique('fantasy_spieler_st_id_unique')
+});
+
+// Vorgabe je Saison und Team: Welche Spieler im Team gesetzt sind. Die Team-Nummer gilt über
+// Saisons; darum kein Fremdschlüssel auf `ic_team`.
+export const fantasyVorgabe = pgTable(
+	'fantasy_vorgabe',
+	{
+		saison: integer('saison').notNull(),
+		teamId: integer('team_id').notNull(),
+		stId: integer('st_id').notNull()
+	},
+	(t) => [primaryKey({ columns: [t.saison, t.teamId, t.stId] })]
+);
+
+// Teilnahme eines Mitglieds an TCO Fantasy in einer Saison.
+export const fantasyTeilnahme = pgTable(
+	'fantasy_teilnahme',
+	{
+		id: serial('id').primaryKey(),
+		mitgliedId: integer('mitglied_id')
+			.notNull()
+			.references(() => mitglied.id, { onDelete: 'cascade' }),
+		saison: integer('saison').notNull(),
+		seit: timestamp('seit', { withTimezone: true }).notNull()
+	},
+	(t) => [unique('fantasy_teilnahme_mitglied_saison_unique').on(t.mitgliedId, t.saison)]
+);
+
+// Aufstellung einer Teilnahme für eine Runde; höchstens eine je Teilnahme und Runde.
+export const fantasyAufstellung = pgTable(
+	'fantasy_aufstellung',
+	{
+		id: serial('id').primaryKey(),
+		teilnahmeId: integer('teilnahme_id')
+			.notNull()
+			.references(() => fantasyTeilnahme.id, { onDelete: 'cascade' }),
+		runde: integer('runde').notNull(),
+		gespeichertAm: timestamp('gespeichert_am', { withTimezone: true }).notNull()
+	},
+	(t) => [unique('fantasy_aufstellung_teilnahme_runde_unique').on(t.teilnahmeId, t.runde)]
+);
+
+// Ein Platz der Aufstellung je Team: erste und zweite Wahl (Nummern von Swiss Tennis, verschieden)
+// und ob der Platz der Captain ist.
+export const fantasyPlatz = pgTable(
+	'fantasy_platz',
+	{
+		aufstellungId: integer('aufstellung_id')
+			.notNull()
+			.references(() => fantasyAufstellung.id, { onDelete: 'cascade' }),
+		teamId: integer('team_id').notNull(),
+		prio1: integer('prio1').notNull(),
+		prio2: integer('prio2').notNull(),
+		captain: boolean('captain').notNull()
+	},
+	(t) => [
+		primaryKey({ columns: [t.aufstellungId, t.teamId] }),
+		check('fantasy_platz_prio_check', sql`${t.prio1} <> ${t.prio2}`)
+	]
+);

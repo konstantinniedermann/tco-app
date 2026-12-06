@@ -33,6 +33,8 @@ services:
       # (DS-08: lokal und im E2E bleibt er aus).
       IC_ABRUF: ${IC_ABRUF:-an}
       IC_VEREIN: ${IC_VEREIN:-2202}
+      # TCO Fantasy (#105): aus, bis die Seiten da sind.
+      FANTASY: ${FANTASY:-aus}
     networks:
       intern:
       proxy:

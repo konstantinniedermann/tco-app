@@ -75,7 +75,8 @@ describe('leseEinstellungen', () => {
 			mailAbsender: 'MyTCO <mytco@example.org>',
 			kontakt: 'das Sekretariat (erfunden), sekretariat@example.org',
 			adresse: 'http://localhost:5173',
-			mailErlaubt: []
+			mailErlaubt: [],
+			fantasy: false
 		});
 	});
 
@@ -289,6 +290,16 @@ describe('leseEinstellungen', () => {
 		});
 		test('IC_ABRUF=ja schaltet nicht ein', () => {
 			expect(leseEinstellungen({ ...vollstaendig, IC_ABRUF: 'ja' }).icAbruf).toBeUndefined();
+		});
+	});
+
+	describe('TCO Fantasy (FANTASY)', () => {
+		test('FANTASY=an schaltet ein', () => {
+			expect(leseEinstellungen({ ...vollstaendig, FANTASY: 'an' }).fantasy).toBe(true);
+		});
+		test('ohne FANTASY oder mit «aus» bleibt es aus', () => {
+			expect(leseEinstellungen(vollstaendig).fantasy).toBe(false);
+			expect(leseEinstellungen({ ...vollstaendig, FANTASY: 'aus' }).fantasy).toBe(false);
 		});
 	});
 });

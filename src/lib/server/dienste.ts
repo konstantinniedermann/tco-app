@@ -12,6 +12,7 @@ import { erstelleHinweis } from './admin/hinweis-mail.ts';
 import type { AdminDienste } from './admin/rechte.ts';
 import { erstelleZugangDienst } from './admin/zugang.ts';
 import type { AnlassDienste } from './anlass/typen.ts';
+import type { FantasyDienste } from './fantasy/typen.ts';
 import type { ImportDienste } from './interclub/import.ts';
 import type { MeldeDienste } from './interclub/melden.ts';
 import type { InterclubDienste } from './interclub/typen.ts';
@@ -86,6 +87,7 @@ let profilDienste: ProfilDienste | undefined;
 let cmDienste: CmDienste | undefined;
 let mitteilungDienste: MitteilungDienste | undefined;
 let anlassDienste: AnlassDienste | undefined;
+let fantasyDienste: FantasyDienste | undefined;
 let interclubDienste: InterclubDienste | undefined;
 
 export function holeLoginDienst(): LoginDienst {
@@ -199,6 +201,11 @@ export function holeMitteilungDienste(): MitteilungDienste {
 export function holeAnlassDienste(): AnlassDienste {
 	anlassDienste ??= { db: holeDb() };
 	return anlassDienste;
+}
+
+export function holeFantasyDienste(): FantasyDienste {
+	fantasyDienste ??= { db: holeDb(), an: leseEinstellungen().fantasy };
+	return fantasyDienste;
 }
 
 export function holeInterclubDienste(): InterclubDienste {

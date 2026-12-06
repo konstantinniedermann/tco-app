@@ -28,6 +28,7 @@ const THEMEN = [
 	'anlass',
 	'brief',
 	'cm',
+	'fantasy',
 	'gespraech',
 	'interclub',
 	'mitteilung',
