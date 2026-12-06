@@ -10,7 +10,7 @@ import { ladeWaehlbareTeams } from './spieler.ts';
 // Prio1 und Prio2 sind Personennummern (st_id), nie für die Oberfläche.
 export type Platz = { teamId: number; prio1: number; prio2: number; captain: boolean };
 
-const MAX_PLAETZE = 6;
+export const MAX_PLAETZE = 6;
 
 export async function ladeTeilnahme(
 	db: Db,
