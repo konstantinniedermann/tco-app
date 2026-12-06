@@ -50,19 +50,17 @@ du selbst einschaltest. Für nichts anderes.
 - Deinen Einmal-Code kann nach dem Versand niemand mehr abrufen.
 - Deine An- oder Abmeldung zu einem Anlass, bei einem Anlass mit Essen deine Angabe zum Essen
   (ja oder nein) und deine Bemerkung sehen nur du, die
-  Mitglieder-Admins und die MyTCO-Admins. Schreib in die Bemerkung bitte keine Angaben zur
-  Gesundheit.
+  Mitglieder-Admins und die MyTCO-Admins.
 - Deinen Wildcard-Antrag und seinen Kommentar sehen nur du, die CM-Admins und die MyTCO-Admins.
-  Schreib in den Kommentar bitte keine Angaben zur Gesundheit.
 - Deinen Rufnamen sehen eingeloggte Mitglieder neben deinem Namen, öffentliche Seiten zeigen ihn nicht. Du kannst ihn jederzeit im Profil ändern oder löschen.
 - Bist du CM-Admin und für ein Turnier als Kontaktperson gewählt, sehen alle Mitglieder deinen Namen auf der Seite
   dieser Clubmeisterschaft, nicht aber deine E-Mail oder Telefonnummer.
-- Schreibst du der Turnierleitung, lesen nur die CM-Admins und die MyTCO-Admins dein Gespräch mit; du siehst als Absender nur «Turnierleitung». Schreib bitte keine Angaben zur Gesundheit. Wir löschen alle Gespräche eines Turniers am 1. Januar nach dem Turnierjahr, dein Gespräch auch, wenn du endgültig gelöscht wirst.
+- Schreibst du der Turnierleitung, lesen nur die CM-Admins und die MyTCO-Admins dein Gespräch mit; du siehst als Absender nur «Turnierleitung». Wir löschen alle Gespräche eines Turniers am 1. Januar nach dem Turnierjahr, dein Gespräch auch, wenn du endgültig gelöscht wirst.
 - Alle Mitglieder sehen Name, Kategorien (Namen der bestätigten Anmeldungen) und Resultate der Clubmeisterschaft. Wer einen
   Doppelpartner sucht, sieht Name und Klassierung der Mitglieder, die für die Kategorie in Frage kommen. Fehlt
   eine Angabe, steht dort «Klassierung fehlt» oder «Angaben fehlen» (Geschlecht).
 - Meldest du dich im Doppel allein an, steht dort «sucht Partner», für alle Mitglieder sichtbar. Du kannst einen
-  kurzen Kommentar dazuschreiben (höchstens 120 Zeichen, freiwillig, bitte keine Angaben zur Gesundheit). Er
+  kurzen Kommentar dazuschreiben (höchstens 120 Zeichen, freiwillig). Er
   wird gelöscht, sobald du einen Partner hast oder dich abmeldest.
 - Fragst du jemanden als Doppelpartner an, sieht er deinen Namen, deine Klassierung und deine Telefonnummer
   (ohne Telefon deine E-Mail), damit er dich anrufen kann. Seine Kontaktdaten siehst du erst, wenn er annimmt.

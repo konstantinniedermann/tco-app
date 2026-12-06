@@ -95,6 +95,7 @@ test('A-TURNIER-04, FR-50: Mitglied schreibt der Turnierleitung und sieht die ei
 	await pruefeBildschirm(page, info, 'cm-gespraech-leer');
 
 	const frage = 'Kann ich die Gruppenspiele vorziehen?';
+	await expect(page.getByLabel('Deine Nachricht')).not.toHaveAccessibleDescription(/Gesundheit/);
 	await page.getByLabel('Deine Nachricht').fill(frage);
 	await page.getByRole('button', { name: 'Senden' }).click();
 	const blase = page.getByRole('listitem').filter({ hasText: frage });

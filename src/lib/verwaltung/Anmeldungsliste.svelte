@@ -384,8 +384,7 @@
 					bind:value={grund}
 				/>
 				<span class="feld-hilfe" id="entscheiden-grund-hilfe"
-					>Nur bei Ablehnung. Steht in der Meldung an den Spieler; bitte keine Angaben zur
-					Gesundheit.</span
+					>Nur bei Ablehnung. Steht in der Meldung an den Spieler.</span
 				>
 				<span class="feld-hilfe" id="entscheiden-grund-zaehler"
 					>{grund.length} von {GRUND_MAX} Zeichen</span

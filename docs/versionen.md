@@ -14,6 +14,9 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 - TCO Fantasy: Server-Kern für Runden, Stichtag und Aufstellung, noch ohne Seiten; an der App ändert
   sich nichts Sichtbares. Die Auskunft der Verwaltung zeigt neu Teilnahme und Aufstellungen von
   TCO Fantasy (#105).
+- Der Hinweis «bitte keine Angaben zur Gesundheit» steht nicht mehr bei Bemerkung, Kommentar,
+  Wildcard-Antrag, Nachricht an die Turnierleitung und Ablehnungsgrund, auch nicht in der
+  Datenschutzerklärung.
 - Das Bildschirmfoto im E2E bricht bei sehr langen Seiten (Datenschutzerklärung auf dem iPhone) in
   der CI nicht mehr ab, es zeigt dann den obersten Teil. An der App ändert sich nichts.
 - Anlässe können ein Essen haben: Wer zusagt, sagt auch Essen ja oder nein; die Verwaltung sieht
