@@ -1,4 +1,4 @@
-import { and, asc, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import type { Db } from '../db/index.ts';
 import {
 	aenderung,
@@ -6,6 +6,10 @@ import {
 	anlassAnmeldung,
 	anmeldung,
 	anmeldungSpieler,
+	fantasyAufstellung,
+	fantasyPlatz,
+	fantasyTeilnahme,
+	icTeam,
 	kategorie,
 	konto,
 	mitglied,
@@ -18,6 +22,7 @@ import {
 	type Antwort
 } from '../db/schema.ts';
 import type { Angaben } from './angaben.ts';
+import { neuesteEintraege } from '../fantasy/spieler.ts';
 import { ladeAlleGefolgtenTeams, type GefolgtesTeamSeit } from '../interclub/folgen.ts';
 import { ladeMitglied, type Detail, type MitgliedStatus } from './mitglieder.ts';
 import type { AnsichtRolle, Rolle } from './rollen.ts';
@@ -70,6 +75,19 @@ export type Auskunft = {
 	anlaesseErstellt: { titel: string; beginn: Date }[];
 	/** Nur bestätigte Anmeldungen, ohne Kommentar: Wildcard-Anträge sieht der Mitglieder-Admin nicht (FR-08). */
 	cm: { turnier: string; kategorie: string; angemeldetAm: Date }[];
+	/**
+	 * TCO Fantasy je Saison (neueste zuerst) mit allen gespeicherten Aufstellungen, auch der offenen
+	 * Runde. Teams mit dem Namen der Saison, Spieler mit Namen; keine Personennummern. Punkte folgen (#106).
+	 */
+	fantasy: {
+		saison: number;
+		seit: Date;
+		aufstellungen: {
+			runde: number;
+			gespeichertAm: Date;
+			plaetze: { team: string; prio1: string; prio2: string; captain: boolean }[];
+		}[];
+	}[];
 	/** Turniere, für die das Mitglied als Kontaktperson gewählt ist (nur der Name ist sichtbar). */
 	kontaktperson: { turnier: string }[];
 	/** Mitteilungen, die das Mitglied gesendet hat; ohne Empfänger (FR-45). */
@@ -99,6 +117,77 @@ function wer(
 	return 'Mitgliederverwaltung';
 }
 
+async function ladeFantasy(db: Db, id: number): Promise<Auskunft['fantasy']> {
+	const teilnahmen = await db
+		.select({
+			id: fantasyTeilnahme.id,
+			saison: fantasyTeilnahme.saison,
+			seit: fantasyTeilnahme.seit
+		})
+		.from(fantasyTeilnahme)
+		.where(eq(fantasyTeilnahme.mitgliedId, id))
+		.orderBy(desc(fantasyTeilnahme.saison));
+	if (teilnahmen.length === 0) return [];
+	const zeilen = await db
+		.select({
+			teilnahmeId: fantasyAufstellung.teilnahmeId,
+			runde: fantasyAufstellung.runde,
+			gespeichertAm: fantasyAufstellung.gespeichertAm,
+			teamId: fantasyPlatz.teamId,
+			prio1: fantasyPlatz.prio1,
+			prio2: fantasyPlatz.prio2,
+			captain: fantasyPlatz.captain
+		})
+		.from(fantasyAufstellung)
+		.innerJoin(fantasyTeilnahme, eq(fantasyTeilnahme.id, fantasyAufstellung.teilnahmeId))
+		.leftJoin(fantasyPlatz, eq(fantasyPlatz.aufstellungId, fantasyAufstellung.id))
+		.where(eq(fantasyTeilnahme.mitgliedId, id))
+		.orderBy(asc(fantasyAufstellung.runde), asc(fantasyPlatz.teamId));
+	const namen = await neuesteEintraege(db, [
+		...new Set(
+			zeilen.flatMap((z) => (z.prio1 === null || z.prio2 === null ? [] : [z.prio1, z.prio2]))
+		)
+	]);
+	const name = (stId: number) => namen.get(stId)?.name ?? 'unbekannter Spieler';
+	const teams = await db
+		.select({
+			saison: icTeam.saison,
+			teamId: icTeam.teamId,
+			teamName: icTeam.teamName,
+			liga: icTeam.liga
+		})
+		.from(icTeam)
+		.where(
+			inArray(
+				icTeam.saison,
+				teilnahmen.map((t) => t.saison)
+			)
+		);
+	const teamText = (saison: number, teamId: number) => {
+		const t = teams.find((x) => x.saison === saison && x.teamId === teamId);
+		return t ? `${t.teamName} (${t.liga})` : `Team ${teamId}`;
+	};
+	return teilnahmen.map((t) => {
+		const proRunde = new Map<number, Auskunft['fantasy'][number]['aufstellungen'][number]>();
+		for (const z of zeilen.filter((x) => x.teilnahmeId === t.id)) {
+			const a = proRunde.get(z.runde) ?? {
+				runde: z.runde,
+				gespeichertAm: z.gespeichertAm,
+				plaetze: []
+			};
+			proRunde.set(z.runde, a);
+			if (z.teamId === null || z.prio1 === null || z.prio2 === null || z.captain === null) continue;
+			a.plaetze.push({
+				team: teamText(t.saison, z.teamId),
+				prio1: name(z.prio1),
+				prio2: name(z.prio2),
+				captain: z.captain
+			});
+		}
+		return { saison: t.saison, seit: t.seit, aufstellungen: [...proRunde.values()] };
+	});
+}
+
 /** `null` für Unbekannte und Gelöschte: Von ihnen speichert MyTCO nur noch den Namen. */
 export async function ladeAuskunft(db: Db, id: number, jetzt: Date): Promise<Auskunft | null> {
 	const m = await ladeMitglied(db, id, jetzt);
@@ -114,7 +203,8 @@ export async function ladeAuskunft(db: Db, id: number, jetzt: Date): Promise<Aus
 		kontaktperson,
 		mitteilungen,
 		verlauf,
-		interclubTeams
+		interclubTeams,
+		fantasy
 	] = await Promise.all([
 		db
 			.select({
@@ -209,7 +299,8 @@ export async function ladeAuskunft(db: Db, id: number, jetzt: Date): Promise<Aus
 			.from(aenderung)
 			.where(eq(aenderung.mitgliedId, id))
 			.orderBy(desc(aenderung.zeitpunkt), desc(aenderung.id)),
-		ladeAlleGefolgtenTeams(db, m.kontoId)
+		ladeAlleGefolgtenTeams(db, m.kontoId),
+		ladeFantasy(db, id)
 	]);
 	const name = `${m.angaben.nachname}, ${m.angaben.vorname}`;
 	const themen: Thema[] = [];
@@ -238,6 +329,7 @@ export async function ladeAuskunft(db: Db, id: number, jetzt: Date): Promise<Aus
 		anlaesse,
 		anlaesseErstellt,
 		cm,
+		fantasy,
 		kontaktperson,
 		mitteilungen,
 		verlauf: verlauf.map((z) => ({

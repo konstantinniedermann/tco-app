@@ -88,7 +88,7 @@ Was nicht belegt ist, steht als *Vermutung* da.
 | folgen (Interclub) | Ein Mitglied folgt einem Team des Vereins und bekommt nach jedem neuen Endstand mit Spielbericht einen Push. Gilt über die Saisons, weil Swiss Tennis die Team-Nummer behält; nur mit Push | «Diesem Team folgen», Gruppe «Interclub-Teams» im Profil | [A-INTERCLUB-02](anforderungen/anforderungen.md) |
 | gemeldet (Interclub) | Eine Begegnung, deren Endstand der Push schon gemeldet hat; sie wird nie ein zweites Mal gemeldet | — | [Fachmodell](fachmodell.md) |
 
-## TCO Fantasy *(geplant)*
+## TCO Fantasy *(Server seit #105, Punkte und Seiten geplant)*
 
 | Begriff | Bedeutung | In MyTCO | Quelle |
 |---------|-----------|----------|--------|
@@ -98,6 +98,8 @@ Was nicht belegt ist, steht als *Vermutung* da.
 | Prio 1 / Prio 2 | Die zwei gewählten Spieler eines Teams. Prio 2 zählt nur für das, was Prio 1 in der Runde nicht spielt (Einzel oder Doppel) | Prio 1, Prio 2 | [FR-59](fachmodell.md#fachregeln) |
 | Captain (Fantasy) | Der Team-Platz einer Aufstellung, dessen Punkte doppelt zählen. Nicht der Captain eines Interclub-Teams | Captain | [FR-59](fachmodell.md#fachregeln) |
 | Stichtag (Fantasy) | 24 Uhr Schweizer Zeit am letzten freien Tag vor dem ersten Spiel eines TCO-Teams der Runde; danach ist die Aufstellung fest | Stichtag | [FR-58](fachmodell.md#fachregeln) |
+| Spieler-Schlüssel (Fantasy) | Eine MyTCO-Nummer je Interclub-Spieler, über die Saisons gleich; interne Nummer zwischen Seite und Server (die Seite zeigt Namen), nie die Personennummer bei Swiss Tennis | Spieler | [Fachmodell](fachmodell.md#tco-fantasy) |
+| Handliste (Fantasy) | Spieler, die der Projektleiter per Befehl einem neuen Team ohne Vorsaison zuordnet, damit es wählbar ist | — | [FR-57](fachmodell.md#fachregeln) |
 | Fantasy-Punkte | Punkte eines Spielers je Partie nach Sieg, Sätzen und Games, gewichtet nach der Klassierung gegenüber dem Gegner; das Doppel zählt halb | Punkte | [FR-60](fachmodell.md#fachregeln) |
 
 ## Lizenz

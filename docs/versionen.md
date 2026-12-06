@@ -11,6 +11,9 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 ## Unveröffentlicht
 
+- TCO Fantasy: Server-Kern für Runden, Stichtag und Aufstellung, noch ohne Seiten; an der App ändert
+  sich nichts Sichtbares. Die Auskunft der Verwaltung zeigt neu Teilnahme und Aufstellungen von
+  TCO Fantasy (#105).
 - Der Hinweis «bitte keine Angaben zur Gesundheit» steht nicht mehr bei Bemerkung, Kommentar,
   Wildcard-Antrag, Nachricht an die Turnierleitung und Ablehnungsgrund, auch nicht in der
   Datenschutzerklärung.

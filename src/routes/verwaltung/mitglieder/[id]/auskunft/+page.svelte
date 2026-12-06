@@ -236,6 +236,46 @@
 		</div>
 	{/if}
 
+	<h2>TCO Fantasy</h2>
+	{#if a.fantasy.length === 0}
+		<p>Keine Teilnahme.</p>
+	{:else}
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+		<div class="tabelle" role="region" aria-label="TCO Fantasy" tabindex="0">
+			<table>
+				<thead
+					><tr
+						><th scope="col">Saison</th><th scope="col">Dabei seit</th><th scope="col">Runde</th><th
+							scope="col">Gespeichert am</th
+						><th scope="col">Aufstellung</th></tr
+					></thead
+				>
+				<tbody>
+					{#each a.fantasy as f, i (i)}
+						{#if f.aufstellungen.length === 0}
+							<tr
+								><td>{f.saison}</td><td>{datumText(f.seit)}</td><td>–</td><td>–</td><td
+									>Keine Aufstellung</td
+								></tr
+							>
+						{/if}
+						{#each f.aufstellungen as r, j (j)}
+							<tr
+								><td>{f.saison}</td><td>{datumText(f.seit)}</td><td>{r.runde}</td><td
+									>{datumText(r.gespeichertAm)}</td
+								><td
+									>{r.plaetze
+										.map((p) => `${p.team}: ${p.prio1}, ${p.prio2}${p.captain ? ' (Captain)' : ''}`)
+										.join('; ')}</td
+								></tr
+							>
+						{/each}
+					{/each}
+				</tbody>
+			</table>
+		</div>
+	{/if}
+
 	{#if a.kontaktperson.length > 0}
 		<p>
 			Kontaktperson für Fragen der Mitglieder (sichtbar ist nur der Name): {a.kontaktperson

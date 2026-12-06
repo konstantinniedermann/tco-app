@@ -16,6 +16,8 @@ export type Einstellungen = {
 	vapid: { oeffentlich: string; privat: string } | undefined;
 	/** Regelmässiger Interclub-Abruf (#81): nur mit `IC_ABRUF=an` (Test, Live), lokal aus (DS-08). */
 	icAbruf: { verein: number } | undefined;
+	/** TCO Fantasy (#105): nur mit `FANTASY=an`. */
+	fantasy: boolean;
 };
 
 const NACKTE_ADRESSE = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/;
@@ -73,7 +75,8 @@ export function leseEinstellungen(
 		mailNurAn,
 		mailErlaubt: mailErlaubt.map((a) => a.toLowerCase()),
 		vapid,
-		icAbruf: leseIcAbruf(env)
+		icAbruf: leseIcAbruf(env),
+		fantasy: env.FANTASY === 'an'
 	};
 }
 

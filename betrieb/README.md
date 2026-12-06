@@ -235,6 +235,13 @@ Die Angaben landen im Shell-Verlauf: Befehl mit führendem Leerzeichen eingeben 
 sich der erste Admin über «Code per E-Mail» an und verteilt die Rollen auf der Seite *Rollen*. Auf Test
 ist Erika Beispiel (erfunden) automatisch MyTCO- und Mitglieder-Admin.
 
+TCO Fantasy: Hat ein Team in der Fantasy-Saison keine Vorsaison, legt der Projektleiter seine Spieler
+per Befehl fest. Aufruf wie oben, mit `exec app node scripts/fantasy-spieler.ts --liste` (zeigt die Teams
+ohne Vorsaison und die TCO-Spieler mit Personennummer) und `… --team <nr> --spieler <st_id,st_id,…>`
+(ersetzt die Liste des Teams ganz, `--spieler ''` löscht sie); lokal `make fantasy-spieler ARGS='--liste'`.
+Die Liste nennt Namen und Personennummern, sie ist für das Terminal des Projektleiters gedacht; Fehlermeldungen
+nennen nie Werte.
+
 ## Auslieferung ohne CI
 
 Fällt die CI aus (GitHub-Ausfall, oder das Repo wird wieder privat und die Actions-Minuten

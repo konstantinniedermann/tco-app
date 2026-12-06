@@ -17,6 +17,7 @@ import { VERWALTUNGS_LISTEN } from '../../../tests/hilfen/verwaltungs-listen.ts'
 import type { AdminDienste } from './admin/rechte.ts';
 import { erstelleZugangDienst } from './admin/zugang.ts';
 import type { AnlassDienste } from './anlass/typen.ts';
+import type { FantasyDienste } from './fantasy/typen.ts';
 import type { InterclubDienste } from './interclub/typen.ts';
 import type { CmDienste } from './cm/typen.ts';
 import { erstelleDb } from './db/index.ts';
@@ -82,6 +83,7 @@ function mitgliederDienste() {
 	};
 	const anlass: AnlassDienste = { db, jetzt: () => start };
 	const interclub: InterclubDienste = { db, jetzt: () => start };
+	const fantasy: FantasyDienste = { db, jetzt: () => start, an: true };
 	const profil: ProfilDienste = {
 		db,
 		wechsel: erstelleEmailWechselDienst({
@@ -106,6 +108,7 @@ function mitgliederDienste() {
 		cm,
 		anlass,
 		interclub,
+		fantasy,
 		profil,
 		gespraech: cm,
 		passkey,
@@ -206,9 +209,9 @@ const OHNE_BEIDES_ANDERS: Record<string, [number, unknown]> = {};
 describe('Grundprüfung der Schnittstellen', () => {
 	// Hier nur Zählung und Ausnahmen. Dass keine Route an den Listen vorbei eine Funktion ruft,
 	// sichert der dritte Test in `routen.test.ts`.
-	test('die Listen der Mitglieder haben 41 Einträge, und jede Ausnahme gehört zu einem', () => {
+	test('die Listen der Mitglieder haben 44 Einträge, und jede Ausnahme gehört zu einem', () => {
 		const namen = mitgliederDienste().map(([name]) => name);
-		expect(namen).toHaveLength(41);
+		expect(namen).toHaveLength(44);
 		// Jede Ausnahme gehört zu einem Eintrag; eine veraltete Ausnahme fällt so auf.
 		for (const name of Object.keys(OHNE_SITZUNG_ANDERS)) expect(namen).toContain(name);
 	});
@@ -263,7 +266,7 @@ describe('Grundprüfung der Schnittstellen', () => {
 		const kennung = await erstelleSitzung(db, m.kontoId, start);
 		const konto = (await pruefeSitzung(db, kennung, start))!.konto;
 		const geprueft = mitgliederDienste().filter(([name]) => schreibend(name));
-		expect(geprueft).toHaveLength(27);
+		expect(geprueft).toHaveLength(29);
 		for (const [name, fn] of geprueft) {
 			const r = await fn(
 				anfrage(name, { body: 'kein JSON', contentType: 'text/plain', konto, cookie: kennung })
@@ -302,7 +305,7 @@ describe('Grundprüfung der Schnittstellen', () => {
 		const geprueft = [...mitgliederDienste(), ...verwaltungsDienste().liste].filter(([name]) =>
 			schreibend(name)
 		);
-		expect(geprueft).toHaveLength(27 + 45);
+		expect(geprueft).toHaveLength(29 + 45);
 		for (const name of Object.keys(OHNE_BEIDES_ANDERS)) {
 			expect(geprueft.map(([n]) => n)).toContain(name);
 		}

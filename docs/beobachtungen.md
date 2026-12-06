@@ -156,18 +156,6 @@ kein E2E.
 **Einschätzung:** Seltener Zeitpunkt, Folge nur eine Fehlermeldung statt der Frage. Ein E2E mit
 Änderung des Anlasses zwischen Laden und Senden wäre klein.
 
-### 2026-12-06 — Lokale Interclub-Daten 2026 ohne echte Personennummern
-
-**Thema:** Daten
-
-**Fundort:** lokale Datenbank `mytco` (`ic_spieler.st_id`), Seed aus `scripts/beispiel-interclub/2026/`.
-
-**Beobachtung:** Die Saisons 2021–2025 kommen über `make ic-import` von Swiss Tennis, 2026 aber aus den Beispieldaten des Seeds mit erfundenen Personennummern (900001…). Darum findet kein TCO-Spieler 2026 seinen Eintrag aus 2025. Die Kalibrierung von TCO Fantasy konnte 2026 nicht für Aufstellungen nutzen. Wer #105 (Spielerliste aus der Vorsaison) lokal ausprobiert, sieht für 2026 eine leere Liste.
-
-**Ursprung:** #102, Kalibrierung.
-
-**Einschätzung:** Für Tests egal (eigene DB), für lokales Ausprobieren von Fantasy störend. Möglich: Beispieldaten mit Nummern, die zu 2025 passen, oder lokal 2026 per `make ic-import` neu laden. Spätestens beim Bau von #105 entscheiden.
-
 ### 2026-12-06 — Fachmodell nennt im Kopf nur die Etappen bis Lizenzanträge
 
 **Thema:** Doku

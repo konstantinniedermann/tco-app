@@ -84,6 +84,7 @@ import { holeDb } from './db/index.ts';
 import {
 	holeAdminDienste,
 	holeAnlassDienste,
+	holeFantasyDienste,
 	holeInterclubDienste,
 	holeCmDienste,
 	holeLoginDienst,
@@ -114,6 +115,11 @@ import {
 	postMail,
 	postMailCode
 } from './login/schnittstellen.ts';
+import {
+	getFantasy,
+	postFantasyAufstellung,
+	postFantasyTeilnahme
+} from './fantasy/schnittstellen.ts';
 import {
 	getInterclub,
 	getInterclubBegegnung,
@@ -165,6 +171,7 @@ const EINSTIEGE = {
 	mitteilungAdmin: holeMitteilungAdminDienste,
 	anlass: holeAnlassDienste,
 	interclub: holeInterclubDienste,
+	fantasy: holeFantasyDienste,
 	cm: holeCmDienste,
 	login: holeLoginDienst,
 	passkey: holePasskeyDienst,
@@ -281,6 +288,9 @@ const ROUTEN: Record<string, Partial<Record<Methode, Verdrahtung>> | typeof EIGE
 	'/api/cm/kategorien/[id]/anmeldung': { POST: [postCmAnmeldung, 'cm'] },
 	'/api/cm/kategorien/[id]/partner': { GET: [getCmPartner, 'cm'] },
 	'/api/cm/kategorien/[id]/wildcard': { POST: [postCmWildcard, 'cm'] },
+	'/api/fantasy': { GET: [getFantasy, 'fantasy'] },
+	'/api/fantasy/aufstellung': { POST: [postFantasyAufstellung, 'fantasy'] },
+	'/api/fantasy/teilnahme': { POST: [postFantasyTeilnahme, 'fantasy'] },
 	'/api/interclub': { GET: [getInterclub, 'interclub'] },
 	'/api/interclub/folgen': { GET: [getInterclubFolgen, 'interclub'] },
 	'/api/interclub/teams/[id]': { GET: [getInterclubTeam, 'interclub'] },
