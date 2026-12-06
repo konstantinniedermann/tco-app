@@ -39,7 +39,7 @@ async function einloggen(): Promise<AngemeldetesKonto> {
 	return (await pruefeSitzung(db, kennung, SITZUNG_ZEIT))!.konto;
 }
 
-async function neuerAnlass(schluss = new Date('2099-03-16T22:59:00Z')) {
+async function neuerAnlass(schluss = new Date('2099-03-16T22:59:00Z'), mitEssen = false) {
 	const admin = await legeMitgliedAn(db);
 	const titel = `Anlass ${randomUUID()}`;
 	const id = await legeAnlassAn(db, admin.mitgliedId, {
@@ -47,7 +47,8 @@ async function neuerAnlass(schluss = new Date('2099-03-16T22:59:00Z')) {
 		beginn: new Date('2099-03-19T18:30:00Z'),
 		ort: 'Clubhaus',
 		einladung: 'Traktanden',
-		anmeldeschluss: schluss
+		anmeldeschluss: schluss,
+		mitEssen
 	});
 	return { id, titel };
 }
@@ -90,6 +91,36 @@ describe('Schnittstellen für Anlässe (Mitglied)', () => {
 			ereignis({ body: { antwort: 'kommt' }, params: { id: String(id) }, konto })
 		);
 		expect(await an.json()).toMatchObject({ antwort: 'kommt', bemerkung: null });
+	});
+
+	test('FR-57: mit Essen ohne Angabe 400 mit Feld essen, mit Angabe 200', async () => {
+		const konto = await einloggen();
+		const { id } = await neuerAnlass(undefined, true);
+		const ohne = await postAnmeldung(
+			d,
+			ereignis({ body: { antwort: 'kommt' }, params: { id: String(id) }, konto })
+		);
+		expect([ohne.status, await ohne.json()]).toEqual([
+			400,
+			{ fehler: 'eingabe', felder: { essen: 'Bitte wähle, ob du zum Essen kommst.' } }
+		]);
+		const mit = await postAnmeldung(
+			d,
+			ereignis({ body: { antwort: 'kommt', essen: false }, params: { id: String(id) }, konto })
+		);
+		expect(mit.status).toBe(200);
+		expect(await mit.json()).toMatchObject({ antwort: 'kommt', mitEssen: true, essen: false });
+	});
+
+	test('FR-57: Essen mit falschem Typ 400 mit Feld essen', async () => {
+		const konto = await einloggen();
+		const { id } = await neuerAnlass(undefined, true);
+		const r = await postAnmeldung(
+			d,
+			ereignis({ body: { antwort: 'kommt', essen: 'ja' }, params: { id: String(id) }, konto })
+		);
+		expect(r.status).toBe(400);
+		expect(await r.json()).toMatchObject({ felder: { essen: expect.any(String) } });
 	});
 
 	test('SI-10: postAnmeldung ohne JSON 415', async () => {

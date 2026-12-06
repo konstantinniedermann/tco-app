@@ -273,6 +273,7 @@ describe('ladeAuskunft (DS-07)', () => {
 				beginn: new Date('2027-03-19T18:30:00Z'),
 				antwort: 'kommt-nicht',
 				bemerkung: 'Ferien',
+				essen: null,
 				geaendertAm: jetzt
 			}
 		]);

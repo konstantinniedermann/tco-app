@@ -161,6 +161,7 @@ export async function ladeAuskunft(db: Db, id: number, jetzt: Date): Promise<Aus
 				beginn: anlass.beginn,
 				antwort: anlassAnmeldung.antwort,
 				bemerkung: anlassAnmeldung.bemerkung,
+				essen: anlassAnmeldung.essen,
 				geaendertAm: anlassAnmeldung.geaendertAm
 			})
 			.from(anlassAnmeldung)
