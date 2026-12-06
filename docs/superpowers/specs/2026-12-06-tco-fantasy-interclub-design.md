@@ -1,0 +1,257 @@
+# TCO Fantasy Interclub
+
+Stand 06.12.2026, Projektleiter (PL) und Claude. Etappe *TCO Fantasy* mit #102–#108. Markiert sind
+Entscheide des PL («PL») und Vorschläge von Claude («Vorschlag»), die der PL noch umstossen kann.
+
+## Warum
+
+Ein Spiel für die Mitglieder zur Interclub-Saison: Man stellt jede Runde aus echten
+TCO-Interclub-Spielern eine Fantasy-Aufstellung zusammen, die echten Resultate geben Punkte, und es
+gibt eine Rangliste. Ziele (PL):
+
+1. **Mitglieder in die App holen.** Während der Saison öffnen auch Mitglieder MyTCO regelmässig,
+   die selbst nicht spielen.
+2. **Teams verbinden.** Man verfolgt nicht nur das eigene Team, sondern sechs von zehn.
+3. **Spass für die Interclub-Spieler.** Eigene Punkte, sich gegenseitig necken, wer wen gewählt hat.
+
+## Grundlage
+
+**Wie Fantasy-Ligen funktionieren** (Recherche 06.12.2026): Man wählt einen Kader aus echten
+Spielern, oft mit einem Budget, bei dem gute Spieler teuer sind. Vor jeder Runde gibt es eine
+Stichzeit. Punkte kommen aus echten Resultaten, ein Captain zählt doppelt, zwischen den Runden
+wechselt man aus, und private Ligen unter Freunden machen den Reiz aus. Beispiele sind Fantasy
+Premier League und ATP Fantasy (8 Spieler, 100 Credits, Preise nach Weltrangliste). Fertige
+Fantasy-Spiele für einen einzelnen Amateurverein gibt es nicht. Externe Plattformen kennen nur
+Profis.
+
+**Interclub des TCO, Saisons 2021–2026**, aus den Daten, die MyTCO schon holt (#81, ADR-011):
+
+| | Aktive und Senioren (Wettbewerb `ic`) | Junioren (`jic`) |
+|---|---|---|
+| Teams 2026 | 10 | 7 |
+| Runden | Rundennummer von Swiss Tennis. In Runde 1–4 spielen 8–10 TCO-Teams, in Runde 5 3–6 Teams, Runde 6 kommt selten vor (1 Team). Jedes Team spielt mindestens 4 Begegnungen, rund die Hälfte 5 | erst nach den Aktiven (2026: 31.5.–28.6.) |
+| Daten | Gruppenspiele Anfang bis Mitte Mai, Auf- und Abstiegsspiele im Juni; die 65+ spielen dienstags, die anderen am Wochenende; verschobene Spiele liegen bis zu sechs Wochen später | |
+| Spieler je Team und Saison | 6–11; Klassierung R1–R9, die meisten R6–R8 | 2–5 |
+| Partien je Begegnung | 6 Einzel und 3 Doppel, bei Damen und 65+ 4 Einzel und 2 Doppel; dort spielt das Doppel oft jemand, der kein Einzel spielt | |
+
+MyTCO hat jede Einzelpartie der TCO-Teams mit Spielern (Personennummer von Swiss Tennis, über die
+Saisons stabil), Klassierung beider Seiten, Sätzen und w.o. (`ic_partie`, `ic_spieler`). Die
+Punkte lassen sich also vollständig automatisch rechnen.
+
+## Ziele
+
+- Pro Saison ein Fantasy-Wettbewerb über die Interclub-Runden der Aktiven und Senioren.
+- Punkte rechnet die App selbst aus den Spielberichten, ohne jede Handarbeit.
+- Ein eigener Fantasy-Bereich, der klar anders aussieht als das offizielle MyTCO.
+
+## Nicht-Ziele
+
+- Keine Junioren-Teams (`jic`), weder ihre Spieler noch ihre Runden (PL). Junioren, die in einem Team
+  der Aktiven oder Senioren (`ic`) spielen, sind wählbar wie alle anderen (PL).
+- Kein Budget, kein Saisonkader, keine Transfers (PL: jede Runde neu wählen).
+- Keine privaten Ligen unter Freunden in der ersten Fassung (Vorschlag: späterer Schritt).
+- Kein Einsatz und kein Geld. Preise bestimmt der Verein, höchstens Ehrenpreise (Vorschlag).
+- Keine Chat- oder Kommentarfunktion.
+- Keine Handpflege der Spielerliste (PL, siehe Spielerliste).
+
+## Anti-Ziele
+
+- Fantasy-Punkte werden mit echten Resultaten verwechselt. Darum ein eigener Bereich mit eigenem
+  Aussehen.
+- Man findet aus Fantasy nicht mehr zurück ins offizielle MyTCO.
+- Ein Spieler wird blossgestellt. Es gibt keine «Flop der Runde»-Liste, nur «Spieler der Runde»
+  (Vorschlag).
+- Das Spiel macht Arbeit für den Verein, etwa Ergebnisse eintragen oder Spielerlisten pflegen.
+
+## Spielregeln
+
+**Teilnahme.** Jedes Mitglied mit Login kann mitmachen, freiwillig. Beim Einstieg wählt man einen
+Teamnamen (Vorschlag).
+
+**Wählbare Spieler (Spielerliste).** Wählbar sind TCO-Spieler der `ic`-Teams einer Saison, jeweils
+für ein bestimmtes Team.
+- **Vor Runde 1:** die Spieler, die in der Vorsaison für dieses Team gespielt haben. Zugeordnet
+  wird über die Team-Nummer von Swiss Tennis, die über die Saisons gleich bleibt (PL).
+- **Neue Spieler** kommen ab der Runde nach ihrem ersten Einsatz für das Team dazu (PL).
+- **Vor dem Bauen prüfen:** ob Swiss Tennis die gemeldeten Spieler pro Team schon vor der Saison
+  liefert. Wenn ja, ersetzt diese Liste die Vorsaison.
+- **Ein Spieler in zwei Teams** (2026: zwei Spieler) ist für beide Teams wählbar. Für jedes Team
+  zählen nur dessen Begegnungen (Vorschlag).
+- **Angezeigt** wird der Name wie bei Swiss Tennis und die letzte bekannte Klassierung.
+
+**Runde.** Eine Fantasy-Runde ist eine Rundennummer von Swiss Tennis. Gruppenspiele und Auf- oder
+Abstiegsspiele mit derselben Nummer bilden eine Runde (Vorschlag). Ein verschobenes Spiel zählt in
+seiner Runde, auch wenn es Wochen später gespielt wird.
+- **Warum die Teams unterschiedlich viele Runden haben (PL):** Teams in grösseren Gruppen spielen
+  mehr Gruppenrunden und keine Auf- oder Abstiegsspiele. Teams in kleineren Gruppen spielen weniger
+  Gruppenrunden, haben dafür aber sicher mindestens eine Auf- oder Abstiegsrunde.
+- **Wie lange das Spiel läuft (PL):** bis zur letzten Runde, in der noch ein TCO-Team spielt, also
+  auch durch die Runden 5 und 6, in denen nur noch wenige Teams spielen.
+
+**Aufstellung (PL).**
+- Pro Runde wählt man 6 verschiedene Teams und aus jedem Team 2 Spieler: Prio 1 und Prio 2, also
+  12 Spieler.
+- Wählbar sind nur Teams, die in dieser Runde spielen, und nur deren Spieler (PL).
+- Spielen weniger als 6 Teams, wählt man alle, die noch spielen, und entsprechend weniger Spieler
+  (Vorschlag).
+- Pro Team zählt nur ein Platz. Prio 2 zählt nur, wo Prio 1 fehlt:
+
+| Prio 1 spielt … | Es zählt |
+|---|---|
+| Einzel und Doppel | beides von Prio 1 (PL) |
+| nur Einzel | Einzel von Prio 1 und Doppel von Prio 2 (PL) |
+| nur Doppel | Doppel von Prio 1 und Einzel von Prio 2 (Vorschlag, umgekehrt zur Zeile darüber) |
+| gar nicht | alles von Prio 2 (PL) |
+
+Spielen Prio 1 und Prio 2 im selben Doppel, zählt das Doppel einmal (Vorschlag).
+
+**Captain (PL).** Ein Team-Platz pro Runde ist Captain. Was in diesem Platz zählt, zählt doppelt,
+auch wenn es von Prio 2 kommt (Vorschlag).
+
+**Stichtag (PL).** Die Aufstellung schliesst am Ende des letzten freien Tages vor dem ersten Spiel
+eines TCO-Teams in dieser Runde, um 24 Uhr Schweizer Zeit. Danach ist sie fest.
+- **Folge:** Weil die 65+ dienstags spielen, schliesst die Runde dann am Montag. 2026 lag Runde 2
+  damit einen Tag nach dem Ende von Runde 1.
+- **Vergessen:** Wer nichts einträgt, spielt mit der Aufstellung der Vorrunde (PL). Ein Platz für ein
+  Team, das in der neuen Runde nicht spielt, gibt 0 Punkte. Die erste Teilnahme braucht eine
+  eigene Aufstellung (Vorschlag).
+- **Fremde Aufstellungen** sieht man erst nach dem Stichtag (Vorschlag: das gibt Stoff zum Necken,
+  und niemand kopiert).
+
+**Punkte (PL: Siege, Sätze, Games und verlorene Games, gewichtet nach der Klassierung gegenüber dem
+Gegner; Einzel zählt stärker als Doppel).** Die Form ist ein Vorschlag, die Zahlen sind Platzhalter
+und werden an den Saisons 2021–2026 abgestimmt (Kalibrierung):
+
+- **Grundpunkte je Partie:** Sieg +10, gewonnener Satz +3, gewonnenes Game +1, verlorenes Game −0,5.
+- **Stufe der Klassierung:** R9 = 1 … R1 = 9, N4 = 10 … N1 = 13. Im Doppel gilt der Durchschnitt des
+  Paars.
+- **Gewicht:** f = 1 + 0,15 × (Stufe des Gegners − eigene Stufe), begrenzt auf 0,4–2,0. Pluspunkte
+  × f, Minuspunkte ÷ f. Gegen Stärkere bringt ein Sieg also mehr, und eine knappe Niederlage kostet
+  wenig.
+- **Doppel:** zählt halb.
+- **w.o. und Aufgabe:** Ein kampfloser Sieg gibt die halben Siegpunkte und keine Games. Wer mitten in
+  der Partie aufgibt, hat sie gespielt: Es zählen die gespielten Games, der Sieg geht an die andere
+  Seite. Vorher entschiedene Partien ohne Spieler zählen für niemanden.
+
+**Wertung.**
+- **Ranglisten:** eine Rangliste der Runde und eine Gesamtrangliste (Summe aller Runden). Bei
+  Gleichstand liegt vorne, wer mehr Captain-Punkte hat (Vorschlag).
+- **Spieler:** Jeder wählbare Spieler hat seine Fantasy-Punkte pro Runde, sichtbar für alle Mitglieder
+  (PL). Dazu kommt «Spieler der Runde».
+- **Vorläufig:** Punkte erscheinen, sobald der Spielbericht da ist, über den stündlichen Abruf
+  (ADR-011). Bis alle Begegnungen der Runde einen Bericht haben, gilt der Stand als vorläufig.
+
+**Benachrichtigung (Vorschlag).** Pro Runde ein Push an die Teilnehmenden: «Runde 3: 47 Punkte,
+Rang 12». Er geht, sobald alle Begegnungen der Runde einen Bericht haben, spätestens am Stichtag
+der nächsten Runde mit «vorläufig». Dazu am Tag vor dem Stichtag eine Erinnerung an alle, die
+noch nichts eingetragen haben. Nur Push, als neues Thema «Fantasy», das beim Einstieg angeht.
+
+## Ansätze
+
+| | Ansatz | Dafür | Dagegen |
+|---|---|---|---|
+| **A** | **In MyTCO, als eigener Bereich wie die Verwaltung (PL gewählt)** | holt Mitglieder in die App; Punkte vollautomatisch aus dem bestehenden Abruf; Push | eine ganze Etappe Aufwand |
+| B | Probelauf ausserhalb mit Google-Formular und Tabelle | billig, prüft das Interesse | Handarbeit pro Runde, niemand kommt in die App |
+| C | Externe Fantasy-Plattform | nichts zu bauen | kennt keine TCO-Spieler, alles von Hand erfassen, ausserhalb von MyTCO; früh verworfen |
+
+## Der Fantasy-Bereich (Oberfläche)
+
+PL: ein eigener Bereich wie die Verwaltung, mit eigenen Unterbereichen in den Reitern unten. Man
+erkennt sofort, dass man nicht im offiziellen MyTCO ist. Von überall führt ein einfacher Weg zurück.
+
+Vorschlag zur Umsetzung:
+
+```
+┌──────────────────────────────┐
+│ ‹ MyTCO      TCO FANTASY     │  eigene Farbe, nicht TCO-Grün
+├──────────────────────────────┤
+│ Runde 3 · Stichtag Mo 24 Uhr │
+│ Aufstellung                  │
+│ 2L Herren 1  ★ A. (C)  R5    │
+│              B. (Prio 2) R7  │
+│ …                            │
+├──────────────────────────────┤
+│ Aufstellung│Rangliste│Spieler│Regeln │  eigene Reiter
+└──────────────────────────────┘
+```
+
+- **Kopfleiste:** «TCO Fantasy» statt «MyTCO», in eigener Akzentfarbe.
+- **Weg zurück:** links immer «‹ MyTCO» zur Startseite der App.
+- **Reiter:** *Aufstellung* (Runde, Stichtag, 6 Teams mit Prio 1 und 2, Captain), *Rangliste*
+  (Runde und Gesamt), *Spieler* (Punkte je Spieler und Runde, «Spieler der Runde»), *Regeln*
+  (Punkte und Stichtag in Worten).
+- **Einstieg:** eine Karte «TCO Fantasy» auf der Interclub-Seite der App. Ob es zusätzlich einen
+  Eintrag auf der Startseite gibt, wird im Entwurf entschieden.
+- **Reihenfolge:** Zuerst ein Design-Entwurf zum Vergleichen, dann ein neuer Rahmen «Fantasy» im
+  [UI-Leitbild](../../ui-leitbild.md) (Farbe, Kopfleiste, Reiter), erst dann Code (Dauerregel in
+  `CLAUDE.md`). Die Farbe kommt als Token ins Leitbild.
+
+## Datenschutz
+
+Über die Interclub-Spieler entstehen keine neuen Daten. Ihre Punkte sind aus den Einzelpartien
+abgeleitet, die alle Mitglieder schon sehen. Neu sind Daten der Teilnehmenden. Sie kommen vor dem
+Bauen in `docs/datenschutz.md` und die Datenschutzerklärung (Dauerregel). Vorschlag:
+
+- **Daten:** Teilnahme (Teamname, seit wann), Aufstellung je Runde (Teams, Prio 1 und 2, Captain)
+  und Punkte. Freiwillig.
+- **Wer sieht was:**
+  - Rangliste mit Teamname, Name und Punkten: alle Mitglieder.
+  - Fremde Aufstellungen: alle Mitglieder, erst nach dem Stichtag.
+  - Fantasy-Punkte der Interclub-Spieler: alle Mitglieder.
+- **Aufbewahrung (Vorschlag):** Die Aufstellungen einer Saison werden am 1.1. nach der Saison
+  gelöscht. Die Ranglisten bleiben wie die Resultate der Clubmeisterschaft.
+- **Austritt mitten in der Saison (Vorschlag):** Die Person bleibt mit ihren bisherigen Punkten in
+  der Rangliste. Ihre Aufstellung wird nicht weiter übernommen, weil das Login gesperrt ist.
+- **Löschen:** Mit dem Konto entfallen Teilnahme und Aufstellungen. Ranglisten vergangener Saisons
+  zeigen danach «gelöschtes Konto».
+- **Auskunft (DS-07):** enthält die eigene Teilnahme und die Aufstellungen.
+
+## Technik
+
+Die Bauregeln aus `CLAUDE.md` gelten. Für den Bau heisst das vor allem:
+
+- **Seiten:** unter einer eigenen Route wie `src/routes/fantasy/` mit eigenem Layout (Rahmen und
+  Reiter), vergleichbar mit `src/routes/verwaltung/+layout.svelte`. Abrufe über die Abruf-Module von
+  `src/lib/fantasy/`.
+- **Schnittstellen:** mit Login, in der Liste der Mitglieder-Schnittstellen
+  (`tests/hilfen/mitglieder-listen.ts`). Die Rechte prüft der Server, auch den Stichtag: Nach dem
+  Stichtag weist er jede Änderung ab.
+- **Fachfunktionen** bekommen Datenbank und Zeit (`jetzt`) hineingereicht und rechnen die Punkte aus
+  `ic_partie` und `ic_spieler`. Die Spieler werden über die Personennummer von Swiss Tennis (`st_id`)
+  zugeordnet.
+- **Rechnen:** nach jedem Interclub-Abruf im selben Takt des Zeitgebers (ADR-008) oder beim Anzeigen.
+  Das entscheidet, wer baut.
+- **Einschalten (Vorschlag):** Fantasy läuft für eine Saison automatisch, sobald ihre `ic`-Teams
+  geladen sind. Ob es überhaupt läuft, steuert ein Schalter beim Ausliefern, wie `IC_ABRUF`. Es gibt
+  keine Einstellung in der Verwaltung.
+- **Daten:** Neue Tabellen nur über neue Migrationen.
+- **Bekannte Grenze:** Einen schon gespeicherten Spielbericht holt MyTCO nicht neu (ADR-011).
+  Korrigiert Swiss Tennis ihn später, bleiben die Fantasy-Punkte beim alten Stand.
+
+## Kalibrierung vor dem Bau
+
+Ein Wegwerf-Skript im Scratchpad rechnet die Punkte für alle TCO-Spieler 2021–2026 mit den
+Platzhalterzahlen. Die Auswertung geht nach Klassierung und Team, ohne Namen. Daran sieht man:
+- ob nur hoch Klassierte vorne liegen;
+- ob Doppel- und Senioren-Spieler eine Chance haben;
+- wie weit die Punkte pro Runde streuen.
+
+Der PL legt danach die Zahlen fest. Kein echter Name gelangt in Repo, Screenshots oder Issues
+(DS-08).
+
+## Zeitpunkt
+
+Kandidat für eine eigene Etappe im Backlog. Die Interclub-Saison 2027 beginnt Ende April. Bis dahin
+laufen die Etappen *Mitglieder-Login* (28.02.) und *CM-Anmeldung* (15.04.), während der Saison
+*CM-Betrieb* (bis 01.06.). Start zur Saison 2027 nur, wenn die CM-Etappen es zulassen, sonst 2028.
+Das entscheidet der PL.
+
+## Offen
+
+| Punkt | Wer |
+|---|---|
+| Punktezahlen nach der Kalibrierung | PL |
+| Liefert Swiss Tennis die gemeldeten Spieler pro Team schon vor der Saison? | wer baut, vor dem Plan |
+| Preise und ob der Vorstand das Spiel ankündigt | PL mit dem Vorstand |
+| Saison 2027 oder 2028 | PL |
+| Aussehen des Bereichs | PL im Design-Entwurf |
