@@ -236,6 +236,7 @@ describe('Schnittstellen für TCO Fantasy (Mitglied)', () => {
 	test('nach der letzten Runde: runde null, Teilnahme geschlossen', async () => {
 		const konto = await einloggen();
 		await postFantasyTeilnahme(d, post(konto, {}));
+		const plaetze = sechsPlaetze((await lade(konto)).json.teams);
 		zeit = new Date('2027-06-01T10:00:00Z');
 		try {
 			const j = (await lade(konto)).json;
@@ -245,12 +246,36 @@ describe('Schnittstellen für TCO Fantasy (Mitglied)', () => {
 			expect([t.status, await t.json()]).toEqual([409, { fehler: 'frist-abgelaufen' }]);
 			const a = await postFantasyAufstellung(d, post(konto, { plaetze: [] }));
 			expect(a.status).toBe(400);
-			const p = { teamId: 1, prio1: 1, prio2: 2, captain: true };
-			const g = await postFantasyAufstellung(d, post(konto, { plaetze: [p] }));
-			// Unbekannter Schlüssel wird vor der Frist geprüft oder die Frist zuerst: beides 409.
-			expect(g.status).toBe(409);
+			const g = await postFantasyAufstellung(d, post(konto, { plaetze }));
+			expect([g.status, await g.json()]).toEqual([409, { fehler: 'frist-abgelaufen' }]);
 		} finally {
 			zeit = VOR;
 		}
 	});
+});
+
+describe('Schnittstellen für TCO Fantasy ohne Fantasy-Saison', () => {
+	test(
+		'keine Interclub-Teams: alle drei 404 nicht-gefunden, mit Sitzung und Schalter an',
+		async () => {
+			const leer = await legeEigeneDatenbankAn('fantasyohnesaison');
+			try {
+				const m = await legeMitgliedAn(leer.db, { vorname: 'Vreni', nachname: 'Ohnesaison' });
+				const kennung = await erstelleSitzung(leer.db, m.kontoId, VOR);
+				const konto = (await pruefeSitzung(leer.db, kennung, VOR))!.konto;
+				const form = { teamId: 1, prio1: 1, prio2: 2, captain: true };
+				const dl: FantasyDienste = { db: leer.db, jetzt: () => VOR, an: true };
+				for (const a of [
+					await getFantasy(dl, get(konto)),
+					await postFantasyTeilnahme(dl, post(konto, {})),
+					await postFantasyAufstellung(dl, post(konto, { plaetze: [form] }))
+				]) {
+					expect([a.status, await a.json()]).toEqual([404, { fehler: 'nicht-gefunden' }]);
+				}
+			} finally {
+				await leer.abbauen();
+			}
+		},
+		ZEIT_EIGENE_DB.timeout
+	);
 });

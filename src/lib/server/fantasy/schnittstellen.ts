@@ -122,6 +122,7 @@ export function postFantasyAufstellung(d: FantasyDienste, e: FantasyEreignis): P
 		if (!d.an) return nichtGefunden();
 		const schluessel = lesePlaetze(koerper);
 		if (!schluessel) return eingabeFehler();
+		if ((await ladeFantasySaison(d.db)) === null) return nichtGefunden();
 		const stIds = await stIdsFuer(
 			d.db,
 			schluessel.flatMap((p) => [p.prio1, p.prio2])
