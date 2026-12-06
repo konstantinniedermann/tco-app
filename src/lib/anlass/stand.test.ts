@@ -10,6 +10,8 @@ const BASIS: AnlassAnsicht = {
 	einladung: '',
 	anmeldeschluss: '2027-03-16T22:59:00.000Z',
 	offen: true,
+	mitEssen: false,
+	essen: null,
 	antwort: null,
 	bemerkung: null,
 	zuPruefen: false,
