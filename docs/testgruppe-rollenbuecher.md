@@ -193,6 +193,19 @@ Du spielst dich selbst als **CM-Leitung**, auf dem zweiten Handy zusätzlich **S
 
 ✔ *Akt 1 erledigt. Schreibe im WhatsApp-Chat «Akt 1 erledigt» und warte, bis die Projektleitung Akt 2 freigibt.*
 
+### Liste: Kategorien der Probe-CM
+
+Für «Die sechs Kategorien aus der Liste anlegen» in Akt 1. Jahrgang nur bei Herren 55+, sonst leer. Doppel offen und Doppel Plausch gibt es an der echten CM nicht: Alle Testpersonen sind Herren, und jeder Test im Doppel braucht seine eigene Kategorie.
+
+| Kategorie | Art | Geschlecht | Jahrgang | Klassierung / Summe |
+|---|---|---|---|---|
+| Herren A | Einzel | Herren | – | R1–R5 |
+| Herren B | Einzel | Herren | – | R6–R9 |
+| Herren 55+ | Einzel | Herren | bis 1971 | R1–R9 |
+| Herren-Doppel | Doppel | Herren | – | Summe ≥ 9 |
+| Doppel offen | Doppel | offen | – | Summe ≥ 9 |
+| Doppel Plausch | Doppel | offen | – | Summe ≥ 9 |
+
 ### Mo 7.12. · Akt 2 – Anmelden
 
 **Als Mitglied**

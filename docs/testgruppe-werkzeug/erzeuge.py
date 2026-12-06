@@ -72,6 +72,20 @@ for i in range(1, len(akte), 3):
 
 fehler = []
 
+# Kategorien der Probe-CM: Die CM-Leitung legt sie in Akt 1 «aus der Liste» an, darum steht die
+# Liste in ihrem Rollenbuch gleich nach Akt 1. Die Spalte «Zweck» verrät den Testablauf und bleibt weg.
+m_kat = re.search(r'### Kategorien der Probe-CM\n(.*?)\n(?=#)', TG, re.S)
+KAT_ZEILEN = [z for z in (m_kat.group(1).splitlines() if m_kat else []) if z.startswith('|')]
+KAT_KOPF = [t.strip() for t in KAT_ZEILEN[0].strip('|').split('|')][:-1] if KAT_ZEILEN else []
+KATEGORIEN = [[t.strip() for t in z.strip('|').split('|')][:-1] for z in KAT_ZEILEN[2:]]
+if len(KATEGORIEN) != 6 or KAT_KOPF[-1:] != ['Klassierung / Summe']:
+    fehler.append('Abschnitt «Kategorien der Probe-CM»: Tabelle mit sechs Kategorien erwartet')
+KAT_TITEL = 'Liste: Kategorien der Probe-CM'
+KAT_HINWEIS = ('Für «Die sechs Kategorien aus der Liste anlegen» in Akt 1. Jahrgang nur bei Herren 55+, '
+               'sonst leer. Doppel offen und Doppel Plausch gibt es an der echten CM nicht: Alle '
+               'Testpersonen sind Herren, und jeder Test im Doppel braucht seine eigene Kategorie.')
+KAT_AKT = 1
+
 
 def nrkey(n):
     a, b = n.split('.')
@@ -267,6 +281,9 @@ for name, rollen in BUECHER:
                 out += [f'{i}. {x}' + (f'  \n   *→ {erkl}*' if erkl else '')]
             out += ['']
         out += [f'✔ *{ende(akt, weiter)}*', '']
+        if 'CM' in rollen and akt == KAT_AKT:
+            out += [f'### {KAT_TITEL}', '', KAT_HINWEIS, '', '| ' + ' | '.join(KAT_KOPF) + ' |',
+                    '|' + '---|' * len(KAT_KOPF)] + ['| ' + ' | '.join(k) + ' |' for k in KATEGORIEN] + ['']
     druck[name] = (satz, regeln, tage, wichtig(rollen), rollen)
 (W / 'docs/testgruppe-rollenbuecher.md').write_text('\n'.join(out).rstrip() + '\n')
 
@@ -320,6 +337,8 @@ if len(sys.argv) > 2:
             '.erkl{display:block;text-indent:0;font-size:8.5pt;color:#777;font-style:italic;margin-top:1pt}'
             '.rolle{color:#1565c0;font-weight:600}.ende{margin:2pt 8pt 6pt;padding:4pt 8pt;background:#eef4ee;'
             'border-radius:3pt;font-size:10pt;color:#1b5e20}.ende b{color:#1b5e20}'
+            'table{border-collapse:collapse;margin:4pt 0 2pt}th,td{border:1px solid #bbb;padding:2pt 6pt;'
+            'text-align:left}th{background:#f0f0f0;font-size:9.5pt}.block>.erkl{margin:0 0 2pt}'
             '')
     extra = zusatz_druck(ziel)
     getroffen = set()
@@ -343,6 +362,12 @@ if len(sys.argv) > 2:
                       + '<ul>' + ''.join(punkte) + '</ul></div>')
             teile.append(f'<div class="tag"><h2>{html.escape(ueberschrift)}</h2>{b}'
                          f'<p class="ende">✔ <b>Akt {akt} erledigt.</b> {html.escape(ende(akt, weiter).split(". ", 1)[1])}</p></div>')
+            if 'CM' in rollen and akt == KAT_AKT:
+                zeilen = ''.join('<tr>' + ''.join(f'<td>{html.escape(t)}</td>' for t in k) + '</tr>' for k in KATEGORIEN)
+                teile.append(f'<div class="tag"><h2>{html.escape(KAT_TITEL)}</h2><div class="block">'
+                             f'<p class="erkl">{html.escape(KAT_HINWEIS)}</p><table><tr>'
+                             + ''.join(f'<th>{html.escape(t)}</th>' for t in KAT_KOPF)
+                             + f'</tr>{zeilen}</table></div></div>')
         teile.append(f'<template id="fusszeile">{LEGENDE}</template>')
         datei = re.sub(r'[^a-z]+', '-', name.lower().replace('ä', 'ae')).strip('-') + '.html'
         (ziel / datei).write_text('<!doctype html><html lang="de"><meta charset="utf-8">'
