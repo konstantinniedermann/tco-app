@@ -161,6 +161,69 @@ describe('ladeRunden', () => {
 		expect(runden[0].teams).toEqual([1, 2]);
 	});
 
+	test('eigenes Team als Gast zählt (Gruppe und Entscheid)', async () => {
+		await leere();
+		await legeTeamAn(eigene.db, { saison: S, teamId: 1 });
+		await legeTeamAn(eigene.db, { saison: S, teamId: 2 });
+		await legeBegegnungAn(eigene.db, {
+			saison: S,
+			teamId: 1,
+			begegnungId: 1,
+			runde: 3,
+			datum: '2027-05-22',
+			tcoHeim: false
+		});
+		await legeEntscheidAn(eigene.db, {
+			saison: S,
+			teamId: 2,
+			begegnungId: 2,
+			runde: 3,
+			datum: '2027-05-21',
+			tcoHeim: false
+		});
+		const [r] = await ladeRunden(eigene.db, S);
+		expect(r.teams).toEqual([1, 2]);
+		expect(r.stichtag.toISOString()).toBe('2027-05-20T22:00:00.000Z');
+	});
+
+	test('fremdes Entscheidungsspiel ändert weder Stichtag noch teams', async () => {
+		await leere();
+		await legeTeamAn(eigene.db, { saison: S, teamId: 1 });
+		await legeTeamAn(eigene.db, { saison: S, teamId: 2 });
+		await legeBegegnungAn(eigene.db, {
+			saison: S,
+			teamId: 1,
+			begegnungId: 1,
+			runde: 5,
+			datum: '2027-06-12'
+		});
+		await legeEntscheidAn(eigene.db, {
+			saison: S,
+			teamId: 2,
+			begegnungId: 2,
+			runde: 5,
+			datum: '2027-06-01',
+			eigen: false
+		});
+		const [r] = await ladeRunden(eigene.db, S);
+		expect(r.teams).toEqual([1]);
+		expect(r.stichtag.toISOString()).toBe('2027-06-11T22:00:00.000Z');
+	});
+
+	test('Winterzeit: Stichtag Freitag 24 Uhr ist 23:00 UTC', async () => {
+		await leere();
+		await legeTeamAn(eigene.db, { saison: S, teamId: 1 });
+		await legeBegegnungAn(eigene.db, {
+			saison: S,
+			teamId: 1,
+			begegnungId: 1,
+			runde: 1,
+			datum: '2027-11-06'
+		});
+		const [r] = await ladeRunden(eigene.db, S);
+		expect(r.stichtag.toISOString()).toBe('2027-11-05T23:00:00.000Z');
+	});
+
 	test('jic-Team erscheint nicht', async () => {
 		await leere();
 		await legeTeamAn(eigene.db, { saison: S, teamId: 1, wettbewerb: 'jic' });

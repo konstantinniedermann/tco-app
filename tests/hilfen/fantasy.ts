@@ -43,17 +43,19 @@ export async function legeBegegnungAn(
 		runde: number;
 		datum: string;
 		eigen?: boolean;
+		tcoHeim?: boolean;
 	}
 ): Promise<void> {
 	const eigen = b.eigen ?? true;
+	const heim = b.tcoHeim ?? true;
 	await db.insert(icBegegnung).values({
 		saison: b.saison,
 		teamId: b.teamId,
 		begegnungId: b.begegnungId,
 		runde: b.runde,
 		datum: b.datum,
-		heim: eigen ? teamNameVon(b.teamId) : 'TC Fremd A',
-		gast: eigen ? 'TC Gegner' : 'TC Fremd B'
+		heim: !eigen ? 'TC Fremd A' : heim ? teamNameVon(b.teamId) : 'TC Gegner',
+		gast: !eigen ? 'TC Fremd B' : heim ? 'TC Gegner' : teamNameVon(b.teamId)
 	});
 }
 
@@ -67,9 +69,11 @@ export async function legeEntscheidAn(
 		runde: number;
 		datum: string;
 		eigen?: boolean;
+		tcoHeim?: boolean;
 	}
 ): Promise<void> {
 	const eigen = e.eigen ?? true;
+	const heim = e.tcoHeim ?? true;
 	await db.insert(icEntscheid).values({
 		saison: e.saison,
 		teamId: e.teamId,
@@ -77,11 +81,11 @@ export async function legeEntscheidAn(
 		art: 'aufstieg',
 		runde: e.runde,
 		datum: e.datum,
-		heimId: eigen ? e.teamId : 990001,
-		heimName: eigen ? teamNameVon(e.teamId) : 'TC Fremd A',
+		heimId: eigen && heim ? e.teamId : 990001,
+		heimName: !eigen ? 'TC Fremd A' : heim ? teamNameVon(e.teamId) : 'TC Gegner',
 		heimMarkiert: false,
-		gastId: 990002,
-		gastName: 'TC Gegner',
+		gastId: eigen && !heim ? e.teamId : 990002,
+		gastName: !eigen ? 'TC Fremd B' : heim ? 'TC Gegner' : teamNameVon(e.teamId),
 		gastMarkiert: false
 	});
 }
