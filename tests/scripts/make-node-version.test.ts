@@ -36,7 +36,7 @@ function make(ziel: string) {
 describe('make bricht bei falscher Node-Version ab, bevor ein Skript läuft', () => {
 	// Ältere Node-Versionen kennen import.meta.main nicht: seed-lokal.ts, admin-festlegen.ts und
 	// e2e.ts endeten dort still mit Exit 0, make e2e meldete grün ohne einen Test.
-	test.each(['seed', 'admin', 'e2e'])('make %s', (ziel) => {
+	test.each(['seed', 'admin', 'fantasy-spieler', 'e2e'])('make %s', (ziel) => {
 		const lauf = make(ziel);
 		expect(lauf.stderr).toContain(`Abbruch: Node ${alt} statt ${soll}`);
 		expect(lauf.status).not.toBe(0);
