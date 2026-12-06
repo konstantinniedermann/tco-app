@@ -60,6 +60,7 @@ beforeAll(async () => {
 				teamId: t,
 				begegnungId: 1,
 				stId: sp(t, k),
+				name: `Gast ${String.fromCharCode(64 + t)}${k}`,
 				position: k
 			});
 		}
@@ -145,7 +146,7 @@ describe('Schnittstellen für TCO Fantasy (Mitglied)', () => {
 			'name',
 			'schluessel'
 		]);
-		expect(text).not.toMatch(/(?<!Spieler )9\d{5}/);
+		expect(text).not.toMatch(/9\d{5}/);
 	});
 
 	test('Ablauf: Teilnahme, Aufstellung speichern, GET zeigt sie mit Schlüsseln', async () => {
@@ -161,11 +162,11 @@ describe('Schnittstellen für TCO Fantasy (Mitglied)', () => {
 		expect(a.status).toBe(200);
 		const erwartet = { herkunft: 'eigene', runde: 1, plaetze };
 		expect(JSON.parse(text)).toEqual(erwartet);
-		expect(text).not.toMatch(/(?<!Spieler )9\d{5}/);
+		expect(text).not.toMatch(/9\d{5}/);
 
 		const danach = await lade(konto);
 		expect(danach.json.aufstellung).toEqual(erwartet);
-		expect(JSON.stringify(danach.json)).not.toMatch(/(?<!Spieler )9\d{5}/);
+		expect(JSON.stringify(danach.json)).not.toMatch(/9\d{5}/);
 	});
 
 	test('Eingaben: falsche Form 400, unbekannter Schlüssel 409 passt-nicht, nicht dabei 409', async () => {
@@ -179,6 +180,9 @@ describe('Schnittstellen für TCO Fantasy (Mitglied)', () => {
 			{ plaetze: [{ ...ok[0], prio1: '1' }] },
 			{ plaetze: [{ ...ok[0], prio2: 1.5 }] },
 			{ plaetze: [{ ...ok[0], teamId: 0 }] },
+			{ plaetze: [{ ...ok[0], prio1: 99999999999 }] },
+			{ plaetze: [{ ...ok[0], prio2: 2147483648 }] },
+			{ plaetze: [{ ...ok[0], teamId: 2147483648 }] },
 			{ plaetze: [{ teamId: ok[0].teamId, prio1: ok[0].prio1, prio2: ok[0].prio2 }] },
 			{ plaetze: [null] },
 			{}
@@ -217,7 +221,7 @@ describe('Schnittstellen für TCO Fantasy (Mitglied)', () => {
 			expect(j.teams).toHaveLength(4);
 			expect(j.aufstellung).toEqual({ herkunft: 'vorrunde', runde: 1, plaetze });
 			const text = JSON.stringify(j);
-			expect(text).not.toMatch(/(?<!Spieler )9\d{5}/);
+			expect(text).not.toMatch(/9\d{5}/);
 			// Teams 5 und 6 gibt es in Runde 2 nicht; ihre Schlüssel stehen trotzdem da.
 			const inTeams = new Set(
 				(j.teams as Teams).flatMap((t) => t.spieler.map((s) => s.schluessel))

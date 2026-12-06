@@ -98,8 +98,10 @@ export function postFantasyTeilnahme(d: FantasyDienste, e: FantasyEreignis): Pro
 	});
 }
 
+// Schlüssel und Team-Nummern liegen im Bereich von int4 (`fantasy_spieler.id`); grösser wäre ein 500.
+const INT4_MAX = 2147483647;
 const ganzzahl = (x: unknown): x is number =>
-	typeof x === 'number' && Number.isSafeInteger(x) && x > 0;
+	typeof x === 'number' && Number.isSafeInteger(x) && x > 0 && x <= INT4_MAX;
 
 // Prüft die Form des Körpers; die Prios bleiben Schlüssel.
 function lesePlaetze(koerper: Record<string, unknown>): Platz[] | null {
