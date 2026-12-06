@@ -121,6 +121,18 @@ Letzte Auswertung: 24.11.2026
 
 ## Offen
 
+### 2026-12-06 — Echte CM kennt nur Herren-, Damen- und Mixed-Doppel
+
+**Thema:** Testgruppe
+
+**Fundort:** `docs/testgruppe.md`, Abschnitt «Kategorien der Probe-CM»; Kategorie-Geschlecht «offen» (FR-34).
+
+**Beobachtung:** Laut Projektleiter hat die echte Clubmeisterschaft im Doppel nur die drei Kategorien Herren-Doppel, Damen-Doppel und Mixed-Doppel. «Doppel offen» und «Doppel Plausch» der Probe-CM sind reine Test-Kategorien, weil alle Testpersonen Herren sind. Die CM-Leitung hat danach gefragt.
+
+**Ursprung:** Rückfrage der CM-Leitung im Probelauf (Akt 1); Entscheid des Projektleiters: Testablauf bleibt.
+
+**Einschätzung:** Keine Änderung an der App: Das Geschlecht «offen» bleibt als Möglichkeit, weil der CM-Verantwortliche frei bleiben soll. Prüfenswert, ob Seed-Daten, Hilfe-Texte oder die Checkliste vor 1.0.0 die echten drei Doppel abbilden.
+
 ### 2026-12-05 — E2E «Zwei schnelle Reiter-Klicks» wackelt auf der iPhone-CI
 
 **Thema:** Code
