@@ -148,7 +148,7 @@ beforeEach(async () => {
 	await spielplan();
 });
 
-describe('Teilnahme', () => {
+describe('FR-62: Teilnahme', () => {
 	test('machMit legt an, ein zweites Mal bleibt seit', async () => {
 		const { mitgliedId } = await legeMitgliedAn(db());
 		expect(await ladeTeilnahme(db(), mitgliedId, S)).toBeNull();
@@ -174,7 +174,7 @@ describe('Teilnahme', () => {
 	});
 });
 
-describe('speichereAufstellung', () => {
+describe('FR-59: speichereAufstellung', () => {
 	test('ohne Teilnahme nicht-dabei', async () => {
 		const { mitgliedId } = await legeMitgliedAn(db());
 		expect(await speichereAufstellung(db(), mitgliedId, sechs(), VOR)).toBe('nicht-dabei');

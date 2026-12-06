@@ -83,7 +83,7 @@ describe('stufe', () => {
 	});
 });
 
-describe('ladeWaehlbareTeams', () => {
+describe('FR-57: ladeWaehlbareTeams', () => {
 	test('Vorsaison gilt nur für dieselbe Team-Nummer', async () => {
 		await leere();
 		await legeTeamAn(eigene.db, { saison: S, teamId: 7395 });

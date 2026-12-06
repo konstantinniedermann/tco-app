@@ -33,7 +33,7 @@ describe('ladeFantasySaison', () => {
 	});
 });
 
-describe('ladeRunden', () => {
+describe('FR-58: ladeRunden', () => {
 	const S = 2027;
 	test('Wochenende: Stichtag ist Freitag 24 Uhr', async () => {
 		await leere();
@@ -238,7 +238,7 @@ describe('ladeRunden', () => {
 	});
 });
 
-describe('offeneRunde', () => {
+describe('FR-58: offeneRunde', () => {
 	const runden = [
 		{ nummer: 1, stichtag: new Date('2027-05-07T22:00:00Z'), teams: [1] },
 		{ nummer: 2, stichtag: new Date('2027-05-14T22:00:00Z'), teams: [1] }
