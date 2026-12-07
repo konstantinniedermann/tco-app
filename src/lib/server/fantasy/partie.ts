@@ -43,12 +43,15 @@ function grundpunkte(p: PartieDaten): number {
 		const verloren = saetze.filter((s) => s.a < s.b).length;
 		return games + 3 * gewonnen + (gewonnen > verloren ? 10 : 0);
 	}
-	// Mit Aufgabe: ein nicht fertiger dritter Satz gilt als Match-Tiebreak, ausser in der NLA.
+	// Mit Aufgabe: ein fertiger dritter Satz hätte die Partie beendet, also war es der Satz der
+	// Aufgabe: er gilt immer als angefangen, auch mit Satzergebnis. Angefangen = Match-Tiebreak
+	// (keine Games, kein +3), ausser in der NLA (Games, kein +3).
+	const dritterAngefangen = (i: number) => i === 2;
 	const games = saetze
-		.filter((s, i) => !s.mtb && !(i === 2 && !s.fertig && !p.nla))
+		.filter((s, i) => !s.mtb && !(dritterAngefangen(i) && !p.nla))
 		.reduce((x, s) => x + s.a, 0);
 	if (p.aufgabe === 'gegner') return games + 3 * 2 + 10;
-	return games + 3 * saetze.filter((s) => s.fertig && s.a > s.b).length;
+	return games + 3 * saetze.filter((s, i) => !dritterAngefangen(i) && s.fertig && s.a > s.b).length;
 }
 
 // Punkte der TCO-Seite in Zehnteln, nie negativ.

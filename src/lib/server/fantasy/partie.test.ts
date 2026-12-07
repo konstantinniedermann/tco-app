@@ -41,6 +41,24 @@ describe('FR-60: partieZehntel', () => {
 		expect(partieZehntel(p({ saetze, aufgabe: 'gegner', nla: false }))).toBe(260);
 		expect(partieZehntel(p({ saetze, aufgabe: 'gegner', nla: true }))).toBe(280);
 	});
+	test('gespielter 3. Satz bei Aufgabe gilt immer als angefangen, auch mit Satzergebnis', () => {
+		// 4:6, 6:4, 6:3 Aufgabe Gegner, keine NLA: Games 4 + 6 (3. Satz wie Tiebreak ohne Games),
+		// Sätze bis 2 = 2 x 3 = 6, Sieg 10 → 26 → 260
+		const saetze = ['4:6', '6:4', '6:3'];
+		expect(partieZehntel(p({ saetze, aufgabe: 'gegner', nla: false }))).toBe(260);
+		// NLA: Games 4 + 6 + 6 = 16, + 6 + 10 → 32 → 320
+		expect(partieZehntel(p({ saetze, aufgabe: 'gegner', nla: true }))).toBe(320);
+		// Doppel, keine NLA: 26 x 0,5 → 130
+		expect(partieZehntel(p({ art: 'doppel', saetze, aufgabe: 'gegner' }))).toBe(130);
+		// TCO führt 6:3 im 3. Satz und gibt auf: Games 6 + 4, +3 nur für Satz 1 → 13 → 130
+		expect(partieZehntel(p({ saetze: ['6:4', '4:6', '6:3'], aufgabe: 'tco', nla: false }))).toBe(
+			130
+		);
+		// NLA: Games 6 + 4 + 6 = 16, +3 (Satz 3 zählt nicht als fertig) → 19 → 190
+		expect(partieZehntel(p({ saetze: ['6:4', '4:6', '6:3'], aufgabe: 'tco', nla: true }))).toBe(
+			190
+		);
+	});
 	test('fertiger 3. Satz unter 10 zählt seine Games', () => {
 		expect(partieZehntel(p({ saetze: ['4:6', '6:4', '6:4'] }))).toBe(10 * (10 + 6 + 16));
 	});
