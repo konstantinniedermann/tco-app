@@ -102,6 +102,10 @@ export async function legeEinsatzAn(
 		klassierung?: string;
 		art?: 'einzel' | 'doppel';
 		position?: number;
+		nr?: number; // 2 für den zweiten Doppelspieler
+		saetze?: string[];
+		aufgabe?: 'tco' | 'gegner';
+		gegner?: string[]; // Klassierungen der Gegner; legt Gegnerzeilen mit erfundenen Namen an
 	}
 ): Promise<void> {
 	const art = s.art ?? 'einzel';
@@ -120,17 +124,37 @@ export async function legeEinsatzAn(
 		.onConflictDoNothing();
 	await db
 		.insert(icPartie)
-		.values({ ...schluessel, art, position, saetze: ['6:4', '6:3'] })
+		.values({
+			...schluessel,
+			art,
+			position,
+			saetze: s.saetze ?? ['6:4', '6:3'],
+			aufgabe: s.aufgabe ?? null
+		})
 		.onConflictDoNothing();
 	await db.insert(icSpieler).values({
 		...schluessel,
 		art,
 		position,
 		seite: 'tco',
-		nr: 1,
+		nr: s.nr ?? 1,
 		stId: s.stId,
 		name: s.name ?? `Spieler ${s.stId}`,
 		klassierung: s.klassierung ?? 'R6',
 		rangliste: s.stId
 	});
+	for (const [i, klassierung] of (s.gegner ?? []).entries()) {
+		await db
+			.insert(icSpieler)
+			.values({
+				...schluessel,
+				art,
+				position,
+				seite: 'gegner',
+				nr: i + 1,
+				name: `Gegner ${position}-${i + 1}`,
+				klassierung
+			})
+			.onConflictDoNothing();
+	}
 }
