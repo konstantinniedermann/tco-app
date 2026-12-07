@@ -616,7 +616,8 @@ Seiten der Verwaltung, die für den Druck oder als PDF gedacht sind. Quelle des 
   eines Anlasses (nur, wenn es Antworten gibt). Titel «Anmeldungen: <Titel>», darunter Beginn · Ort,
   der Stand (Zeitpunkt des Ladens) und die Zahlen in einer Zeile. Zwei Abschnitte «Kommen (n)»
   (Name, bei Anlässen mit Essen dazu Essen) und «Kommen nicht (n)» (Name, Bemerkung ungekürzt),
-  je nach Nachname sortiert; ein leerer Abschnitt sagt «Niemand.». Die Taste zurück heisst
+  je nach Nachname sortiert, der Name als Zeilenkopf (fett, feste Breite, damit er nicht
+  umbricht); ein leerer Abschnitt sagt «Niemand.». Die Taste zurück heisst
   «‹ <Titel des Anlasses>».
 
 - **Fläche:** `.druckseite` hat weissen Grund (`--farbe-flaeche`) und Text in `--farbe-text`; auf

@@ -65,7 +65,7 @@
 					<tbody>
 						{#each kommen as z, i (i)}
 							<tr>
-								<td><Name name={z.name} form="nachname-zuerst" /></td>
+								<th scope="row"><Name name={z.name} form="nachname-zuerst" /></th>
 								{#if d.mitEssen}<td>{essenText(z.essen)}</td>{/if}
 							</tr>
 						{/each}
@@ -87,7 +87,7 @@
 					<tbody>
 						{#each kommenNicht as z, i (i)}
 							<tr>
-								<td><Name name={z.name} form="nachname-zuerst" /></td>
+								<th scope="row"><Name name={z.name} form="nachname-zuerst" /></th>
 								<td>{z.bemerkung ?? ''}</td>
 							</tr>
 						{/each}
