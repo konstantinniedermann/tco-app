@@ -60,6 +60,23 @@ export function jahrgangText(von: number | null, bis: number | null): string {
 	return '';
 }
 
+/**
+ * FR-34: Was die Jahrgang-Felder des Kategorieformulars bedeuten, in Worten, solange man tippt
+ * («von 1971» heisst 1971 und jünger). Leer, unfertig oder von nach bis: keine Zeile (`null`).
+ */
+export function jahrgangWirkung(von: string, bis: string): string | null {
+	const zahl = (v: string) => (/^\d{4}$/.test(v.trim()) ? Number(v.trim()) : null);
+	const [v, b] = [zahl(von), zahl(bis)];
+	if ((von.trim() !== '' && v === null) || (bis.trim() !== '' && b === null)) return null;
+	if (v !== null && b !== null) {
+		if (v > b) return null;
+		return v === b ? `Passt nur für Jahrgang ${v}.` : `Passt für Jahrgang ${v} bis ${b}.`;
+	}
+	if (v !== null) return `Passt für Jahrgang ${v} und jünger.`;
+	if (b !== null) return `Passt für Jahrgang ${b} und älter.`;
+	return null;
+}
+
 export function klassierungText(
 	k: Pick<KategorieWerte, 'art' | 'klassierungVon' | 'klassierungBis' | 'mindestsumme'>
 ): string {

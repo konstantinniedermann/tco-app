@@ -9,6 +9,7 @@ import {
 	warnungsSaetze,
 	geschlechtText,
 	jahrgangText,
+	jahrgangWirkung,
 	mitgliedVermerk,
 	nichtAktivGrund,
 	verschiebenGesperrt,
@@ -45,6 +46,18 @@ describe('Anzeigehilfen für Turniere', () => {
 		expect(jahrgangText(2009, null)).toBe('ab 2009');
 		expect(jahrgangText(null, 1982)).toBe('bis 1982');
 		expect(jahrgangText(1990, 1999)).toBe('1990–1999');
+	});
+
+	it('FR-34: Kategorieformular sagt in Worten, wer nach dem Jahrgang passt', () => {
+		expect(jahrgangWirkung('', '')).toBeNull();
+		expect(jahrgangWirkung('1971', '')).toBe('Passt für Jahrgang 1971 und jünger.');
+		expect(jahrgangWirkung('', '1971')).toBe('Passt für Jahrgang 1971 und älter.');
+		expect(jahrgangWirkung(' 1960 ', '1971')).toBe('Passt für Jahrgang 1960 bis 1971.');
+		expect(jahrgangWirkung('1971', '1971')).toBe('Passt nur für Jahrgang 1971.');
+		// Unfertig oder unmöglich: keine Zeile, die Prüfung beim Speichern meldet den Fehler.
+		expect(jahrgangWirkung('197', '')).toBeNull();
+		expect(jahrgangWirkung('', 'abcd')).toBeNull();
+		expect(jahrgangWirkung('1980', '1970')).toBeNull();
 		expect(
 			klassierungText({
 				art: 'einzel',

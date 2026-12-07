@@ -11,6 +11,11 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 ## Unveröffentlicht
 
+- Verwaltung: Beim Ändern eines Mitglieds gibt es neu das Häkchen «Für Fairgate vormerken».
+  Damit kommen geänderte E-Mail, Telefon oder Adresse auch auf die Liste «Für Fairgate», nicht
+  nur Änderungen der Mitglieder selbst (Rückmeldung aus dem Probelauf).
+- Kategorie anlegen: Unter «Jahrgang von/bis» steht beim Tippen, wer passt, z. B. «Passt für
+  Jahrgang 1971 und älter»; dazu ein Beispiel für Senioren 55+.
 - TCO Fantasy: Server-Kern für Runden, Stichtag und Aufstellung, noch ohne Seiten; an der App ändert
   sich nichts Sichtbares. Die Auskunft der Verwaltung zeigt neu Teilnahme und Aufstellungen von
   TCO Fantasy (#105).

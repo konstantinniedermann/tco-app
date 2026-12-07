@@ -119,6 +119,15 @@ test('RR-07, A-ROLLE-07, A-TURNIER-01, A-TURNIER-02, A-TURNIER-03, A-ANMELDUNG-0
 	await page.getByLabel('Herren').check();
 	await page.getByLabel('von (stärkste)').selectOption('R1');
 	await page.getByLabel('bis (schwächste)').selectOption('R6');
+	// FR-34: Die Jahrgang-Felder sagen beim Tippen, wer passt («von» und «bis» sind schnell verwechselt).
+	const jahrgang = page.getByRole('group', { name: 'Jahrgang (freiwillig)' });
+	await jahrgang.getByLabel('von', { exact: true }).fill('1971');
+	await expect(jahrgang.getByRole('status')).toHaveText('Passt für Jahrgang 1971 und jünger.');
+	await jahrgang.getByLabel('von', { exact: true }).fill('');
+	await jahrgang.getByLabel('bis', { exact: true }).fill('1971');
+	await expect(jahrgang.getByRole('status')).toHaveText('Passt für Jahrgang 1971 und älter.');
+	await jahrgang.getByLabel('bis', { exact: true }).fill('');
+	await expect(jahrgang.getByRole('status')).toHaveText('');
 	await page.getByRole('button', { name: 'Kategorie anlegen' }).click();
 	await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 	await expect(page.getByRole('row', { name: /Herren R1–R6/ })).toContainText('R1–R6');
