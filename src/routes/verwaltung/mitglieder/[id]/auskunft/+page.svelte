@@ -26,6 +26,12 @@
 	} as const;
 	const ANTWORT = { kommt: 'kommt', 'kommt-nicht': 'kommt nicht' } as const;
 
+	// Punkte mit einer Nachkommastelle; `null` (Stichtag noch nicht erreicht) als Strich.
+	const punkteText = (n: number | null) =>
+		n === null
+			? '–'
+			: n.toLocaleString('de-CH', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
 	const themen = $derived(
 		a.themen.length === 0 ? 'keine' : a.themen.map((t) => THEMA_NAME[t]).join(', ')
 	);
@@ -247,7 +253,8 @@
 					><tr
 						><th scope="col">Saison</th><th scope="col">Dabei seit</th><th scope="col">Runde</th><th
 							scope="col">Gespeichert am</th
-						><th scope="col">Aufstellung</th></tr
+						><th scope="col">Aufstellung</th><th scope="col">Punkte</th><th scope="col">Rang</th
+						></tr
 					></thead
 				>
 				<tbody>
@@ -256,7 +263,7 @@
 							<tr
 								><td>{f.saison}</td><td>{datumText(f.seit)}</td><td>–</td><td>–</td><td
 									>Keine Aufstellung</td
-								></tr
+								><td>–</td><td>–</td></tr
 							>
 						{/if}
 						{#each f.aufstellungen as r, j (j)}
@@ -266,10 +273,19 @@
 								><td
 									>{r.plaetze
 										.map((p) => `${p.team}: ${p.prio1}, ${p.prio2}${p.captain ? ' (Captain)' : ''}`)
-										.join('; ')}</td
-								></tr
+										.join('; ')}{r.uebernommenAus === null
+										? ''
+										: ` (übernommen aus Runde ${r.uebernommenAus})`}</td
+								><td>{punkteText(r.punkte)}</td><td>{r.rang ?? '–'}</td></tr
 							>
 						{/each}
+						{#if f.gesamt}
+							<tr
+								><td>{f.saison}</td><td>–</td><th scope="row">Total</th><td>–</td><td>–</td><td
+									>{punkteText(f.gesamt.punkte)}</td
+								><td>{f.gesamt.rang}</td></tr
+							>
+						{/if}
 					{/each}
 				</tbody>
 			</table>

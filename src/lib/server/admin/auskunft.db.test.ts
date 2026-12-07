@@ -7,6 +7,9 @@ import {
 	type EigeneDatenbank
 } from '../../../../tests/hilfen/eigene-datenbank.ts';
 import { legeBegegnungAn, legeEinsatzAn, legeTeamAn } from '../../../../tests/hilfen/fantasy.ts';
+import { machMit, speichereAufstellung } from '../fantasy/aufstellung.ts';
+import { schreibeFest } from '../fantasy/festschreiben.ts';
+import { ladeRunden } from '../fantasy/runde.ts';
 import { legeMitgliedAn } from '../../../../tests/hilfen/mitglieder.ts';
 import type { Db } from '../db/index.ts';
 import {
@@ -298,6 +301,9 @@ describe('ladeAuskunft (DS-07)', () => {
 		expect(a!.fantasy[0].aufstellungen).toEqual([
 			{
 				runde: 1,
+				uebernommenAus: null,
+				punkte: null,
+				rang: null,
 				gespeichertAm: jetzt,
 				plaetze: [
 					{ team: 'Olten 1 (2L Herren)', prio1: 'Neu Eins', prio2: 'Neu Zwei', captain: true }
@@ -305,6 +311,9 @@ describe('ladeAuskunft (DS-07)', () => {
 			},
 			{
 				runde: 2,
+				uebernommenAus: null,
+				punkte: null,
+				rang: null,
 				gespeichertAm: spaeter,
 				plaetze: [
 					{ team: 'Olten 1 (2L Herren)', prio1: 'Neu Zwei', prio2: 'Neu Eins', captain: false }
@@ -312,6 +321,85 @@ describe('ladeAuskunft (DS-07)', () => {
 			}
 		]);
 		expect(JSON.stringify(a!.fantasy)).not.toMatch(/9100\d\d/);
+	});
+
+	test('Auskunft zeigt Fantasy-Punkte und Rang je Runde, die Übernahme und das Total', async () => {
+		const S = 2098;
+		const sp = (t: number, k: number) => 910000 + t * 100 + k;
+		for (let t = 1; t <= 2; t++) {
+			await legeTeamAn(db, { saison: S - 1, teamId: 9700 + t });
+			await legeTeamAn(db, { saison: S, teamId: 9700 + t });
+			await legeBegegnungAn(db, {
+				saison: S - 1,
+				teamId: 9700 + t,
+				begegnungId: 1,
+				runde: 1,
+				datum: `${S - 1}-05-02`
+			});
+			for (let k = 1; k <= 3; k++) {
+				await legeEinsatzAn(db, {
+					saison: S - 1,
+					teamId: 9700 + t,
+					begegnungId: 1,
+					stId: sp(t, k),
+					position: k
+				});
+			}
+			for (const [runde, datum] of [
+				[1, `${S}-05-08`],
+				[2, `${S}-05-15`]
+			] as const) {
+				await legeBegegnungAn(db, {
+					saison: S,
+					teamId: 9700 + t,
+					begegnungId: 10 + runde,
+					runde,
+					datum
+				});
+				await legeEinsatzAn(db, {
+					saison: S,
+					teamId: 9700 + t,
+					begegnungId: 10 + runde,
+					stId: sp(t, 1),
+					saetze: ['6:0', '6:0']
+				});
+			}
+		}
+		const vor = new Date(`${S}-04-01T10:00:00Z`);
+		const platz = (k1: number) =>
+			[1, 2].map((t) => ({
+				teamId: 9700 + t,
+				prio1: sp(t, k1),
+				prio2: sp(t, 3),
+				captain: t === 1
+			}));
+		const ich = await legeMitgliedAn(db, {});
+		const andere = await legeMitgliedAn(db, {});
+		for (const [id, k1] of [
+			[ich.mitgliedId, 1],
+			[andere.mitgliedId, 2]
+		] as const) {
+			expect(await machMit(db, id, vor)).toBe('ok');
+			expect(await speichereAufstellung(db, id, platz(k1), vor)).toBe('ok');
+		}
+		const runden = await ladeRunden(db, S);
+		const nach = new Date(runden[1].stichtag.getTime() + 1000);
+		await schreibeFest(db, nach);
+
+		const a = await ladeAuskunft(db, ich.mitgliedId, nach);
+		const f = a!.fantasy.find((x) => x.saison === S)!;
+		expect(f.aufstellungen.map((r) => [r.runde, r.uebernommenAus, r.rang])).toEqual([
+			[1, null, 1],
+			[2, 1, 1]
+		]);
+		const [r1, r2] = f.aufstellungen;
+		expect(r1.punkte).toBeGreaterThan(0);
+		expect(r2.punkte).toBe(r1.punkte);
+		expect(f.gesamt).toEqual({ punkte: r1.punkte! + r2.punkte!, rang: 1 });
+		const b = await ladeAuskunft(db, andere.mitgliedId, nach);
+		const fb = b!.fantasy.find((x) => x.saison === S)!;
+		expect(fb.aufstellungen.map((r) => r.rang)).toEqual([2, 2]);
+		expect(fb.gesamt!.rang).toBe(2);
 	});
 
 	test('enthält Angaben, Rollen, Login, Anlass, bestätigte CM-Anmeldung ohne Wildcard und den ganzen Verlauf', async () => {
