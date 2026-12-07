@@ -246,7 +246,8 @@ Desktop, nachgestellt). Was nur ein echtes Gerät zeigt, steht zusätzlich in ei
 
 - Hilfe ohne Login über die Fusszeile, der Kontakt steht da (A-HILFE-01): `tests/e2e/hilfe.test.ts`
 - Selbständerung erscheint in der Verwaltung unter *Für Fairgate* und verschwindet nach dem
-  Abhaken (A-KONTO-02): `tests/e2e/verwaltung.test.ts`
+  Abhaken; eine Änderung der Verwaltung mit «Für Fairgate vormerken» erscheint ebenso
+  (A-KONTO-02): `tests/e2e/verwaltung.test.ts`
 - Wappen führt zur Startseite, mit offener Tastatur schliesst es nur die Tastatur, Rückfrage
   «Nicht gespeichert – trotzdem verlassen?» mit *Abbrechen* und *Verlassen* (Leitbild
   «Ungespeicherte Änderungen»): `tests/e2e/wappen.test.ts`
