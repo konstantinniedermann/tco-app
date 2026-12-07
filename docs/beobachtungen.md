@@ -472,3 +472,27 @@ korrigieren.
 **Ursprung:** Review von `chore/ci-schneller` (CI schneller bis Test).
 
 **Einschätzung:** Kein Risiko für die Auslieferung (rote Images bekommen kein `code-…` und werden nie ausgeliefert), nur wachsender Bestand. Möglich: ein Schritt nach `freigeben`, der Versionen ohne `code-…` älter als N Tage löscht; vorher prüfen, ob die Ablage für öffentliche Repos ein Speicherlimit hat.
+
+### 2026-12-07 — Umleitung auf Test für Testpersonen unsichtbar: Code fürs «E-Mail ändern» landete bei der Regie
+
+**Thema:** Testgruppe
+
+**Fundort:** `docs/testgruppe.md` (Checkliste «Erlaubt-Liste auf Test»), `src/lib/server/login/mail.ts` (`leiteUm`), Rollenbuch Doppel-Sucher Akt 2
+
+**Beobachtung:** Der Doppel-Sucher bekam beim «E-Mail ändern» keinen Code für die neue Adresse. Die Adresse stand nicht in `MAIL_ERLAUBT`, also ging der Code an das Postfach der Regie (`MAIL_NUR_AN`). Er löste den Wechsel dreimal aus, alle Codes liefen ab. Für die Testperson sieht das aus wie ein Fehler der App. Der offene Punkt «es fehlen noch die zweiten Adressen» in der Checkliste war die Ursache; die zwei Adressen dieser Rolle sind seit 07.12. nachgetragen, die anderen Rollen haben keine.
+
+**Ursprung:** Rückmeldung einer Testperson im Probelauf (Akt 2).
+
+**Einschätzung:** Kein Fehler der App, die Umleitung ist gewollt (SI-17). Möglich: im Rollenbuch vor «E-Mail ändern» den Hinweis «neue Adresse vorher der Regie melden», oder die Checkliste so fassen, dass Akt 2 erst nach den zweiten Adressen startet.
+
+### 2026-12-07 — Logs und Zustand im Speicher gehen bei jedem Neustart der App verloren
+
+**Thema:** Betrieb
+
+**Fundort:** `betrieb/compose.umgebung.yml` (Log-Treiber `json-file`), `betrieb/bin/ausliefern`, `src/lib/server/profil/email-wechsel.ts` (`WechselSpeicher`), `src/lib/server/login/bremse.ts`
+
+**Beobachtung:** Beim Klären der Rückmeldung oben liess sich nicht prüfen, ob die Mails vom Vormittag ohne Fehler hinausgingen: Die Auslieferung um 11:02 hatte den Container neu erzeugt, `docker logs` zeigte nur noch die Zeit danach, der Proxy protokolliert keine Anfragen. Ein Neustart verwirft zudem angefangene Adresswechsel und alle Bremsen (Zähler pro IP, Adresse, Konto).
+
+**Ursprung:** Rückmeldung einer Testperson im Probelauf, Prüfung auf Test.
+
+**Einschätzung:** Für Test während des Probelaufs lästig, für Live wichtiger: Nach einer Auslieferung fehlt jede Spur eines Vorfalls davor, und die Bremsen beginnen bei null. Möglich: Logs des alten Containers vor dem Ersetzen ins Protokoll der Umgebung retten (nur feste Texte, DS-tauglich). Die Bremsen im Speicher sind ein bewusster Entscheid, nicht hier ändern.
