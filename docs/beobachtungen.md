@@ -121,6 +121,18 @@ Letzte Auswertung: 24.11.2026
 
 ## Offen
 
+### 2026-12-07 — Baustein «Benachrichtigen» trägt jetzt auch «Für Fairgate vormerken»
+
+**Thema:** Code
+
+**Fundort:** `src/lib/verwaltung/Benachrichtigen.svelte`, Mitglied-Seite der Verwaltung
+
+**Beobachtung:** Das Häkchen «Für Fairgate vormerken» nutzt den Baustein `Benachrichtigen` mit anderem `text`. Es funktioniert, aber der Name sagt nur noch die Hälfte.
+
+**Ursprung:** Review von `feat/probelauf-befunde`.
+
+**Einschätzung:** Umbenennen (z. B. `Haekchen`), wenn ein drittes Häkchen dazukommt oder die Seite ohnehin umgebaut wird; allein lohnt der Umbau kaum.
+
 ### 2026-12-07 — Rollenbuch Akt 2: «Für Fairgate» ist zu dem Zeitpunkt zwingend leer
 
 **Thema:** Testgruppe
@@ -132,6 +144,8 @@ Letzte Auswertung: 24.11.2026
 **Ursprung:** Rückmeldung aus dem Probelauf (07.12.2026), Branch `feat/probelauf-befunde`.
 
 **Einschätzung:** Für den nächsten Lauf den Schritt nach Akt 4 verschieben oder in Akt 2 die eigene Änderung beim Partner mit dem neuen Häkchen «Für Fairgate vormerken» speichern lassen; der Hinweis «deine Änderung beim Partner nicht» stimmt dann nicht mehr. Ebenso: die Kategorie-Liste nennt «bis 1971» für 55+, das Formular schlägt als Beispiel «bis 1972» vor (Stichjahr 2027) — angleichen.
+
+Nachtrag 07.12.2026: Für den laufenden Lauf nachgeholt in Akt 4 der Mitgliederverwaltung (Liste öffnen und abhaken, dazu «Für Fairgate vormerken» bei Otto); Rollenbuch neu verschickt. Das Google-Formular der Woche kennt die drei Schritte nicht. Offen bleibt der Text von Akt 2 für den nächsten Lauf.
 
 ### 2026-12-06 — Fantasy setzt voraus, dass Gruppen- und Entscheidungsspiele verschiedene Nummern haben
 
