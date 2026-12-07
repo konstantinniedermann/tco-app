@@ -106,7 +106,7 @@ Auf Wunsch erhältst du eine Auskunft über alle Daten, die wir von dir gespeich
 betreffen. Von der Clubmeisterschaft stehen nur bestätigte Anmeldungen darin; über Wildcard-Anträge,
 zurückgezogene Anmeldungen und dein Gespräch mit der Turnierleitung geben dir die CM-Admins Auskunft.
 Interclub-Resultate stehen nicht darin, weil sie nicht an deinem Konto hängen; du findest sie in MyTCO
-und bei Swiss Tennis. Von TCO Fantasy stehen deine Teilnahmen und Aufstellungen darin.
+und bei Swiss Tennis. Von TCO Fantasy stehen deine Teilnahmen, Aufstellungen sowie Punkte und Rang je Runde (daraus gerechnet) darin.
 
 **Login:** Du loggst dich mit einem Einmal-Code ein, nicht mit einem Passwort. Danach merkt sich
 dein Gerät das Login mit einem Cookie, bis du MyTCO ein Jahr nicht genutzt hast oder dich
