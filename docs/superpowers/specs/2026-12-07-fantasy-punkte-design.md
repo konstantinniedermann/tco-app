@@ -153,8 +153,9 @@ Für einen Platz (Team *T*, Prio 1 *A*, Prio 2 *B*) in Runde *N* zählen nur Par
 - **Nach dem Stichtag** ändert niemand mehr eine Zeile (die Schnittstelle weist ab, #105); die Kopie
   kollidiert also nicht mit einer eigenen.
 - **Bis der Takt gelaufen ist** (höchstens eine Stunde nach dem Stichtag, oder wenn der Takt aus
-  ist), rechnet der Server mit `ladeGueltigeAufstellung` wie bisher; solange das Mitglied aktiv ist,
-  ist das Ergebnis gleich. Austritt genau in diesem Fenster wird hingenommen (Claude).
+  ist), rechnet der Server mit `ladeGueltigeAufstellung` wie bisher; das Ergebnis ist gleich,
+  auch bei einem Austritt nach dem Stichtag (ein ausgetretenes Mitglied mit Austritt am oder nach
+  dem Stichtag gilt für diese Runde weiter).
 - **Auskunft:** Die Kopie ist eine Aufstellung des Mitglieds und erscheint dort mit Vermerk
   «übernommen aus Runde N».
 

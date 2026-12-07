@@ -147,7 +147,10 @@ export async function ladeGueltigeAufstellung(
 		.innerJoin(mitglied, eq(mitglied.id, fantasyTeilnahme.mitgliedId))
 		.where(eq(fantasyTeilnahme.id, teilnahmeId));
 	if (!m) return null;
-	if (m.status !== 'aktiv') return null;
+	// Ein ausgetretenes Mitglied gilt für Runden mit Stichtag vor oder am Austritt weiter.
+	if (m.status !== 'aktiv' && m.status !== 'ausgetreten') return null;
+	if (m.status === 'ausgetreten' && (m.austrittAm === null || m.austrittAm < runde.stichtag))
+		return null;
 	if (m.austrittAm !== null && m.austrittAm < runde.stichtag) return null;
 
 	const [frueher] = await db

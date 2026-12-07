@@ -215,4 +215,18 @@ describe('Aufstellung am Stichtag festschreiben', () => {
 		expect(await schreibeFest(db(), nach(r2))).toBe(0);
 		expect(await zeilen(teilnahmeId)).toHaveLength(1);
 	});
+
+	test('Austritt nach dem Stichtag, vor dem Lauf: die Kopie entsteht trotzdem', async () => {
+		const { mitgliedId, teilnahmeId } = await mitEigenerRunde1();
+		await db()
+			.update(mitglied)
+			.set({ status: 'ausgetreten', austrittAm: nach(r2) })
+			.where(eq(mitglied.id, mitgliedId));
+		expect(await schreibeFest(db(), nach(r2))).toBe(1);
+		const z = await zeilen(teilnahmeId);
+		expect(z.map((x) => [x.runde, x.uebernommenAus])).toEqual([
+			[1, null],
+			[2, 1]
+		]);
+	});
 });
