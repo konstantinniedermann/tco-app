@@ -61,13 +61,13 @@ export const legeMitgliedAn = (angaben: object, holen: Holen = fetch) =>
 export const ladeMitglied = (id: number, holen: Holen = fetch) =>
 	lese<MitgliedDetail>(`${ADMIN}/mitglieder/${id}`, holen);
 
-/**
- * `vorher`: die Angaben, wie die Seite sie geladen hat; der Server speichert nur, wenn sie noch
- * gelten. `benachrichtigen`: das Häkchen «Mitglied benachrichtigen» (FR-56).
- */
 /** FR-56 «Mitglied benachrichtigen», A-KONTO-02 «Für Fairgate vormerken». */
 export type SpeicherHaekchen = { benachrichtigen: boolean; fuerFairgate: boolean };
 
+/**
+ * `vorher`: die Angaben, wie die Seite sie geladen hat; der Server speichert nur, wenn sie noch
+ * gelten. `haekchen`: die Häkchen über «Angaben speichern».
+ */
 export const speichereAngaben = (
 	id: number,
 	angaben: object,

@@ -232,6 +232,14 @@ describe('Für Fairgate vormerken (Änderung der Verwaltung)', () => {
 		expect(z).toMatchObject({ felder: ['telefon'], seit: t1 });
 	});
 
+	test('vorgemerkt, danach Änderung der Verwaltung ohne Vormerken: nur das vorgemerkte Feld, Datum bleibt', async () => {
+		const { mitgliedId } = await neuesMitglied();
+		await alsAdmin(mitgliedId, { telefon: '000 000 00 00' }, t1, true);
+		await alsAdmin(mitgliedId, { ort: 'Aarau' }, t2, false);
+		const z = await zeileVon(mitgliedId);
+		expect(z).toMatchObject({ felder: ['telefon'], seit: t1 });
+	});
+
 	test('Vormerken ohne geändertes Fairgate-Feld setzt nichts', async () => {
 		const { mitgliedId } = await neuesMitglied();
 		await alsAdmin(mitgliedId, { lizenznummer: '123.45.678.9' }, t1, true);
