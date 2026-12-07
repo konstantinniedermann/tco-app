@@ -260,4 +260,34 @@ describe('ladeWertung', () => {
 		expect(nachher.runden.find((r) => r.nummer === 2)!.rangliste).toEqual(rl2);
 		expect(nachher.gesamt).toEqual(vorher.gesamt);
 	});
+
+	test('Löschung nach dem Festschreiben: Runde 2 und Gesamt bleiben gleich', async () => {
+		const mitgliedId = await dabei('Alpha', 1);
+		await dabei('Beta', 2);
+		await einsatz(1, 1, 2, SIEG);
+		await einsatz(2, 1, 2, SIEG);
+		await einsatz(1, 2, 2, SIEG);
+		await schreibeFest(db(), nach(r2));
+		const vorher = await ladeWertung(db(), S, nach(r2));
+		const rl2 = vorher.runden.find((r) => r.nummer === 2)!.rangliste;
+		expect(rl2.map((x) => x.nachname).sort()).toEqual(['Alpha', 'Beta']);
+
+		await db().update(mitglied).set({ status: 'geloescht' }).where(eq(mitglied.id, mitgliedId));
+		const nachher = await ladeWertung(db(), S, nach(r2));
+		expect(nachher.runden.find((r) => r.nummer === 2)!.rangliste).toEqual(rl2);
+		expect(nachher.gesamt).toEqual(vorher.gesamt);
+	});
+
+	test('Gegenprobe: ohne Festschreiben verliert eine Löschung die Zeile in Runde 2', async () => {
+		const mitgliedId = await dabei('Alpha', 1);
+		await dabei('Beta', 2);
+		await einsatz(1, 1, 2, SIEG);
+		await einsatz(2, 1, 2, SIEG);
+		await einsatz(1, 2, 2, SIEG);
+		await db().update(mitglied).set({ status: 'geloescht' }).where(eq(mitglied.id, mitgliedId));
+		const w = await ladeWertung(db(), S, nach(r2));
+		expect(w.runden.find((r) => r.nummer === 2)!.rangliste.map((x) => x.nachname)).toEqual([
+			'Beta'
+		]);
+	});
 });
