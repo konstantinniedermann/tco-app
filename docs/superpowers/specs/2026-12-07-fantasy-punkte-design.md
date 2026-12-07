@@ -95,9 +95,12 @@ Für jede Seite einer Partie (TCO-Spieler bzw. TCO-Paar):
 - **Klassierung zum Zeitpunkt des Spiels (PL):** gilt die in `ic_spieler` gespeicherte. Swiss Tennis
   aktualisiert die Klassierungen Anfang April und Anfang Oktober und zeigt dann auch alte Partien mit
   der neuen; MyTCO speichert jeden Bericht einmal kurz nach dem Spiel und holt ihn nicht neu
-  (ADR-011). Geprüft am 07.12.2026 an den lokalen Daten 2021–2026: 78 von 134 Spielern haben über die
-  Saisons verschiedene Klassierungen, innerhalb einer Saison keiner. Die Spielerliste zeigt weiter
-  die letzte bekannte Klassierung (#105).
+  (ADR-011); so bleibt die Klassierung beim Spiel erhalten. Die lokalen Daten 2021–2026 zeigen über
+  die Saisons verschiedene Klassierungen (78 von 134 Spielern); ob Swiss Tennis alte Berichte
+  rückwirkend ändert, belegen sie nicht, weil alle Spiele einer Saison zwischen April und Oktober
+  liegen. Grenze: Wird eine Saison nach Anfang Oktober neu eingelesen (z. B. Test neu aufgesetzt),
+  können die nachgeführten Klassierungen hineinkommen. Die Spielerliste zeigt weiter die letzte
+  bekannte Klassierung (#105).
 - **Doppel** zählt halb: Grundpunkte × f × 0,5.
 - **Genauigkeit (PL):** Punkte haben eine Nachkommastelle. Jede Partie wird auf eine Nachkommastelle
   gerundet (kaufmännisch); alles Weitere sind Summen davon, gerechnet in Zehnteln als ganze Zahlen,

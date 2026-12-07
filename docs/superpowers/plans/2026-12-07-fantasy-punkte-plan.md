@@ -30,6 +30,16 @@
 
 ---
 
+### Task 0: Datenschutz zuerst (Dauerverbot: erst Konzept und Erklärung, dann Code)
+
+**Files:**
+- Modify: `docs/datenschutz.md` — Zeile «TCO Fantasy» in der Datentabelle (Punkte werden gerechnet, nicht gespeichert; übernommene Aufstellung wird am Stichtag als Aufstellung gespeichert); Zeile «Alle Mitglieder» und Abschnitt TCO Fantasy: «Spieler der Runde» → «Spielerin und Spieler der Runde» (beste der Damen- bzw. Herren-Teams, aus der Art des Teams, keine neuen Daten über Personen); Abschnitt Löschen: «Punkte rechnet #106 und speichert sie je Runde» → Aufstellungen am Stichtag festgeschrieben, Punkte daraus gerechnet; Änderungsliste unten: Eintrag 07.12.2026 (Entscheid PL, #106).
+- Modify: `docs/datenschutzerklaerung.md` — Satz «speichert MyTCO deine Teilnahme, deine Aufstellungen und deine Punkte» → Teilnahme und Aufstellungen (auch die am Stichtag übernommene der Vorrunde), Punkte daraus gerechnet; bei den Interclub-Spielern: «Spielerin/Spieler der Runde» ist für alle sichtbar.
+
+- [ ] **Step 1:** Beide Dateien anpassen, knapp (Memory: Konzepte minimal).
+- [ ] **Step 2:** Doku-Check (`git commit` führt ihn aus) grün.
+- [ ] **Step 3: Commit** — `docs: Datenschutz für Fantasy-Punkte und Spielerin der Runde (#106)`
+
 ### Task 1: Punkte je Partie (rein, ohne Datenbank)
 
 **Files:**
@@ -150,9 +160,9 @@
   ```
   `ladeGueltigeAufstellung` liefert für eine Zeile mit `uebernommenAus` die Herkunft `'vorrunde'` und `runde: uebernommenAus`; bei der Übernahme aus einer früheren Zeile gilt `runde = zeile.uebernommenAus ?? zeile.runde`.
 
-- [ ] **Step 1: Failing tests:** vor dem Stichtag kopiert nichts; nach dem Stichtag kopiert die Vorrunde (Zeile mit `uebernommenAus = 1`, gleiche Plätze); eigene Aufstellung der Runde bleibt unberührt; zweiter Lauf kopiert nichts mehr; Kette Runde 1 eigen → Runde 2 und 3 kopiert, `ladeGueltigeAufstellung` für Runde 3 sagt `{ herkunft: 'vorrunde', runde: 1 }`; **nach dem Festschreiben ausgetreten** (`status: 'ausgetreten'`) und **gelöscht** (`status: 'geloescht'`) → `ladeGueltigeAufstellung` für Runde 2 liefert weiter die Kopie; ohne Festschreiben und ausgetreten → `null` (Verhalten wie bisher).
+- [ ] **Step 1: Failing tests:** `speichereAufstellung` auf eine Runde, für die eine Kopie besteht, setzt `uebernommenAus` zurück auf `null` (Herkunft danach *eigene*; Randfall «Runde geht wieder auf» aus #105); vor dem Stichtag kopiert nichts; nach dem Stichtag kopiert die Vorrunde (Zeile mit `uebernommenAus = 1`, gleiche Plätze); eigene Aufstellung der Runde bleibt unberührt; zweiter Lauf kopiert nichts mehr; Kette Runde 1 eigen → Runde 2 und 3 kopiert, `ladeGueltigeAufstellung` für Runde 3 sagt `{ herkunft: 'vorrunde', runde: 1 }`; **nach dem Festschreiben ausgetreten** (`status: 'ausgetreten'`) und **gelöscht** (`status: 'geloescht'`) → `ladeGueltigeAufstellung` für Runde 2 liefert weiter die Kopie; ohne Festschreiben und ausgetreten → `null` (Verhalten wie bisher).
 - [ ] **Step 2:** → FAIL.
-- [ ] **Step 3: Implement** Schema und Migration (`npm run db:generate`), `ladeGueltigeAufstellung` anpassen, `schreibeFest`: Saison, Runden mit `stichtag <= jetzt` aufsteigend, je Teilnahme ohne Zeile der Runde die gültige Aufstellung holen und als Zeile mit `uebernommenAus` und Plätzen einfügen (`onConflictDoNothing` auf Teilnahme + Runde). Takt in `hooks.server.ts` nach dem Interclub-Takt, nur wenn `leseEinstellungen().fantasy`: `starteZeitgeber(() => schreibeFest(holeDb(), new Date()), { start: 2 * 60_000, abstand: STUNDE }, { name: 'fantasy', fehler: 'Fantasy-Festschreiben fehlgeschlagen' })`.
+- [ ] **Step 3: Implement** Schema und Migration (`npm run db:generate`), im Upsert von `speichereAufstellung` `uebernommenAus: null` setzen, `ladeGueltigeAufstellung` anpassen, `schreibeFest`: Saison, Runden mit `stichtag <= jetzt` aufsteigend, je Teilnahme ohne Zeile der Runde die gültige Aufstellung holen und als Zeile mit `uebernommenAus` und Plätzen einfügen (`onConflictDoNothing` auf Teilnahme + Runde). Takt in `hooks.server.ts` nach dem Interclub-Takt, nur wenn `leseEinstellungen().fantasy`: `starteZeitgeber(() => schreibeFest(holeDb(), new Date()), { start: 2 * 60_000, abstand: STUNDE }, { name: 'fantasy', fehler: 'Fantasy-Festschreiben fehlgeschlagen' })`.
 - [ ] **Step 4:** `npx vitest run src/lib/server/fantasy` → PASS.
 - [ ] **Step 5: Commit** — `feat: Fantasy-Aufstellung am Stichtag festschreiben (#106)`
 
@@ -195,7 +205,7 @@
   - `GET /api/fantasy/aufstellung/[teilnahme]/[runde]` → `{ herkunft, runde, punkte: number | null, plaetze: [{ teamId, teamName, captain, prio1: { schluessel, name }, prio2: {…}, einzel, doppel, punkte: number | null }] }`; fremd nur nach dem Stichtag und nur bei `voll`; sonst und bei unbekannter Teilnahme/Runde `nichtGefunden()`; `punkte` null vor dem Stichtag.
   - Alle: `!d.an` oder keine Saison → `nichtGefunden()`; mit Sitzung (`mitSitzung`).
 
-- [ ] **Step 1: Failing tests:** jede Schnittstelle: Schalter aus → 404; Rangliste mit Punkten als Zahl mit Nachkommastelle (`32.2`); nach dem 31.12. nur Rang ≤ 10 mit geteiltem Rang 10 (11 Zeilen) und `eigene` gesetzt, Runden leer; fremde Aufstellung vor dem Stichtag 404, danach mit `einzel`/`doppel`/`punkte`; eigene Aufstellung vor dem Stichtag sichtbar mit `punkte: null`; nach dem 1.1. fremde 404, eigene sichtbar; **in keiner Antwort die Personennummer** (Antworttext enthält die `stId` der Testspieler nicht).
+- [ ] **Step 1: Failing tests:** jede Schnittstelle: Schalter aus → 404; Rangliste mit Punkten als Zahl mit Nachkommastelle (`32.2`); nach dem 31.12. nur Rang ≤ 10 mit geteiltem Rang 10 (11 Zeilen) und `eigene` gesetzt, Runden leer; fremde Aufstellung vor dem Stichtag 404, danach mit `einzel`/`doppel`/`punkte`; eigene Aufstellung vor dem Stichtag sichtbar mit `punkte: null`; nach dem 1.1. fremde 404, eigene sichtbar; **in keiner Antwort die Personennummer** (Antworttext enthält die `stId` der Testspieler nicht); ein Spieler mit erstem Einsatz in der Runde (noch nicht wählbar, ohne Zeile in `fantasy_spieler`) erscheint in `/spieler` mit Schlüssel (`schluesselFuer` legt ihn an, wie in #105).
 - [ ] **Step 2:** → FAIL.
 - [ ] **Step 3: Implement** Schnittstellen und Routen; die Grundprüfung (`grundpruefung.db.test.ts`) läuft über die Liste — Parameter der dritten Route dort mit gültigen Platzhaltern versorgen, falls sie es verlangt.
 - [ ] **Step 4:** `npx vitest run src/lib/server/fantasy src/lib/server/grundpruefung.db.test.ts src/lib/server/routen.test.ts` → PASS.
@@ -210,18 +220,21 @@
 
 - [ ] **Step 1: Failing test:** Mitglied mit Aufstellung Runde 1 und festgeschriebener Kopie Runde 2 → zwei Zeilen, Runde 2 mit `uebernommenAus: 1`, Punkte und Rang je Runde, `gesamt` mit Summe und Rang.
 - [ ] **Step 2:** → FAIL.
-- [ ] **Step 3: Implement** über `ladeWertung` je Saison der Teilnahmen (Import `admin` → `fantasy/wertung.ts` ist Fachlogik, keine Schnittstellen-Datei).
+- [ ] **Step 3: Implement** über `ladeWertung` je Saison der Teilnahmen (Import `admin` → `fantasy/wertung.ts` ist Fachlogik, keine Schnittstellen-Datei). Vor der Svelte-Änderung die Doku über den Svelte-MCP-Server holen; Tabelle nur mit Bausteinen aus `docs/ui-leitbild.md`.
 - [ ] **Step 4:** Test → PASS; `npm run check:svelte` → 0 Fehler.
-- [ ] **Step 5: Commit** — `feat: Auskunft zeigt Fantasy-Punkte und Rang (#106)`
+- [ ] **Step 5: Seiteninfo und Nachweis:** Seiteninfo der Auskunft prüfen und den neuen Text (falls nötig) dem PL zeigen; Bildschirmfoto der Auskunft mit Fantasy-Tabelle am PC und auf dem Handy (320 px) über `make seed` + `make dev` bzw. einen bestehenden E2E der Auskunft ergänzen (Rolle/Beschriftung, keine festen Wartezeiten); erfundene Personen.
+- [ ] **Step 6: Commit** — `feat: Auskunft zeigt Fantasy-Punkte und Rang (#106)`
 
 ### Task 8: Doku und Nachweis
 
 **Files:**
 - Modify: `docs/fachmodell.md` — FR-59 Punkte und FR-60 auf «umgesetzt (Server, #106)», FR-60-Text: Match-Tiebreak nur Satz, Aufgabe «ganzer Sieg», angefangener 3. Satz MTB ausser NLA, eine Nachkommastelle, Klassierung zum Zeitpunkt des Spiels; FR-62 Ranglisten und Sichtbarkeit Server umgesetzt; Entität *Punkte (Fantasy)*: beim Anzeigen gerechnet, nicht gespeichert; *Aufstellung (Fantasy)*: «übernommen aus (Runde)», am Stichtag festgeschrieben; Spieler und Spielerin der Runde.
-- Modify: `docs/datenschutz.md` — Zeilen 53, 125 und Abschnitt TCO Fantasy: Aufstellungen am Stichtag festgeschrieben, Punkte daraus gerechnet; Auskunft mit Punkten und Rang.
+- Modify: `docs/datenschutz.md` — nur noch: Auskunft enthält Punkte und Rang (Rest in Task 0).
 - Modify: `docs/superpowers/specs/2026-12-06-tco-fantasy-interclub-design.md` — Punkte (MTB, Aufgabe), Wertung (Spielerin der Runde), Spielerliste (Aktive und Senioren in derselben Rundennummer).
 - Modify: `docs/versionen.md` — «Unveröffentlicht»: «TCO Fantasy: Der Server rechnet Punkte, Ranglisten und Spieler/Spielerin der Runde, noch ohne Seiten; die Auskunft zeigt Punkte und Rang (#106).»
 
 - [ ] **Step 1:** Doku anpassen; `make annahmen` bzw. Doku-Check grün.
+- [ ] **Step 1a:** Fantasy-Ankündigung `intern/fantasy/ankuendigung.html` (gitignoriert) an die geänderten Regeln anpassen (Match-Tiebreak ohne Games, Aufgabe = ganzer Sieg, eine Nachkommastelle, Spielerin der Runde) und das PDF nach `~/Downloads` neu erzeugen (Regel PL).
+- [ ] **Step 1b:** Issue #106: Kommentar mit den Entscheiden (Festschreiben am Stichtag statt Punkte speichern, Spielerin der Runde), damit #107 und #108 sie finden; Haken der DoD setzen.
 - [ ] **Step 2:** `make check` im Hintergrund auf dem fertigen, committeten Stand → grün.
 - [ ] **Step 3: Commit** — `docs: Fantasy-Punkte in Fachmodell, Datenschutz und Entwurf (#106)`
