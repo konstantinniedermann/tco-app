@@ -14,8 +14,12 @@ const offenerAnlass = (titel: string, teil: Partial<AnlassWerte> = {}): AnlassWe
 });
 
 /** Erfundener Anlass weit in der Zukunft mit offener Anmeldung; gibt seine Nummer zurück. */
-export async function legeOffenenAnlassAn(erstelltVon: number, titel: string): Promise<number> {
-	return legeAnlassAn(hole().db, erstelltVon, offenerAnlass(titel));
+export async function legeOffenenAnlassAn(
+	erstelltVon: number,
+	titel: string,
+	teil: Partial<AnlassWerte> = {}
+): Promise<number> {
+	return legeAnlassAn(hole().db, erstelltVon, offenerAnlass(titel, teil));
 }
 
 /** Ändert einen Anlass aus `legeOffenenAnlassAn`, wie es der Admin in der Verwaltung täte. */
@@ -28,13 +32,14 @@ export async function aendereOffenenAnlass(
 	if (r !== 'ok') throw new Error(`Anlass ${anlassId}: ${r}`);
 }
 
-/** Das Mitglied antwortet auf den Anlass, ohne Bemerkung (bei «kommt nicht» auf Wunsch mit). */
+/** Das Mitglied antwortet auf den Anlass, auf Wunsch mit Bemerkung und (bei «kommt») Essen. */
 export async function meldeZumAnlass(
 	anlassId: number,
 	mitgliedId: number,
 	antwort: 'kommt' | 'kommt-nicht',
-	bemerkung: string | null = null
+	bemerkung: string | null = null,
+	essen?: boolean | null
 ): Promise<void> {
-	const r = await melde(hole().db, anlassId, mitgliedId, { antwort, bemerkung }, new Date());
+	const r = await melde(hole().db, anlassId, mitgliedId, { antwort, bemerkung, essen }, new Date());
 	if (r !== 'ok') throw new Error(`Antwort auf Anlass ${anlassId}: ${r}`);
 }

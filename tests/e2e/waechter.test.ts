@@ -51,11 +51,12 @@ const MITGLIEDER_SEITEN = [
 	'/interclub/1/1'
 ];
 
-/** Alle 22 Adressen der Verwaltung, Nummern beliebig. */
+/** Alle 23 Adressen der Verwaltung, Nummern beliebig. */
 const VERWALTUNG = [
 	'/verwaltung',
 	'/verwaltung/anlaesse',
 	'/verwaltung/anlaesse/1',
+	'/verwaltung/anlaesse/1/liste',
 	'/verwaltung/anlaesse/neu',
 	'/verwaltung/bestaetigen',
 	'/verwaltung/briefe',
@@ -202,11 +203,11 @@ test.describe('ohne Sitzung (Teil 1)', () => {
 	});
 
 	test('die erste Hälfte der Verwaltung führt zum Login', async ({ page }) => {
-		await fuehrtZu(page, VERWALTUNG.slice(0, 11), 'login');
+		await fuehrtZu(page, VERWALTUNG.slice(0, 12), 'login');
 	});
 
 	test('die zweite Hälfte der Verwaltung führt zum Login', async ({ page }) => {
-		await fuehrtZu(page, VERWALTUNG.slice(11), 'login');
+		await fuehrtZu(page, VERWALTUNG.slice(12), 'login');
 	});
 
 	test('mit wartender Mail-Anfrage führen Startseite und Mitglieder-Seiten zum Feld «Code aus der Mail»', async ({
@@ -229,14 +230,14 @@ test.describe('ohne Sitzung (Teil 1)', () => {
 		page
 	}) => {
 		await mailAnfrageWartet(page);
-		await fuehrtZu(page, VERWALTUNG.slice(0, 11), 'login');
+		await fuehrtZu(page, VERWALTUNG.slice(0, 12), 'login');
 	});
 
 	test('mit wartender Mail-Anfrage führt die zweite Hälfte der Verwaltung zum Login (Fall E)', async ({
 		page
 	}) => {
 		await mailAnfrageWartet(page);
-		await fuehrtZu(page, VERWALTUNG.slice(11), 'login');
+		await fuehrtZu(page, VERWALTUNG.slice(12), 'login');
 	});
 
 	test('ein Anlass ohne Zahl fragt nichts ab und zeigt «gibt es nicht» (Fall H)', async ({

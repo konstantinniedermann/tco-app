@@ -11,6 +11,8 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 ## Unveröffentlicht
 
+- Verwaltung: Die Antworten zu einem Anlass lassen sich als Liste drucken oder als PDF speichern,
+  getrennt nach «kommen» und «kommen nicht» (#109).
 - TCO Fantasy: Der Server rechnet Punkte, Ranglisten und Spieler/Spielerin der Runde, noch ohne
   Seiten; die Auskunft zeigt Punkte und Rang (#106).
 - Interclub: Bei einer Aufgabe oder einem w.o. zeigte die Begegnung den falschen Sieger und «TCO

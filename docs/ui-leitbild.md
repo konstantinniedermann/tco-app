@@ -206,7 +206,7 @@ Komponenten entstehen erst, wenn ein Bildschirm sie braucht, und verwenden diese
 | Vorlesetext | `.vorlesen` | Text nur für Screenreader, auf dem Bildschirm unsichtbar; nur wo die Bedeutung sonst allein an einer Farbe hinge (z. B. *Partie*) |
 | Rangliste | `table.rangliste` | einzige Tabelle der Mitglieder-App: Kopfzeile *Rang · Team · Partien · Sätze* in `.leise`, Trennlinie `--farbe-linie`; Zahlen rechtsbündig in gleicher Ziffernbreite; Rang und Zahlen brechen nie um, der Teamname wird nie gekürzt (zu lang: er bricht um). Bei normaler Schrift ist jede Zeile einzeilig. Ist in der Karte weniger als `18rem` Platz (grosse Schrift oder schmaler Bildschirm; Container-Abfrage auf der Karte, der Wert steht nur in `karten.css`), wird jede Zeile zweizeilig: oben Rang und Team, darunter Partien und Sätze (in `--groesse-klein`); alle Zeilen teilen dieselben Spalten, die Rollen der Tabelle stehen ausdrücklich im Markup; die Zeile des eigenen Teams (`.rangliste-eigen`) fett auf `--farbe-marke-zart`. *Partien* = gewonnene : verlorene Einzelpartien |
 | Briefdruck | `.briefdruck` | nur Verwaltung: Druckansicht frisch erzeugter Briefe, siehe [Briefdruck](#briefdruck) |
-| Druckseite | `.druckseite` | nur Verwaltung: Auskunft über die Daten eines Mitglieds, siehe [Druckseite](#druckseite-auskunft); Klasse `.nicht-drucken` blendet unter `@media print` aus |
+| Druckseite | `.druckseite` | nur Verwaltung: Auskunft über die Daten eines Mitglieds und Anmeldeliste eines Anlasses, siehe [Druckseite](#druckseite-auskunft-anmeldeliste); Klasse `.nicht-drucken` blendet unter `@media print` aus |
 | Anleitung | `.anleitung` | gezeichnetes Handy (`.anleitung-film`, ein `.anleitung-bild` pro Schritt), darunter die Taste (`.anleitung-taste`) und die nummerierten Schritte (`.anleitung-schritte`), am Schluss ein Eintrag „Fertig!" (`.anleitung-fertig`, mit ✓ statt Nummer); die Zeichnung ist für Screenreader verborgen, die Schritte tragen die Bedeutung; ein Schritt gehört zu genau einem Bild; in der Zeichnung nur Beschriftungen, die in der Hilfe von Apple bzw. Google belegt sind, sonst graue Balken (`.anleitung-eintrag.leer`); der Tipp-Kreis (`.anleitung-tipp`) zeigt, wo man tippt; Bewegung nach UI-09 |
 | Hinweis | `.hinweis` | ocker, Balken links; immer mit einer Aktion zum Erledigen und einer zum Wegklicken („Nein, danke", „Schliessen"). Einzige Ausnahme ist *Nur ansehen*: oben auf Verwaltungsseiten, auf denen die eigene Rolle etwas nur lesen darf, «**Nur ansehen.** Ändern kann hier nur der <Rolle>.», ohne Aktion; er bleibt, solange die Rolle nur liest. In der Ansicht steht er nicht, dort sagt es das Band |
 | Seiteninfo | `.seiteninfo`, `.seiteninfo-symbol` | nur Verwaltung: ein bis zwei Sätze direkt unter dem Seitenkopf, was man auf der Seite tut und wofür sie nicht gedacht ist (Svelte-Komponente `Seiteninfo`). Fläche `--farbe-flaeche` ohne Schatten, Balken links `--rand-akzent` in `--farbe-marke`, `--radius`, Innenabstand `--abstand-3`, höchstens `--breite-inhalt` breit; Schrift `--groesse-klein` in `--farbe-text`; vorne das Info-Symbol (Kreis mit «i») in `--farbe-marke`, für Screenreader verborgen. Für Screenreader eine Notiz «Über diese Seite» (`role="note"`). Ohne Taste, nicht wegklickbar, auf PC und Handy offen. Steht nie im Seitenkopf (sonst klebt sie am PC mit); *Nur ansehen* bleibt über dem Titel, eine Anzahl (`role="status"`) steht als leise Zeile darunter. Der Text beschreibt die Seite für jede Rolle, die sie sieht, ohne «du kannst …»; was eine lesende Rolle nicht darf, sagt der Hinweis *Nur ansehen*. Ändert sich, was die Seite kann, wird ihre Seiteninfo mitgeprüft |
@@ -606,11 +606,19 @@ je Brief. Die Codes stehen nur hier (RR-04): nicht in der Adresse, nicht im Spei
   `.brief`) ohne Innenabstand: Das Blatt beginnt oben links auf dem Papier, das Adressfeld liegt
   wie im Musterbrief im Fenster des Kuverts.
 
-## Druckseite (Auskunft)
+## Druckseite (Auskunft, Anmeldeliste)
 
-Die Auskunft über die Daten eines Mitglieds (DS-07) ist eine Seite der Verwaltung, die für den
-Druck oder als PDF gedacht ist. Quelle des Entwurfs: Design «Austritt und Löschen», Variante A,
-Seite *Auskunft*.
+Die Auskunft über die Daten eines Mitglieds (DS-07) und die Anmeldeliste eines Anlasses sind
+Seiten der Verwaltung, die für den Druck oder als PDF gedacht sind. Quelle des Entwurfs: Design
+«Austritt und Löschen», Variante A, Seite *Auskunft*.
+
+- **Anmeldeliste:** erreichbar über die Nebentaste «Liste drucken» unter «Antworten» auf der Seite
+  eines Anlasses (nur, wenn es Antworten gibt). Titel «Anmeldungen: <Titel>», darunter Beginn · Ort,
+  der Stand (Zeitpunkt des Ladens) und die Zahlen in einer Zeile. Zwei Abschnitte «Kommen (n)»
+  (Name, bei Anlässen mit Essen dazu Essen) und «Kommen nicht (n)» (Name, Bemerkung ungekürzt),
+  je nach Nachname sortiert, der Name als Zeilenkopf (fett, feste Breite, damit er nicht
+  umbricht); ein leerer Abschnitt sagt «Niemand.». Die Taste zurück heisst
+  «‹ <Titel des Anlasses>».
 
 - **Fläche:** `.druckseite` hat weissen Grund (`--farbe-flaeche`) und Text in `--farbe-text`; auf
   dem Bildschirm mit Innenabstand, auf Papier ohne.
@@ -618,7 +626,7 @@ Seite *Auskunft*.
   darunter Titel und Untertitel.
 - **Tabellen:** Abschnitt als `<h2>` mit Tabelle darunter in `.tabelle` (benannte Region mit `tabindex="0"`, auf dem Handy waagrecht scrollbar, auf Papier nicht beschnitten); 1 px Linien in `--farbe-rand`, Bezeichnung
   links fett, Tabellenkopf in `--farbe-marke-zart`.
-- **Tasten:** «‹ <Nachname, Vorname>» und «Drucken oder als PDF speichern» tragen `.nicht-drucken`.
+- **Tasten:** «‹ <Nachname, Vorname>» bzw. «‹ <Titel des Anlasses>» und «Drucken oder als PDF speichern» tragen `.nicht-drucken`.
 - **Druck:** Unter `@media print` verschwinden `.nicht-drucken`, `.seitenleiste` und `.kopf`,
   dazu der Hinweis «Nur ansehen» (`.hinweis`) und das Band der Ansicht (`.ansicht-band`); der
   Inhalt nutzt die ganze Breite: Rahmen und Raster der Verwaltung werden zu einem Block auf weissem Grund, ohne feste Höhe.

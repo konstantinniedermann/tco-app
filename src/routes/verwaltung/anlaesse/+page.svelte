@@ -21,7 +21,10 @@
 	<h1>Anlässe</h1>
 </Seitenkopf>
 <Seiteninfo>
-	<p>Neue Anlässe erstellen und sehen, wer kommt, bei einem Anlass mit Essen auch, wer mitisst.</p>
+	<p>
+		Neue Anlässe erstellen und sehen, wer kommt, bei einem Anlass mit Essen auch, wer mitisst. Die
+		Antworten lassen sich als Liste drucken oder als PDF speichern.
+	</p>
 	<p>
 		Auf der Seite eines Anlasses gehen auch Erinnerungen an alle, die noch nicht geantwortet haben,
 		und andere Mitteilungen zum Anlass hinaus.
