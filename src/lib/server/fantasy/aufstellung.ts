@@ -24,6 +24,19 @@ export async function ladeTeilnahme(
 	return z ?? null;
 }
 
+// Teilnahme einer Saison nach ihrer Nummer, mit dem Mitglied.
+export async function ladeTeilnahmeNachId(
+	db: Db,
+	id: number,
+	saison: number
+): Promise<{ id: number; mitgliedId: number } | null> {
+	const [z] = await db
+		.select({ id: fantasyTeilnahme.id, mitgliedId: fantasyTeilnahme.mitgliedId })
+		.from(fantasyTeilnahme)
+		.where(and(eq(fantasyTeilnahme.id, id), eq(fantasyTeilnahme.saison, saison)));
+	return z ?? null;
+}
+
 // Saison und offene Runde; sonst das passende Ergebnis-Wort.
 async function offen(
 	db: Db,

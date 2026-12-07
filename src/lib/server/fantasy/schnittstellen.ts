@@ -11,17 +11,28 @@ import {
 	nichtGefunden,
 	type Ereignis
 } from '../http.ts';
+import { jahrInZuerich } from '../datum.ts';
 import {
 	ladeGueltigeAufstellung,
 	MAX_PLAETZE,
 	ladeTeilnahme,
+	ladeTeilnahmeNachId,
 	machMit,
 	speichereAufstellung
 } from './aufstellung.ts';
 import type { Platz } from './aufstellung.ts';
+import { aufstellungPunkte } from './platz.ts';
 import { ladeFantasySaison, ladeRunden, offeneRunde } from './runde.ts';
 import type { Runde } from './runde.ts';
-import { ladeWaehlbareTeams, schluesselFuer, stIdsFuer } from './spieler.ts';
+import {
+	ladeTeamNamen,
+	ladeWaehlbareTeams,
+	neuesteEintraege,
+	schluesselFuer,
+	stIdsFuer
+} from './spieler.ts';
+import { ladeWertung } from './wertung.ts';
+import type { Zeile } from './wertung.ts';
 import type { FantasyDienste } from './typen.ts';
 
 export type FantasyEreignis = Ereignis & Pick<RequestEvent, 'params'>;
@@ -151,10 +162,157 @@ export function postFantasyAufstellung(d: FantasyDienste, e: FantasyEreignis): P
 	});
 }
 
+const punkte = (zehntel: number): number => zehntel / 10;
+
+// Nach dem Jahr der Saison ist nur noch die Spitze der Rangliste zu sehen (Datenschutz).
+const istVoll = (d: FantasyDienste, saison: number): boolean => jahrInZuerich(jetzt(d)) <= saison;
+
+function eintrag(z: Zeile, eigeneMitgliedId: number) {
+	return {
+		teilnahme: z.teilnahmeId,
+		rang: z.rang,
+		name: `${z.vorname} ${z.nachname}`,
+		rufname: z.rufname,
+		punkte: punkte(z.zehntel),
+		captainPunkte: punkte(z.captainZehntel),
+		eigene: z.mitgliedId === eigeneMitgliedId
+	};
+}
+
+export function getFantasyRangliste(d: FantasyDienste, e: FantasyEreignis): Promise<Response> {
+	return mitSitzung(e, async (konto) => {
+		if (!d.an) return nichtGefunden();
+		const saison = await ladeFantasySaison(d.db);
+		if (saison === null) return nichtGefunden();
+		const voll = istVoll(d, saison);
+		const w = await ladeWertung(d.db, saison, jetzt(d));
+		const alle = w.gesamt.map((z) => eintrag(z, konto.mitgliedId));
+		return antwort(200, {
+			saison,
+			voll,
+			runden: w.runden.map((r) => ({
+				nummer: r.nummer,
+				stichtag: r.stichtag.toISOString(),
+				fertig: r.fertig,
+				fehlend: r.fehlend,
+				rangliste: voll ? r.rangliste.map((z) => eintrag(z, konto.mitgliedId)) : []
+			})),
+			gesamt: voll ? alle : alle.filter((z) => z.rang <= 10),
+			eigene: alle.find((z) => z.eigene) ?? null
+		});
+	});
+}
+
+export function getFantasySpieler(d: FantasyDienste, e: FantasyEreignis): Promise<Response> {
+	return mitSitzung(e, async () => {
+		if (!d.an) return nichtGefunden();
+		const saison = await ladeFantasySaison(d.db);
+		if (saison === null) return nichtGefunden();
+		const w = await ladeWertung(d.db, saison, jetzt(d));
+		const schluessel = await schluesselFuer(d.db, [
+			...w.einsaetze.map((x) => x.stId),
+			...w.runden.flatMap((r) => [...r.spielerDerRunde, ...r.spielerinDerRunde])
+		]);
+		const stIds = [...new Set(w.einsaetze.map((x) => x.stId))];
+		const spieler = stIds.map((stId) => {
+			const seine = w.einsaetze.filter((x) => x.stId === stId);
+			const neueste = seine.reduce((a, b) => (b.runde > a.runde ? b : a));
+			const runden = [...new Set(seine.map((x) => x.runde))]
+				.sort((a, b) => a - b)
+				.map((nummer) => {
+					const inRunde = seine.filter((x) => x.runde === nummer);
+					const summe = (art: 'einzel' | 'doppel') => {
+						const arten = inRunde.filter((x) => x.art === art);
+						return arten.length === 0 ? null : punkte(arten.reduce((s, x) => s + x.zehntel, 0));
+					};
+					return {
+						nummer,
+						klassierung: inRunde[0].klassierung,
+						einzel: summe('einzel'),
+						doppel: summe('doppel'),
+						punkte: punkte(inRunde.reduce((s, x) => s + x.zehntel, 0))
+					};
+				});
+			return {
+				schluessel: schluessel.get(stId)!,
+				name: neueste.name,
+				teams: [...new Set(seine.map((x) => x.teamId))].sort((a, b) => a - b),
+				runden,
+				total: punkte(seine.reduce((s, x) => s + x.zehntel, 0))
+			};
+		});
+		spieler.sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, 'de'));
+		const keys = (liste: number[]) => liste.map((s) => schluessel.get(s)!);
+		return antwort(200, {
+			saison,
+			runden: w.runden.map((r) => ({
+				nummer: r.nummer,
+				fertig: r.fertig,
+				spieler: keys(r.spielerDerRunde),
+				spielerinnen: keys(r.spielerinDerRunde)
+			})),
+			spieler
+		});
+	});
+}
+
+// Fremde Aufstellungen sieht man erst nach dem Stichtag ihrer Runde und nur, solange die Rangliste
+// voll ist; die eigene immer. Vor dem Stichtag gibt es noch keine Punkte.
+export function getFantasyAufstellung(d: FantasyDienste, e: FantasyEreignis): Promise<Response> {
+	return mitSitzung(e, async (konto) => {
+		if (!d.an) return nichtGefunden();
+		const saison = await ladeFantasySaison(d.db);
+		if (saison === null) return nichtGefunden();
+		const teilnahmeNr = Number(e.params.teilnahme);
+		const rundeNr = Number(e.params.runde);
+		if (!ganzzahl(teilnahmeNr) || !ganzzahl(rundeNr)) return nichtGefunden();
+		const runde = (await ladeRunden(d.db, saison)).find((r) => r.nummer === rundeNr);
+		const teilnahme = await ladeTeilnahmeNachId(d.db, teilnahmeNr, saison);
+		if (!runde || !teilnahme) return nichtGefunden();
+		const zeit = jetzt(d);
+		const gespielt = runde.stichtag <= zeit;
+		const eigene = teilnahme.mitgliedId === konto.mitgliedId;
+		if (!eigene && !(gespielt && istVoll(d, saison))) return nichtGefunden();
+		const a = await ladeGueltigeAufstellung(d.db, teilnahme.id, runde);
+		if (!a) return nichtGefunden();
+
+		const einsaetze = gespielt
+			? (await ladeWertung(d.db, saison, zeit)).einsaetze.filter((x) => x.runde === runde.nummer)
+			: [];
+		const berechnet = aufstellungPunkte(a.plaetze, einsaetze);
+		const stIds = a.plaetze.flatMap((p) => [p.prio1, p.prio2]);
+		const schluessel = await schluesselFuer(d.db, stIds);
+		const namen = await neuesteEintraege(d.db, stIds);
+		const teamNamen = await ladeTeamNamen(d.db, saison);
+		const spieler = (stId: number) => ({
+			schluessel: schluessel.get(stId)!,
+			name: namen.get(stId)?.name ?? ''
+		});
+		return antwort(200, {
+			herkunft: a.herkunft,
+			runde: a.runde,
+			punkte: gespielt ? punkte(berechnet.zehntel) : null,
+			plaetze: a.plaetze.map((p, i) => ({
+				teamId: p.teamId,
+				teamName: teamNamen.get(p.teamId) ?? '',
+				captain: p.captain,
+				prio1: spieler(p.prio1),
+				prio2: spieler(p.prio2),
+				einzel: gespielt ? berechnet.plaetze[i].einzel : null,
+				doppel: gespielt ? berechnet.plaetze[i].doppel : null,
+				punkte: gespielt ? punkte(berechnet.plaetze[i].zehntel) : null
+			}))
+		});
+	});
+}
+
 // Alle Schnittstellen der Mitglieder zu TCO Fantasy; die Grundprüfung
 // (`src/lib/server/grundpruefung.db.test.ts`) läuft über jeden Eintrag.
 export const FANTASY_SCHNITTSTELLEN = {
 	getFantasy,
 	postFantasyTeilnahme,
-	postFantasyAufstellung
+	postFantasyAufstellung,
+	getFantasyRangliste,
+	getFantasySpieler,
+	getFantasyAufstellung
 } satisfies Record<string, (d: FantasyDienste, e: FantasyEreignis) => Promise<Response>>;

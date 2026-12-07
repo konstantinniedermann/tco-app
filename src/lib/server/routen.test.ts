@@ -117,6 +117,9 @@ import {
 } from './login/schnittstellen.ts';
 import {
 	getFantasy,
+	getFantasyAufstellung,
+	getFantasyRangliste,
+	getFantasySpieler,
 	postFantasyAufstellung,
 	postFantasyTeilnahme
 } from './fantasy/schnittstellen.ts';
@@ -290,6 +293,9 @@ const ROUTEN: Record<string, Partial<Record<Methode, Verdrahtung>> | typeof EIGE
 	'/api/cm/kategorien/[id]/wildcard': { POST: [postCmWildcard, 'cm'] },
 	'/api/fantasy': { GET: [getFantasy, 'fantasy'] },
 	'/api/fantasy/aufstellung': { POST: [postFantasyAufstellung, 'fantasy'] },
+	'/api/fantasy/aufstellung/[teilnahme]/[runde]': { GET: [getFantasyAufstellung, 'fantasy'] },
+	'/api/fantasy/rangliste': { GET: [getFantasyRangliste, 'fantasy'] },
+	'/api/fantasy/spieler': { GET: [getFantasySpieler, 'fantasy'] },
 	'/api/fantasy/teilnahme': { POST: [postFantasyTeilnahme, 'fantasy'] },
 	'/api/interclub': { GET: [getInterclub, 'interclub'] },
 	'/api/interclub/folgen': { GET: [getInterclubFolgen, 'interclub'] },
