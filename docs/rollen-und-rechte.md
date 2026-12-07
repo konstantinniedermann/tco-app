@@ -93,7 +93,7 @@ Jede Spalte zeigt alle Rechte der Rolle, die der Rolle *Mitglied* eingeschlossen
 | Rollen vergeben und entziehen (Seite *Rollen*) | – | – | – | – | – | S |
 | Rollen anderer Mitglieder sehen (Mitgliederliste, Seite eines Mitglieds) | – | – | – | – | L | L |
 | Änderungsverlauf (FR-26) | – | – | – | – | L | L |
-| Liste *Für Fairgate*: selbst geänderte Kontaktangaben sehen und abhaken (A-KONTO-02, Annahme K-19.2) | – | – | – | – | S | L |
+| Liste *Für Fairgate*: selbst geänderte und von der Verwaltung vorgemerkte Kontaktangaben sehen und abhaken (A-KONTO-02, Annahme K-19.2) | – | – | – | – | S | L |
 | Namen anderer Mitglieder (RR-05) | – | L | L | L | S | L |
 | E-Mail und Telefon anderer Mitglieder | – | L beteiligt, bis Turnierende (FR-19) | L Spieler des Turniers (aktive Anmeldung oder offene Partner-Anfrage), bis 1.1. nach dem Turnierjahr (K-42) | L mit Lizenz oder Lizenzantrag (K-42, #53) | S | L |
 | **CM-Anmeldung** | | | | | | |
