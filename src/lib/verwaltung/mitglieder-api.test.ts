@@ -36,7 +36,7 @@ describe('Anfragen der Verwaltung an die Admin-Schnittstellen', () => {
 				7,
 				{},
 				{},
-				false,
+				{ benachrichtigen: false, fuerFairgate: false },
 				holer(json(409, { fehler: 'vergeben', feld: 'email' })).holen
 			)
 		).toEqual({ art: 'vergeben', feld: 'email' });
@@ -44,24 +44,28 @@ describe('Anfragen der Verwaltung an die Admin-Schnittstellen', () => {
 
 	it('A-MITGLIED-02: Speichern schickt den geladenen Stand mit, 409 veraltet wird veraltet', async () => {
 		const { aufrufe, holen } = holer(json(409, { fehler: 'veraltet' }));
-		expect(await speichereAngaben(7, { ort: 'Aarau' }, { ort: 'Olten' }, false, holen)).toEqual({
+		const nein = { benachrichtigen: false, fuerFairgate: false };
+		expect(await speichereAngaben(7, { ort: 'Aarau' }, { ort: 'Olten' }, nein, holen)).toEqual({
 			art: 'veraltet'
 		});
 		expect(aufrufe[0].pfad).toBe('/api/admin/mitglieder/7');
 		expect(JSON.parse(String(aufrufe[0].init.body))).toEqual({
 			ort: 'Aarau',
 			vorher: { ort: 'Olten' },
-			benachrichtigen: false
+			benachrichtigen: false,
+			fuerFairgate: false
 		});
 	});
 
-	it('FR-56: Speichern schickt das Häkchen «Mitglied benachrichtigen» mit', async () => {
+	it('FR-56, A-KONTO-02: Speichern schickt die Häkchen «Mitglied benachrichtigen» und «Für Fairgate vormerken» mit', async () => {
 		const { aufrufe, holen } = holer(json(200, { geaendert: ['telefon'] }));
-		await speichereAngaben(7, { telefon: '1' }, { telefon: '' }, true, holen);
+		const haekchen = { benachrichtigen: true, fuerFairgate: true };
+		await speichereAngaben(7, { telefon: '1' }, { telefon: '' }, haekchen, holen);
 		expect(JSON.parse(String(aufrufe[0].init.body))).toEqual({
 			telefon: '1',
 			vorher: { telefon: '' },
-			benachrichtigen: true
+			benachrichtigen: true,
+			fuerFairgate: true
 		});
 	});
 

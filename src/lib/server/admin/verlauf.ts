@@ -13,6 +13,8 @@ export type Aktion =
 	| 'rolle-vergeben'
 	| 'rolle-entzogen'
 	| 'sitzungen-beendet'
+	// A-KONTO-02: Die Verwaltung hat geänderte Kontaktangaben auf die Liste «Für Fairgate» gesetzt.
+	| 'fairgate-vorgemerkt'
 	| 'fairgate-uebertragen'
 	| 'ausgetreten'
 	| 'wiedereingetreten'
@@ -32,6 +34,7 @@ export const AKTIONEN: Record<Aktion, true> = {
 	'rolle-vergeben': true,
 	'rolle-entzogen': true,
 	'sitzungen-beendet': true,
+	'fairgate-vorgemerkt': true,
 	'fairgate-uebertragen': true,
 	ausgetreten: true,
 	wiedereingetreten: true,

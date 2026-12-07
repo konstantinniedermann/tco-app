@@ -401,6 +401,32 @@ describe('Admin-Schnittstellen', () => {
 		expect(s.hinweis).toHaveBeenCalledWith(angaben.email);
 	});
 
+	test('postMitglied: fuerFairgate setzt die Änderung auf die Liste, kein Wahrheitswert ist 400', async () => {
+		const s = baue();
+		const admin = await bestaetigterAdmin(s);
+		const { angaben, id, vorher } = await angelegt(s, admin.konto);
+		const falsch = await postMitglied(
+			s.d,
+			ereignis({
+				body: { ...angaben, ort: 'Aarau', vorher, fuerFairgate: 'ja' },
+				params: { id: String(id) },
+				konto: admin.konto
+			})
+		);
+		expect(falsch.status).toBe(400);
+		const r = await postMitglied(
+			s.d,
+			ereignis({
+				body: { ...angaben, ort: 'Aarau', vorher, fuerFairgate: true },
+				params: { id: String(id) },
+				konto: admin.konto
+			})
+		);
+		expect(r.status).toBe(200);
+		const [m] = await db.select().from(mitglied).where(eq(mitglied.id, id));
+		expect(m.fairgateOffenSeit).not.toBeNull();
+	});
+
 	test('postMitglied: alte Lizenznummer sperrt das Speichern nicht und bleibt, wie sie ist', async () => {
 		const s = baue();
 		const admin = await bestaetigterAdmin(s);

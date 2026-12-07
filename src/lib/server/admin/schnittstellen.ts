@@ -9,6 +9,7 @@ import {
 	istJson,
 	jetzt,
 	leseBenachrichtigen,
+	leseHaekchen,
 	leseKoerper,
 	nichtGefunden
 } from '../http.ts';
@@ -167,6 +168,7 @@ export function getMitglied(d: AdminDienste, e: AdminEreignis): Promise<Response
 }
 
 // FR-56: `benachrichtigen` (Standard nein) meldet dem Mitglied die geänderten Felder ohne Wert.
+// A-KONTO-02: `fuerFairgate` (Standard nein) setzt geänderte Kontaktangaben auf die Liste «Für Fairgate».
 export function postMitglied(d: MitteilungAdminDienste, e: AdminEreignis): Promise<Response> {
 	return schreibt(d, e, 'mitglieder', async (urheber, koerper) => {
 		const id = parseId(e.params.id);
@@ -181,8 +183,10 @@ export function postMitglied(d: MitteilungAdminDienste, e: AdminEreignis): Promi
 		});
 		if (!p.ok) return antwort(400, { fehler: 'eingabe', felder: p.fehler });
 		const benachrichtigen = leseBenachrichtigen(koerper, false);
-		if (vorher === null || benachrichtigen === null) return eingabeFehler();
-		const r = await aendereAngaben(d.db, urheber, id, p.angaben, vorher, t);
+		const fuerFairgate = leseHaekchen(koerper, 'fuerFairgate', false);
+		if (vorher === null || benachrichtigen === null || fuerFairgate === null)
+			return eingabeFehler();
+		const r = await aendereAngaben(d.db, urheber, id, p.angaben, vorher, t, fuerFairgate);
 		switch (r.ergebnis) {
 			case 'ok':
 				// Nach dem Commit und ohne Warten: Die Antwortzeit verrät nichts, ein Mailfehler ändert sie nicht.

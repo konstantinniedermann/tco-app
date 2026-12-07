@@ -176,3 +176,95 @@ describe('Liste Für Fairgate', () => {
 		expect(await markiereUebertragen(db, urheber, mitgliedId, t3, t4)).toBe('ok');
 	});
 });
+
+describe('Für Fairgate vormerken (Änderung der Verwaltung)', () => {
+	async function alsAdmin(
+		mitgliedId: number,
+		neu: Record<string, string>,
+		jetzt: Date,
+		fuerFairgate: boolean
+	) {
+		const { mitgliedId: adminId } = await legeMitgliedAn(db, { rollen: ['mytco', 'mitglieder'] });
+		const vorher = (await ladeEigeneAngaben(db, mitgliedId))!;
+		const r = await aendereAngaben(
+			db,
+			{ art: 'admin', mitgliedId: adminId },
+			mitgliedId,
+			{ ...vorher, ...neu },
+			vorher,
+			jetzt,
+			fuerFairgate
+		);
+		expect(r.ergebnis).toBe('ok');
+		return adminId;
+	}
+	const verlauf = (id: number) => db.select().from(aenderung).where(eq(aenderung.mitgliedId, id));
+
+	test('vorgemerkte Änderung erscheint mit ihren Feldern und steht im Verlauf', async () => {
+		const { mitgliedId } = await neuesMitglied();
+		const adminId = await alsAdmin(
+			mitgliedId,
+			{ telefon: '000 000 00 00', ort: 'Aarau' },
+			t1,
+			true
+		);
+		const z = await zeileVon(mitgliedId);
+		expect(z).toMatchObject({ felder: ['telefon', 'ort'], seit: t1, verlaufGeloescht: false });
+		expect(
+			(await verlauf(mitgliedId)).filter((e) => e.aktion === 'fairgate-vorgemerkt')
+		).toMatchObject([
+			{ urheberArt: 'admin', urheberMitgliedId: adminId, detail: null, zeitpunkt: t1 }
+		]);
+	});
+
+	test('ohne Vormerken bleibt die Änderung der Verwaltung weg', async () => {
+		const { mitgliedId } = await neuesMitglied();
+		await alsAdmin(mitgliedId, { telefon: '000 000 00 00' }, t1, false);
+		expect(await zeileVon(mitgliedId)).toBeUndefined();
+		expect((await verlauf(mitgliedId)).some((e) => e.aktion === 'fairgate-vorgemerkt')).toBe(false);
+	});
+
+	test('offene Selbständerung plus Änderung der Verwaltung ohne Vormerken: nur das Feld des Mitglieds', async () => {
+		const { mitgliedId } = await neuesMitglied();
+		await selbst(mitgliedId, { telefon: '000 123 45 67' }, t1);
+		await alsAdmin(mitgliedId, { ort: 'Aarau' }, t2, false);
+		const z = await zeileVon(mitgliedId);
+		expect(z).toMatchObject({ felder: ['telefon'], seit: t1 });
+	});
+
+	test('Vormerken ohne geändertes Fairgate-Feld setzt nichts', async () => {
+		const { mitgliedId } = await neuesMitglied();
+		await alsAdmin(mitgliedId, { lizenznummer: '123.45.678.9' }, t1, true);
+		expect(await zeileVon(mitgliedId)).toBeUndefined();
+		expect((await verlauf(mitgliedId)).some((e) => e.aktion === 'fairgate-vorgemerkt')).toBe(false);
+	});
+
+	test('vorgemerkt, danach Selbständerung: beide Felder, neueres Datum', async () => {
+		const { mitgliedId } = await neuesMitglied();
+		await alsAdmin(mitgliedId, { telefon: '000 000 00 00' }, t1, true);
+		await selbst(mitgliedId, { ort: 'Aarau' }, t2);
+		const z = await zeileVon(mitgliedId);
+		expect(z).toMatchObject({ felder: ['telefon', 'ort'], seit: t2 });
+	});
+
+	test('nach dem Abhaken ist die vorgemerkte Änderung weg', async () => {
+		const { mitgliedId } = await neuesMitglied();
+		const adminId = await alsAdmin(mitgliedId, { telefon: '000 000 00 00' }, t1, true);
+		const urheber = { art: 'admin', mitgliedId: adminId } as const;
+		expect(await markiereUebertragen(db, urheber, mitgliedId, t1, t2)).toBe('ok');
+		expect(await zeileVon(mitgliedId)).toBeUndefined();
+	});
+
+	test('nicht aktives Mitglied wird nicht vorgemerkt', async () => {
+		for (const status of ['ausgetreten', 'vorgemerkt']) {
+			const { mitgliedId } = await legeMitgliedAn(db, { status });
+			await alsAdmin(mitgliedId, { telefon: '000 000 00 00' }, t1, true);
+			const [m] = await db.select().from(mitglied).where(eq(mitglied.id, mitgliedId));
+			expect(m.fairgateOffenSeit, status).toBeNull();
+			expect(
+				(await verlauf(mitgliedId)).some((e) => e.aktion === 'fairgate-vorgemerkt'),
+				status
+			).toBe(false);
+		}
+	});
+});

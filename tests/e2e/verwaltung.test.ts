@@ -424,6 +424,36 @@ test('A-KONTO-02: Admin sieht die Selbständerung unter Für Fairgate und hakt a
 	expect(fehler).toEqual([]);
 });
 
+test('A-KONTO-02: Die Verwaltung merkt ihre Änderung für Fairgate vor', async ({ page }, info) => {
+	test.skip(info.project.name !== 'desktop', 'nur Desktop'); // skip: Die Verwaltung ist für den Computer gebaut
+	const fehler = sammleKonsolenfehler(page);
+	const admin = await legeAdminMitBriefCodeAn('Jana');
+	const nachname = `Probe${randomUUID().slice(0, 8)}`;
+	const mitglied = await legeKontoMitBriefCodeAn('Kurt', nachname);
+	await oeffneVerwaltung(page, admin);
+	await page.goto(`/verwaltung/mitglieder/${mitglied.mitgliedId}`);
+
+	// Das Häkchen ist leer; angehakt kommt die Änderung auf die Liste und ist danach wieder leer.
+	const vormerken = page.getByRole('checkbox', { name: 'Für Fairgate vormerken' });
+	await expect(vormerken).not.toBeChecked();
+	await page.getByLabel('Telefon', { exact: false }).fill('+41 00 000 00 03');
+	await vormerken.check();
+	await page.getByRole('button', { name: 'Angaben speichern' }).click();
+	await expect(page.getByText('Gespeichert', { exact: true })).toBeVisible();
+	await expect(vormerken).not.toBeChecked();
+	const verlauf = page.getByRole('table', { name: 'Verlauf' });
+	await expect(verlauf.getByRole('row', { name: /Für Fairgate vorgemerkt/ })).toContainText(
+		'Muster, Jana'
+	);
+
+	await page.goto('/verwaltung/fairgate');
+	const zeile = page.getByRole('row', { name: new RegExp(nachname) });
+	await expect(zeile).toHaveCount(1);
+	await expect(zeile).toContainText('Telefon');
+	await expect(zeile).toContainText('+41 00 000 00 03');
+	expect(fehler).toEqual([]);
+});
+
 test('UI-06: Verwaltung nicht erreichbar – Fehlerseite mit Rahmen, Meldung in Worten und Weg zurück', async ({
 	page
 }, info) => {

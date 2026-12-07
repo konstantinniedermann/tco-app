@@ -44,16 +44,25 @@ export async function leseKoerper(e: Ereignis): Promise<Record<string, unknown>>
 }
 
 /**
- * Das Körperfeld `benachrichtigen` («Mitglied benachrichtigen»): fehlt es, gilt `standard`;
- * `true`/`false` gelten wie gegeben; jeder andere Typ ist ein Eingabefehler (`null`).
+ * Ein Häkchen im Körper, z. B. `fuerFairgate`: fehlt es, gilt `standard`; `true`/`false` gelten
+ * wie gegeben; jeder andere Typ ist ein Eingabefehler (`null`).
  */
+export function leseHaekchen(
+	koerper: Record<string, unknown>,
+	feld: string,
+	standard: boolean
+): boolean | null {
+	const wert = koerper[feld];
+	if (wert === undefined) return standard;
+	return typeof wert === 'boolean' ? wert : null;
+}
+
+/** Das Körperfeld `benachrichtigen` («Mitglied benachrichtigen»), wie `leseHaekchen`. */
 export function leseBenachrichtigen(
 	koerper: Record<string, unknown>,
 	standard: boolean
 ): boolean | null {
-	const wert = koerper.benachrichtigen;
-	if (wert === undefined) return standard;
-	return typeof wert === 'boolean' ? wert : null;
+	return leseHaekchen(koerper, 'benachrichtigen', standard);
 }
 
 export const formatFehler = () => antwort(415, { fehler: 'format' });

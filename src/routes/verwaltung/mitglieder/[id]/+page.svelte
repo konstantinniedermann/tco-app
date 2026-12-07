@@ -57,6 +57,10 @@
 	// Speichern wieder leer. Nur wo eine Meldung ankommen kann (der Server meldet nur aktiven
 	// Mitgliedern mit offenem Konto, nie dem Admin selbst); sonst fehlt es und schickt `false`.
 	let benachrichtigen = $state(false);
+	// A-KONTO-02: Häkchen «Für Fairgate vormerken», ebenso leer und nach jedem Speichern wieder leer.
+	// Nur bei aktiven Mitgliedern: Die Liste zeigt nur sie, der Server merkt andere nicht vor.
+	let fuerFairgate = $state(false);
+	const vormerkbar = $derived(detail.status === 'aktiv');
 	const meldbar = $derived(
 		detail.status === 'aktiv' &&
 			detail.login.stand !== 'gesperrt' &&
@@ -69,11 +73,15 @@
 		angabenMeldung = null;
 		angabenStoerung = null;
 		veraltetBei = null;
-		const a = await speichereAngaben(detail.id, werte, detail.angaben, meldbar && benachrichtigen);
+		const a = await speichereAngaben(detail.id, werte, detail.angaben, {
+			benachrichtigen: meldbar && benachrichtigen,
+			fuerFairgate: vormerkbar && fuerFairgate
+		});
 		if (await leiteUm(a)) return;
 		if (a.art === 'ok') {
 			angabenMeldung = 'Gespeichert';
 			benachrichtigen = false;
+			fuerFairgate = false;
 			await invalidateAll();
 			nachSpeichern += 1;
 		} else if (a.art === 'eingabe') {
@@ -236,6 +244,9 @@
 						{#snippet vorTaste()}
 							{#if meldbar}
 								<Benachrichtigen bind:an={benachrichtigen} />
+							{/if}
+							{#if vormerkbar}
+								<Benachrichtigen bind:an={fuerFairgate} text="Für Fairgate vormerken" />
 							{/if}
 						{/snippet}
 					</Angabenformular>

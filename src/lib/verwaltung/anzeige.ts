@@ -86,6 +86,8 @@ export function aktionText(z: Pick<VerlaufEintrag, 'aktion' | 'detail'>): string
 			return `Rolle ${nameVon(VERLAUF_ROLLEN, z.detail)} entzogen`;
 		case 'sitzungen-beendet':
 			return 'alle Sitzungen beendet';
+		case 'fairgate-vorgemerkt':
+			return 'Für Fairgate vorgemerkt';
 		case 'fairgate-uebertragen':
 			return 'In Fairgate übertragen';
 		case 'ausgetreten':

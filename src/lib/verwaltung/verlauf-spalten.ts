@@ -14,6 +14,7 @@ const TEXT: Record<Art, string> = {
 	'rolle-vergeben': 'Rolle vergeben',
 	'rolle-entzogen': 'Rolle entzogen',
 	'sitzungen-beendet': 'Sitzungen beendet',
+	'fairgate-vorgemerkt': 'Für Fairgate vorgemerkt',
 	'fairgate-uebertragen': 'In Fairgate übertragen',
 	ausgetreten: 'Austritt erfasst',
 	wiedereingetreten: 'Wiedereintritt erfasst',

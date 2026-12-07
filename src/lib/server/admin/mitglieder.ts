@@ -3,7 +3,7 @@ import type { Db, DbOderTx } from '../db/index.ts';
 import { konto, kontoRolle, mitglied, sitzung } from '../db/schema.ts';
 import { nameEnthaelt } from '../namen.ts';
 import { beendeAlleSitzungen, sitzungAbgelaufen } from '../login/sitzung.ts';
-import { FELDER, type Angaben, type Feld } from './angaben.ts';
+import { FAIRGATE_FELDER, FELDER, type Angaben, type Feld } from './angaben.ts';
 import { ladeMitgliedEinstellungen, type MitgliedEinstellungen } from './mitglied-einstellungen.ts';
 import { loeschtAm } from './mitgliedschaft.ts';
 import { ladeRollen, type Rolle } from './rollen.ts';
@@ -287,7 +287,8 @@ export async function aendereAngaben(
 	id: number,
 	angaben: Angaben,
 	vorher: Angaben,
-	jetzt: Date
+	jetzt: Date,
+	fuerFairgate = false
 ): Promise<
 	| { ergebnis: 'ok'; geaendert: Feld[]; alteEmail: string | null }
 	| Vergeben
@@ -306,12 +307,25 @@ export async function aendereAngaben(
 			if (geaendert.length === 0) return { ergebnis: 'ok' as const, geaendert, alteEmail: null };
 			// Nur die Angaben-Felder schreiben: weitere Schlüssel (z. B. rufname) bleiben unberührt.
 			const werte = Object.fromEntries(FELDER.map((f) => [f, angaben[f]]));
-			await tx.update(mitglied).set(werte).where(eq(mitglied.id, id));
+			// A-KONTO-02: Auf Wunsch kommt die Änderung auf die Liste «Für Fairgate»; nur bei aktiven
+			// Mitgliedern, wie die Liste selbst (der Austritt nimmt die Markierung weg, FR-04).
+			const vormerken =
+				fuerFairgate &&
+				alt.status === 'aktiv' &&
+				geaendert.some((f) => FAIRGATE_FELDER.includes(f));
+			await tx
+				.update(mitglied)
+				.set(vormerken ? { ...werte, fairgateOffenSeit: jetzt } : werte)
+				.where(eq(mitglied.id, id));
+			// Ein Aufruf, ein Zeitpunkt: Die Liste erkennt die vorgemerkten Felder am gleichen Zeitpunkt.
 			await schreibeVerlauf(
 				tx,
 				id,
 				urheber,
-				geaendert.map((feld) => ({ aktion: 'feld-geaendert' as const, detail: feld })),
+				[
+					...geaendert.map((feld) => ({ aktion: 'feld-geaendert' as const, detail: feld })),
+					...(vormerken ? [{ aktion: 'fairgate-vorgemerkt' as const }] : [])
+				],
 				jetzt
 			);
 			// SI-09: Nur eine geänderte E-Mail braucht den Hinweis an die alte Adresse.

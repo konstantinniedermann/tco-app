@@ -17,6 +17,11 @@ export const FELDER = [
 
 export type Feld = (typeof FELDER)[number];
 
+// Annahme K-19.2: Diese Felder führt der Verein zusätzlich in Fairgate; ändert sie das Mitglied
+// selbst (oder merkt die Verwaltung ihre Änderung vor), steht es auf der Liste «Für Fairgate».
+// Die Lizenznummer gehört nicht dazu.
+export const FAIRGATE_FELDER: readonly Feld[] = ['email', 'telefon', 'strasse', 'plz', 'ort'];
+
 export type Angaben = {
 	mitgliedernummer: string | null;
 	vorname: string;
