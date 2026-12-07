@@ -59,7 +59,10 @@ const SCHRITTE = {
       "Den Ort der GV ändern"
     ],
     "4": [
-      "Die GV ist «zu prüfen» (Ort geändert): Antwort neu bestätigen"
+      "Die GV ist «zu prüfen» (Ort geändert): Antwort neu bestätigen",
+      "Liste «Für Fairgate» öffnen und abhaken, wer dort steht",
+      "Bei Otto Ohnehandy den Ort ändern und vor dem Speichern «Für Fairgate vormerken» anhaken",
+      "Otto in der Liste «Für Fairgate» finden und abhaken"
     ],
     "5": [
       "Die Sitzungen von Sepp Spät beenden"

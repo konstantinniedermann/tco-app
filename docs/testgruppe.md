@@ -241,6 +241,7 @@ der Mitgliederliste lesen.
 | 4.2 | CM | Akt-Beginn | PC | Doppel-Sucher und Mitgliederverwaltung im Doppel offen zum Paar zusammenlegen · die Frage an die Turnierleitung beantworten und als erledigt markieren · das Doppel Plausch absagen → die offene Anfrage von Sepp verfällt |
 | 4.3 | DS | Akt-Beginn | Handy | Ausloggen · einen neuen Code per Mail holen und damit einloggen · ausloggen und mit dem Passkey einloggen |
 | 4.4 | P, S | Akt-Beginn | Handy | Push ausschalten und wieder einschalten → testen der Funktion · freiwillig: am PC mit dem Passkey vom Handy einloggen |
+| 4.5 | MV | Akt-Beginn | PC | Liste «Für Fairgate» öffnen und abhaken, wer dort steht → seit gestern sollte jemand drauf sein, der seine Telefonnummer im Profil selbst zurückgesetzt hat · bei Otto Ohnehandy den Ort ändern und vor dem Speichern «Für Fairgate vormerken» anhaken → neu: so kommt auch eine Änderung der Verwaltung auf die Liste · Otto in der Liste «Für Fairgate» finden und abhaken |
 
 ### Akt 5 – Nach dem Schluss
 

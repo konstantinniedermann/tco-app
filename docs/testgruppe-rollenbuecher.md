@@ -107,7 +107,17 @@ Du spielst dich selbst als **Mitgliederverwaltung**.
 
 ### Mi 9.12. · Akt 4 – Letzter Anmeldetag
 
+**Als Mitglied**
+
 1. Die GV ist «zu prüfen» (Ort geändert): Antwort neu bestätigen
+
+**Verwaltung am besten am PC**
+
+1. Liste «Für Fairgate» öffnen und abhaken, wer dort steht  
+   *→ Seit gestern sollte jemand drauf sein, der seine Telefonnummer im Profil selbst zurückgesetzt hat*
+2. Bei Otto Ohnehandy den Ort ändern und vor dem Speichern «Für Fairgate vormerken» anhaken  
+   *→ Neu: so kommt auch eine Änderung der Verwaltung auf die Liste*
+3. Otto in der Liste «Für Fairgate» finden und abhaken
 
 ✔ *Akt 4 erledigt. Schreibe im WhatsApp-Chat «Akt 4 erledigt» und warte, bis die Projektleitung Akt 5 freigibt.*
 
