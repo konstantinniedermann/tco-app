@@ -84,7 +84,7 @@ Was jede Rolle darf, legt [Rollen und Rechte](../rollen-und-rechte.md) fest.
 | ID | Anforderung | Quelle | Etappe | Status |
 |----|-------------|--------|--------|--------|
 | A-KONTO-01 | Das Mitglied ändert E-Mail-Adresse und Telefonnummer selbst, dazu die Lizenznummer (FR-02); die E-Mail erst nach Bestätigung mit je einem Code an die alte und die neue Adresse (SI-09). Annahme K-19.1 ([#50](https://github.com/konstantinniedermann/tco-app/issues/50)) | PDF 3e | Mitglieder-Login\* | umgesetzt\* |
-| A-KONTO-02 | Das Mitglied ändert seine Adresse selbst; selbst geänderte Kontaktangaben (Adresse, E-Mail, Telefon) sieht der Mitglieder-Admin in der Liste *Für Fairgate* und hakt sie nach dem Übertragen ab. Annahme K-19.2 ([#50](https://github.com/konstantinniedermann/tco-app/issues/50)) | PDF 3e | Mitglieder-Login\* | umgesetzt\* |
+| A-KONTO-02 | Das Mitglied ändert seine Adresse selbst; selbst geänderte Kontaktangaben (Adresse, E-Mail, Telefon) sieht der Mitglieder-Admin in der Liste *Für Fairgate* und hakt sie nach dem Übertragen ab. Ändert die Verwaltung eine dieser Angaben, kann sie sie mit «Für Fairgate vormerken» ebenfalls auf die Liste setzen. Annahme K-19.2 ([#50](https://github.com/konstantinniedermann/tco-app/issues/50)) | PDF 3e | Mitglieder-Login\* | umgesetzt\* |
 | A-KONTO-03 | Das Mitglied wählt die Zustellart der Jahresrechnung | PDF 3e | später\* | später |
 | A-KONTO-04 | Das Mitglied ändert seine Mitgliedschaft | PDF 1 | später\* | offen |
 

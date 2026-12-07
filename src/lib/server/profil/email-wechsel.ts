@@ -1,5 +1,5 @@
 import { and, eq, ne, sql } from 'drizzle-orm';
-import { emailFehler } from '../admin/angaben.ts';
+import { emailFehler, FAIRGATE_FELDER } from '../admin/angaben.ts';
 import { schreibeVerlauf } from '../admin/verlauf.ts';
 import type { Db } from '../db/index.ts';
 import { mitglied } from '../db/schema.ts';
@@ -16,7 +16,6 @@ import { istEindeutigkeitsfehler, type Mailer } from '../login/dienst.ts';
 import { ipSchluessel } from '../login/ip-schluessel.ts';
 import { baueAdresseVergebenMail, baueWechselCodeMail } from '../login/mail.ts';
 import type { AngemeldetesKonto } from '../login/sitzung.ts';
-import { FAIRGATE_FELDER } from './angaben.ts';
 
 export const WECHSEL_MAX = 1000;
 export const AUFRAEUMEN_MS = 10 * 60 * 1000;

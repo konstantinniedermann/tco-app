@@ -28,7 +28,7 @@
 		laeuft = null;
 		if (await leiteUm(a)) return;
 		if (a.art === 'veraltet') {
-			meldung = 'Das Mitglied hat inzwischen weitere Angaben geändert. Hier ist der neue Stand.';
+			meldung = 'Inzwischen gibt es weitere Änderungen. Hier ist der neue Stand.';
 		} else if (a.art !== 'ok' && a.art !== 'nicht-gefunden') {
 			// «nicht gefunden»: schon abgehakt (zweiter Tab); die Liste zeigt dann den aktuellen Stand.
 			fehler = fehlerText(a);
@@ -47,8 +47,9 @@
 </Seitenkopf>
 <Seiteninfo>
 	<p>
-		Änderungen, die Mitglieder in MyTCO selbst gemacht haben, zum Übernehmen ins Mitgliedersystem
-		Fairgate; danach abhaken.
+		E-Mail, Telefon und Adresse zum Übernehmen ins Mitgliedersystem Fairgate: was Mitglieder selbst
+		geändert haben und was die Verwaltung beim Speichern «Für Fairgate vormerken» liess; danach
+		abhaken.
 	</p>
 </Seiteninfo>
 

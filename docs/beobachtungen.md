@@ -121,6 +121,18 @@ Letzte Auswertung: 24.11.2026
 
 ## Offen
 
+### 2026-12-07 — Rollenbuch Akt 2: «Für Fairgate» ist zu dem Zeitpunkt zwingend leer
+
+**Thema:** Testgruppe
+
+**Fundort:** `docs/testgruppe-rollenbuecher.md` und `docs/testgruppe.md` (2.1), Mitgliederverwaltung Akt 2, Schritt 4
+
+**Beobachtung:** Die Mitgliederverwaltung soll in Akt 2 «die selbst geänderten Angaben abhaken». Bis dahin ändert aber kein Mitglied E-Mail, Telefon oder Adresse selbst (Lizenznummer und Rufname zählen nicht); der Partner trägt seine Nummer erst in Akt 3 wieder ein. Im Probelauf blieb die Liste darum leer, und es kam als Fehler zurück.
+
+**Ursprung:** Rückmeldung aus dem Probelauf (07.12.2026), Branch `feat/probelauf-befunde`.
+
+**Einschätzung:** Für den nächsten Lauf den Schritt nach Akt 4 verschieben oder in Akt 2 die eigene Änderung beim Partner mit dem neuen Häkchen «Für Fairgate vormerken» speichern lassen; der Hinweis «deine Änderung beim Partner nicht» stimmt dann nicht mehr. Ebenso: die Kategorie-Liste nennt «bis 1971» für 55+, das Formular schlägt als Beispiel «bis 1972» vor (Stichjahr 2027) — angleichen.
+
 ### 2026-12-06 — Fantasy setzt voraus, dass Gruppen- und Entscheidungsspiele verschiedene Nummern haben
 
 **Thema:** Code

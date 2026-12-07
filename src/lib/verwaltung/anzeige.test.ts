@@ -68,6 +68,9 @@ describe('Texte der Verwaltung', () => {
 		expect(aktionText({ aktion: 'rolle-entzogen', detail: 'admin' })).toBe('Rolle Admin entzogen');
 		expect(aktionText({ aktion: 'angelegt', detail: null })).toBe('angelegt');
 		expect(aktionText({ aktion: 'angelegt', detail: 'einlesen' })).toBe('angelegt (Einlesen)');
+		expect(aktionText({ aktion: 'fairgate-vorgemerkt', detail: null })).toBe(
+			'Für Fairgate vorgemerkt'
+		);
 		expect(aktionText({ aktion: 'fairgate-uebertragen', detail: null })).toBe(
 			'In Fairgate übertragen'
 		);

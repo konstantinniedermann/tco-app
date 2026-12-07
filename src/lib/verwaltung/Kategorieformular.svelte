@@ -68,6 +68,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { BEREICH } from '../turnier/klassierung.ts';
+	import { jahrgangWirkung } from './turnier-anzeige.ts';
 
 	type Props = {
 		start: KategorieWerte;
@@ -288,9 +289,11 @@
 					{/if}
 				</div>
 			</div>
+			<!-- FR-34: sagt beim Tippen, wer passt; «von» und «bis» sind schnell verwechselt. -->
+			<p class="leise" role="status">{jahrgangWirkung(werte.jahrgangVon, werte.jahrgangBis)}</p>
 			<p class="leise">
-				Leer lassen, wenn es keine Grenze gibt. Beispiel Junioren U18 im Jahr 2027: von 2009, bis
-				leer.
+				Leer lassen, wenn es keine Grenze gibt. Beispiele für das Jahr 2027: Junioren U18 von 2009,
+				bis leer; Senioren 55+ von leer, bis 1972.
 			</p>
 		</fieldset>
 

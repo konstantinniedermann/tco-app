@@ -1,13 +1,13 @@
 import { and, asc, eq, inArray, isNotNull } from 'drizzle-orm';
 import type { Db, DbOderTx } from '../db/index.ts';
 import { aenderung, mitglied } from '../db/schema.ts';
-import { FAIRGATE_FELDER } from '../profil/angaben.ts';
-import type { Angaben, Feld } from './angaben.ts';
+import { FAIRGATE_FELDER, type Angaben, type Feld } from './angaben.ts';
 import { schreibeVerlauf, type Urheber } from './verlauf.ts';
 
 // Annahme K-19.2: Der Verein führt E-Mail, Telefon und Adresse zusätzlich in Fairgate. Ändert das
 // Mitglied eine dieser Angaben selbst, steht es auf der Liste «Für Fairgate», bis ein Admin sie
-// dort nachgeführt und abgehakt hat. Änderungen durch Admins erzeugen keinen Eintrag.
+// dort nachgeführt und abgehakt hat. Änderungen durch Admins erzeugen nur einen Eintrag, wenn der
+// Admin sie dabei vorgemerkt hat (A-KONTO-02, `fairgate-vorgemerkt` im gleichen Zeitpunkt).
 export type FairgateZeile = {
 	id: number;
 	name: string;
@@ -35,7 +35,7 @@ export async function listeFuerFairgate(db: DbOderTx): Promise<FairgateZeile[]> 
 					aenderung.mitgliedId,
 					offene.map((m) => m.id)
 				),
-				inArray(aenderung.aktion, ['feld-geaendert', 'fairgate-uebertragen'])
+				inArray(aenderung.aktion, ['feld-geaendert', 'fairgate-vorgemerkt', 'fairgate-uebertragen'])
 			)
 		);
 	return offene.map((m) => {
@@ -44,14 +44,21 @@ export async function listeFuerFairgate(db: DbOderTx): Promise<FairgateZeile[]> 
 			-Infinity,
 			...meine.filter((e) => e.aktion === 'fairgate-uebertragen').map((e) => e.zeitpunkt.getTime())
 		);
+		const vorgemerkt = new Set(
+			meine
+				.filter((e) => e.aktion === 'fairgate-vorgemerkt' && e.urheberArt === 'admin')
+				.map((e) => e.zeitpunkt.getTime())
+		);
+		const zaehlt = (e: (typeof meine)[number]) =>
+			(e.urheberArt === 'mitglied' && e.urheberMitgliedId === m.id) ||
+			(e.urheberArt === 'admin' && vorgemerkt.has(e.zeitpunkt.getTime()));
 		const felder = FAIRGATE_FELDER.filter((f) =>
 			meine.some(
 				(e) =>
 					e.aktion === 'feld-geaendert' &&
 					e.detail === f &&
-					e.urheberArt === 'mitglied' &&
-					e.urheberMitgliedId === m.id &&
-					e.zeitpunkt.getTime() > letzteUebertragung
+					e.zeitpunkt.getTime() > letzteUebertragung &&
+					zaehlt(e)
 			)
 		);
 		return {

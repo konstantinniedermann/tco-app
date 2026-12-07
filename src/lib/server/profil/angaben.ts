@@ -1,5 +1,5 @@
 import { eq } from 'drizzle-orm';
-import { pruefeAngaben, type Angaben, type Feld } from '../admin/angaben.ts';
+import { FAIRGATE_FELDER, pruefeAngaben, type Angaben, type Feld } from '../admin/angaben.ts';
 import { angabenAusZeile } from '../admin/mitglieder.ts';
 import { geaenderteFelder, schreibeVerlauf } from '../admin/verlauf.ts';
 import type { Db, DbOderTx } from '../db/index.ts';
@@ -12,10 +12,6 @@ import { pruefeRufname } from '../../name.ts';
 // Name, Jahrgang, Geschlecht, Mitgliedernummer und E-Mail bleiben beim Admin bzw. beim Wechsel-Ablauf.
 export const EIGENE_FELDER = ['telefon', 'strasse', 'plz', 'ort', 'lizenznummer'] as const;
 export type EigenesFeld = (typeof EIGENE_FELDER)[number];
-
-// Annahme K-19.2: Diese Felder führt der Verein zusätzlich in Fairgate; ändert sich eines,
-// steht das Mitglied auf der Liste «Für Fairgate». Die Lizenznummer gehört nicht dazu.
-export const FAIRGATE_FELDER: readonly Feld[] = ['email', 'telefon', 'strasse', 'plz', 'ort'];
 
 export type EigeneAngaben = Angaben;
 
