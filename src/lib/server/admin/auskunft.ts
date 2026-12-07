@@ -78,8 +78,8 @@ export type Auskunft = {
 	cm: { turnier: string; kategorie: string; angemeldetAm: Date }[];
 	/**
 	 * TCO Fantasy je Saison (neueste zuerst) mit allen gespeicherten Aufstellungen, auch der offenen
-	 * Runde. Teams mit dem Namen der Saison, Spieler mit Namen; keine Personennummern. Punkte und Rang je Runde (`null`, solange der Stichtag
-	 * nicht erreicht ist), Total mit Rang je Saison.
+	 * Runde. Teams mit dem Namen der Saison, Spieler mit Namen; keine Personennummern. Punkte, Captain-Punkte und Rang je Runde (`null`,
+	 * solange der Stichtag nicht erreicht ist), Total mit Captain-Punkten und Rang je Saison.
 	 */
 	fantasy: {
 		saison: number;

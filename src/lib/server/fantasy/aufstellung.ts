@@ -127,8 +127,9 @@ async function plaetzeVon(db: Db, aufstellungId: number): Promise<Platz[]> {
 		.orderBy(asc(fantasyPlatz.teamId));
 }
 
-// Die Zeile der Runde gilt immer (eigene oder am Stichtag festgeschriebene Kopie). Sonst die jüngste eigene einer früheren Runde,
-// solange das Mitglied aktiv ist und nicht vor dem Stichtag der Runde ausgetreten war.
+// Die Zeile der Runde gilt immer (eigene oder am Stichtag festgeschriebene Kopie). Sonst die
+// jüngste eigene einer früheren Runde, solange das Mitglied aktiv ist und nicht vor dem Stichtag
+// der Runde ausgetreten war; ein ausgetretenes Mitglied gilt nur für Stichtage bis zum Austritt.
 export async function ladeGueltigeAufstellung(
 	db: Db,
 	teilnahmeId: number,
@@ -160,11 +161,9 @@ export async function ladeGueltigeAufstellung(
 		.innerJoin(mitglied, eq(mitglied.id, fantasyTeilnahme.mitgliedId))
 		.where(eq(fantasyTeilnahme.id, teilnahmeId));
 	if (!m) return null;
-	// Ein ausgetretenes Mitglied gilt für Runden mit Stichtag vor oder am Austritt weiter.
-	if (m.status !== 'aktiv' && m.status !== 'ausgetreten') return null;
-	if (m.status === 'ausgetreten' && (m.austrittAm === null || m.austrittAm < runde.stichtag))
-		return null;
+	// Wer vor dem Stichtag austrat, zählt nicht mehr; ein Ausgetretener braucht ein Austrittsdatum.
 	if (m.austrittAm !== null && m.austrittAm < runde.stichtag) return null;
+	if (m.status === 'ausgetreten' ? m.austrittAm === null : m.status !== 'aktiv') return null;
 
 	const [frueher] = await db
 		.select({
