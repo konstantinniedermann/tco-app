@@ -82,9 +82,10 @@ Für jede Seite einer Partie (TCO-Spieler bzw. TCO-Paar):
   - **Beide Seiten** bekommen die Games aller gespielten Sätze, auch des angefangenen, ausser in einem
     Match-Tiebreak (dort keine Games, wie oben). Und je +3 für jeden fertigen Satz, den sie gewonnen
     haben. Ein **angefangener dritter Satz** gilt als Match-Tiebreak (keine Games), ausser in einem
-    Team mit «NLA» in der Liga (PL). Ein gespielter dritter Satz bei einer Aufgabe gilt immer als angefangen. Die Daten 2021–2026 zeigen im Einzel meist volle dritte Sätze
-    (223 von 227) und im Doppel immer Match-Tiebreaks; der PL hat die einfache Regel gewählt. Ein
-    fertiger dritter Satz unter 10 zählt seine Games wie jeder Satz.
+    Team mit «NLA» in der Liga (PL). Ein gespielter dritter Satz bei einer Aufgabe gilt immer als
+    angefangen: Ein fertiger dritter Satz hätte die Partie beendet. Die Daten 2021–2026 zeigen im
+    Einzel meist volle dritte Sätze (223 von 227) und im Doppel immer Match-Tiebreaks; der PL hat die
+    einfache Regel gewählt.
   - **Wer nicht aufgibt**, bekommt zusätzlich die Sätze, die ihm zum Sieg fehlen (bis 2 gewonnene
     Sätze, je +3), und den Sieg (+10). Beispiel: Gegner gibt bei 6:3, 2:1 auf → TCO-Spieler 2 Sätze
     (+6), Sieg (+10), Games 6 + 2 = 8, Grundpunkte 24. Der Gegner bekäme 3 + 1 = 4.
