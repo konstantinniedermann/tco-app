@@ -265,8 +265,8 @@ function pruefePartie(
 	const anzahl = art === 'einzel' ? 1 : 2;
 	// `wo: 1` steht bei der Seite, der Swiss Tennis die Partie zuspricht, nicht bei der, die aufgibt
 	// (geprüft an echten Berichten: Die Partie zählt im Endstand für die Seite mit `wo: 1`).
-	// Ohne eingetragenen TCO-Spieler nur bei einem w.o. (Spieler fehlte).
-	const ohneTco = (tco.wo === 1 || gegner.wo === 1) && tco.members.length === 0;
+	// Ohne eingetragenen TCO-Spieler nur bei einem w.o. des TCO (Spieler fehlte, Partie an den Gegner).
+	const ohneTco = gegner.wo === 1 && tco.members.length === 0;
 	if ((!ohneTco && tco.members.length !== anzahl) || gegner.members.length > anzahl) return null;
 	const spieler: StSpieler[] = [];
 	for (const m of tco.members) {

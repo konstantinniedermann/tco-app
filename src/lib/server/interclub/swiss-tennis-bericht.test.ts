@@ -143,6 +143,11 @@ describe('pruefeBericht', () => {
 		expect(r.partien[0].gegner).toEqual([{ name: 'Gerd Gegner', klassierung: 'R5' }]);
 	});
 
+	it('weist einen TCO-Sieg ohne eingetragenen TCO-Spieler als fremde Form ab', () => {
+		const einzel = [partie(seite(1), seite(0, [900101, GERD]), ['', '', ''])];
+		expect(pruefeBericht(bericht({ einzel, doppel: [] }), 2202)).toBeNull();
+	});
+
 	it('nimmt einen Gegner ohne Klassierung und ohne Nummer an', () => {
 		const ohne = { members: [{ id: null, name: 'Gast Spieler' }], wo: 0 } as unknown as Seite;
 		const r = gelesen(
