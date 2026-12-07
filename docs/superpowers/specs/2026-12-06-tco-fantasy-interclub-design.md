@@ -144,7 +144,7 @@ zählt stärker als Doppel).** Festgelegt vom PL am 06.12.2026 nach der Kalibrie
 
 **Wertung.**
 - **Ranglisten:** eine Rangliste der Runde und eine Gesamtrangliste (Summe aller Runden). Bei
-  Gleichstand liegt vorne, wer mehr Captain-Punkte hat (Vorschlag).
+  Gleichstand liegt vorne, wer mehr Captain-Punkte hat (FR-62), sonst gleicher Rang.
 - **Spieler:** Jeder wählbare Spieler hat seine Fantasy-Punkte pro Runde, sichtbar für alle Mitglieder
   (PL). Dazu kommen «Spielerin der Runde» (beste Summe der Damen-Teams) und «Spieler der Runde», beide vereinsweit, bei Gleichstand alle (PL, 07.12.2026; Einzelheiten im Entwurf [Punkte](2026-12-07-fantasy-punkte-design.md)). Punkte mit einer Nachkommastelle.
 - **Vorläufig:** Punkte erscheinen, sobald der Spielbericht da ist, über den stündlichen Abruf
