@@ -84,12 +84,14 @@ export type Auskunft = {
 	fantasy: {
 		saison: number;
 		seit: Date;
-		gesamt: { punkte: number; rang: number } | null;
+		/** `null`, solange noch keine Runde ausgewertet ist (kein Stichtag vorbei). */
+		gesamt: { punkte: number; captainPunkte: number; rang: number } | null;
 		aufstellungen: {
 			runde: number;
 			/** Runde, aus der die festgeschriebene Aufstellung übernommen wurde. */
 			uebernommenAus: number | null;
 			punkte: number | null;
+			captainPunkte: number | null;
 			rang: number | null;
 			gespeichertAm: Date;
 			plaetze: { team: string; prio1: string; prio2: string; captain: boolean }[];
@@ -182,11 +184,15 @@ async function ladeFantasy(db: Db, id: number, jetzt: Date): Promise<Auskunft['f
 	);
 	return teilnahmen.map((t) => {
 		const wertung = wertungen.get(t.saison)!;
-		const punkteVon = (zeilen: { teilnahmeId: number; zehntel: number; rang: number }[]) => {
+		const punkteVon = (
+			zeilen: { teilnahmeId: number; zehntel: number; captainZehntel: number; rang: number }[]
+		) => {
 			const z = zeilen.find((x) => x.teilnahmeId === t.id);
-			return z ? { punkte: z.zehntel / 10, rang: z.rang } : null;
+			return z
+				? { punkte: z.zehntel / 10, captainPunkte: z.captainZehntel / 10, rang: z.rang }
+				: null;
 		};
-		const gesamt = punkteVon(wertung.gesamt);
+		const gesamt = wertung.runden.length > 0 ? punkteVon(wertung.gesamt) : null;
 		const proRunde = new Map<number, Auskunft['fantasy'][number]['aufstellungen'][number]>();
 		for (const z of zeilen.filter((x) => x.teilnahmeId === t.id)) {
 			const w = punkteVon(wertung.runden.find((r) => r.nummer === z.runde)?.rangliste ?? []);
@@ -194,6 +200,7 @@ async function ladeFantasy(db: Db, id: number, jetzt: Date): Promise<Auskunft['f
 				runde: z.runde,
 				uebernommenAus: z.uebernommenAus,
 				punkte: w?.punkte ?? null,
+				captainPunkte: w?.captainPunkte ?? null,
 				rang: w?.rang ?? null,
 				gespeichertAm: z.gespeichertAm,
 				plaetze: []

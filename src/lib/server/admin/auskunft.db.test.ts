@@ -303,6 +303,7 @@ describe('ladeAuskunft (DS-07)', () => {
 				runde: 1,
 				uebernommenAus: null,
 				punkte: null,
+				captainPunkte: null,
 				rang: null,
 				gespeichertAm: jetzt,
 				plaetze: [
@@ -313,6 +314,7 @@ describe('ladeAuskunft (DS-07)', () => {
 				runde: 2,
 				uebernommenAus: null,
 				punkte: null,
+				captainPunkte: null,
 				rang: null,
 				gespeichertAm: spaeter,
 				plaetze: [
@@ -395,7 +397,23 @@ describe('ladeAuskunft (DS-07)', () => {
 		const [r1, r2] = f.aufstellungen;
 		expect(r1.punkte).toBeGreaterThan(0);
 		expect(r2.punkte).toBe(r1.punkte);
-		expect(f.gesamt).toEqual({ punkte: r1.punkte! + r2.punkte!, rang: 1 });
+		expect(r1.captainPunkte).toBeGreaterThan(0);
+		expect(r1.captainPunkte).toBeLessThanOrEqual(r1.punkte!);
+		expect(r2.captainPunkte).toBe(r1.captainPunkte);
+		expect(f.gesamt).toEqual({
+			punkte: r1.punkte! + r2.punkte!,
+			captainPunkte: r1.captainPunkte! + r2.captainPunkte!,
+			rang: 1
+		});
+
+		// Vor dem ersten Stichtag gibt es weder Punkte noch ein Total.
+		const frueh = await ladeAuskunft(db, ich.mitgliedId, vor);
+		const ff = frueh!.fantasy.find((x) => x.saison === S)!;
+		expect(ff.gesamt).toBeNull();
+		expect(ff.aufstellungen.map((r) => [r.punkte, r.captainPunkte, r.rang])).toEqual([
+			[null, null, null],
+			[null, null, null]
+		]);
 		const b = await ladeAuskunft(db, andere.mitgliedId, nach);
 		const fb = b!.fantasy.find((x) => x.saison === S)!;
 		expect(fb.aufstellungen.map((r) => r.rang)).toEqual([2, 2]);
