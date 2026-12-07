@@ -76,10 +76,12 @@ leagueId, groupId
 - TCO-Seite = Seite mit `clubNumber` = Vereinsnummer (`IC_VEREIN`). Zwei TCO-Teams spielen nie
   gegeneinander (PL); genau eine Seite ist TCO, sonst Formfehler.
 - Einzel: 1 Spieler je Seite, Doppel: 2. Junioren 2 Einzel + 1 Doppel, Aktive 6 + 3.
-- **w.o./Aufgabe:** `wo: 1` steht bei der Seite, die aufgegeben hat (10 Fälle 2026). Die Sätze sind
-  dann unvollständig, z. B. `["6:3","5:3",""]`, `["3:6","6:3","3:0"]`, `["1:0","",""]`.
-  Regel für «gewonnen»: Hat eine Seite `wo: 1`, gewinnt die andere; sonst gewinnt, wer mehr Sätze
-  hat. Anzeige: Sätze wie geliefert und das Wort «w.o.» bzw. «aufgegeben»; welches Wort genau,
+- **w.o./Aufgabe:** `wo: 1` steht bei der Seite, der Swiss Tennis die Partie zuspricht, also *nicht*
+  bei der, die aufgegeben hat (korrigiert 07.12.2026: Der Endstand zählt die Partie für die Seite mit
+  `wo: 1`, auch wenn die andere führte; der Import las es bis dahin verkehrt herum, Migration 0027
+  drehte die gespeicherten Partien um). Die Sätze sind dann unvollständig, z. B. `["6:3","5:3",""]`,
+  `["3:6","6:3","3:0"]`, `["1:0","",""]`. Regel für «gewonnen»: Hat eine Seite `wo: 1`, gewinnt sie;
+  sonst gewinnt, wer mehr Sätze hat. Anzeige: Sätze wie geliefert und das Wort «w.o.» bzw. «aufgegeben»; welches Wort genau,
   entscheidet der Entwurf.
 
 ## Was gespeichert wird

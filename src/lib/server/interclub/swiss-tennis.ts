@@ -202,7 +202,7 @@ export type StPartie = {
 	art: 'einzel' | 'doppel';
 	position: number;
 	saetze: string[]; // nur gespielte Sätze, aus TCO-Sicht («7:5» = TCO 7)
-	aufgabe: 'tco' | 'gegner' | null; // welche Seite w.o. gegeben bzw. aufgegeben hat
+	aufgabe: 'tco' | 'gegner' | null; // welche Seite nicht angetreten ist bzw. aufgegeben hat
 	spieler: StSpieler[]; // TCO-Seite: 1 im Einzel, 2 im Doppel
 	gegner: StGegner[]; // höchstens 1 bzw. 2, ohne Nummern
 };
@@ -263,8 +263,10 @@ function pruefePartie(
 	const tco = tcoHeim ? heim : gast;
 	const gegner = tcoHeim ? gast : heim;
 	const anzahl = art === 'einzel' ? 1 : 2;
-	// Ohne eingetragenen TCO-Spieler nur bei einem w.o. des TCO (Spieler fehlte).
-	const ohneTco = tco.wo === 1 && tco.members.length === 0;
+	// `wo: 1` steht bei der Seite, der Swiss Tennis die Partie zuspricht, nicht bei der, die aufgibt
+	// (geprüft an echten Berichten: Die Partie zählt im Endstand für die Seite mit `wo: 1`).
+	// Ohne eingetragenen TCO-Spieler nur bei einem w.o. des TCO (Spieler fehlte, Partie an den Gegner).
+	const ohneTco = gegner.wo === 1 && tco.members.length === 0;
 	if ((!ohneTco && tco.members.length !== anzahl) || gegner.members.length > anzahl) return null;
 	const spieler: StSpieler[] = [];
 	for (const m of tco.members) {
@@ -279,7 +281,7 @@ function pruefePartie(
 		if (!m) return null;
 		saetze.push(tcoHeim ? `${m[1]}:${m[2]}` : `${m[2]}:${m[1]}`);
 	}
-	const aufgabe = tco.wo === 1 ? 'tco' : gegner.wo === 1 ? 'gegner' : null;
+	const aufgabe = gegner.wo === 1 ? 'tco' : tco.wo === 1 ? 'gegner' : null;
 	const gegnerSpieler: StGegner[] = [];
 	for (const m of gegner.members) {
 		const g = pruefeGegner(m);

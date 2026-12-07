@@ -11,6 +11,9 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 ## Unveröffentlicht
 
+- Interclub: Bei einer Aufgabe oder einem w.o. zeigte die Begegnung den falschen Sieger und «TCO
+  hat aufgegeben» statt «Gegner hat aufgegeben» (und umgekehrt). Korrigiert, auch für die schon
+  gespeicherten Partien.
 - Verwaltung: Beim Ändern eines Mitglieds gibt es neu das Häkchen «Für Fairgate vormerken».
   Damit kommen geänderte E-Mail, Telefon oder Adresse auch auf die Liste «Für Fairgate», nicht
   nur Änderungen der Mitglieder selbst (Rückmeldung aus dem Probelauf).

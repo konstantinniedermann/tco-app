@@ -87,12 +87,15 @@ describe('ladeBegegnung', () => {
 		});
 	});
 
-	test('Aufgabe des Gegners zählt als Sieg', ZEIT_EIGENE_DB, async () => {
+	// Swiss Tennis zählt die Partie im Endstand 1:5 für den Gegner (`wo: 1` bei ihm), obwohl der TCO
+	// 6:3, 5:3 führte: Der TCO hat aufgegeben.
+	test('Aufgabe des TCO in Führung zählt als Niederlage', ZEIT_EIGENE_DB, async () => {
 		const b = (await ladeBegegnung(e.db, 7396, 951025, JETZT))!;
+		expect(b.spiel).toMatchObject({ heimPunkte: 1, gastPunkte: 5 });
 		expect(b.partien!.einzel.find((x) => x.position === 3)).toMatchObject({
 			saetze: ['6:3', '5:3'],
-			aufgabe: 'gegner',
-			ergebnis: 'sieg'
+			aufgabe: 'tco',
+			ergebnis: 'niederlage'
 		});
 	});
 
