@@ -197,6 +197,13 @@
       "when": 1796630605939,
       "tag": "0027_wo_richtung",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796634159714,
+      "tag": "0028_spooky_ted_forrester",
+      "breakpoints": true
     }
   ]
 }

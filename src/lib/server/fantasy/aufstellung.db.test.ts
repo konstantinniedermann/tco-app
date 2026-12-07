@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import {
 	legeEigeneDatenbankAn,
 	ZEIT_EIGENE_DB
@@ -367,5 +367,25 @@ describe('ladeGueltigeAufstellung', () => {
 			.set({ status: 'aktiv', austrittAm: null })
 			.where(eq(mitglied.id, mitgliedId));
 		expect((await ladeGueltigeAufstellung(db(), t.id, r2))?.herkunft).toBe('vorrunde');
+	});
+});
+
+describe('Festgeschriebene Kopie und erneutes Speichern', () => {
+	test('speichern auf eine Runde mit Kopie macht die Aufstellung wieder eigen', async () => {
+		const mitgliedId = await dabei();
+		expect(await speichereAufstellung(db(), mitgliedId, sechs(), VOR)).toBe('ok');
+		const t = (await ladeTeilnahme(db(), mitgliedId, S))!;
+		// Kopie der Runde 2 von Hand: Die Runde ist hier nur «wieder aufgegangen».
+		await db()
+			.insert(fantasyAufstellung)
+			.values({ teilnahmeId: t.id, runde: 2, gespeichertAm: VOR, uebernommenAus: 1 });
+		const jetzt = new Date(r1.stichtag.getTime() + 1000);
+		expect(await speichereAufstellung(db(), mitgliedId, vier(), jetzt)).toBe('ok');
+		const [z] = await db()
+			.select({ u: fantasyAufstellung.uebernommenAus })
+			.from(fantasyAufstellung)
+			.where(and(eq(fantasyAufstellung.teilnahmeId, t.id), eq(fantasyAufstellung.runde, 2)));
+		expect(z.u).toBeNull();
+		expect((await ladeGueltigeAufstellung(db(), t.id, r2))?.herkunft).toBe('eigene');
 	});
 });

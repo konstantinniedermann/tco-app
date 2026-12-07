@@ -24,6 +24,19 @@ export async function ladeTeilnahme(
 	return z ?? null;
 }
 
+// Teilnahme einer Saison nach ihrer Nummer, mit dem Mitglied.
+export async function ladeTeilnahmeNachId(
+	db: Db,
+	id: number,
+	saison: number
+): Promise<{ id: number; mitgliedId: number } | null> {
+	const [z] = await db
+		.select({ id: fantasyTeilnahme.id, mitgliedId: fantasyTeilnahme.mitgliedId })
+		.from(fantasyTeilnahme)
+		.where(and(eq(fantasyTeilnahme.id, id), eq(fantasyTeilnahme.saison, saison)));
+	return z ?? null;
+}
+
 // Saison und offene Runde; sonst das passende Ergebnis-Wort.
 async function offen(
 	db: Db,
@@ -78,7 +91,7 @@ export async function speichereAufstellung(
 			.values({ teilnahmeId: teilnahme.id, runde: o.runde.nummer, gespeichertAm: jetzt })
 			.onConflictDoUpdate({
 				target: [fantasyAufstellung.teilnahmeId, fantasyAufstellung.runde],
-				set: { gespeichertAm: jetzt }
+				set: { gespeichertAm: jetzt, uebernommenAus: null }
 			})
 			.returning({ id: fantasyAufstellung.id });
 		await tx.delete(fantasyPlatz).where(eq(fantasyPlatz.aufstellungId, auf.id));
@@ -114,15 +127,16 @@ async function plaetzeVon(db: Db, aufstellungId: number): Promise<Platz[]> {
 		.orderBy(asc(fantasyPlatz.teamId));
 }
 
-// Die eigene Aufstellung der Runde gilt immer. Sonst die jüngste eigene einer früheren Runde,
-// solange das Mitglied aktiv ist und nicht vor dem Stichtag der Runde ausgetreten war.
+// Die Zeile der Runde gilt immer (eigene oder am Stichtag festgeschriebene Kopie). Sonst die
+// jüngste eigene einer früheren Runde, solange das Mitglied aktiv ist und nicht vor dem Stichtag
+// der Runde ausgetreten war; ein ausgetretenes Mitglied gilt nur für Stichtage bis zum Austritt.
 export async function ladeGueltigeAufstellung(
 	db: Db,
 	teilnahmeId: number,
 	runde: Runde
 ): Promise<GueltigeAufstellung | null> {
 	const [eigene] = await db
-		.select({ id: fantasyAufstellung.id })
+		.select({ id: fantasyAufstellung.id, uebernommenAus: fantasyAufstellung.uebernommenAus })
 		.from(fantasyAufstellung)
 		.where(
 			and(
@@ -131,11 +145,14 @@ export async function ladeGueltigeAufstellung(
 			)
 		);
 	if (eigene) {
-		return {
-			herkunft: 'eigene',
-			runde: runde.nummer,
-			plaetze: await plaetzeVon(db, eigene.id)
-		};
+		// Eine am Stichtag festgeschriebene Kopie gilt als Aufstellung der Vorrunde.
+		return eigene.uebernommenAus === null
+			? { herkunft: 'eigene', runde: runde.nummer, plaetze: await plaetzeVon(db, eigene.id) }
+			: {
+					herkunft: 'vorrunde',
+					runde: eigene.uebernommenAus,
+					plaetze: await plaetzeVon(db, eigene.id)
+				};
 	}
 
 	const [m] = await db
@@ -144,11 +161,16 @@ export async function ladeGueltigeAufstellung(
 		.innerJoin(mitglied, eq(mitglied.id, fantasyTeilnahme.mitgliedId))
 		.where(eq(fantasyTeilnahme.id, teilnahmeId));
 	if (!m) return null;
-	if (m.status !== 'aktiv') return null;
+	// Wer vor dem Stichtag austrat, zählt nicht mehr; ein Ausgetretener braucht ein Austrittsdatum.
 	if (m.austrittAm !== null && m.austrittAm < runde.stichtag) return null;
+	if (m.status === 'ausgetreten' ? m.austrittAm === null : m.status !== 'aktiv') return null;
 
 	const [frueher] = await db
-		.select({ id: fantasyAufstellung.id, runde: fantasyAufstellung.runde })
+		.select({
+			id: fantasyAufstellung.id,
+			runde: fantasyAufstellung.runde,
+			uebernommenAus: fantasyAufstellung.uebernommenAus
+		})
 		.from(fantasyAufstellung)
 		.where(
 			and(
@@ -159,5 +181,9 @@ export async function ladeGueltigeAufstellung(
 		.orderBy(desc(fantasyAufstellung.runde))
 		.limit(1);
 	if (!frueher) return null;
-	return { herkunft: 'vorrunde', runde: frueher.runde, plaetze: await plaetzeVon(db, frueher.id) };
+	return {
+		herkunft: 'vorrunde',
+		runde: frueher.uebernommenAus ?? frueher.runde,
+		plaetze: await plaetzeVon(db, frueher.id)
+	};
 }

@@ -25,8 +25,8 @@ Abmeldung zu Anlässen wie der Generalversammlung mit einer freiwilligen Bemerku
 der Verein aus seiner Mitgliederliste. Legt die Verwaltung einen Anlass an, speichert MyTCO, wer ihn
 angelegt hat, damit sich Rückfragen klären lassen. Spielst du Interclub, übernimmt MyTCO von Swiss Tennis
 deine Einzelpartien mit Name, Klassierung, Platz in der Rangliste und deiner Nummer bei Swiss Tennis.
-Spielst du bei TCO Fantasy mit, dem Spiel zur Interclub-Saison, speichert MyTCO deine Teilnahme, deine
-Aufstellungen und deine Punkte.
+Spielst du bei TCO Fantasy mit, dem Spiel zur Interclub-Saison, speichert MyTCO deine Teilnahme und deine
+Aufstellungen, auch die am Stichtag aus der Vorrunde übernommene; deine Punkte rechnet MyTCO daraus.
 
 **Wozu:** für dein Konto, die Clubmeisterschaft, die Interclub-Resultate, TCO Fantasy, Anlässe, Lizenzanträge und Benachrichtigungen, die
 du selbst einschaltest. Für nichts anderes.
@@ -81,7 +81,7 @@ du selbst einschaltest. Für nichts anderes.
   sehen sie nur noch die besten 10 der Schlussrangliste; deinen Rang und deine Aufstellungen siehst weiterhin du.
   Mitmachen ist freiwillig, aussteigen während der Saison geht nicht.
 - Spielst du Interclub in einem Team der Aktiven oder Senioren, auch als Junior, kann man dich bei TCO Fantasy
-  wählen. Alle eingeloggten Mitglieder sehen dann deine Fantasy-Punkte, gerechnet aus deinen Einzelpartien. Ausnehmen
+  wählen. Alle eingeloggten Mitglieder sehen dann deine Fantasy-Punkte, gerechnet aus deinen Einzelpartien, und wer in einer Runde die beste Spielerin oder der beste Spieler war. Ausnehmen
   lassen kannst du dich nicht.
 - Swiss Tennis erhält Anmeldungen, Resultate und Lizenzanträge.
 
@@ -98,7 +98,7 @@ dann gelöscht. Löscht der Verein dein Mitglied, zum Beispiel auf deinen Wunsch
 sofort gesperrt, und deine Daten werden nach einer Woche gelöscht. In beiden Fällen bleibt dein
 Name in vergangenen Resultaten und bei deinen Anmeldungen zur Clubmeisterschaft; die Turniergeschichte ist bei Swiss Tennis ohnehin öffentlich. Deine An- oder Abmeldung zu einem Anlass löschen wir ein Jahr
 nach Beginn des Anlasses [**Vorschlag K-50.3**]. Interclub-Resultate bleiben über die Saisons, wie bei Swiss Tennis.
-Deine Teilnahme, Aufstellungen und Punkte bei TCO Fantasy bleiben über die Saisons, für deinen Rückblick und spätere
+Deine Teilnahme und Aufstellungen bei TCO Fantasy bleiben über die Saisons, für deinen Rückblick und spätere
 Auswertungen wie eine ewige Rangliste, die MyTCO heute nicht anzeigt; wirst du gelöscht, bleibt dort dein Name.
 
 Auf Wunsch erhältst du eine Auskunft über alle Daten, die wir von dir gespeichert haben.
@@ -106,7 +106,7 @@ Auf Wunsch erhältst du eine Auskunft über alle Daten, die wir von dir gespeich
 betreffen. Von der Clubmeisterschaft stehen nur bestätigte Anmeldungen darin; über Wildcard-Anträge,
 zurückgezogene Anmeldungen und dein Gespräch mit der Turnierleitung geben dir die CM-Admins Auskunft.
 Interclub-Resultate stehen nicht darin, weil sie nicht an deinem Konto hängen; du findest sie in MyTCO
-und bei Swiss Tennis. Von TCO Fantasy stehen deine Teilnahmen, Aufstellungen und Punkte darin.
+und bei Swiss Tennis. Von TCO Fantasy stehen deine Teilnahmen, Aufstellungen sowie Punkte und Rang je Runde (daraus gerechnet) darin.
 
 **Login:** Du loggst dich mit einem Einmal-Code ein, nicht mit einem Passwort. Danach merkt sich
 dein Gerät das Login mit einem Cookie, bis du MyTCO ein Jahr nicht genutzt hast oder dich

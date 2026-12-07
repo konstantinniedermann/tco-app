@@ -766,7 +766,10 @@ export const fantasyAufstellung = pgTable(
 			.notNull()
 			.references(() => fantasyTeilnahme.id, { onDelete: 'cascade' }),
 		runde: integer('runde').notNull(),
-		gespeichertAm: timestamp('gespeichert_am', { withTimezone: true }).notNull()
+		gespeichertAm: timestamp('gespeichert_am', { withTimezone: true }).notNull(),
+		// Gesetzt, wenn die Zeile am Stichtag aus einer früheren Runde festgeschrieben wurde: die
+		// Runde, aus der die Plätze ursprünglich stammen. `null` = selbst gespeichert.
+		uebernommenAus: integer('uebernommen_aus')
 	},
 	(t) => [unique('fantasy_aufstellung_teilnahme_runde_unique').on(t.teilnahmeId, t.runde)]
 );

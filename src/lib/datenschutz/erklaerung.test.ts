@@ -95,7 +95,7 @@ describe('Datenschutzerklärung aus der Doku (DS-09)', () => {
 		expect(text).toContain('aussteigen während der Saison geht nicht');
 		expect(text).toContain('Ausnehmen lassen kannst du dich nicht');
 		expect(text).toContain(
-			'Von TCO Fantasy stehen deine Teilnahmen, Aufstellungen und Punkte darin'
+			'Von TCO Fantasy stehen deine Teilnahmen, Aufstellungen sowie Punkte und Rang je Runde (daraus gerechnet) darin'
 		);
 	});
 

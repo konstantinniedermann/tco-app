@@ -1,0 +1,293 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
+import { eq } from 'drizzle-orm';
+import {
+	legeEigeneDatenbankAn,
+	ZEIT_EIGENE_DB
+} from '../../../../tests/hilfen/eigene-datenbank.ts';
+import type { EigeneDatenbank } from '../../../../tests/hilfen/eigene-datenbank.ts';
+import {
+	legeBegegnungAn,
+	legeEinsatzAn,
+	legeEntscheidAn,
+	legeTeamAn
+} from '../../../../tests/hilfen/fantasy.ts';
+import { legeMitgliedAn } from '../../../../tests/hilfen/mitglieder.ts';
+import {
+	fantasyAufstellung,
+	fantasySpieler,
+	fantasyTeilnahme,
+	fantasyVorgabe,
+	icBegegnung,
+	icBericht,
+	icEntscheid,
+	icPartie,
+	icSpieler,
+	icTeam,
+	mitglied
+} from '../db/schema.ts';
+import { machMit, speichereAufstellung } from './aufstellung.ts';
+import type { Platz } from './aufstellung.ts';
+import { schreibeFest } from './festschreiben.ts';
+import { ladeRunden } from './runde.ts';
+import type { Runde } from './runde.ts';
+import { ladeWertung, rangiere } from './wertung.ts';
+
+let eigene: EigeneDatenbank;
+beforeAll(async () => {
+	eigene = await legeEigeneDatenbankAn('fantasywertung');
+}, ZEIT_EIGENE_DB.timeout);
+afterAll(async () => {
+	await eigene.abbauen();
+});
+
+const S = 2027;
+const db = () => eigene.db;
+const VOR = new Date('2027-04-01T10:00:00Z');
+let r1: Runde;
+let r2: Runde;
+const sp = (t: number, k: number) => 910000 + t * 100 + k;
+const nach = (r: Runde) => new Date(r.stichtag.getTime() + 1000);
+const SIEG = ['6:0', '6:0'];
+const NIEDERLAGE = ['4:6', '4:6'];
+
+async function spielplan() {
+	await db().delete(fantasyAufstellung);
+	await db().delete(fantasyTeilnahme);
+	await db().delete(fantasyVorgabe);
+	await db().delete(icSpieler);
+	await db().delete(icPartie);
+	await db().delete(icBericht);
+	await db().delete(icEntscheid);
+	await db().delete(icBegegnung);
+	await db().delete(icTeam);
+	await db().delete(fantasySpieler);
+	for (let t = 1; t <= 2; t++) {
+		await legeTeamAn(db(), { saison: S - 1, teamId: t });
+		await legeTeamAn(db(), { saison: S, teamId: t });
+		await legeBegegnungAn(db(), {
+			saison: S - 1,
+			teamId: t,
+			begegnungId: 1,
+			runde: 1,
+			datum: '2026-05-02'
+		});
+		for (let k = 1; k <= 3; k++) {
+			await legeEinsatzAn(db(), {
+				saison: S - 1,
+				teamId: t,
+				begegnungId: 1,
+				stId: sp(t, k),
+				position: k
+			});
+		}
+		for (const [runde, datum] of [
+			[1, '2027-05-08'],
+			[2, '2027-05-15']
+		] as const) {
+			await legeBegegnungAn(db(), { saison: S, teamId: t, begegnungId: 10 + runde, runde, datum });
+		}
+	}
+	const runden = await ladeRunden(db(), S);
+	r1 = runden.find((r) => r.nummer === 1)!;
+	r2 = runden.find((r) => r.nummer === 2)!;
+}
+
+// Ein Einsatz in der Begegnung 10 + Runde des Teams.
+const einsatz = (
+	t: number,
+	k: number,
+	runde: number,
+	saetze: string[],
+	extra: { art?: 'einzel' | 'doppel'; position?: number } = {}
+) =>
+	legeEinsatzAn(db(), {
+		saison: S,
+		teamId: t,
+		begegnungId: 10 + runde,
+		stId: sp(t, k),
+		saetze,
+		position: extra.position ?? k,
+		art: extra.art
+	});
+
+// Teilnahme mit Aufstellung für Runde 1: je Team Prio 1 = `k1`, Captain im Team 1.
+async function dabei(nachname: string, k1: number, mitAufstellung = true) {
+	const { mitgliedId } = await legeMitgliedAn(db(), { vorname: 'Vera', nachname });
+	expect(await machMit(db(), mitgliedId, VOR)).toBe('ok');
+	if (mitAufstellung) {
+		const plaetze: Platz[] = [1, 2].map((t) => ({
+			teamId: t,
+			prio1: sp(t, k1),
+			prio2: sp(t, 3),
+			captain: t === 1
+		}));
+		expect(await speichereAufstellung(db(), mitgliedId, plaetze, VOR)).toBe('ok');
+	}
+	return mitgliedId;
+}
+
+beforeEach(async () => {
+	await spielplan();
+});
+
+describe('rangiere', () => {
+	const z = (nachname: string, zehntel: number, captainZehntel = 0) => ({
+		nachname,
+		vorname: 'V',
+		zehntel,
+		captainZehntel
+	});
+
+	test('Gleichstand: mehr Captain-Punkte vorne', () => {
+		const r = rangiere([z('A', 100, 10), z('B', 100, 30), z('C', 200)]);
+		expect(r.map((x) => [x.nachname, x.rang])).toEqual([
+			['C', 1],
+			['B', 2],
+			['A', 3]
+		]);
+	});
+
+	test('ganz gleich: geteilter Rang, danach Nachname und Vorname', () => {
+		const r = rangiere([z('D', 50), z('C', 100, 5), z('B', 100, 5), z('A', 200)]);
+		expect(r.map((x) => [x.nachname, x.rang])).toEqual([
+			['A', 1],
+			['B', 2],
+			['C', 2],
+			['D', 4]
+		]);
+	});
+});
+
+describe('ladeWertung', () => {
+	test('Rangliste der Runde absteigend, Gesamt mit allen Teilnahmen; ohne Aufstellung nur im Gesamt', async () => {
+		await dabei('Beta', 2);
+		await dabei('Alpha', 1);
+		await dabei('Gamma', 1, false);
+		await einsatz(1, 1, 1, SIEG);
+		await einsatz(1, 2, 1, NIEDERLAGE);
+		await einsatz(2, 1, 1, SIEG);
+		await einsatz(2, 2, 1, NIEDERLAGE);
+
+		const w = await ladeWertung(db(), S, nach(r1));
+		expect(w.runden.map((r) => r.nummer)).toEqual([1]);
+		const rl = w.runden[0].rangliste;
+		expect(rl.map((x) => x.nachname)).toEqual(['Alpha', 'Beta']);
+		expect(rl[0].zehntel).toBeGreaterThan(rl[1].zehntel);
+		expect(rl.map((x) => x.rang)).toEqual([1, 2]);
+		expect(w.gesamt.map((x) => [x.nachname, x.rang])).toEqual([
+			['Alpha', 1],
+			['Beta', 2],
+			['Gamma', 3]
+		]);
+		expect(w.gesamt[2].zehntel).toBe(0);
+		expect(w.gesamt[0].zehntel).toBe(rl[0].zehntel);
+		expect(w.gesamt[0].captainZehntel).toBe(rl[0].captainZehntel);
+		expect(w.einsaetze.every((e) => e.runde === 1)).toBe(true);
+	});
+
+	test('eine Runde vor ihrem Stichtag fehlt', async () => {
+		await dabei('Alpha', 1);
+		const w = await ladeWertung(db(), S, new Date(r1.stichtag.getTime() - 1));
+		expect(w.runden).toEqual([]);
+		expect(w.gesamt.map((x) => x.zehntel)).toEqual([0]);
+	});
+
+	test('fehlender Bericht: nicht fertig; nachgetragen ändern sich die Punkte', async () => {
+		await dabei('Alpha', 1);
+		await einsatz(1, 1, 1, SIEG);
+		let w = await ladeWertung(db(), S, nach(r1));
+		expect(w.runden[0].fertig).toBe(false);
+		expect(w.runden[0].fehlend).toBe(1);
+		const vorher = w.runden[0].rangliste[0].zehntel;
+
+		await einsatz(2, 1, 1, SIEG);
+		w = await ladeWertung(db(), S, nach(r1));
+		expect(w.runden[0].fertig).toBe(true);
+		expect(w.runden[0].fehlend).toBe(0);
+		expect(w.runden[0].rangliste[0].zehntel).toBeGreaterThan(vorher);
+	});
+
+	test('spätes Auf-/Abstiegsspiel ohne Bericht macht die Runde wieder unfertig', async () => {
+		await einsatz(1, 1, 2, SIEG);
+		await einsatz(2, 1, 2, SIEG);
+		let w = await ladeWertung(db(), S, nach(r2));
+		expect(w.runden.find((r) => r.nummer === 2)?.fertig).toBe(true);
+
+		await legeEntscheidAn(db(), {
+			saison: S,
+			teamId: 1,
+			begegnungId: 30,
+			runde: 2,
+			datum: '2027-05-16'
+		});
+		w = await ladeWertung(db(), S, nach(r2));
+		const r = w.runden.find((x) => x.nummer === 2)!;
+		expect(r.fertig).toBe(false);
+		expect(r.fehlend).toBe(1);
+	});
+
+	test('Spielerin und Spieler der Runde getrennt, über alle Teams, Gleichstand liefert beide', async () => {
+		await db().update(icTeam).set({ liga: 'NLC Damen' }).where(eq(icTeam.teamId, 2));
+		await einsatz(1, 1, 1, SIEG);
+		await einsatz(1, 1, 1, SIEG, { art: 'doppel', position: 5 });
+		await einsatz(1, 2, 1, SIEG);
+		await einsatz(2, 1, 1, SIEG);
+		await einsatz(2, 2, 1, SIEG);
+		await einsatz(2, 3, 1, NIEDERLAGE);
+
+		const w = await ladeWertung(db(), S, nach(r1));
+		const r = w.runden[0];
+		expect(r.spielerDerRunde).toEqual([sp(1, 1)]);
+		expect([...r.spielerinDerRunde].sort()).toEqual([sp(2, 1), sp(2, 2)]);
+	});
+
+	test('Austritt nach dem Festschreiben ändert die Rangliste von Runde 2 nicht', async () => {
+		const mitgliedId = await dabei('Alpha', 1);
+		await dabei('Beta', 2);
+		await einsatz(1, 1, 2, SIEG);
+		await einsatz(2, 1, 2, SIEG);
+		await einsatz(1, 2, 2, SIEG);
+		await schreibeFest(db(), nach(r2));
+		const vorher = await ladeWertung(db(), S, nach(r2));
+		const rl2 = vorher.runden.find((r) => r.nummer === 2)!.rangliste;
+		expect(rl2.map((x) => x.nachname).sort()).toEqual(['Alpha', 'Beta']);
+
+		await db()
+			.update(mitglied)
+			.set({ status: 'ausgetreten', austrittAm: nach(r2) })
+			.where(eq(mitglied.id, mitgliedId));
+		const nachher = await ladeWertung(db(), S, nach(r2));
+		expect(nachher.runden.find((r) => r.nummer === 2)!.rangliste).toEqual(rl2);
+		expect(nachher.gesamt).toEqual(vorher.gesamt);
+	});
+
+	test('Löschung nach dem Festschreiben: Runde 2 und Gesamt bleiben gleich', async () => {
+		const mitgliedId = await dabei('Alpha', 1);
+		await dabei('Beta', 2);
+		await einsatz(1, 1, 2, SIEG);
+		await einsatz(2, 1, 2, SIEG);
+		await einsatz(1, 2, 2, SIEG);
+		await schreibeFest(db(), nach(r2));
+		const vorher = await ladeWertung(db(), S, nach(r2));
+		const rl2 = vorher.runden.find((r) => r.nummer === 2)!.rangliste;
+		expect(rl2.map((x) => x.nachname).sort()).toEqual(['Alpha', 'Beta']);
+
+		await db().update(mitglied).set({ status: 'geloescht' }).where(eq(mitglied.id, mitgliedId));
+		const nachher = await ladeWertung(db(), S, nach(r2));
+		expect(nachher.runden.find((r) => r.nummer === 2)!.rangliste).toEqual(rl2);
+		expect(nachher.gesamt).toEqual(vorher.gesamt);
+	});
+
+	test('Gegenprobe: ohne Festschreiben verliert eine Löschung die Zeile in Runde 2', async () => {
+		const mitgliedId = await dabei('Alpha', 1);
+		await dabei('Beta', 2);
+		await einsatz(1, 1, 2, SIEG);
+		await einsatz(2, 1, 2, SIEG);
+		await einsatz(1, 2, 2, SIEG);
+		await db().update(mitglied).set({ status: 'geloescht' }).where(eq(mitglied.id, mitgliedId));
+		const w = await ladeWertung(db(), S, nach(r2));
+		expect(w.runden.find((r) => r.nummer === 2)!.rangliste.map((x) => x.nachname)).toEqual([
+			'Beta'
+		]);
+	});
+});

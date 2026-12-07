@@ -131,7 +131,7 @@ Jede Spalte zeigt alle Rechte der Rolle, die der Rolle *Mitglied* eingeschlossen
 | **Interclub** | | | | | | |
 | Interclub-Resultate der TCO-Teams mit Einzelpartien: Name und Klassierung der Spieler beider Teams, ohne Rangliste- und Personennummer ([ADR-011](adr/adr-011-interclub-schnittstelle-swiss-tennis.md)) | – | L | L | L | L | L |
 | Interclub-Teams folgen und entfolgen (folgen nur mit Push auf einem Gerät, A-INTERCLUB-02) | – | S eigene | S eigene | S eigene | S eigene | S eigene |
-| **TCO Fantasy** *(Server seit #105: Beitritt und Aufstellung; Ranglisten und Punkte geplant, #106, #107; FR-57 bis FR-62)* | | | | | | |
+| **TCO Fantasy** *(Server seit #105: Beitritt und Aufstellung; Punkte und Ranglisten (Server) seit #106, Seiten geplant, #107; FR-57 bis FR-62)* | | | | | | |
 | Beitreten (für eine Saison, kein Aussteigen), eigene Aufstellung bis zum Stichtag, eigene Aufstellungen und Punkte aller Saisons mit Rang | – | S eigene | S eigene | S eigene | S eigene | S eigene |
 | Ranglisten mit Name, Rufname und Punkten (bis zum 31.12. nach der Saison ganz, ab dem 1.1. nur die Top 10), fremde Aufstellungen nach dem Stichtag bis zum 31.12. nach der Saison, Fantasy-Punkte der Interclub-Spieler | – | L | L | L | L | L |
 | **Verein** | | | | | | |

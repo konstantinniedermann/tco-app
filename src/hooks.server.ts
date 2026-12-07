@@ -7,12 +7,13 @@ import { holeInterclubAbruf, holeLoginDienst } from './lib/server/dienste.ts';
 import { leseEinstellungen } from './lib/server/einstellungen.ts';
 import { behandleFehler, ladeSitzungSicher } from './lib/server/login/schnittstellen.ts';
 import { fuehreAbrufAus } from './lib/server/interclub/abruf.ts';
+import { schreibeFest } from './lib/server/fantasy/festschreiben.ts';
 import { meldeEndstaende } from './lib/server/interclub/melden.ts';
 import { starteZeitgeber, STUNDE } from './lib/server/zeitgeber.ts';
 
 // Die App startet nicht ohne Schlüssel und Mail-Einstellungen. Beim Bauen läuft `init` mit
 // (z. B. für die SPA-Rückfallseite), dort gibt es die Einstellungen nicht.
-// `ZEITGEBER=aus` schaltet den täglichen Löschlauf und den Interclub-Abruf ab (E2E). Den Abruf
+// `ZEITGEBER=aus` schaltet den täglichen Löschlauf, den Interclub-Abruf und den Fantasy-Lauf (Festschreiben) ab (E2E). Den Abruf
 // gibt es nur mit `IC_ABRUF=an` (Test, Live), lokal nie (DS-08).
 export const init: ServerInit = () => {
 	if (building) return;
@@ -32,6 +33,12 @@ export const init: ServerInit = () => {
 			},
 			{ start: 2 * 60_000, abstand: STUNDE },
 			{ name: 'interclub', fehler: 'Interclub-Abruf fehlgeschlagen' }
+		);
+	if (leseEinstellungen().fantasy)
+		starteZeitgeber(
+			() => schreibeFest(holeDb(), new Date()),
+			{ start: 2 * 60_000, abstand: STUNDE },
+			{ name: 'fantasy', fehler: 'Fantasy-Festschreiben fehlgeschlagen' }
 		);
 };
 

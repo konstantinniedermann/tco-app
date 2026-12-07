@@ -23,6 +23,7 @@ import {
 } from '../db/schema.ts';
 import type { Angaben } from './angaben.ts';
 import { neuesteEintraege } from '../fantasy/spieler.ts';
+import { ladeWertung } from '../fantasy/wertung.ts';
 import { ladeAlleGefolgtenTeams, type GefolgtesTeamSeit } from '../interclub/folgen.ts';
 import { ladeMitglied, type Detail, type MitgliedStatus } from './mitglieder.ts';
 import type { AnsichtRolle, Rolle } from './rollen.ts';
@@ -77,13 +78,21 @@ export type Auskunft = {
 	cm: { turnier: string; kategorie: string; angemeldetAm: Date }[];
 	/**
 	 * TCO Fantasy je Saison (neueste zuerst) mit allen gespeicherten Aufstellungen, auch der offenen
-	 * Runde. Teams mit dem Namen der Saison, Spieler mit Namen; keine Personennummern. Punkte folgen (#106).
+	 * Runde. Teams mit dem Namen der Saison, Spieler mit Namen; keine Personennummern. Punkte, Captain-Punkte und Rang je Runde (`null`,
+	 * solange der Stichtag nicht erreicht ist), Total mit Captain-Punkten und Rang je Saison.
 	 */
 	fantasy: {
 		saison: number;
 		seit: Date;
+		/** `null`, solange noch keine Runde ausgewertet ist (kein Stichtag vorbei). */
+		gesamt: { punkte: number; captainPunkte: number; rang: number } | null;
 		aufstellungen: {
 			runde: number;
+			/** Runde, aus der die festgeschriebene Aufstellung übernommen wurde. */
+			uebernommenAus: number | null;
+			punkte: number | null;
+			captainPunkte: number | null;
+			rang: number | null;
 			gespeichertAm: Date;
 			plaetze: { team: string; prio1: string; prio2: string; captain: boolean }[];
 		}[];
@@ -117,7 +126,7 @@ function wer(
 	return 'Mitgliederverwaltung';
 }
 
-async function ladeFantasy(db: Db, id: number): Promise<Auskunft['fantasy']> {
+async function ladeFantasy(db: Db, id: number, jetzt: Date): Promise<Auskunft['fantasy']> {
 	const teilnahmen = await db
 		.select({
 			id: fantasyTeilnahme.id,
@@ -132,6 +141,7 @@ async function ladeFantasy(db: Db, id: number): Promise<Auskunft['fantasy']> {
 		.select({
 			teilnahmeId: fantasyAufstellung.teilnahmeId,
 			runde: fantasyAufstellung.runde,
+			uebernommenAus: fantasyAufstellung.uebernommenAus,
 			gespeichertAm: fantasyAufstellung.gespeichertAm,
 			teamId: fantasyPlatz.teamId,
 			prio1: fantasyPlatz.prio1,
@@ -167,11 +177,31 @@ async function ladeFantasy(db: Db, id: number): Promise<Auskunft['fantasy']> {
 		const t = teams.find((x) => x.saison === saison && x.teamId === teamId);
 		return t ? `${t.teamName} (${t.liga})` : `Team ${teamId}`;
 	};
+	const wertungen = new Map(
+		await Promise.all(
+			teilnahmen.map(async (t) => [t.saison, await ladeWertung(db, t.saison, jetzt)] as const)
+		)
+	);
 	return teilnahmen.map((t) => {
+		const wertung = wertungen.get(t.saison)!;
+		const punkteVon = (
+			zeilen: { teilnahmeId: number; zehntel: number; captainZehntel: number; rang: number }[]
+		) => {
+			const z = zeilen.find((x) => x.teilnahmeId === t.id);
+			return z
+				? { punkte: z.zehntel / 10, captainPunkte: z.captainZehntel / 10, rang: z.rang }
+				: null;
+		};
+		const gesamt = wertung.runden.length > 0 ? punkteVon(wertung.gesamt) : null;
 		const proRunde = new Map<number, Auskunft['fantasy'][number]['aufstellungen'][number]>();
 		for (const z of zeilen.filter((x) => x.teilnahmeId === t.id)) {
+			const w = punkteVon(wertung.runden.find((r) => r.nummer === z.runde)?.rangliste ?? []);
 			const a = proRunde.get(z.runde) ?? {
 				runde: z.runde,
+				uebernommenAus: z.uebernommenAus,
+				punkte: w?.punkte ?? null,
+				captainPunkte: w?.captainPunkte ?? null,
+				rang: w?.rang ?? null,
 				gespeichertAm: z.gespeichertAm,
 				plaetze: []
 			};
@@ -184,7 +214,7 @@ async function ladeFantasy(db: Db, id: number): Promise<Auskunft['fantasy']> {
 				captain: z.captain
 			});
 		}
-		return { saison: t.saison, seit: t.seit, aufstellungen: [...proRunde.values()] };
+		return { saison: t.saison, seit: t.seit, gesamt, aufstellungen: [...proRunde.values()] };
 	});
 }
 
@@ -300,7 +330,7 @@ export async function ladeAuskunft(db: Db, id: number, jetzt: Date): Promise<Aus
 			.where(eq(aenderung.mitgliedId, id))
 			.orderBy(desc(aenderung.zeitpunkt), desc(aenderung.id)),
 		ladeAlleGefolgtenTeams(db, m.kontoId),
-		ladeFantasy(db, id)
+		ladeFantasy(db, id, jetzt)
 	]);
 	const name = `${m.angaben.nachname}, ${m.angaben.vorname}`;
 	const themen: Thema[] = [];
