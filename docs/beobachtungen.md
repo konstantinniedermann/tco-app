@@ -121,6 +121,18 @@ Letzte Auswertung: 24.11.2026
 
 ## Offen
 
+### 2026-12-07 — Bei 18 Begegnungen ohne Aufgabe passt der Endstand gespiegelt zu den Partien
+
+**Thema:** Daten
+
+**Fundort:** `ic_begegnung`/`ic_entscheid` (`heim_punkte`, `gast_punkte`) gegen `ic_bericht.tco_heim` und die Partien, lokal 2021–2026
+
+**Beobachtung:** Zählt man die gewonnenen Partien des TCO, passt der Endstand aus dem Spielplan bei 287 von 312 Begegnungen. Von den 25 übrigen haben 18 weder Aufgabe noch w.o.; meist ist der Endstand genau gespiegelt (z. B. Spielplan 9:0, Partien 0:9 für den TCO). Vermutlich ist das Heimrecht im Spielplan und im Bericht verschieden (getauschtes Heimrecht), und die Seite einer Begegnung rechnet den Endstand dann aus Sicht der falschen Seite.
+
+**Ursprung:** Prüfung des w.o.-Vermerks für #106 (`fix/wo-richtung`).
+
+**Einschätzung:** Vor der Live-Auslieferung von #81 prüfen, ob die Interclub-Seite bei diesen Begegnungen Sieg und Niederlage richtig zeigt; TCO Fantasy rechnet aus den Partien und ist nicht betroffen.
+
 ### 2026-12-07 — Baustein «Benachrichtigen» trägt jetzt auch «Für Fairgate vormerken»
 
 **Thema:** Code
