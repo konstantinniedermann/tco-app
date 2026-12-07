@@ -121,6 +121,30 @@ Letzte Auswertung: 24.11.2026
 
 ## Offen
 
+### 2026-12-07 — Fantasy: Rollen-Doku verspricht Punkte aller Saisons
+
+**Thema:** Doku
+
+**Fundort:** `docs/rollen-und-rechte.md` («eigene Aufstellungen und Punkte aller Saisons mit Rang»).
+
+**Beobachtung:** Die Schnittstellen liefern nur die aktuelle Fantasy-Saison (die Spec schliesst ältere aus), ältere Saisons nur die Auskunft. Doku und Umsetzung weichen ab.
+
+**Ursprung:** merge-reviewer #106.
+
+**Einschätzung:** Für #107 klären: Doku zurücknehmen oder Schnittstelle erweitern.
+
+### 2026-12-07 — Fantasy: Total zählt Runden ohne festgeschriebene Aufstellung
+
+**Thema:** Code
+
+**Fundort:** `src/lib/server/fantasy/wertung.ts` → `ladeWertung` (Auskunft).
+
+**Beobachtung:** Das Total zählt auch Runden, deren Aufstellung noch nicht festgeschrieben ist (bis zum Takt, oder wenn Takt/FANTASY aus ist). Die Runden-Zeilen entstehen nur aus gespeicherten Aufstellungen, das Total hat dann keine passende Zeile. Selten.
+
+**Ursprung:** merge-reviewer #106.
+
+**Einschätzung:** Nur Auskunft betroffen, vorläufig kein Handlungsbedarf.
+
 ### 2026-12-07 — Fantasy: Wertung braucht je Anfrage sehr viele Abfragen
 
 **Thema:** Code
