@@ -430,6 +430,14 @@ describe('Schnittstellen für TCO Fantasy: Punkte', () => {
 		]);
 	});
 
+	test('Rangliste vor dem ersten Stichtag: kein Gesamt, keine eigene Zeile', async () => {
+		const frueh: FantasyDienste = { ...dp, jetzt: () => new Date(st1.getTime() - 1000) };
+		const j = JSON.parse((await rangliste(mitglieder[0].konto, frueh)).text);
+		expect(j.runden).toEqual([]);
+		expect(j.gesamt).toEqual([]);
+		expect(j.eigene).toBeNull();
+	});
+
 	test('Rangliste nach dem 31.12.: nur Rang 10 und besser (geteilter Rang 10), Runden leer, eigene gesetzt', async () => {
 		const danach: FantasyDienste = { ...dp, jetzt: () => SILVESTER_DANACH };
 		const tief = mitglieder[11].konto;

@@ -30,6 +30,7 @@ export async function schreibeFest(db: Db, jetzt: Date): Promise<number> {
 			if (vorhanden) continue;
 			const gueltig = await ladeGueltigeAufstellung(db, t.id, runde);
 			if (!gueltig || gueltig.herkunft !== 'vorrunde') continue;
+			if (gueltig.plaetze.length === 0) continue;
 			const kopiert = await db.transaction(async (tx) => {
 				const [auf] = await tx
 					.insert(fantasyAufstellung)

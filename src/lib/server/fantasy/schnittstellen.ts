@@ -186,7 +186,8 @@ export function getFantasyRangliste(d: FantasyDienste, e: FantasyEreignis): Prom
 		if (saison === null) return nichtGefunden();
 		const voll = istVoll(d, saison);
 		const w = await ladeWertung(d.db, saison, jetzt(d));
-		const alle = w.gesamt.map((z) => eintrag(z, konto.mitgliedId));
+		// Vor dem ersten Stichtag gibt es nichts zu ranken (wie in der Auskunft).
+		const alle = w.runden.length === 0 ? [] : w.gesamt.map((z) => eintrag(z, konto.mitgliedId));
 		return antwort(200, {
 			saison,
 			voll,

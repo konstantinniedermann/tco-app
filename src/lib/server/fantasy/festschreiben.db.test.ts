@@ -206,7 +206,7 @@ describe('Aufstellung am Stichtag festschreiben', () => {
 		expect(await ladeGueltigeAufstellung(db(), teilnahmeId, r2)).toBeNull();
 	});
 
-	test('wer vor dem Stichtag ausgetreten ist, bekommt keine Kopie', async () => {
+	test('wer vor dem Stichtag der Runde 2 ausgetreten ist, bekommt keine Kopie', async () => {
 		const { mitgliedId, teilnahmeId } = await mitEigenerRunde1();
 		await db()
 			.update(mitglied)
@@ -228,5 +228,12 @@ describe('Aufstellung am Stichtag festschreiben', () => {
 			[1, null],
 			[2, 1]
 		]);
+	});
+
+	test('eine Aufstellung ohne Plätze bricht den Lauf nicht ab und wird nicht kopiert', async () => {
+		const { teilnahmeId } = await mitEigenerRunde1();
+		await db().delete(fantasyPlatz);
+		expect(await schreibeFest(db(), nach(r2))).toBe(0);
+		expect(await zeilen(teilnahmeId)).toHaveLength(1);
 	});
 });
