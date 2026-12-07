@@ -1,0 +1,1 @@
+ALTER TABLE "fantasy_aufstellung" ADD COLUMN "uebernommen_aus" integer;

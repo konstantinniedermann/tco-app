@@ -78,7 +78,7 @@ export async function speichereAufstellung(
 			.values({ teilnahmeId: teilnahme.id, runde: o.runde.nummer, gespeichertAm: jetzt })
 			.onConflictDoUpdate({
 				target: [fantasyAufstellung.teilnahmeId, fantasyAufstellung.runde],
-				set: { gespeichertAm: jetzt }
+				set: { gespeichertAm: jetzt, uebernommenAus: null }
 			})
 			.returning({ id: fantasyAufstellung.id });
 		await tx.delete(fantasyPlatz).where(eq(fantasyPlatz.aufstellungId, auf.id));
@@ -114,7 +114,7 @@ async function plaetzeVon(db: Db, aufstellungId: number): Promise<Platz[]> {
 		.orderBy(asc(fantasyPlatz.teamId));
 }
 
-// Die eigene Aufstellung der Runde gilt immer. Sonst die jüngste eigene einer früheren Runde,
+// Die Zeile der Runde gilt immer (eigene oder am Stichtag festgeschriebene Kopie). Sonst die jüngste eigene einer früheren Runde,
 // solange das Mitglied aktiv ist und nicht vor dem Stichtag der Runde ausgetreten war.
 export async function ladeGueltigeAufstellung(
 	db: Db,
@@ -122,7 +122,7 @@ export async function ladeGueltigeAufstellung(
 	runde: Runde
 ): Promise<GueltigeAufstellung | null> {
 	const [eigene] = await db
-		.select({ id: fantasyAufstellung.id })
+		.select({ id: fantasyAufstellung.id, uebernommenAus: fantasyAufstellung.uebernommenAus })
 		.from(fantasyAufstellung)
 		.where(
 			and(
@@ -131,11 +131,14 @@ export async function ladeGueltigeAufstellung(
 			)
 		);
 	if (eigene) {
-		return {
-			herkunft: 'eigene',
-			runde: runde.nummer,
-			plaetze: await plaetzeVon(db, eigene.id)
-		};
+		// Eine am Stichtag festgeschriebene Kopie gilt als Aufstellung der Vorrunde.
+		return eigene.uebernommenAus === null
+			? { herkunft: 'eigene', runde: runde.nummer, plaetze: await plaetzeVon(db, eigene.id) }
+			: {
+					herkunft: 'vorrunde',
+					runde: eigene.uebernommenAus,
+					plaetze: await plaetzeVon(db, eigene.id)
+				};
 	}
 
 	const [m] = await db
@@ -148,7 +151,11 @@ export async function ladeGueltigeAufstellung(
 	if (m.austrittAm !== null && m.austrittAm < runde.stichtag) return null;
 
 	const [frueher] = await db
-		.select({ id: fantasyAufstellung.id, runde: fantasyAufstellung.runde })
+		.select({
+			id: fantasyAufstellung.id,
+			runde: fantasyAufstellung.runde,
+			uebernommenAus: fantasyAufstellung.uebernommenAus
+		})
 		.from(fantasyAufstellung)
 		.where(
 			and(
@@ -159,5 +166,9 @@ export async function ladeGueltigeAufstellung(
 		.orderBy(desc(fantasyAufstellung.runde))
 		.limit(1);
 	if (!frueher) return null;
-	return { herkunft: 'vorrunde', runde: frueher.runde, plaetze: await plaetzeVon(db, frueher.id) };
+	return {
+		herkunft: 'vorrunde',
+		runde: frueher.uebernommenAus ?? frueher.runde,
+		plaetze: await plaetzeVon(db, frueher.id)
+	};
 }

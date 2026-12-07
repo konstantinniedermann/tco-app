@@ -7,6 +7,7 @@ import { holeInterclubAbruf, holeLoginDienst } from './lib/server/dienste.ts';
 import { leseEinstellungen } from './lib/server/einstellungen.ts';
 import { behandleFehler, ladeSitzungSicher } from './lib/server/login/schnittstellen.ts';
 import { fuehreAbrufAus } from './lib/server/interclub/abruf.ts';
+import { schreibeFest } from './lib/server/fantasy/festschreiben.ts';
 import { meldeEndstaende } from './lib/server/interclub/melden.ts';
 import { starteZeitgeber, STUNDE } from './lib/server/zeitgeber.ts';
 
@@ -32,6 +33,12 @@ export const init: ServerInit = () => {
 			},
 			{ start: 2 * 60_000, abstand: STUNDE },
 			{ name: 'interclub', fehler: 'Interclub-Abruf fehlgeschlagen' }
+		);
+	if (leseEinstellungen().fantasy)
+		starteZeitgeber(
+			() => schreibeFest(holeDb(), new Date()),
+			{ start: 2 * 60_000, abstand: STUNDE },
+			{ name: 'fantasy', fehler: 'Fantasy-Festschreiben fehlgeschlagen' }
 		);
 };
 
