@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { formatiereBriefCode } from '../../src/lib/server/login/codes.ts';
 import type { Fehlerkoerper } from '../../src/lib/fehler.ts';
 import {
+	bestaetigeVerwaltungDirekt,
 	legeAdminMitBriefCodeAn,
 	legeKontoAn,
 	legeKontoMitBriefCodeAn,
@@ -247,5 +248,70 @@ test('FR-61: Essen kommt nach der Zusage dazu – Mitglied sagt nur noch Ja oder
 	await expect(page.getByText('Du kommst', { exact: true })).toBeVisible();
 	await expect(page.getByText('mit Essen')).toBeVisible();
 	await expect(page.getByText('Datum oder Ort geändert')).toBeHidden();
+	expect(fehler).toEqual([]);
+});
+
+test('A-ANLASS-01 (#109): Admin druckt die Anmeldeliste, getrennt nach kommt und kommt nicht', async ({
+	page
+}, info) => {
+	const fehler = sammleKonsolenfehler(page);
+	const admin = await legeAdminMitBriefCodeAn('Greta');
+	const kennung = randomUUID().slice(0, 6);
+	const titel = `Generalversammlung ${randomUUID().slice(0, 8)}`;
+	const anlassId = await legeOffenenAnlassAn(admin.mitgliedId, titel, { mitEssen: true });
+	const anna = await legeKontoAn('Anna', `Aebi${kennung}`);
+	const zora = await legeKontoAn('Zora', `Zuber${kennung}`);
+	const kurt = await legeKontoAn('Kurt', `Probe${kennung}`);
+	const lang = 'Leider verhindert wegen eines Termins, den ich nicht verschieben kann. '
+		.repeat(3)
+		.trim();
+	await meldeZumAnlass(anlassId, zora.mitgliedId, 'kommt', null, false);
+	await meldeZumAnlass(anlassId, anna.mitgliedId, 'kommt', null, true);
+	await meldeZumAnlass(anlassId, kurt.mitgliedId, 'kommt-nicht', lang);
+
+	await page.goto('/login');
+	await page.getByLabel('Code aus dem Brief').fill(formatiereBriefCode(admin.code));
+	await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+	await expect(page.getByRole('heading', { level: 1, name: `Hoi ${admin.vorname}` })).toBeVisible();
+	await wartetAufVorladen(page);
+	await bestaetigeVerwaltungDirekt(admin.kontoId);
+	await page.goto(`/verwaltung/anlaesse/${anlassId}`);
+	await page.getByRole('link', { name: 'Liste drucken' }).click();
+
+	await expect(
+		page.getByRole('heading', { level: 1, name: `Anmeldungen: ${titel}` })
+	).toBeVisible();
+	await expect(page.getByText(/^Stand /)).toBeVisible();
+	await expect(
+		page.getByText(/^kommen: 2 · kommen nicht: 1 · noch keine Antwort: \d+ · essen mit: 1$/)
+	).toBeVisible();
+	await expect(page.getByRole('heading', { level: 2, name: 'Kommen (2)' })).toBeVisible();
+	await expect(page.getByRole('heading', { level: 2, name: 'Kommen nicht (1)' })).toBeVisible();
+	const kommen = page.getByRole('region', { name: 'Kommen', exact: true });
+	const kommenNicht = page.getByRole('region', { name: 'Kommen nicht', exact: true });
+	// Alphabetisch nach Nachname, mit Essen; wer absagt, steht nur in der zweiten Tabelle.
+	const zeilen = kommen.getByRole('row');
+	await expect(zeilen.nth(1)).toContainText(`Aebi${kennung}, Anna`);
+	await expect(zeilen.nth(1)).toContainText('ja');
+	await expect(zeilen.nth(2)).toContainText(`Zuber${kennung}, Zora`);
+	await expect(zeilen.nth(2)).toContainText('nein');
+	await expect(kommen).not.toContainText(`Probe${kennung}`);
+	await expect(kommenNicht).toContainText(`Probe${kennung}, Kurt`);
+	// Auf Papier steht die Bemerkung ganz, nicht gekürzt wie in der App.
+	await expect(kommenNicht.getByText(lang, { exact: true })).toBeVisible();
+	await pruefeBildschirm(page, info, 'anlass-druckliste');
+
+	await page.emulateMedia({ media: 'print' });
+	await expect(
+		page.getByRole('button', { name: 'Drucken oder als PDF speichern' })
+	).not.toBeVisible();
+	await expect(page.locator('.seitenleiste')).not.toBeVisible();
+	const breite = page.viewportSize()!.width;
+	const druck = await page.locator('.druckseite').boundingBox();
+	expect(druck!.width).toBeGreaterThanOrEqual(breite * 0.8);
+	await page.emulateMedia({ media: 'screen' });
+
+	await page.getByRole('link', { name: `‹ ${titel}` }).click();
+	await expect(page.getByRole('heading', { level: 1, name: titel })).toBeVisible();
 	expect(fehler).toEqual([]);
 });

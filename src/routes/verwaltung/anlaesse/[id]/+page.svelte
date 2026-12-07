@@ -130,6 +130,12 @@
 {#if detail.anmeldungen.length === 0}
 	<p>Noch keine Antworten.</p>
 {:else}
+	<div class="leiste">
+		<a
+			class="taste-neben"
+			href={resolve('/verwaltung/anlaesse/[id]/liste', { id: String(detail.id) })}>Liste drucken</a
+		>
+	</div>
 	<!-- Ohne Links in der Tabelle: der Bereich selbst ist per Tastatur scrollbar (WCAG 2.1.1). -->
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 	<div class="tabelle" role="region" aria-label="Antworten" tabindex="0">
