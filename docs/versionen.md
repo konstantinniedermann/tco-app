@@ -11,6 +11,8 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 ## Unveröffentlicht
 
+- TCO Fantasy: Der Server rechnet Punkte, Ranglisten und Spieler/Spielerin der Runde, noch ohne
+  Seiten; die Auskunft zeigt Punkte und Rang (#106).
 - Interclub: Bei einer Aufgabe oder einem w.o. zeigte die Begegnung den falschen Sieger und «TCO
   hat aufgegeben» statt «Gegner hat aufgegeben» (und umgekehrt). Korrigiert, auch für die schon
   gespeicherten Partien.

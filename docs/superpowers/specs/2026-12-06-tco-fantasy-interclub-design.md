@@ -73,6 +73,7 @@ für ein bestimmtes Team.
 - **Vor Runde 1:** die Spieler, die in der Vorsaison für dieses Team gespielt haben. Zugeordnet
   wird über die Team-Nummer von Swiss Tennis, die über die Saisons gleich bleibt (PL).
 - **Neue Spieler** kommen ab der Runde nach ihrem ersten Einsatz für das Team dazu (PL).
+- **Aktive und Senioren** liegen in derselben Rundennummer; ein Spieler in zwei Teams bekommt in jedem Platz die Partien dieses Teams (Entwurf [Punkte](2026-12-07-fantasy-punkte-design.md)).
 - **Geprüft (06.12.2026, #102):** Die Schnittstelle von Swiss Tennis liefert keine gemeldeten Spieler
   pro Team ([ADR-011](../../adr/adr-011-interclub-schnittstelle-swiss-tennis.md)). Es bleibt bei
   Vorsaison und laufender Ergänzung. In der Kalibrierung standen so 92 % der Einsätze einer Runde
@@ -128,7 +129,7 @@ zählt stärker als Doppel).** Festgelegt vom PL am 06.12.2026 nach der Kalibrie
 
 - **Grundpunkte je Partie:** Sieg +10, gewonnener Satz +3, gewonnenes Game +1. Verlorene Games
   kosten nichts (PL): Spielerpunkte sind nie negativ, weil alle Mitglieder sie sehen.
-- **Match-Tiebreak:** zählt als gewonnener Satz (+3) und als ein Game, wie bei Swiss Tennis.
+- **Match-Tiebreak** (eine Seite mit mindestens 10): zählt nur als gewonnener Satz (+3), ohne Games (PL, 07.12.2026).
 - **Stufe der Klassierung:** R9 = 1 … R1 = 9, N4 = 10 … N1 = 13. Im Doppel gilt der Durchschnitt des
   Paars. Fehlt eine Klassierung, ist f = 1.
 - **Gewicht:** f = 1 + 0,15 × (Stufe des Gegners − eigene Stufe), begrenzt auf 0,4–2,0; die Punkte
@@ -136,15 +137,16 @@ zählt stärker als Doppel).** Festgelegt vom PL am 06.12.2026 nach der Kalibrie
 - **Doppel:** zählt halb.
 - **w.o. und Aufgabe:** Ein kampfloser Sieg gibt die halben Siegpunkte (+5) und keine Games, gewichtet und im Doppel
   halbiert wie jede Partie. Wer mitten
-  in der Partie aufgibt, hat sie gespielt: Es zählen die gespielten Games, der angefangene Satz zählt
-  für niemanden als gewonnen, und der Sieg geht an die andere Seite. Vorher entschiedene Partien
+  in der Partie aufgibt, hat sie gespielt: Beide Seiten behalten gespielte Games und fertige Sätze,
+  die andere Seite bekommt die fehlenden Sätze bis 2 und den ganzen Sieg (+10); ein angefangener
+  3. Satz zählt als Match-Tiebreak ohne Games, ausser bei NLA-Teams (PL, 07.12.2026). Vorher entschiedene Partien
   ohne Spieler zählen für niemanden.
 
 **Wertung.**
 - **Ranglisten:** eine Rangliste der Runde und eine Gesamtrangliste (Summe aller Runden). Bei
   Gleichstand liegt vorne, wer mehr Captain-Punkte hat (Vorschlag).
 - **Spieler:** Jeder wählbare Spieler hat seine Fantasy-Punkte pro Runde, sichtbar für alle Mitglieder
-  (PL). Dazu kommt «Spieler der Runde».
+  (PL). Dazu kommen «Spielerin der Runde» (beste Summe der Damen-Teams) und «Spieler der Runde», beide vereinsweit, bei Gleichstand alle (PL, 07.12.2026; Einzelheiten im Entwurf [Punkte](2026-12-07-fantasy-punkte-design.md)). Punkte mit einer Nachkommastelle.
 - **Vorläufig:** Punkte erscheinen, sobald der Spielbericht da ist, über den stündlichen Abruf
   (ADR-011). Bis alle Begegnungen der Runde einen Bericht haben, gilt der Stand als vorläufig.
 
