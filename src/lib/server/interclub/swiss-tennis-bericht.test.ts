@@ -92,21 +92,29 @@ describe('pruefeBericht', () => {
 		expect(r.partien[0].gegner).toEqual([{ name: 'Gerd Gegner', klassierung: 'R5' }]);
 	});
 
-	it('merkt, welche Seite aufgegeben hat', () => {
+	// Swiss Tennis setzt `wo: 1` bei der Seite, der die Partie zugesprochen wird (geprüft an echten
+	// Berichten: die Partie zählt im Endstand für diese Seite), nicht bei der, die aufgibt.
+	it('merkt, welche Seite aufgegeben hat: die ohne w.o.-Vermerk', () => {
 		const einzel = [
-			partie(seite(1, [900001, MAX]), seite(0, [900101, GERD]), ['1:0', '', '']),
+			partie(seite(1, [900001, MAX]), seite(0, [900101, GERD]), ['6:3', '5:3', '']),
 			partie(
 				seite(0, [900002, 'Erika Beispiel R6 (2)']),
 				seite(1, [900102, 'Gina Gegner R5 (3)']),
-				['6:3', '5:3', ''],
+				['1:0', '', ''],
 				2
 			)
 		];
 		const r = gelesen(bericht({ einzel, doppel: [] }));
 		expect(r.partien.map((p) => [p.aufgabe, p.saetze])).toEqual([
-			['tco', ['1:0']],
-			['gegner', ['6:3', '5:3']]
+			['gegner', ['6:3', '5:3']],
+			['tco', ['1:0']]
 		]);
+	});
+
+	it('merkt bei einem w.o. ohne gespielten Satz, wer nicht angetreten ist', () => {
+		const einzel = [partie(seite(0, [900001, MAX]), seite(1, [900101, GERD]), ['', '', ''])];
+		const r = gelesen(bericht({ einzel, doppel: [] }));
+		expect(r.partien[0]).toMatchObject({ saetze: [], aufgabe: 'tco' });
 	});
 
 	it('übernimmt vom Gegner nur Name und Klassierung, keine Nummern', () => {
@@ -129,7 +137,7 @@ describe('pruefeBericht', () => {
 
 	it('nimmt ein w.o. des TCO ohne eingetragenen Spieler an', () => {
 		const r = gelesen(
-			bericht({ einzel: [partie(seite(1), seite(0, [900101, GERD]), ['', '', ''])], doppel: [] })
+			bericht({ einzel: [partie(seite(0), seite(1, [900101, GERD]), ['', '', ''])], doppel: [] })
 		);
 		expect(r.partien[0]).toMatchObject({ spieler: [], saetze: [], aufgabe: 'tco' });
 		expect(r.partien[0].gegner).toEqual([{ name: 'Gerd Gegner', klassierung: 'R5' }]);
