@@ -305,9 +305,9 @@ test('A-ANLASS-01 (#109): Admin druckt die Anmeldeliste, getrennt nach kommt und
 	await expect(
 		page.getByRole('button', { name: 'Drucken oder als PDF speichern' })
 	).not.toBeVisible();
-	await expect(page.locator('.seitenleiste')).not.toBeVisible();
+	await expect(page.getByRole('navigation', { name: 'Verwaltung' })).not.toBeVisible();
 	const breite = page.viewportSize()!.width;
-	const druck = await page.locator('.druckseite').boundingBox();
+	const druck = await page.getByRole('article').boundingBox();
 	expect(druck!.width).toBeGreaterThanOrEqual(breite * 0.8);
 	await page.emulateMedia({ media: 'screen' });
 

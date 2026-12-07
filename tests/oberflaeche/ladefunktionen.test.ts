@@ -10,6 +10,7 @@ import { load as profilEmail } from '../../src/routes/profil/email/+page.ts';
 import { load as verwaltungLayout } from '../../src/routes/verwaltung/+layout.ts';
 import { load as verwaltungEinstieg } from '../../src/routes/verwaltung/+page.ts';
 import { load as anlass } from '../../src/routes/verwaltung/anlaesse/[id]/+page.ts';
+import { load as anlassListe } from '../../src/routes/verwaltung/anlaesse/[id]/liste/+page.ts';
 import { load as anlaesse } from '../../src/routes/verwaltung/anlaesse/+page.ts';
 import { load as briefe } from '../../src/routes/verwaltung/briefe/+page.ts';
 import { load as fairgate } from '../../src/routes/verwaltung/fairgate/+page.ts';
@@ -104,6 +105,14 @@ const SEITEN: Seite[] = [
 	{
 		name: 'anlaesse/[id]',
 		load: anlass,
+		params: { id: '3' },
+		keinAdmin: '/',
+		nichtGefunden: { fehler: 404, text: 'Diesen Anlass gibt es nicht.' },
+		stoerung: 503
+	},
+	{
+		name: 'anlaesse/[id]/liste',
+		load: anlassListe,
 		params: { id: '3' },
 		keinAdmin: '/',
 		nichtGefunden: { fehler: 404, text: 'Diesen Anlass gibt es nicht.' },
