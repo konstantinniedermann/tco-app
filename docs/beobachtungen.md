@@ -121,6 +121,42 @@ Letzte Auswertung: 24.11.2026
 
 ## Offen
 
+### 2026-12-07 — Fantasy: Wertung braucht je Anfrage sehr viele Abfragen
+
+**Thema:** Code
+
+**Fundort:** `src/lib/server/fantasy/wertung.ts` → `ladeWertung`, `src/lib/server/fantasy/schnittstellen.ts` (`/aufstellung`, `/spieler`, `ladeEigene`).
+
+**Beobachtung:** `ladeWertung` macht je Teilnahme und Runde 2 bis 4 Abfragen nacheinander (100 Teilnehmende × 7 Runden → rund 1400 bis 2800 je Anfrage). `/aufstellung` und `/spieler` brauchen nur `ladeEinsaetze`, nicht die ganze Wertung. `ladeEigene` läuft doppelt.
+
+**Ursprung:** Final-Review #106.
+
+**Einschätzung:** Vor #107 angehen, weil die Seiten `/rangliste` und `/spieler` laden. Wertung in wenigen Sammelabfragen laden, die beiden Schnittstellen auf `ladeEinsaetze` beschränken.
+
+### 2026-12-07 — Fantasy: Wiedereintritt kopiert nachträglich Runden der Abwesenheit
+
+**Thema:** Code
+
+**Fundort:** `src/lib/server/fantasy/festschreiben.ts` → `schreibeFest`, `src/lib/server/fantasy/aufstellung.ts` → `ladeGueltigeAufstellung`.
+
+**Beobachtung:** Wird ein Mitglied wieder aktiv (Wiedereintritt: `austrittAm` null, Status aktiv) oder eine Löschvormerkung zurückgenommen, kopiert `schreibeFest` beim nächsten Lauf die Runden der Abwesenheit nachträglich. Das Mitglied bekommt Punkte für Runden, in denen es nicht Mitglied war; vergangene Ränge anderer verschieben sich.
+
+**Ursprung:** Final-Review #106.
+
+**Einschätzung:** Selten. Entweder bewusst hinnehmen (abhaken) oder die Kopie nur für Runden zulassen, deren Stichtag nach dem letzten Austritt liegt.
+
+### 2026-12-07 — Fantasy: Löschvormerkung zwischen Stichtag und stündlichem Takt kostet die Runde
+
+**Thema:** Code
+
+**Fundort:** `src/lib/server/fantasy/aufstellung.ts` → `ladeGueltigeAufstellung`, `src/lib/server/fantasy/festschreiben.ts`.
+
+**Beobachtung:** Ist ein Mitglied zwischen Stichtag und dem nächsten stündlichen Lauf `vorgemerkt` (Löschvormerkung), liefert `ladeGueltigeAufstellung` null, und die Runde wird nie kopiert. Die Punkte fehlen, obwohl das Mitglied am Stichtag aktiv war. Das Fenster beträgt höchstens eine Stunde, bei ausgeschaltetem Takt länger.
+
+**Ursprung:** Final-Review #106.
+
+**Einschätzung:** Fix analog zu `ausgetreten`: eine Vormerkung gilt für Stichtage bis zur Vormerkung weiter. Klein, aber braucht einen Test und eine Entscheidung zum Datum der Vormerkung.
+
 ### 2026-12-07 — Bei 18 Begegnungen ohne Aufgabe passt der Endstand gespiegelt zu den Partien
 
 **Thema:** Daten
