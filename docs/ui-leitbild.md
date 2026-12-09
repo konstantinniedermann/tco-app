@@ -34,6 +34,7 @@ Dokument. Jede Festlegung nennt die Stelle im Code, die sie umsetzt:
 | Titel in der Kopfleiste (wann er einblendet) | `src/lib/ui/kopftitel.ts`, `src/routes/+layout.svelte`, `src/routes/verwaltung/+layout.svelte` |
 | Kontakt eines Spielers in den Anmeldelisten der Verwaltung | `src/lib/verwaltung/Kontakt.svelte` |
 | Seitenkopf der Verwaltung, Tasten einer Tabellenzeile, Dialog «Ändern» (ab drei Aktionen) | `src/lib/verwaltung/Seitenkopf.svelte`, `src/lib/verwaltung/Zeilentasten.svelte`, `src/lib/verwaltung/Zeilenaktionen.svelte`, `src/lib/verwaltung/zeilenaktionen.ts` |
+| Rahmen «Fantasy» (geplant, #107: eigene Stil-Datei `fantasy.css` als letzte in der Reihenfolge, eigenes Layout des Bereichs; Ball, Stille Zeile und Blatt, die auch ausserhalb des Bereichs stehen, in `karten.css`) | `src/lib/design/fantasy.css`, Layout unter `src/routes/fantasy/` |
 | Tabellen-Steuerung (Spaltentitel mit Sortieren, Filter und Breite; Kopfzeile über der Tabelle; Rechnen, Adresse, Gedächtnis) | `src/lib/verwaltung/Spaltentitel.svelte`, `src/lib/verwaltung/Tabellenkopfzeile.svelte`, `src/lib/verwaltung/tabellen-stand.svelte.ts`, `src/lib/verwaltung/tabelle.ts`, `src/lib/verwaltung/tabellen-gedaechtnis.ts` |
 
 Zwei Prüfungen halten Leitbild und Code beisammen:
@@ -68,8 +69,8 @@ Alle Paare von Text und Hintergrund erfüllen mindestens WCAG AA (gemessen).
 |-------|------|------------|----------|
 | `--farbe-marke` | `#0f6b4f` | Kopfleiste, Titel, Links, aktiver Reiter, Fokusrahmen | Weiss darauf 6.5 : 1 |
 | `--farbe-marke-hover` | `#187a5c` | Hover eines nicht aktiven Reiters in der Kopfleiste (PC), etwas heller als `--farbe-marke` | Weiss 5.3 : 1 |
-| `--farbe-marke-dunkel` | `#0b5640` | Seitenleiste der Verwaltung | Weiss 8.7 : 1 |
-| `--farbe-marke-hell` | `#cde3b9` | Wappen auf Grün, Bereichstitel der Verwaltung | auf marke-dunkel 6.3 : 1 |
+| `--farbe-marke-dunkel` | `#0b5640` | Seitenleiste der Verwaltung, Seite im [Rahmen «Fantasy»](#rahmen-fantasy) | Weiss 8.7 : 1 |
+| `--farbe-marke-hell` | `#cde3b9` | Wappen auf Grün, Bereichstitel der Verwaltung; im Rahmen «Fantasy» leise Schrift, Reiter, Ball, Rang-Marke 2 und 3 | auf marke-dunkel 6.3 : 1 |
 | `--farbe-marke-zart` | `#e3efdc` | Plakette *aktiv*, Tabellenkopf, aktiver Reiter am PC | marke darauf 5.5 : 1 |
 | `--farbe-aktion` | `#a84f1f` | nur die Haupttaste (UI-04), Hervorhebung „Jetzt aktuell", Tipp-Kreis der Anleitung (sagt wie die Haupttaste „hier tippen") | Weiss 5.5 : 1 |
 | `--farbe-aktion-dunkel` | `#8c4018` | Haupttaste gedrückt | Weiss 7.3 : 1 |
@@ -179,7 +180,7 @@ Komponenten entstehen erst, wenn ein Bildschirm sie braucht, und verwenden diese
 | Statusleisten-Band | `.statusleiste` | ausserhalb von `.app`, fest oben, deckend in `--farbe-marke` wie die Kopfleiste darunter (auch in der Verwaltung). Im Browser so hoch wie `env(safe-area-inset-top)` (am PC 0); in der iPhone-App vom Startbildschirm (`display-mode: standalone`, nur iOS) zusätzlich `--abstand-3` hoch, also über dem oberen Rand der Kopfleiste und über 10 px; es gilt auch in der Verwaltung, weil deren Kopfleiste ebenfalls oben stehen bleibt. iOS legt sonst über Web-Apps vom Startbildschirm einen hellen Schleier über die Statusleiste; iOS lässt ihn nur weg, wenn oben in der Mitte ein fester oder mitlaufender, deckender, fast bildschirmbreiter Streifen liegt |
 | Rollbereich | `.rollbereich` | Mitglieder-App: der einzige Bereich, der scrollt, zwischen Kopfleiste und Reitern; enthält Inhalt und Fusszeile. Beim Überziehen federt nur er, Kopfleiste und Reiter bleiben stehen |
 | Seitenhintergrund (iPhone-App vom Startbildschirm) | `html`, `body` in `display-mode: standalone`, nur iOS | `--farbe-marke`; `.app` trägt dann `--farbe-hintergrund`. Was an Schleier bleibt, ist so grün statt hell |
-| Reiter | `.reiter` | unten, 3–4 Einträge, Symbol + Text, aktiver Eintrag mit Balken oben (`.reiter-balken`, gleitet zum gewählten Reiter); ab `60rem` stehen sie stattdessen in der Mitte der Kopfleiste ([Layout und Navigation](#layout-und-navigation)), Symbol und Wort nebeneinander; Abstand `env(safe-area-inset-bottom)` über dem Home-Balken; reagiert beim Antippen sofort, auch wenn der Inhalt noch nachläuft; nicht markierbar; weg, solange die Tastatur offen ist ([Eingabe mit Tastatur](#eingabe-mit-tastatur)) ([Bewegung und Bedienung](#bewegung-und-bedienung)) |
+| Reiter | `.reiter` | unten, 3–4 Einträge, Symbol + Text, aktiver Eintrag mit Balken oben (`.reiter-balken`, gleitet zum gewählten Reiter); ab `60rem` stehen sie stattdessen in der Mitte der Kopfleiste ([Layout und Navigation](#layout-und-navigation)), Symbol und Wort nebeneinander; Abstand `env(safe-area-inset-bottom)` über dem Home-Balken; reagiert beim Antippen sofort, auch wenn der Inhalt noch nachläuft; nicht markierbar; weg, solange die Tastatur offen ist ([Eingabe mit Tastatur](#eingabe-mit-tastatur)) ([Bewegung und Bedienung](#bewegung-und-bedienung)); eigene Reiter und Farben im [Rahmen «Fantasy»](#rahmen-fantasy) |
 | Seitenleiste | `.seitenleiste` | nur Verwaltung, Bereiche nach Rolle; ab `60rem` bleibt sie beim Scrollen des Inhalts stehen, zusammen mit der Kopfleiste darüber (`.verwaltung-leiste`, `sticky`, volle Bildschirmhöhe); ist sie höher als der Bildschirm, scrollt sie für sich; unter `60rem` steht sie unter der Kopfleiste und scrollt mit der Seite weg; nicht im Druck |
 | Haupttaste | `.taste-haupt` | Sandplatz-Rot, höchstens eine pro Bildschirm (UI-04) |
 | Nebentaste | `.taste-neben` | weiss mit grünem Rand; gedrückt `--farbe-marke-zart` |
@@ -203,8 +204,10 @@ Komponenten entstehen erst, wenn ein Bildschirm sie braucht, und verwenden diese
 | Umschalter | `.umschalter` | Unterreiter mit Balken oben auf einer Seite (*Resultate · Teams*, *Spiele · Tabelle*): Tasten in einer Zeile mit Trennlinie `--farbe-linie` darunter, je mindestens `--tippflaeche` hoch; der aktive in `--farbe-marke`, fett, mit Balken `--rand-akzent` unten (`aria-pressed="true"`), die anderen in `--farbe-text-leise`; wechselt den Inhalt auf derselben Seite, ohne neue Stufe und ohne Seitenwechsel-Bewegung. Segmente (Knopfgruppe) sind verworfen |
 | Resultatzeile | `.resultat` (`.resultat-stand`, `.resultat-tag`) | eine Begegnung im Interclub, als Kartenteil in einer Karte: links fett die Liga (Übersicht) bzw. «Heim – Gast», darunter «Heim – Gast» bzw. leise Datum und *Heim*/*Auswärts*; Auf- und Abstiegsspiele mit Uhrzeit («<Wochentag> <TT.MM.>, <HH:MM>»), auch kommende in der Übersicht; rechts der Endstand in `--groesse-gross` (`.resultat-stand`) und darunter die Plakette des Ergebnisses. Endstand eines Siegs in `--farbe-marke`, einer Niederlage in `--farbe-fehler`, sonst `--farbe-text`; Begegnungen ohne TCO-Team ohne Farbe und Plakette, kommende ohne Endstand; eine vergangene ohne Resultat (nur in «Letzte Resultate») rechts leise «Resultat folgt». Bricht bei grosser Schrift um: Endstand und Plakette rutschen unter den Text. In der Übersicht steht über den Begegnungen eines Tages leise und halbfett der Tag (`.resultat-tag`). Eine eigene, gespielte Begegnung ist ein Link auf ihre Seite (`a.resultat`), rechts mit dem Pfeil `.kachel-pfeil` |
 | Partie | `details.partie` (`.partie-titel`, `.partie-nr`, `.partie-saetze`, `.partie-gegner`) | eine Einzelpartie im Interclub als *Aufklappbereich* in der Karte, ab der zweiten als Kartenteil. Titelzeile in normaler Schrift: leise die Position, die TCO-Spieler «Nachname Vorname» wie bei Swiss Tennis mit leiser Klassierung (im Doppel untereinander), rechts fett die Sätze aus Sicht des TCO, bei Sieg in `--farbe-marke`, bei Niederlage in `--farbe-fehler`, dazu der *Vorlesetext* «gewonnen» bzw. «verloren»; Pfeil wie beim *Aufklappbereich*. Aufgeklappt, eingerückt unter die Namen: leise «gegen», die Gegner mit leiser Klassierung (im Doppel untereinander), bei einer Aufgabe darunter leise «Gegner hat aufgegeben» bzw. «TCO hat aufgegeben». Ohne eingetragenen TCO-Spieler (w.o.) steht statt der Namen «–», ohne gespielte Sätze statt der Sätze «w.o.» bei einer Aufgabe, sonst «–». Ohne Plakette und ohne Verein des Gegners |
-| Vorlesetext | `.vorlesen` | Text nur für Screenreader, auf dem Bildschirm unsichtbar; nur wo die Bedeutung sonst allein an einer Farbe hinge (z. B. *Partie*) |
-| Rangliste | `table.rangliste` | einzige Tabelle der Mitglieder-App: Kopfzeile *Rang · Team · Partien · Sätze* in `.leise`, Trennlinie `--farbe-linie`; Zahlen rechtsbündig in gleicher Ziffernbreite; Rang und Zahlen brechen nie um, der Teamname wird nie gekürzt (zu lang: er bricht um). Bei normaler Schrift ist jede Zeile einzeilig. Ist in der Karte weniger als `18rem` Platz (grosse Schrift oder schmaler Bildschirm; Container-Abfrage auf der Karte, der Wert steht nur in `karten.css`), wird jede Zeile zweizeilig: oben Rang und Team, darunter Partien und Sätze (in `--groesse-klein`); alle Zeilen teilen dieselben Spalten, die Rollen der Tabelle stehen ausdrücklich im Markup; die Zeile des eigenen Teams (`.rangliste-eigen`) fett auf `--farbe-marke-zart`. *Partien* = gewonnene : verlorene Einzelpartien |
+| Vorlesetext | `.vorlesen` | Text nur für Screenreader, auf dem Bildschirm unsichtbar; nur wo die Bedeutung sonst allein an einer Farbe hinge (z. B. *Partie*), wo ein Kürzel sichtbar ist (*Captain* «C») oder wo ein Wort bei grosser Schrift ausgeblendet wird («MyTCO» im [Rahmen «Fantasy»](#rahmen-fantasy)) |
+| Rangliste | `table.rangliste` | einzige Tabellenart der Mitglieder-App (weitere Fassungen im [Rahmen «Fantasy»](#rahmen-fantasy): Teilnehmende, Punkte der Spieler): Kopfzeile *Rang · Team · Partien · Sätze* in `.leise`, Trennlinie `--farbe-linie`; Zahlen rechtsbündig in gleicher Ziffernbreite; Rang und Zahlen brechen nie um, der Teamname wird nie gekürzt (zu lang: er bricht um). Bei normaler Schrift ist jede Zeile einzeilig. Ist in der Karte weniger als `18rem` Platz (grosse Schrift oder schmaler Bildschirm; Container-Abfrage auf der Karte, der Wert steht nur in `karten.css`), wird jede Zeile zweizeilig: oben Rang und Team, darunter Partien und Sätze (in `--groesse-klein`); alle Zeilen teilen dieselben Spalten, die Rollen der Tabelle stehen ausdrücklich im Markup; die Zeile des eigenen Teams (`.rangliste-eigen`) fett auf `--farbe-marke-zart`. *Partien* = gewonnene : verlorene Einzelpartien |
+| Blatt von unten | `dialog.blatt` (`.blatt-griff`) | das letzte Stück eines Ablaufs, ohne neue Stufe (geplant mit #107, zuerst im [Rahmen «Fantasy»](#rahmen-fantasy): Spieler eines Teams wählen; Stil in `karten.css`): modaler `<dialog>`, unten am App-Rahmen, volle Breite, höchstens 85 % der Höhe, scrollt darüber hinaus für sich; Fläche `--farbe-flaeche`, oben `--radius`, `--schatten-karte`; oben mittig ein Griff (`.blatt-griff`, `2.5rem` × `--rand-akzent`, `--farbe-linie`, rein zur Zierde); der Rest der App liegt unter einem Schleier (`::backdrop`, Schwarz zu 40 %). Inhalt: Titel, eine leise Zeile, die Wahl, zuunterst eine `.leiste` mit «Abbrechen» (Nebentaste) und der Haupttaste, die sagt, was sie tut («Übernehmen»); darunter höchstens ein Textlink für eine Nebensache («Team aus der Aufstellung nehmen»). «Abbrechen», Esc und ein Tipp auf den Schleier schliessen es ohne Änderung, die Seite darunter bleibt. Zählt für UI-04 als eigener Bildschirm; schiebt sich von unten herein (`--dauer-schieben`, `--kurve-schieben`) und geht schneller wieder (`--dauer-kurz`); der Fokus geht beim Öffnen in das Blatt und beim Schliessen zur auslösenden Kachel zurück |
+| Stille Zeile | `a.stille-zeile` | ein leiser Verweis auf einen anderen Bereich, ohne Fläche und ohne Aufforderung (geplant mit #107; Stil in `karten.css`), als letztes Element einer Seite (Interclub-Seite: *TCO Fantasy* für alle, die nicht mitspielen, sobald dort kein Hinweis auf TCO Fantasy steht): Linie `--rand-duenn` in `--farbe-linie` oben, Abstand `--abstand-5` darüber; vorne ein Symbol in `--groesse-symbol`, dann in `--groesse-klein` und `--farbe-text-leise` der Name fett und eine kurze Neuigkeit («**TCO Fantasy** · Spieler der Runde: Punktgewinn Remo»), rechts der Pfeil `.kachel-pfeil`; die ganze Zeile ist ein Link, mindestens `--tippflaeche` hoch, gedrückt wie eine Kachel. Keine Taste, kein «Nein, danke»: Sie lässt sich nicht wegklicken, weil sie zu nichts auffordert |
 | Briefdruck | `.briefdruck` | nur Verwaltung: Druckansicht frisch erzeugter Briefe, siehe [Briefdruck](#briefdruck) |
 | Druckseite | `.druckseite` | nur Verwaltung: Auskunft über die Daten eines Mitglieds und Anmeldeliste eines Anlasses, siehe [Druckseite](#druckseite-auskunft-anmeldeliste); Klasse `.nicht-drucken` blendet unter `@media print` aus |
 | Anleitung | `.anleitung` | gezeichnetes Handy (`.anleitung-film`, ein `.anleitung-bild` pro Schritt), darunter die Taste (`.anleitung-taste`) und die nummerierten Schritte (`.anleitung-schritte`), am Schluss ein Eintrag „Fertig!" (`.anleitung-fertig`, mit ✓ statt Nummer); die Zeichnung ist für Screenreader verborgen, die Schritte tragen die Bedeutung; ein Schritt gehört zu genau einem Bild; in der Zeichnung nur Beschriftungen, die in der Hilfe von Apple bzw. Google belegt sind, sonst graue Balken (`.anleitung-eintrag.leer`); der Tipp-Kreis (`.anleitung-tipp`) zeigt, wo man tippt; Bewegung nach UI-09 |
@@ -253,6 +256,7 @@ unterscheidet.
 | Kachel hervorgehoben (roter Balken) | das Wichtigste, was gerade läuft; man kann sie nicht wegklicken | solange es aktuell ist |
 | Hinweis (ocker Balken) | eine Mitteilung oder ein Angebot an das Mitglied (*Passkey einrichten*, *Brief-Code läuft bald ab*) | vorübergehend: verschwindet, wenn erledigt oder weggeklickt; *Nur ansehen* bleibt, solange die Rolle nur liest |
 | Seiteninfo (grüner Balken, nur Verwaltung) | wozu die Seite da ist und wofür nicht (*Briefe*: nicht für verlorene Zugänge) | bleibt immer |
+| Stille Zeile (keine Fläche, nur eine Linie oben) | ein leiser Verweis auf einen anderen Bereich, ganz unten; kein Thema der Seite, darum ohne Fläche (*TCO Fantasy* auf der Interclub-Seite) | solange der andere Bereich etwas zeigt |
 
 Teile eines Bausteins heissen `<baustein>-<teil>`, z. B. `.kopf-wappen`, `.feld-hilfe`,
 `.zaehler-balken`, `.zaehler-voll`, `.zaehler-text`, `.kachel-pfeil`, `.seitenleiste-bereich`,
@@ -308,6 +312,8 @@ er nie.
   «Saison <Jahr> abgeschlossen: Schlussrang jedes Teams.». Fehlt in diesem Jahr ein Wettbewerb,
   steht in seinem Abschnitt «Spielplan <Jahr> noch nicht da». Ohne Daten (direkt aufgerufen):
   «Zurzeit gibt es keine Interclub-Resultate.». Entwurf: Design-Artifact «MyTCO Interclub» (#81).
+  Dazu *TCO Fantasy*: oben der Hinweis (nicht dabei) bzw. die Kachel (dabei); wer nicht dabei ist und
+  keinen Hinweis (mehr) sieht, ganz unten die *Stille Zeile* ([Einstieg](#einstieg-in-der-offiziellen-app)).
 - **Seite eines Teams** (`/interclub/[id]`): Zurück «‹ Interclub», Titel die Liga, darunter leise
   «<Teamname> · Gruppe <G> · <Rang>. von <N>». Darunter, vor dem Umschalter, die *Auswahlfläche*
   als Schalter «Diesem Team folgen» mit dem Hilfetext «Push nach jedem Endstand»; sie gilt sofort.
@@ -335,7 +341,10 @@ er nie.
   „Verwaltung ›", dann „Jetzt aktuell" (Kacheln, die wichtigste hervorgehoben); Anlässe stehen als Kacheln unter „Jetzt aktuell" (A-STARTSEITE-02, A-STARTSEITE-04). Kommende Anlässe
   stehen unter „Jetzt aktuell" als hervorgehobene Kachel mit Datum und dem eigenen Stand
   (A-ANLASS-01). Angebote stehen vor „Jetzt aktuell", jedes als eigener Hinweis
-  und immer nur eines zugleich (UI-04): zuerst *Passkey einrichten*, danach *Mitteilungen aufs Handy?*.
+  und immer nur eines zugleich (UI-04): zuerst *Passkey einrichten*, danach *Mitteilungen aufs Handy?*,
+  danach vor der ersten Runde *TCO Fantasy* mit Countdown ([Einstieg](#einstieg-in-der-offiziellen-app)).
+  Wer bei TCO Fantasy mitspielt, sieht unter „Jetzt aktuell" die Kachel *TCO Fantasy*, solange die
+  Aufstellung der nächsten Runde nicht gespeichert ist.
   Eine ungelesene Antwort der Turnierleitung steht unter „Jetzt aktuell" als hervorgehobene Kachel
   «Neue Antwort der Turnierleitung ›» (leise der Turniername), bis das Gespräch geöffnet wird. Die Kachel
   „Verwaltung ›" trägt für CM-Admins leise «N Nachrichten an die Turnierleitung offen».
@@ -430,6 +439,8 @@ Verlauf zurück. Gebaut in `src/lib/ui/navigation.ts`.
 | Seite einer Begegnung | IC | „‹ <Liga>" |
 | Profil | Profil | — |
 | E-Mail ändern | Profil | „‹ Profil" |
+| TCO Fantasy: Aufstellung (auch *Mitmachen* und *Zuschauen*), Rangliste, Spieler, Regeln | eigener Reiter im [Rahmen «Fantasy»](#rahmen-fantasy) | — (in der Kopfleiste immer „‹ MyTCO" zu Start) |
+| Fremde Aufstellung (TCO Fantasy) | Rangliste | „‹ Rangliste" |
 
 | Seite der Verwaltung | Pfad |
 |----------------------|------|
@@ -447,8 +458,8 @@ Verlauf zurück. Gebaut in `src/lib/ui/navigation.ts`.
 Noch nicht gebaut; gilt für den CM-Betrieb und alles, was tiefer als zwei Stufen würde.
 Entwurf: Design-Artifact «MyTCO Navigation und Tiefe» (#69).
 
-- **Blatt von unten** für das letzte Stück eines Ablaufs (z. B. *Resultat melden*): ein
-  `<dialog>`, das von unten hereinkommt; „Abbrechen" schliesst es, die Seite darunter bleibt.
+- **Blatt von unten** für das letzte Stück eines Ablaufs (z. B. *Resultat melden*): als Baustein
+  beschrieben ([Bausteine](#bausteine)), gebaut mit #107 im [Rahmen «Fantasy»](#rahmen-fantasy).
 
 ### Bewegung und Bedienung
 
@@ -547,7 +558,7 @@ verlassen?»** mit *Abbrechen* (Nebentaste: bleibt auf der Seite, die Eingaben b
   etwas tippt und es wieder zurücksetzt, wird nicht gefragt; nach dem Speichern auch nicht.
 - **Welche Formulare:** alle, die Angaben speichern: *Meine Angaben* im Profil, die Antwort auf
   einen Anlass, in der Verwaltung Mitglied (Angaben und Rollen), Anlass, Turnier und
-  Kategorie, jeweils beim Anlegen und Bearbeiten, und die Mitteilung, bis sie gesendet ist (geladener Stand: leer oder die gewählte Vorlage). Login, Codes und E-Mail-Wechsel nicht: Sie haben keinen
+  Kategorie, jeweils beim Anlegen und Bearbeiten, und die Mitteilung, bis sie gesendet ist (geladener Stand: leer oder die gewählte Vorlage); bei TCO Fantasy die Aufstellung einer offenen Runde, bis sie gespeichert ist. Login, Codes und E-Mail-Wechsel nicht: Sie haben keinen
   gespeicherten Stand, nur einen Ablauf. Im Code trägt das Formular `data-ungespeichert`,
   solange es abweicht.
 - **Nur lesen:** Auf Seiten nur zum Lesen und in der Ansicht sind die Formulare gesperrt
@@ -557,6 +568,155 @@ verlassen?»** mit *Abbrechen* (Nebentaste: bleibt auf der Seite, die Eingaben b
   -Geste des Browsers oder Handys (auch am PC) und das Schliessen der App. Bei der Geste
   zeigt der Browser die vorige Seite schon an, bevor die App davon erfährt; beim Schliessen gibt es nur den Dialog des
   Browsers, nicht diese Rückfrage.
+
+## Rahmen «Fantasy»
+
+TCO Fantasy (das Spiel zur Interclub-Saison, [Entwurf](superpowers/specs/2026-12-06-tco-fantasy-interclub-design.md))
+ist ein eigener Bereich der Mitglieder-App mit eigener Kopfleiste und eigenen Reitern. Er stammt
+«aus demselben Studio» wie MyTCO: dieselben Bausteine, dieselbe Schrift, dasselbe Wappen und
+Verhalten. Man erkennt das Spiel an den umgekehrt eingesetzten Vereinsfarben (die Seite ist
+dunkelgrün, die Karten weiss) und am gefüllten Tennisball. So verwechselt niemand Fantasy-Punkte
+mit echten Resultaten. Entwurf: Design-Artifact «MyTCO TCO Fantasy», Rahmen B (#104). Er löst die Vorgabe der Spec
+ab, das Spiel bekomme eine eigene Farbe als neues Token (Entscheid Projektleiter, #104).
+
+Alles, was hier nicht anders steht, gilt wie in der übrigen App. Der Rahmen hängt an der Klasse
+`.fantasy` auf `.app`; seine Regeln stehen in `fantasy.css` (geplant, #107).
+
+### Farben im Rahmen
+
+Keine neuen Tokens: Der Rahmen ordnet die bestehenden neu zu. Alle Paare gemessen.
+
+| Teil | Fläche | Schrift, Zeichen | Kontrast |
+|------|--------|------------------|----------|
+| Seite | `--farbe-marke-dunkel` | Titel, Zwischentitel, Absätze, Textlinks und *Zurück* direkt auf der Seite `--farbe-flaeche` | 8.7 : 1 |
+| Leise Zeilen direkt auf der Seite | `--farbe-marke-dunkel` | `--farbe-marke-hell` | 6.3 : 1 |
+| Kopfleiste | `--farbe-marke`, unten eine Linie `--rand-duenn` in `--farbe-marke-hell` | `--farbe-flaeche`; Ball `--farbe-marke-hell` mit Naht `--farbe-marke` | 6.5 : 1 |
+| Reiter (Handy) | `--farbe-marke` | nicht aktiv `--farbe-marke-hell`, aktiv `--farbe-flaeche` fett, Balken `--farbe-flaeche` | 4.7 : 1 bzw. 6.5 : 1 |
+| Reiter am PC (in der Kopfleiste) | wie Kopfleiste; Hover `--farbe-marke-hover`; aktiv Pille `--farbe-marke-zart` | nicht aktiv `--farbe-flaeche`, aktiv `--farbe-marke` | 6.5, 5.3 bzw. 5.5 : 1 |
+| Umschalter direkt auf der Seite | — (Linie darunter `--farbe-marke`) | nicht aktiv `--farbe-marke-hell`, aktiv `--farbe-flaeche` mit Balken `--farbe-marke-hell` | 6.3 bzw. 8.7 : 1 |
+| Fokusrahmen | auf der Seite, in Kopfleiste und Reitern `--farbe-marke-hell`, in Karten und im Blatt `--farbe-marke` | | 6.3 (Seite), 4.7 (Kopfleiste, Reiter) bzw. 6.5 : 1 |
+| Gedrückt | Reiter behalten ihre Fläche; Links und *Zurück* direkt auf der Seite bekommen keinen Hintergrund (nicht `--farbe-marke-zart` wie in der App) | Reiter `--farbe-flaeche`, Links wie ungedrückt | 6.5 bzw. 8.7 : 1 |
+| Karten, Blatt, Hinweis, Haupttaste | wie in der App | wie in der App | wie in der App |
+
+Die Haupttaste darf direkt auf der Seite stehen (*Aufstellung speichern*). Ihre Fläche hebt sich
+vom Dunkelgrün kaum ab (1.6 : 1); erkennbar ist sie an der Schrift (Weiss auf `--farbe-aktion`
+5.5 : 1) und an der Form. Nebentasten, Felder, Kacheln, Plaketten, der *Punktestand* und Fehlermeldungen stehen nie direkt
+auf der Seite, nur in Karten; eine Fehlermeldung beim Speichern steht in der Karte der Aufstellung
+über den Teams. Ein Hinweis bringt seine eigene Fläche mit und bleibt unverändert.
+
+### Kopfleiste und Weg zurück
+
+- **Aufbau** (`.kopf` im Rahmen): links der Weg zurück `.kopf-zurueck`, ein Link aus «‹», dem
+  Wappen und «MyTCO» in `--groesse-text`, normal (nicht fett), zugänglicher Name «Zurück zu
+  MyTCO»; er führt immer zur Startseite der App, von jeder Seite des Bereichs. Danach ein dünner
+  Trenner (`.kopf-trenner`, `--rand-duenn`, halb durchsichtig), dann `.kopf-spiel`: der Ball
+  (`.ball`) und fett «TCO Fantasy» in `--groesse-gross`. Einzeilig, nie umbrechend.
+- **Kein Titel in der Kopfleiste:** Sie zeigt immer «TCO Fantasy»; der Baustein *Titel in der
+  Kopfleiste* gilt im Bereich nicht.
+- **Grosse Schrift** (App-Rahmen schmaler als `22rem`): Trenner und «TCO » fallen weg, «MyTCO»
+  hinter dem Wappen steht nur noch für Screenreader (`.vorlesen`). Es bleibt «‹ Wappen · Ball
+  Fantasy».
+- Ungespeicherte Änderungen, Statusleisten-Band und sichere Abstände wie in der App.
+
+### Reiter im Rahmen
+
+- **Aufstellung · Rangliste · Spieler · Regeln**, immer alle vier, mit eigenen Symbolen
+  (24er-Raster, Strich 2): Klemmbrett, Pokal, zwei Personen, Buch.
+- **Grosse Schrift:** Die Wörter trennen nur an festen Stellen, gesetzt als weicher Trennstrich
+  im Text (`&shy;`, hier als «|»: «Auf|stel|lung», «Rang|liste», «Spie|ler», «Re|geln»), mit `hyphens: manual` und
+  `min-width: 0`, damit alle vier Reiter gleich breit bleiben. Bei normaler Schrift steht kein
+  Trennstrich. Nur hier sind Reiter mit mehrzeiligem Wort erlaubt; die Reiter der App bleiben
+  kurz.
+- Verhalten (sofort aktiv, gleitender Balken, nochmals antippen, weg bei offener Tastatur) und am
+  PC die Lage in der Kopfleiste wie in der App.
+
+### Bausteine im Rahmen
+
+| Baustein | Klasse | Regel |
+|----------|--------|-------|
+| Ball | `.ball` (`.ball-flaeche`, `.ball-naht`) | gefüllter Tennisball als Zeichen des Spiels, damit er sich vom Umriss-Ball im Reiter *CM* unterscheidet: Kreis gefüllt, zwei Nähte als Strich; `1.1em` in der Kopfleiste, `--groesse-symbol` in Kachel und *Stiller Zeile*, `2.5rem` in der *Auszeichnung*; immer neben dem Wort «TCO Fantasy» oder einem Titel, rein zur Zierde (`aria-hidden`) |
+| Platzzeile | `.platz-zeile` (`.platz-spieler`, `.platz-leer`, `.platz-punkte`, `.prio`) | ein Team der Aufstellung als Kartenteil: fett das Team, daneben der *Captain*; darunter je Spieler eine Zeile in `--groesse-klein` mit der Prio als Zahl (`.prio`, leise, halbfett), dem Namen «Nachname Vorname» wie bei Swiss Tennis und leise der Klassierung; ohne Wahl leise «nicht gewählt» (`.platz-leer`) auf eigener Zeile. Vor dem Stichtag ist die Zeile eine Kachel mit «›», die das *Blatt von unten* öffnet; nach dem Stichtag steht rechts die Summe der Punkte (`.platz-punkte`, `--groesse-gross`, fett, gleiche Ziffernbreite) und je Spieler «Einzel:» bzw. «Doppel:» mit «Prio n» und den Punkten; eine leise Zeile sagt, warum etwas fehlt («Prio 1 hat nicht gespielt», «spielt in Runde 2 nicht», «Captain: doppelt»), ein fehlendes Spiel die Plakette «Spiel fehlt» (`.plakette-offen`) |
+| Captain | `.captain` | Kreis `1.5em` in `--farbe-marke` mit weissem, fettem «C» in `--groesse-klein`; das «C» ist für Screenreader verborgen (`aria-hidden`), daneben steht «Captain» als *Vorlesetext* |
+| Prio-Taste | `.taste-neben.prio-taste` | im Blatt je Spieler zwei quadratische Nebentasten «1» und «2» (mindestens `--tippflaeche`), `aria-pressed`, zugänglicher Name «Prio 1: <Name>»; gewählt gefüllt in `--farbe-marke` mit weisser Ziffer. Eine Prio gehört genau einem Spieler: Wer «1» bei einem anderen wählt, nimmt sie dem bisherigen |
+| Punktestand | `.punktestand` (`.punktestand-zahl`, `.punktestand-rang`) | Punkte einer Runde gross (`--groesse-titel` × 1.6, 800, `--farbe-marke`, gleiche Ziffernbreite), rechts daneben «Rang 9» fett in `--groesse-gross` und leise «von 48»; bricht bei Platzmangel um. Darunter, solange nicht alle Spiele da sind, die Plakette «vorläufig» mit dem Grund |
+| Rang-Marke | `.rang-marke` (`.rang-marke-1`) | Rang 1–3 der Fantasy-Rangliste als Kreis `1.75em`: 1 gefüllt `--farbe-marke` mit weisser Zahl, 2 und 3 `--farbe-marke-hell` mit `--farbe-marke-dunkel`; ab Rang 4 die Zahl mit Punkt («4.»). Gleicher Rang, gleiche Zahl |
+| Auszeichnung | `.auszeichnungen` > `figure.karte.auszeichnung` | «Spielerin der Runde» und «Spieler der Runde» nebeneinander als Karten (umbrechend ab `10rem`), mittig: Ball, leise der Titel, fett der Name, leise Klassierung und Team, die Punkte in `--groesse-gross`, 800, `--farbe-marke`. Bei Gleichstand eine Karte je Person. Nur unter einer Runde, nicht unter *Gesamt*; eine Liste der schlechtesten gibt es nicht |
+| Rundenwahl | `.rundenwahl` (`.rundenwahl-pfeil`), `.rundenwahl-punkte` | auf *Rangliste* und *Spieler*: der *Umschalter* «Runde n · Gesamt», links eine Pfeiltaste «‹» (zugänglicher Name «Vorherige Runde»), rechts «›» («Nächste Runde»); beide mindestens `--tippflaeche`, ohne Rand, «‹ ›» in `--groesse-gross` fett. Zu Beginn steht die neueste Runde mit Punkten; «‹» blättert eine Runde zurück, «›» erscheint erst, wenn man zurückgeblättert hat, und führt wieder vor. Eine Pfeiltaste, die nichts tun kann, ist unsichtbar und nicht erreichbar, behält aber ihren Platz, damit der Umschalter nicht springt. Darunter mittig je Runde mit Punkten ein Punkt (`0.5rem`, Umriss `--rand-duenn` in der leisen Farbe, die gezeigte Runde gefüllt in der Schriftfarbe), wie die Seitenpunkte auf dem Homescreen des iPhones; die Punkte sind Zierde (`aria-hidden`), die Runde steht im Umschalter. Unter *Gesamt* sind Pfeile und Punkte unsichtbar. Ohne Seitenwechsel-Bewegung |
+| Rangliste der Teilnehmenden | `table.rangliste` | Fassung des Bausteins *Rangliste* mit *Rang · Name · Punkte*: Rang als *Rang-Marke*, Name mit Rufname (Baustein *Name mit Rufname*) als Link auf die Aufstellung dieser Person in der Runde, Punkte fett mit einer Nachkommastelle; die eigene Zeile `.rangliste-eigen`. Rang und Punkte brechen nie um, der Name schon; bei grosser Schrift wie der Baustein *Rangliste*. Der Link führt unter *Runde n* zur Aufstellung dieser Runde, unter *Gesamt* zu der der neuesten Runde; ab dem 1.1. nach der Saison gibt es keinen Link |
+| Punkte der Spieler | `table.rangliste` | Fassung mit *Kl. · Spieler · Punkte*, je Team ein Aufklappbereich: Klassierung, «Nachname Vorname», Punkte fett; wer in der Runde nicht gespielt hat, leise «nicht gespielt» und «–» statt Punkten |
+
+Die *Rangliste* der Teilnehmenden zeigt ab dem 1.1. nach der Saison nur noch die Top 10 der
+Endrangliste und die eigene Zeile ([Datenschutz](datenschutz.md#tco-fantasy)).
+
+### Seiten des Bereichs
+
+Jede Seite hat ihren Reiter; «‹ MyTCO» steht immer in der Kopfleiste. Der Wechsel in den Bereich
+und hinaus ist ein Wechsel in einen anderen Bereich (überblenden), zwischen den Reitern ebenso; die
+fremde Aufstellung ist eine Stufe tiefer (schieben).
+
+- **Aufstellung** (vor dem Stichtag): Titel «Aufstellung», leise «Runde n · ändern bis
+  <Wochentag> <TT.MM.>, 24 Uhr». Eine Karte mit Kartenkopf «<N> Teams spielen» und der Plakette
+  «<k> von <m>» (`.plakette-offen`; m = 6, bei weniger Teams deren Zahl), darunter leise, was noch fehlt («Tippe auf ein Team und wähle 2
+  Spieler. Noch 2 Teams.»), ab Runde 2 dahinter «Trägst du nichts ein, gilt deine Aufstellung aus
+  Runde n-1.»; dann je Team der Runde eine *Platzzeile*. Unter der Karte die Haupttaste «Aufstellung
+  speichern». Ist die Aufstellung gespeichert und nichts geändert, trägt der Kartenkopf die Plakette
+  «gespeichert» (`.plakette-ok`), die leise Zeile heisst «Ändern bis zum Stichtag: Tippe auf ein
+  Team.», und die Haupttaste fehlt, bis etwas geändert ist. Spielen weniger als 6 Teams, wählt man
+  alle («In Runde 5 spielen nur noch 4 Teams. Du wählst alle 4, also 8 Spieler.»; Teams, die nicht
+  mehr spielen, geben 0 Punkte). Zuunterst eine Karte mit dem *Punktestand* der Vorrunde und der
+  Kachel «Deine Aufstellung in Runde n-1 ›»; sie führt eine Stufe tiefer (schieben) zur Aufstellung
+  jener Runde wie nach dem Stichtag, mit Zurück «‹ Aufstellung».
+- **Spieler wählen:** Ein Tipp auf ein Team öffnet das *Blatt von unten*: Titel das Team, leise «Prio
+  1 spielt, Prio 2 springt ein. Daneben: Punkte bisher im Schnitt.», je Spieler Name, Klassierung,
+  leise «Ø <Punkte>» und die *Prio-Tasten*, darunter die *Auswahlfläche* «Captain» als Häkchen (hat
+  schon ein anderes Team den Captain, leise «· statt <Team>»), dann «Abbrechen · Übernehmen» und der
+  Link «Team aus der Aufstellung nehmen». «Übernehmen» ändert nur die Aufstellung auf der Seite;
+  gespeichert wird mit der Haupttaste.
+- **Aufstellung nach dem Stichtag:** leise «Runde n · fest seit <Wochentag> <TT.MM.>, 24 Uhr», oben
+  eine Karte mit dem *Punktestand*, darunter die Karte «Deine Plätze» mit der Plakette «fest» (`.plakette-leise`)
+  und je Team die *Platzzeile* mit Punkten.
+- **Fremde Aufstellung** (aus der Rangliste): Zurück «‹ Rangliste», Titel der Name, leise «Runde n ·
+  Rang r · <Punkte> Punkte», darunter die Karte «Aufstellung Runde n» wie nach dem Stichtag. Nur für
+  Runden nach ihrem Stichtag.
+- **Rangliste:** Titel «Rangliste», leise «<N> Mitglieder spielen mit · Saison <Jahr>», die
+  *Rundenwahl*, darunter eine Karte mit Kartenkopf «Runde n» bzw. «Gesamt nach n Runden» und der
+  Plakette «vorläufig», solange ein Spiel fehlt (leise «Es fehlt noch ein Spiel, die Rangliste kann
+  sich noch ändern.»), dann die *Rangliste der Teilnehmenden*.
+- **Spieler:** Titel «Spieler», leise «Punkte aus den echten Interclub-Resultaten», die
+  *Rundenwahl*, darunter die *Auszeichnungen* der Runde und je Team ein *Aufklappbereich* mit den
+  *Punkten der Spieler* (das erste offen).
+- **Regeln:** Titel «Regeln», leise «TCO Fantasy in Worten», je Thema ein Aufklappbereich
+  (Aufstellen, Stichtag, So gibt es Punkte, Rangliste, Wer sieht was), das erste offen.
+- **Mitmachen** (wer noch nicht dabei ist, aus dem Hinweis «Ansehen»): Titel «TCO Fantasy <Jahr>»,
+  leise «Das Spiel zur Interclub-Saison», eine Karte «So geht's» mit zwei kurzen Absätzen und dem
+  Kartenteil «Gut zu wissen:» (der Name steht in der Rangliste, die alle Mitglieder sehen;
+  Aussteigen geht während der Saison nicht), darin die Haupttaste «Mitmachen»; darunter der Link
+  «Alle Regeln lesen».
+- **Zuschauen** (nicht dabei, während der Saison): Reiter *Aufstellung* mit leise «Runde n ·
+  Stichtag <Wochentag> <TT.MM.>, 24 Uhr», eine Karte «Du spielst nicht mit» («Du kannst jederzeit
+  einsteigen, solange eine Runde offen ist. Du startest in Runde n mit 0 Punkten.») mit der
+  Nebentaste «Mitmachen», darunter eine Karte der letzten Runde (Plakette «fest», leise «<N>
+  Mitglieder spielen mit», Kacheln zum ersten Rang und zum Spieler der Runde). Rangliste, Spieler und
+  Regeln sind wie für alle lesbar.
+
+### Einstieg in der offiziellen App
+
+Wer was sieht, hängt vom Stand der Saison ab und davon, ob man mitspielt. Hat jemand «Nein,
+danke» gewählt, merkt sich das Gerät das für diese Saison (nur im Gerätespeicher,
+[Datenschutz](datenschutz.md)); in der nächsten Saison kommt der Hinweis einmal wieder.
+
+| Wann | Wer | Startseite | Interclub-Seite |
+|------|-----|------------|-----------------|
+| vor der ersten Runde | nicht dabei, ohne «Nein, danke» | Hinweis vor „Jetzt aktuell": «**Noch <n> Tage: TCO Fantasy startet.** Stell aus TCO-Spielern deine Aufstellung zusammen und sammle Punkte. Runde 1 am <Wochentag> <TT.MM.>.» mit «Ansehen» und «Nein, danke» (nach den Angeboten *Passkey* und *Push*, nur eines zugleich); gezählt bis zum ersten Spieltag, am Tag davor «Noch 1 Tag» | oben der Hinweis «**Neu: TCO Fantasy.** Stell aus TCO-Spielern deine Aufstellung zusammen und sammle Punkte.» mit «Ansehen» und «Nein, danke» |
+| während der Saison | nicht dabei, ohne «Nein, danke» | — | oben derselbe Hinweis |
+| während der Saison und bis zum 31.12. | nicht dabei, nach «Nein, danke» oder solange kein Hinweis steht | — | ganz unten die *Stille Zeile* «**TCO Fantasy** · Spieler der Runde: <Name>» bzw. nach der letzten Runde «· Endrangliste» |
+| vor und während der Saison | dabei | Kachel *TCO Fantasy* mit Ball unter „Jetzt aktuell", nur solange für die nächste Runde nichts gespeichert ist: Runde 1 «Runde 1: noch nicht aufgestellt · bis <Stichtag>», ab Runde 2 «Runde n: noch nicht angepasst, sonst gilt Runde n-1 · bis <Stichtag>» | Kachel *TCO Fantasy* mit Ball unter dem Stand, leise «Runde n · ändern bis <Stichtag>» |
+| nach der letzten Runde bis zum 31.12. | dabei | — | Kachel mit leise «Endrangliste · Rang r» |
+| ab dem 1.1. | dabei gewesen | — | nichts; der Bereich ist nur noch über das Profil erreichbar (eigener Rückblick: Aufstellungen, Ränge, Top 10; Einzelheiten mit #107) |
+
+«Ansehen» führt zu *Mitmachen*, die Kacheln zur *Aufstellung*, die *Stille Zeile* während der Saison zu
+*Zuschauen*, nach der letzten Runde zur *Rangliste* unter *Gesamt*. «Nein, danke» blendet die Hinweise
+auf beiden Seiten sofort aus.
 
 ## Brief (Druck)
 
@@ -644,13 +804,13 @@ Seiten der Verwaltung, die für den Druck oder als PDF gedacht sind. Quelle des 
 | ID | Regel |
 |----|-------|
 | UI-01 | WCAG 2.2 Stufe AA ist die Untergrenze; die E2E-Tests prüfen jeden Bildschirm mit axe auf iPhone, Android und PC. |
-| UI-02 | Schrift folgt der Systemeinstellung des Geräts; Grössen und Abstände nur in `rem`. Bis 200 % Schrift wird nichts abgeschnitten und nichts waagrecht gescrollt, ausser Tabellen der Verwaltung; die *Rangliste* der App wird dafür zweizeilig (Baustein *Rangliste*). |
+| UI-02 | Schrift folgt der Systemeinstellung des Geräts; Grössen und Abstände nur in `rem`. Bis 200 % Schrift wird nichts abgeschnitten und nichts waagrecht gescrollt, ausser Tabellen der Verwaltung; die *Rangliste* der App wird dafür zweizeilig (Baustein *Rangliste*, auch ihre Fassungen im Rahmen «Fantasy»). |
 | UI-03 | Tasten, Felder und Reiter sind mindestens 48 × 48 px gross (`--tippflaeche`). Der Fokus ist immer sichtbar (`--farbe-marke`, `--fokus-breite`); auf grünen Flächen (Kopfleiste, Seitenleiste, Reiter am PC) in `--farbe-marke-hell`. |
 | UI-04 | Höchstens eine Haupttaste pro Bildschirm. |
 | UI-05 | Bedeutung nie nur über Farbe: Status als Plakette mit Text, Symbole immer mit Text. |
 | UI-06 | Fehlermeldungen stehen beim Feld, in Worten, mit Lösungsweg. |
 | UI-07 | Codes werden unabhängig von Gross-/Kleinschreibung, Leerzeichen und Bindestrich angenommen. |
-| UI-09 | Bewegung gibt es nur, wo sie Orientierung gibt: beim Seitenwechsel, an der Markierung des Reiters, beim Auf- und Zuklappen, bei der Rückfrage, beim Einblenden des Titels in der Kopfleiste ([Bewegung und Bedienung](#bewegung-und-bedienung), Dauern unter [Bewegung](#bewegung)) und im Baustein Anleitung. Bei „Bewegung reduzieren" wechselt alles sofort. Die Anleitung: weiche Überblendung, 3,5 s pro Schritt, 6 s für „Fertig", höchstens 3 Durchläufe, danach steht sie bei „Fertig". Eine Taste hält an (Anhalten · Abspielen · Nochmals abspielen). Bei „Bewegung reduzieren" keine Bewegung und keine Taste; die Bilder stehen nummeriert still nebeneinander. |
+| UI-09 | Bewegung gibt es nur, wo sie Orientierung gibt: beim Seitenwechsel, an der Markierung des Reiters, beim Auf- und Zuklappen, bei der Rückfrage, beim *Blatt von unten*, beim Einblenden des Titels in der Kopfleiste ([Bewegung und Bedienung](#bewegung-und-bedienung), Dauern unter [Bewegung](#bewegung)) und im Baustein Anleitung. Bei „Bewegung reduzieren" wechselt alles sofort. Die Anleitung: weiche Überblendung, 3,5 s pro Schritt, 6 s für „Fertig", höchstens 3 Durchläufe, danach steht sie bei „Fertig". Eine Taste hält an (Anhalten · Abspielen · Nochmals abspielen). Bei „Bewegung reduzieren" keine Bewegung und keine Taste; die Bilder stehen nummeriert still nebeneinander. |
 
 Lange Wörter („Clubmeisterschaft") werden getrennt statt abgeschnitten (`hyphens: auto`
 auf `body`, Sprache `de-CH` in `src/app.html`). Ausnahme sind Tabellenköpfe (`.tabelle th`):
@@ -673,3 +833,5 @@ und die Stil-Dateien unter `src/lib/design/` direkt ein und ändern sich mit, we
   ohne Taste), „Bewegung reduzieren", Seite Hilfe, Login mit Fusszeile
 - [Grosse Schrift](ui-mockups/grosse-schrift.html): Startseite und CM-Anmeldung bei 150 %
   Systemschrift
+- TCO Fantasy: Design-Artifact «MyTCO TCO Fantasy» (#104), Rahmen B, Reihen C–E; Rahmen A und
+  die Auswahlfelder (C1) sind verworfen

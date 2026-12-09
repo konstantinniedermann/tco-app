@@ -11,6 +11,8 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 ## Unveröffentlicht
 
+- Datenschutzerklärung: nennt den weggeklickten Hinweis auf TCO Fantasy, den nur das Gerät speichert
+  (#104).
 - Verwaltung: Die Turnierseite zeigt, was in der CM-Anmeldung zu erledigen ist; die Turnierliste nennt
   die Zahl, und jede Kategorie zeigt, wer nicht mehr dabei ist (#110).
 - Verwaltung: Die Antworten zu einem Anlass lassen sich als Liste drucken oder als PDF speichern,
