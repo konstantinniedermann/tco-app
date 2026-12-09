@@ -121,6 +121,18 @@ Letzte Auswertung: 24.11.2026
 
 ## Offen
 
+### 2026-12-09 — Der Pfeil «›» gehört zum zugänglichen Namen jeder Klappe
+
+**Thema:** Design
+
+**Fundort:** `src/lib/design/` (Klappe, `summary::after`), sichtbar in den Fantasy-Resultaten
+
+**Beobachtung:** Der Pfeil kommt als CSS-Inhalt; Screenreader und `toHaveAccessibleName` lesen ihn mit («… Total 69.8 ›»). Das war schon vor #111 so.
+
+**Ursprung:** Fix-Welle Schluss-Review #111.
+
+**Einschätzung:** Klein; mit `content: '›' / ''` (Alternativtext leer) fiele er aus dem Namen, sofern WebKit das unterstützt.
+
 ### 2026-12-09 — `replaceState` ist in SvelteKit 3.2 veraltet; der Ersatz setzt die Scrollhöhe zurück
 
 **Thema:** Code
