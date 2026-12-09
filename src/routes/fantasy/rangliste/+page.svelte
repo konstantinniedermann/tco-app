@@ -88,10 +88,17 @@
 			{/if}
 		</p>
 	</section>
+{:else if runden.length > 0}
+	<Rundenwahl {runden} {wahl} runde={rundeNr} onwahl={waehle}>
+		{@render karteRangliste()}
+	</Rundenwahl>
 {:else}
-	{#if runden.length > 0}
-		<Rundenwahl {runden} {wahl} runde={rundeNr} onwahl={waehle} />
-	{/if}
+	{@render karteRangliste()}
+{/if}
+
+<!-- Die Karte der gewählten Rangliste; ohne Runden mit Punkten (nach dem Jahr der Saison) ohne
+     Rundenwahl. -->
+{#snippet karteRangliste()}
 	<section class="karte" aria-labelledby="rl-titel">
 		<div class="karte-kopf">
 			<h2 id="rl-titel">{karte.titel}</h2>
@@ -135,4 +142,4 @@
 			</tbody>
 		</table>
 	</section>
-{/if}
+{/snippet}

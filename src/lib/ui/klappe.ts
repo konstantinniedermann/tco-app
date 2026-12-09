@@ -7,9 +7,14 @@
 // Bedienung). Nur ein Speicher: Die Seite liest ihn beim Aufbau, nichts hängt reaktiv daran.
 let offen: Record<string, boolean> = {};
 
-/** Ob der Aufklappbereich `name` offen ist; anfangs zu. */
-export function istKlappeOffen(name: string): boolean {
-	return offen[name] ?? false;
+/** Ob der Aufklappbereich `name` offen ist; solange nichts gemerkt ist, gilt `anfang` (zu). */
+export function istKlappeOffen(name: string, anfang = false): boolean {
+	return offen[name] ?? anfang;
+}
+
+/** Ob zu einem Aufklappbereich, dessen Name mit `praefix` beginnt, etwas gemerkt ist. */
+export function merktKlappenMit(praefix: string): boolean {
+	return Object.keys(offen).some((name) => name.startsWith(praefix));
 }
 
 export function merkeKlappe(name: string, istOffen: boolean): void {

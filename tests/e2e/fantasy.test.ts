@@ -529,6 +529,66 @@ test('#107: Rangliste blättert, Spieler zeigt die Auszeichnungen, «Zurück zu 
 	expect(fehler).toEqual([]);
 });
 
+/** Ein Wisch mit dem Finger auf der Wischfläche, waagrecht von `vonX` nach `bisX`. */
+async function wische(page: Page, vonX: number, bisX: number) {
+	const flaeche = page.locator('.wischflaeche'); // Klasse: Die Wischfläche hat weder Rolle noch Beschriftung
+	const zeiger = { pointerType: 'touch', isPrimary: true, pointerId: 1, clientY: 400 };
+	await flaeche.dispatchEvent('pointerdown', { ...zeiger, clientX: vonX });
+	await flaeche.dispatchEvent('pointermove', { ...zeiger, clientX: (vonX + bisX) / 2 });
+	await flaeche.dispatchEvent('pointerup', { ...zeiger, clientX: bisX });
+}
+
+test('#111: Spieler: Wischen blättert die Runde, das Team bleibt offen, die Stelle bleibt', async ({
+	page,
+	isMobile
+}, info) => {
+	test.skip(info.project.name === 'android', 'iPhone und PC'); // skip: Der Rahmen «Fantasy» ist für iPhone und PC gezeichnet; Android teilt den Code mit dem PC-Chrome
+	test.setTimeout(90_000);
+	const fehler = sammleKonsolenfehler(page);
+	const konto = await neuesKonto('Dario');
+	await meldeAn(page, isMobile, konto);
+
+	await page.goto('/fantasy/spieler');
+	await expect(reiter(page, 'Spieler')).toHaveAttribute('aria-current', 'page');
+	const runde = (n: number) => page.getByRole('button', { name: `Runde ${n}`, exact: true });
+	await expect(runde(2)).toHaveAttribute('aria-pressed', 'true');
+
+	// Das zweite Team öffnen, über seine Titelzeile.
+	const titelzeilen = page.getByRole('group').locator('summary');
+	const name = (await titelzeilen.nth(1).textContent())!.trim();
+	const genau = new RegExp('^' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$');
+	const titel = page.locator('summary').filter({ hasText: genau });
+	const team = page.getByRole('group').filter({ has: titel });
+	await titel.click();
+	await expect(team).toHaveAttribute('open', '');
+	const hoehe = (await titel.boundingBox())!.y;
+
+	// Am Rand beginnt die Zurück-Geste des Browsers: kein Wisch.
+	await wische(page, 10, 150);
+	await expect(runde(2)).toHaveAttribute('aria-pressed', 'true');
+
+	await wische(page, 120, 260);
+	await expect(runde(1)).toHaveAttribute('aria-pressed', 'true');
+	await expect(team).toHaveAttribute('open', '');
+	await expect
+		.poll(async () => Math.abs((await titel.boundingBox())!.y - hoehe))
+		.toBeLessThanOrEqual(2);
+
+	// In der ersten Runde tut ein Wisch nach rechts nichts.
+	await wische(page, 120, 260);
+	await expect(runde(1)).toHaveAttribute('aria-pressed', 'true');
+
+	await wische(page, 260, 120);
+	await expect(runde(2)).toHaveAttribute('aria-pressed', 'true');
+	await expect(team).toHaveAttribute('open', '');
+
+	await reiter(page, 'Rangliste').click();
+	await expect(page.getByRole('heading', { level: 2, name: 'Runde 2' })).toBeVisible();
+	await wische(page, 120, 260);
+	await expect(page.getByRole('heading', { level: 2, name: 'Runde 1' })).toBeVisible();
+	expect(fehler).toEqual([]);
+});
+
 test('#111: Die Reiter bleiben gleich hoch, egal welcher aktiv ist (375 px)', async ({
 	page,
 	isMobile

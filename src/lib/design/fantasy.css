@@ -505,6 +505,26 @@ details.resultat.karte-teil > summary.resultat-zeile::after {
 	visibility: hidden;
 }
 
+/* Rundenwahl ohne Gesamt: «Runde n» als Text, so hoch wie der Umschalter */
+.rundenwahl-runde {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 0;
+	min-height: var(--tippflaeche);
+	margin: 0;
+	border-bottom: var(--rand-duenn) solid transparent;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+/* Wischfläche unter der Rundenwahl: senkrecht scrollen und zoomen bleibt beim Browser, waagrecht
+   wischt die Seite (UI-Leitbild, «Wischen») */
+.wischflaeche {
+	touch-action: pan-y pinch-zoom;
+}
+
 /* Auszeichnungen der Runde: Spielerin und Spieler nebeneinander, bei Platzmangel untereinander */
 .auszeichnungen {
 	display: grid;
