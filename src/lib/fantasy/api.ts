@@ -90,6 +90,8 @@ export type Rangliste = {
 
 export type SpielerRunde = {
 	nummer: number;
+	/** Das Team, für das er in dieser Runde gespielt hat. */
+	teamId: number;
 	klassierung: string;
 	einzel: number | null;
 	doppel: number | null;
@@ -98,6 +100,8 @@ export type SpielerRunde = {
 
 export type Spieler = {
 	saison: number;
+	/** Alle Teams der Saison, in der Reihenfolge der Seite; `liga` ist der Titel in der Oberfläche. */
+	teams: { teamId: number; teamName: string; liga: string }[];
 	runden: { nummer: number; fertig: boolean; spieler: number[]; spielerinnen: number[] }[];
 	spieler: {
 		schluessel: number;

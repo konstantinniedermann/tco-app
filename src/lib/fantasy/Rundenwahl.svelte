@@ -12,9 +12,11 @@ Zierde; die Runde steht im Umschalter. -->
 		/** Die Runde, die der Umschalter nennt (unter *Gesamt* die zuletzt gezeigte). */
 		runde: number;
 		onwahl: (w: Wahl) => void;
+		/** Der zugängliche Name des Umschalters: die Seite, deren Anzeige er wählt. */
+		bezeichnung?: string;
 	};
 
-	let { runden, wahl, runde, onwahl }: Props = $props();
+	let { runden, wahl, runde, onwahl, bezeichnung = 'Rangliste' }: Props = $props();
 
 	const zurueckWahl = $derived(zurueck(wahl, runden));
 	const vorWahl = $derived(vor(wahl, runden));
@@ -30,7 +32,7 @@ Zierde; die Runde steht im Umschalter. -->
 		disabled={!zurueckWahl}
 		onclick={() => zurueckWahl && onwahl(zurueckWahl)}>‹</button
 	>
-	<div class="umschalter" role="group" aria-label="Rangliste">
+	<div class="umschalter" role="group" aria-label={bezeichnung}>
 		<button
 			type="button"
 			aria-pressed={!gesamt}

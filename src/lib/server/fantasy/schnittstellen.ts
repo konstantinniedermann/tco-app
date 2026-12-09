@@ -250,6 +250,8 @@ export function getFantasySpieler(d: FantasyDienste, e: FantasyEreignis): Promis
 					};
 					return {
 						nummer,
+						// Ein Spieler spielt je Runde nur in einem Team (FR-57).
+						teamId: inRunde[0].teamId,
 						klassierung: inRunde[0].klassierung,
 						einzel: summe('einzel'),
 						doppel: summe('doppel'),
@@ -266,8 +268,12 @@ export function getFantasySpieler(d: FantasyDienste, e: FantasyEreignis): Promis
 		});
 		spieler.sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, 'de'));
 		const keys = (liste: number[]) => liste.map((s) => schluessel.get(s)!);
+		const teamNamen = await ladeTeamNamen(d.db, saison);
 		return antwort(200, {
 			saison,
+			teams: [...teamNamen]
+				.sort(([a], [b]) => a - b)
+				.map(([teamId, t]) => ({ teamId, teamName: t.teamName, liga: t.liga })),
 			runden: w.runden.map((r) => ({
 				nummer: r.nummer,
 				fertig: r.fertig,

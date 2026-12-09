@@ -692,8 +692,12 @@ describe('Schnittstellen für TCO Fantasy: Punkte', () => {
 		expect(s6).toMatchObject({
 			teams: [1],
 			total: 32.2,
-			runden: [{ nummer: 1, klassierung: 'R6', einzel: 32.2, doppel: null, punkte: 32.2 }]
+			runden: [
+				{ nummer: 1, teamId: 1, klassierung: 'R6', einzel: 32.2, doppel: null, punkte: 32.2 }
+			]
 		});
+		// Alle Teams der Saison mit ihrem Titel, damit die Seite die Spieler je Team gruppieren kann.
+		expect(j.teams).toContainEqual({ teamId: 1, teamName: expect.any(String), liga: 'NLC' });
 		expect(typeof s6.schluessel).toBe('number');
 		expect(j.runden[0].spieler).toContain(j.spieler[0].schluessel);
 		expect(text).not.toMatch(/9\d{5}/);

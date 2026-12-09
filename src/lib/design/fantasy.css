@@ -400,3 +400,41 @@ button.platz-zeile:active {
 .rundenwahl-gesamt {
 	visibility: hidden;
 }
+
+/* Auszeichnungen der Runde: Spielerin und Spieler nebeneinander, bei Platzmangel untereinander */
+.auszeichnungen {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+	gap: var(--abstand-3);
+	margin-bottom: var(--abstand-4);
+}
+
+.auszeichnung {
+	margin: 0;
+	text-align: center;
+}
+
+.auszeichnung .ball {
+	width: 2.5rem;
+	height: 2.5rem;
+	--f-ball: var(--farbe-marke-hell);
+	--f-ball-naht: var(--farbe-marke);
+}
+
+.auszeichnung-titel {
+	display: block;
+	color: var(--farbe-text-leise);
+	font-size: var(--groesse-klein);
+}
+
+.auszeichnung-punkte {
+	display: block;
+	font-size: var(--groesse-gross);
+	font-weight: 800;
+	color: var(--farbe-marke);
+}
+
+/* Absätze in einem Aufklappbereich (Regeln): der letzte ohne Abstand nach unten */
+.fantasy .klappe > p:last-child {
+	margin-bottom: 0;
+}
