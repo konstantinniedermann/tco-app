@@ -329,4 +329,68 @@ describe('#111: Partie-Angaben', () => {
 		expect(spiele.get(2)).toEqual({ datum: '2027-05-10', gegner: 'TC Gegner' });
 		expect(spiele.has(3)).toBe(false);
 	});
+
+	test('#111: Spiel der Runde: Heim und Auswärts, gleiches Datum nimmt die kleinere Nummer', async () => {
+		await leere();
+		for (const teamId of [1, 2, 3, 4]) await legeTeamAn(eigene.db, { saison: S, teamId });
+		// Team 1: frühestes Spiel ist ein Heimspiel (Gegner steht in «gast»).
+		await legeBegegnungAn(eigene.db, {
+			saison: S,
+			teamId: 1,
+			begegnungId: 10,
+			runde: 1,
+			datum: '2027-05-08',
+			gegnerName: 'TC Heimgast'
+		});
+		await legeBegegnungAn(eigene.db, {
+			saison: S,
+			teamId: 1,
+			begegnungId: 11,
+			runde: 1,
+			datum: '2027-05-09',
+			tcoHeim: false,
+			gegnerName: 'TC Später'
+		});
+		// Team 2: Entscheid als Heim (heimId = Team), Gegner steht in «gastName».
+		await legeEntscheidAn(eigene.db, {
+			saison: S,
+			teamId: 2,
+			begegnungId: 20,
+			runde: 1,
+			datum: '2027-05-10',
+			gegnerName: 'TC Entscheidgast'
+		});
+		// Team 3: Entscheid auswärts, Gegner steht in «heimName».
+		await legeEntscheidAn(eigene.db, {
+			saison: S,
+			teamId: 3,
+			begegnungId: 30,
+			runde: 1,
+			datum: '2027-05-10',
+			tcoHeim: false,
+			gegnerName: 'TC Entscheidheim'
+		});
+		// Team 4: zwei Spiele am selben Tag, die kleinere Nummer gilt (zuerst die grössere angelegt).
+		await legeBegegnungAn(eigene.db, {
+			saison: S,
+			teamId: 4,
+			begegnungId: 41,
+			runde: 1,
+			datum: '2027-05-08',
+			gegnerName: 'TC Zweiter'
+		});
+		await legeBegegnungAn(eigene.db, {
+			saison: S,
+			teamId: 4,
+			begegnungId: 40,
+			runde: 1,
+			datum: '2027-05-08',
+			gegnerName: 'TC Erster'
+		});
+		const spiele = await ladeSpieleDerRunde(eigene.db, S, 1);
+		expect(spiele.get(1)).toEqual({ datum: '2027-05-08', gegner: 'TC Heimgast' });
+		expect(spiele.get(2)?.gegner).toBe('TC Entscheidgast');
+		expect(spiele.get(3)?.gegner).toBe('TC Entscheidheim');
+		expect(spiele.get(4)?.gegner).toBe('TC Erster');
+	});
 });

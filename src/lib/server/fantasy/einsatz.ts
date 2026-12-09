@@ -32,6 +32,7 @@ type Eigene = {
 	teamId: number;
 	runde: number;
 	liga: string;
+	begegnungId: number;
 	datum: string;
 	gegner: string;
 };
@@ -92,6 +93,7 @@ async function ladeEigene(db: Db, saison: number): Promise<Map<string, Eigene>> 
 			teamId: z.teamId,
 			runde: z.runde,
 			liga: z.liga,
+			begegnungId: z.begegnungId,
 			datum: z.datum,
 			gegner: z.heim === z.teamName ? z.gast : z.heim
 		});
@@ -101,6 +103,7 @@ async function ladeEigene(db: Db, saison: number): Promise<Map<string, Eigene>> 
 			teamId: z.teamId,
 			runde: z.runde,
 			liga: z.liga,
+			begegnungId: z.begegnungId,
 			datum: z.datum,
 			gegner: z.heimId === z.teamId ? z.gastName : z.heimName
 		});
@@ -195,14 +198,18 @@ export async function ladeSpieleDerRunde(
 	saison: number,
 	runde: number
 ): Promise<Map<number, SpielDerRunde>> {
-	const spiele = new Map<number, SpielDerRunde>();
+	const spiele = new Map<number, Eigene>();
 	for (const b of (await ladeEigene(db, saison)).values()) {
 		if (b.runde !== runde) continue;
 		const bisher = spiele.get(b.teamId);
-		if (!bisher || b.datum < bisher.datum)
-			spiele.set(b.teamId, { datum: b.datum, gegner: b.gegner });
+		// Bei gleichem Datum gewinnt die kleinere begegnungId (feste Wahl).
+		const frueher =
+			!bisher ||
+			b.datum < bisher.datum ||
+			(b.datum === bisher.datum && b.begegnungId < bisher.begegnungId);
+		if (frueher) spiele.set(b.teamId, b);
 	}
-	return spiele;
+	return new Map([...spiele].map(([t, b]) => [t, { datum: b.datum, gegner: b.gegner }]));
 }
 
 // Eigene Begegnungen einer Saison mit Runde, Team und ob schon ein Bericht gespeichert ist.
