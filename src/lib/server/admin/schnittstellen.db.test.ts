@@ -1119,7 +1119,8 @@ describe('Admin-Schnittstellen', () => {
 			verwaltung: true,
 			ansicht: null,
 			nachrichtenOffen: 0,
-			interclub: expect.any(Boolean)
+			interclub: expect.any(Boolean),
+			fantasy: false
 		});
 		expect(await rn.json()).toMatchObject({ verwaltung: false });
 		expect((await getSitzung(ereignis(), db)).status).toBe(401);
