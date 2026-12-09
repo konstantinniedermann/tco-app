@@ -4,6 +4,7 @@
 // bzw. «Spieler benachrichtigen» der Rückfrage (FR-56); es geht immer mit, auch beim Weg «Trotzdem …».
 import type { Holen, Json } from '../abruf.ts';
 import type { AnmeldungZeile, SpielerTreffer } from '../server/cm/verwaltung.ts';
+import type { Pendenz as ServerPendenz } from '../server/cm/pendenzen.ts';
 import type { NichtMehrDabeiZeile } from '../server/cm/nicht-mehr-dabei.ts';
 import type { DoppelVerwaltung as ServerDoppelVerwaltung } from '../server/cm/verwaltung-doppel.ts';
 import type { TurnierStatus } from '../server/db/schema.ts';
@@ -22,6 +23,7 @@ export type KategorieAnsicht = Json<NonNullable<Awaited<ReturnType<typeof Server
 export type { KategorieZeile, TurnierStatus };
 export type { AnmeldungZeile, SpielerTreffer };
 export type DoppelVerwaltung = Json<ServerDoppelVerwaltung>;
+export type Pendenz = Json<ServerPendenz>;
 export type NichtMehrDabei = Json<NichtMehrDabeiZeile>[];
 
 const mitTrotzdem = (inhalt: object, trotzdem: boolean) =>
