@@ -77,7 +77,8 @@ async function oeffneKategorieAlsCm(page: Page, cm: Konto, turnier: string, kate
 	await bestaetige(page, cm, 'Clubmeisterschaft');
 	await page.getByRole('link', { name: turnier }).click();
 	await expect(page.getByRole('heading', { level: 1, name: turnier })).toBeVisible();
-	await page.getByRole('link', { name: kategorie }).click();
+	// exact: Die Karte «Zu erledigen» verlinkt die Kategorie auch, mit längerem Namen.
+	await page.getByRole('link', { name: kategorie, exact: true }).click();
 	await expect(page.getByRole('heading', { level: 1, name: kategorie })).toBeVisible();
 }
 

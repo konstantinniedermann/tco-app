@@ -431,6 +431,9 @@ test('A-TURNIER-04: die Turnierliste zeigt die offenen Nachrichten', async ({ pa
 	await schreibeNachricht(turnierId, (await mitglied()).mitgliedId, 'Frage eins');
 	await oeffneVerwaltung(page, leitung, 'Clubmeisterschaft');
 	const reihe = page.getByRole('row', { name: new RegExp(`Clubmeisterschaft ${jahr}`) });
-	await expect(page.getByRole('columnheader', { name: 'Offen' })).toBeVisible();
-	await expect(reihe.getByRole('cell').last()).toHaveText('1');
+	const offen = page.getByRole('columnheader', { name: 'Offen', exact: true });
+	await expect(offen).toBeVisible();
+	// Die Spalte «Offen» über ihre Stelle im Kopf: dahinter steht «Zu erledigen» (#110).
+	const spalte = await offen.evaluate((th) => (th as HTMLTableCellElement).cellIndex);
+	await expect(reihe.getByRole('cell').nth(spalte)).toHaveText('1');
 });
