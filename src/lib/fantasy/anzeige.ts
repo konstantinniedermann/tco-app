@@ -2,7 +2,8 @@
 // Interclub-Seite zeigen (Leitbild, «Einstieg in der offiziellen App»). Reine Funktionen.
 import { utcZuZuerich } from '../anlass/zeit.ts';
 import type { Namensteile } from '../name.ts';
-import type { Aufstellung, AufstellungDetail, Einstieg, Fantasy } from './api.ts';
+import { datumText as interclubDatumText } from '../interclub/anzeige.ts';
+import type { Aufstellung, AufstellungDetail, Einstieg, Fantasy, PartieDetail } from './api.ts';
 
 const TAG_MS = 24 * 60 * 60 * 1000;
 const WOCHENTAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
@@ -58,43 +59,90 @@ export function namensteile(name: string, rufname: string | null): Namensteile {
 		: { rufname, vorname: name.slice(0, i), nachname: name.slice(i + 1) };
 }
 
-export type FestSpiel = { art: 'Einzel' | 'Doppel'; prio: 1 | 2; name: string; punkte: number };
+type Platz = AufstellungDetail['plaetze'][number];
 
-/**
- * Was eine Platzzeile nach dem Stichtag sagt: wer das Einzel und das Doppel gespielt hat (die Prio,
- * die gespielt hat) und was leise dazugehört. Prio 2 darf fehlen, sie springt nur ein.
- */
-export function festZeilen(
-	platz: AufstellungDetail['plaetze'][number],
-	runde: number
-): { spiele: FestSpiel[]; hinweise: string[] } {
-	const name = (prio: 1 | 2) => (prio === 1 ? platz.prio1.name : platz.prio2.name);
-	const spiele: FestSpiel[] = [];
-	if (platz.einzel) {
-		spiele.push({
-			art: 'Einzel',
-			prio: platz.einzel,
-			name: name(platz.einzel),
-			punkte: platz.einzelPunkte ?? 0
-		});
+/** Faktor aus Tausendsteln, ohne überflüssige Nullen: 1150 → «1.15», 1000 → «1». */
+export function faktorZahl(tausendstel: number): string {
+	return String(tausendstel / 1000);
+}
+
+/** «Einzel 1 gegen R5», «Doppel 2 gegen R7 / R8»; eine unbekannte Klassierung steht als «?». */
+export function partieZeile(art: 'einzel' | 'doppel', p: PartieDetail): string {
+	const kopf = `${art === 'einzel' ? 'Einzel' : 'Doppel'} ${p.position}`;
+	return p.gegner.length === 0
+		? kopf
+		: `${kopf} gegen ${p.gegner.map((g) => g || '?').join(' / ')}`;
+}
+
+/** «1:6 6:3 2:6», mit Aufgabe «6:0 4:3 Aufgabe», kampflos «w.o.». */
+export function saetzeText(p: PartieDetail): string {
+	if (p.wo) return 'w.o.';
+	return p.aufgabe ? `${p.saetze.join(' ')} Aufgabe`.trim() : p.saetze.join(' ');
+}
+
+/** Die erste Rechenzeile einer Partie: «9 Games · 1 Satz · ohne Sieg = 12» bzw. «w.o.: 5 Punkte». */
+export function rechnungZeile(p: PartieDetail): string {
+	if (p.wo) return `w.o.: ${p.sieg ? 5 : 0} Punkte`;
+	const saetze = `${p.gewonneneSaetze} ${p.gewonneneSaetze === 1 ? 'Satz' : 'Sätze'}`;
+	return `${p.games} Games · ${saetze} · ${p.sieg ? 'Sieg' : 'ohne Sieg'} = ${p.grund}`;
+}
+
+/** Die zweite Rechenzeile: Faktor aus der Klassierung, «halb» bei halber Wertung, Ergebnis. */
+export function faktorZeile(p: PartieDetail): string {
+	const wort = p.klassierungFehlt
+		? 'Klassierung fehlt'
+		: p.faktor > 1000
+			? 'Gegner stärker'
+			: p.faktor < 1000
+				? 'Gegner schwächer'
+				: 'Gegner gleich stark';
+	return `${wort} × ${faktorZahl(p.faktor)}${p.halb ? ' · halb' : ''} = ${punkteText(p.punkte)}`;
+}
+
+/** Warum bei einer Art die Prio 2 zählt oder keine Prio, und wer aufgegeben hat. */
+export function gruendeDerArt(platz: Platz, art: 'einzel' | 'doppel', name: string): string[] {
+	const wort = art === 'einzel' ? 'Einzel' : 'Doppel';
+	const gruende: string[] = [];
+	if (platz[art] === null) return [`Prio 1 und Prio 2 ohne ${wort}`];
+	if (platz[art] === 2) {
+		gruende.push(
+			platz.prio1Gespielt ? `Prio 1 ohne ${wort} → Prio 2` : 'Prio 1 spielte nicht → Prio 2'
+		);
 	}
-	if (platz.doppel) {
-		spiele.push({
-			art: 'Doppel',
-			prio: platz.doppel,
-			name: name(platz.doppel),
-			punkte: platz.doppelPunkte ?? 0
-		});
+	for (const p of platz.rechnung[art]) {
+		if (p.aufgabe === 'tco') {
+			gruende.push(`${art === 'einzel' ? name : wort} gab im ${p.saetze.length}. Satz auf`);
+		}
 	}
-	const hinweise: string[] = [];
-	// Fehlt das Spiel noch ganz, sagt das die Plakette «Spiel fehlt»; sonst spielt der Platz nicht.
-	if (spiele.length === 0) {
-		if (!platz.spielFehlt) hinweise.push(`spielt in Runde ${runde} nicht`);
-	} else {
-		if (!spiele.some((s) => s.prio === 1)) hinweise.push('Prio 1 hat nicht gespielt');
-		if (platz.captain) hinweise.push('Captain: doppelt');
+	return gruende;
+}
+
+/** Warum ein Platz null Punkte hat; leer, wenn das nicht zutrifft oder das Spiel noch fehlt. */
+export function nullGruende(platz: Platz, runde: number, uebernommenAus: number | null): string[] {
+	if (platz.spielFehlt || platz.einzel !== null || platz.doppel !== null) return [];
+	if (platz.spiel) {
+		return [
+			`Team spielte: ${interclubDatumText(platz.spiel.datum)} gegen ${platz.spiel.gegner}`,
+			`${platz.prio1.name} (Prio 1) nicht eingesetzt`,
+			`${platz.prio2.name} (Prio 2) nicht eingesetzt`
+		];
 	}
-	return { spiele, hinweise };
+	return [
+		`${platz.teamName} ist in Runde ${runde} spielfrei.`,
+		...(uebernommenAus === null ? [] : [`Aufstellung aus Runde ${uebernommenAus} galt weiter.`]),
+		'Team ohne Spiel: 0 Punkte'
+	];
+}
+
+/** Die Verdopplung des Captains mit den Zahlen des Servers; `null` ohne Captain oder Punkte. */
+export function captainZeile(platz: Platz): string | null {
+	if (!platz.captain || !platz.punkte) return null;
+	const teile = [platz.einzelPunkte, platz.doppelPunkte]
+		.filter((x): x is number => x !== null)
+		.map(punkteText);
+	if (teile.length === 0) return null;
+	const summe = teile.length === 2 ? `(${teile[0]} + ${teile[1]})` : teile[0];
+	return `Captain: ${summe} × 2 = ${punkteText(platz.punkte)}`;
 }
 
 /** Kopf des Hinweises vor der ersten Runde: «Noch 12 Tage: TCO Fantasy startet.», am Vortag «Noch 1 Tag». */

@@ -83,7 +83,7 @@
 			<span class="plakette plakette-leise">{fest ? 'fest' : 'offen'}</span>
 		</div>
 		{#each aufstellung.plaetze as platz (platz.teamId)}
-			<PlatzzeileFest {platz} runde={data.runde} />
+			<PlatzzeileFest {platz} />
 		{/each}
 	</section>
 {:else}
@@ -95,7 +95,7 @@
 			<span class="plakette plakette-leise">fest</span>
 		</div>
 		{#each aufstellung.plaetze as platz (platz.teamId)}
-			<PlatzzeileFest {platz} runde={data.runde} />
+			<PlatzzeileFest {platz} />
 		{/each}
 	</section>
 {/if}
