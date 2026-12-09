@@ -386,6 +386,12 @@ test('#111: Resultat einer Runde: Tabelle nach Punkten, aufgeklappt die Rechnung
 	).toBeVisible();
 	await expect(teams.last().getByText('Team ohne Spiel: 0 Punkte', { exact: true })).toBeVisible();
 	await page.unroute('**/api/fantasy/aufstellung/*/*');
+
+	// Runde 2 hat keine eigene Aufstellung: Die aus Runde 1 gilt weiter.
+	await page.goto(`/fantasy/aufstellung/${teilnahme}/2`);
+	await expect(
+		page.getByText('Runde 2 · Aufstellung aus Runde 1 übernommen', { exact: true })
+	).toBeVisible();
 	expect(fehler).toEqual([]);
 });
 
