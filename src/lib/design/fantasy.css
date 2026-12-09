@@ -312,12 +312,107 @@ button.platz-zeile:active {
 	margin: var(--abstand-2) 0 0;
 }
 
-/* Punkte eines Platzes nach dem Stichtag, rechts in der Platzzeile */
-.platz-punkte {
-	font-size: var(--groesse-gross);
-	font-weight: 700;
+/* Resultat-Tabelle: Plätze nach dem Stichtag, Team · Einzel · Doppel · Total; je Team aufklappbar */
+.resultat-kopf,
+.resultat-zeile {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 2.9rem 2.9rem 3.3rem 0.8rem;
+	column-gap: var(--abstand-2);
+	align-items: baseline;
+}
+
+.resultat-kopf {
+	font-size: var(--groesse-klein);
+	color: var(--farbe-text-leise);
+	padding-bottom: var(--abstand-2);
+}
+
+.resultat-kopf > :nth-child(n + 2),
+.resultat-zahl {
+	text-align: right;
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
+}
+
+/* `.resultat` ist auch die Resultatzeile des Interclubs (karten.css): deren Flex-Regeln hier aufheben */
+details.resultat {
+	display: block;
+}
+
+details.resultat > .resultat-detail {
+	display: grid;
+	align-items: normal;
+}
+
+details.resultat.karte-teil > summary.resultat-zeile {
+	display: grid;
+	font-weight: 400;
+	min-height: var(--tippflaeche);
+}
+
+details.resultat.karte-teil > summary.resultat-zeile::after {
+	justify-self: end;
+}
+
+.resultat-team {
+	font-weight: 700;
+	min-width: 0;
+}
+
+.resultat-total {
+	font-weight: 700;
+	font-size: var(--groesse-gross);
+}
+
+.resultat-leer {
+	color: var(--farbe-text-leise);
+}
+
+.resultat-detail {
+	font-size: var(--groesse-klein);
+	display: grid;
+	gap: var(--abstand-3);
+	padding-bottom: var(--abstand-3);
+}
+
+.resultat-block p {
+	margin: 0;
+	white-space: nowrap;
+}
+
+.resultat-wer {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	border-bottom: var(--rand-duenn) solid var(--farbe-linie);
+	margin-bottom: var(--abstand-1);
+}
+
+.resultat-wer .resultat-zahl,
+.resultat-art {
+	font-weight: 700;
+}
+
+.resultat-rechnung {
+	font-variant-numeric: tabular-nums;
+}
+
+.resultat-captain {
+	margin: 0;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.resultat-detail .partie-saetze {
+	font-weight: 700;
+}
+
+/* Grosse Schrift: die festen Zeilen dürfen umbrechen */
+@container app (width < 22rem) {
+	.resultat-block p,
+	.resultat-captain {
+		white-space: normal;
+	}
 }
 
 /* Rang-Marke: Rang 1 bis 3 der Rangliste als Kreis statt Zahl */

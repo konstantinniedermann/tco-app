@@ -35,6 +35,8 @@ const MITSPIELENDE = [
 	'Lia Vorschau'
 ];
 
+const RESULTAT_TIPP = 'Tippe auf ein Team: wer gezählt hat und woher die Punkte kommen.';
+
 type Konto = Awaited<ReturnType<typeof legeKontoMitBriefCodeAn>>;
 
 async function meldeAn(page: Page, isMobile: boolean, konto: Konto) {
@@ -228,7 +230,7 @@ test('#107: Nach dem Stichtag ist die Aufstellung fest; der Stichtag läuft beim
 	const plaetze = page.getByRole('region', { name: 'Deine Plätze' });
 	await expect(plaetze.getByText('fest', { exact: true })).toBeVisible();
 	await expect(page.getByRole('region', { name: 'Punktestand' })).toBeVisible();
-	await expect(plaetze.getByText(/^Einzel: /).first()).toBeVisible();
+	await expect(plaetze.getByText(RESULTAT_TIPP, { exact: true })).toBeVisible();
 	await expect(page.getByRole('button', { name: /^Prio/ })).toHaveCount(0);
 	await expect(page.getByRole('link', { name: '‹ Aufstellung', exact: true })).toHaveAttribute(
 		'href',
@@ -302,6 +304,88 @@ test('#107: Nach dem Stichtag ist die Aufstellung fest; der Stichtag läuft beim
 	await expect(gesamt.getByRole('link', { name: /^Deine Aufstellung in Runde 1/ })).toBeVisible();
 	await expect(gesamt.getByRole('link', { name: /^Deine Aufstellung in Runde 2/ })).toBeVisible();
 	await pruefeBildschirm(page, info, 'fantasy-saison-vorbei');
+	expect(fehler).toEqual([]);
+});
+
+test('#111: Resultat einer Runde: Tabelle nach Punkten, aufgeklappt die Rechnung', async ({
+	page,
+	isMobile
+}, info) => {
+	test.skip(info.project.name === 'android', 'iPhone und PC'); // skip: Der Rahmen «Fantasy» ist für iPhone und PC gezeichnet; Android teilt den Code mit dem PC-Chrome
+	test.setTimeout(90_000);
+	const fehler = sammleKonsolenfehler(page);
+	const konto = await neuesKonto('Marta');
+	const teilnahme = await spieltBeispielSaisonMit(konto.mitgliedId);
+	await meldeAn(page, isMobile, konto);
+	await page.goto(`/fantasy/aufstellung/${teilnahme}/1`);
+
+	const plaetze = page.getByRole('region', { name: 'Deine Plätze' });
+	await expect(plaetze.getByText(RESULTAT_TIPP, { exact: true })).toBeVisible();
+	// Die Kopfzeile ist für Screenreader verborgen (jede Zahl trägt ihren Vorlesetext).
+	const kopf = plaetze.locator('.resultat-kopf');
+	for (const spalte of ['Team', 'Einzel', 'Doppel', 'Total']) {
+		await expect(kopf.getByText(spalte, { exact: true })).toBeVisible();
+	}
+	// Sortiert nach Total, das beste zuoberst (Total hat keine Rolle, darum die Klasse).
+	const totals = (await plaetze.locator('.resultat-total').allTextContents()).map((t) =>
+		Number(t.replace(/[^\d.]/g, ''))
+	);
+	expect(totals.length).toBeGreaterThan(1);
+	expect(totals).toEqual([...totals].sort((a, b) => b - a));
+
+	const teams = plaetze.getByRole('group');
+	const titel = teams.first().locator('summary');
+	await expect(titel).toHaveAccessibleName(/Einzel.*Doppel.*Total/);
+	await pruefeBildschirm(page, info, 'fantasy-resultat-zu');
+
+	await titel.click();
+	await expect(teams.first()).toHaveAttribute('open', '');
+	await expect(
+		teams
+			.first()
+			.getByText(/^\d+ Games · \d+ (Satz|Sätze) · (Sieg|ohne Sieg) = \d+$|^w\.o\.: [05] Punkte$/)
+			.first()
+	).toBeVisible();
+	await expect(
+		teams
+			.first()
+			.getByText(/× [\d.]+( · halb)? = \d+\.\d$/)
+			.first()
+	).toBeVisible();
+	await pruefeBildschirm(page, info, 'fantasy-resultat-auf');
+
+	// Spielfrei: Die Beispiel-Saison hat für jedes Team ein Spiel, darum die Antwort abgeändert
+	// (der letzte Platz, damit die Reihenfolge nach Punkten bleibt).
+	let spielfrei = '';
+	await aendereAntwort(page, '**/api/fantasy/aufstellung/*/*', (a) => {
+		const alle = a.plaetze as Record<string, unknown>[];
+		const letzter = alle[alle.length - 1];
+		spielfrei = String(letzter.teamName);
+		return {
+			...a,
+			plaetze: [
+				...alle.slice(0, -1),
+				{
+					...letzter,
+					einzel: null,
+					doppel: null,
+					einzelSpalte: null,
+					doppelSpalte: null,
+					punkte: 0,
+					spiel: null,
+					spielFehlt: false,
+					rechnung: { einzel: [], doppel: [] }
+				}
+			]
+		};
+	});
+	await page.reload();
+	await teams.last().locator('summary').click();
+	await expect(
+		teams.last().getByText(`${spielfrei} ist in Runde 1 spielfrei.`, { exact: true })
+	).toBeVisible();
+	await expect(teams.last().getByText('Team ohne Spiel: 0 Punkte', { exact: true })).toBeVisible();
+	await page.unroute('**/api/fantasy/aufstellung/*/*');
 	expect(fehler).toEqual([]);
 });
 
