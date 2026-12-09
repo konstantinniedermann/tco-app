@@ -24,8 +24,8 @@
 <details class="karte klappe">
 	<summary class="klappe-titel">Stichtag</summary>
 	<p>
-		Du kannst deine Aufstellung ändern bis 24 Uhr am Tag vor dem ersten Spiel der Runde. Beginnt die
-		Runde am Samstag, ist das Freitag 24 Uhr. Danach ist sie fest.
+		Du kannst deine Aufstellung ändern bis 24 Uhr am Tag vor dem ersten Spiel eines TCO-Teams der
+		Runde. Beginnt die Runde am Samstag, ist das Freitag 24 Uhr. Danach ist sie fest.
 	</p>
 	<p>
 		Trägst du nichts ein, gilt die Aufstellung der Vorrunde. Für die erste Runde, bei der du
@@ -40,7 +40,7 @@
 		Game. Im Match-Tiebreak zählt nur der Satz.
 	</p>
 	<p>
-		Gegen stärkere Gegner gibt es mehr Punkte, gegen schwächere weniger (Faktor 0.4 bis 2.0, nach
+		Gegen stärkere Gegner gibt es mehr Punkte, gegen schwächere weniger (Faktor 0,4 bis 2,0, nach
 		Klassierung). Das Doppel zählt halb. Ein Sieg ohne Spiel (w.o.) gibt 5 Punkte.
 	</p>
 	<p>Der Captain zählt doppelt, auch wenn die Punkte von Prio 2 kommen. Abzüge gibt es nicht.</p>
@@ -62,8 +62,10 @@
 <details class="karte klappe">
 	<summary class="klappe-titel">Wer sieht was</summary>
 	<p>
-		Alle Mitglieder sehen die Rangliste mit Name, Rufname und Punkten. Fremde Aufstellungen siehst
-		du erst nach dem Stichtag der Runde.
+		Bis zum 31.12. nach der Saison sehen alle Mitglieder die ganze Rangliste mit Name, Rufname und
+		Punkten und die Aufstellungen der anderen, jede erst nach dem Stichtag ihrer Runde. Ab dem 1.1.
+		sehen alle nur noch die Top 10 der Endrangliste. Deinen eigenen Rang, deine Aufstellungen und
+		deine Punkte siehst du immer.
 	</p>
 	<p>
 		Die Punkte der Interclub-Spieler und die Spielerin und der Spieler der Runde sehen alle
