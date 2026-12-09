@@ -11,6 +11,9 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 ## Unveröffentlicht
 
+- TCO Fantasy: Nach dem Stichtag zeigt die Aufstellung pro Team, wer gezählt hat und wie die Punkte
+  zustande kommen; Runden wechseln per Wischen; die Regeln stehen in Tabellen. Teams erscheinen in
+  Fantasy und Interclub überall in derselben Reihenfolge (#111).
 - TCO Fantasy: Push nach jeder fertigen Runde mit eigenen Punkten und Rang und eine Erinnerung am
   Vortag des Stichtags; neues Thema «TCO Fantasy» im Profil, an beim Beitritt (#108).
 - TCO Fantasy: eigener Bereich mit Aufstellung, Rangliste, Spieler und Regeln; Einstieg über
