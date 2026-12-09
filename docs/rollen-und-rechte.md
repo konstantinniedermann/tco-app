@@ -104,6 +104,7 @@ Jede Spalte zeigt alle Rechte der Rolle, die der Rolle *Mitglied* eingeschlossen
 | Geschlecht und Jahrgang der Spieler (zum Zuordnen) und der Treffer der Suche beim Anmelden von Hand | – | – | L | – | S | L |
 | Klassierung der Spieler korrigieren (A-ANMELDUNG-06, K-28) | – | – | S | – | – | L |
 | Wildcard-Antrag und Kommentar (FR-08) | – | S eigene | S, entscheidet | S eigene | S eigene | L |
+| Nicht mehr dabei (zurückgezogen, abgelehnt): Name, angemeldet am, zurückgezogen am, ohne Kontaktdaten und Kommentar | – | – | L | – | – | L |
 | Klassierung passender Mitglieder (Partnerwahl) | – | L | L | L | L | L |
 | Kontaktdaten des Doppelpartners, erst nach dem Annehmen (FR-19) | – | L beteiligt | L Spieler des Turniers (K-42) | L mit Lizenz oder Lizenzantrag (K-42) | S | L |
 | Name, Klassierung und Telefon (sonst E-Mail) des Anfragenden; er gibt sie mit der Anfrage dem Angefragten frei (FR-48, FR-19) | – | L an einen selbst | L an einen selbst | L an einen selbst | L an einen selbst | L an einen selbst |
