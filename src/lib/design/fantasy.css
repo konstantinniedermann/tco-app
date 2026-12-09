@@ -419,12 +419,6 @@ details.resultat.karte-teil > summary.resultat-zeile::after {
 	.resultat-captain {
 		white-space: normal;
 	}
-
-	.regel-beispiel p,
-	.regel-tabelle td:last-child,
-	.regel-tabelle th:last-child {
-		white-space: normal;
-	}
 }
 
 /* Rang-Marke: Rang 1 bis 3 der Rangliste als Kreis statt Zahl */
@@ -641,4 +635,13 @@ details.resultat.karte-teil > summary.resultat-zeile::after {
 .regel-beispiel p {
 	margin: 0;
 	white-space: nowrap;
+}
+
+/* Grosse Schrift: feste Zeilen der Regeln dürfen umbrechen (nach den Grundregeln, gleiche Gewichtung) */
+@container app (width < 22rem) {
+	.regel-beispiel p,
+	.regel-tabelle td:last-child,
+	.regel-tabelle th:last-child {
+		white-space: normal;
+	}
 }

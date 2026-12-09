@@ -751,6 +751,18 @@ test('#111: Regeln zeigen vier Tabellen und die Übernahme der Vorrunde', async 
 		)
 	).toBeVisible();
 	await pruefeBildschirm(page, info, 'fantasy-regeln-tabellen');
+
+	// Grosse Schrift (App-Rahmen schmaler als 22rem): Beispielzeile und letzte Spalte brechen um.
+	await page.setViewportSize({ width: 390, height: 800 });
+	await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+	const zeile = page.getByText('Gegner schwächer × 0.85 = 23.8');
+	await expect(zeile).toBeVisible();
+	// Eine nowrap-Zeile ragt über ihren Kasten hinaus: scrollWidth > clientWidth.
+	const ragtHeraus = await zeile.evaluate((p) => p.scrollWidth > p.clientWidth);
+	expect(ragtHeraus).toBe(false);
+	const zelle = page.getByRole('cell', { name: '± 0.075' });
+	const tabelle = zelle.locator('xpath=ancestor::table');
+	expect(await tabelle.evaluate((t) => t.scrollWidth > t.clientWidth)).toBe(false);
 });
 
 test('#111: Die Reiter bleiben gleich hoch, egal welcher aktiv ist (375 px)', async ({
