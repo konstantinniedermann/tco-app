@@ -1,0 +1,440 @@
+/*
+ * Rahmen «Fantasy» (Teil 11 von 11): TCO Fantasy ordnet die bestehenden Farben neu zu — Seite
+ * dunkelgrün, Kopfleiste und Reiter grün, Karten weiss (Leitbild, Rahmen «Fantasy»; Entwurf #104,
+ * Rahmen B). Der Rahmen hängt an der Klasse `.fantasy` auf `.app`. Ball, Blatt und Stille Zeile
+ * stehen in karten.css, weil sie auch ausserhalb des Bereichs vorkommen. Keine neuen Tokens.
+ */
+.fantasy {
+	--f-kopf: var(--farbe-marke);
+	--f-kopf-text: var(--farbe-flaeche);
+	--f-kopf-fokus: var(--farbe-marke-hell);
+	--f-ball: var(--farbe-marke-hell);
+	--f-ball-naht: var(--farbe-marke);
+	--f-reiter: var(--farbe-marke);
+	--f-reiter-text: var(--farbe-marke-hell);
+	--f-reiter-aktiv: var(--farbe-flaeche);
+	--f-seite: var(--farbe-marke-dunkel);
+	--f-seite-titel: var(--farbe-flaeche);
+	--f-seite-text: var(--farbe-flaeche);
+	--f-seite-leise: var(--farbe-marke-hell);
+	background: var(--f-seite);
+	color: var(--farbe-text);
+}
+
+/* Kopfleiste */
+.fantasy .kopf {
+	background: var(--f-kopf);
+	color: var(--f-kopf-text);
+	box-shadow: 0 var(--rand-duenn) 0 var(--farbe-marke-hell);
+}
+
+.fantasy .kopf a {
+	color: var(--f-kopf-text);
+}
+
+.fantasy .kopf :focus-visible,
+.fantasy .reiter :focus-visible {
+	outline-color: var(--f-kopf-fokus);
+}
+
+/* «‹ MyTCO» mit Wappen: der Weg zurück, links in der Kopfleiste */
+.kopf-zurueck {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: var(--abstand-2);
+	min-height: var(--tippflaeche);
+	font-size: var(--groesse-text);
+	font-weight: 400;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.kopf-zurueck .kopf-wappen {
+	height: 1.6em;
+}
+
+.kopf-trenner {
+	align-self: stretch;
+	width: var(--rand-duenn);
+	margin-block: var(--abstand-2);
+	background: currentColor;
+	opacity: 0.5;
+}
+
+.kopf-spiel {
+	display: flex;
+	align-items: center;
+	gap: var(--abstand-2);
+	white-space: nowrap;
+}
+
+/* Grosse Schrift: «MyTCO» hinter «‹» und dem Wappen nur noch für Screenreader, «TCO» vor «Fantasy» und der Trenner fallen weg */
+@container app (width < 22rem) {
+	.kopf-trenner,
+	.kopf-spiel-tco {
+		display: none;
+	}
+
+	.kopf-zurueck-text {
+		position: absolute;
+		width: 0.0625rem;
+		height: 0.0625rem;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+}
+
+/* Reiter: lange Wörter trennen nur am weichen Trennstrich (Auf|stellung, Rang|liste) */
+.fantasy .reiter a {
+	min-width: 0;
+	hyphens: manual;
+	overflow-wrap: normal;
+	color: var(--f-reiter-text);
+}
+
+.fantasy .reiter {
+	background: var(--f-reiter);
+	border-top-color: transparent;
+}
+
+.fantasy .reiter a[aria-current='page'] {
+	color: var(--f-reiter-aktiv);
+}
+
+.fantasy .reiter-balken {
+	background: var(--f-reiter-aktiv);
+}
+
+/* Gedrückt: Reiter behalten ihre Fläche */
+.fantasy .reiter a:active {
+	background: var(--f-reiter);
+	color: var(--f-reiter-aktiv);
+}
+
+@container app (width >= 60rem) {
+	/* «‹ MyTCO | TCO Fantasy» ist länger als «MyTCO»: Spalte 1 darf nicht unter ihren Inhalt
+	   schrumpfen, sonst läge die Kopfleiste unter den Reitern; sie rücken dann nach rechts */
+	.fantasy .app-rahmen {
+		grid-template-columns: minmax(max-content, 1fr) auto minmax(0, 1fr);
+	}
+
+	.fantasy .reiter {
+		background: transparent;
+	}
+
+	.fantasy .reiter a {
+		color: var(--f-kopf-text);
+	}
+
+	.fantasy .reiter a:hover:not([aria-current='page']) {
+		background-color: var(--farbe-marke-hover);
+	}
+
+	.fantasy .reiter a[aria-current='page'] {
+		background-color: var(--farbe-marke-zart);
+		color: var(--farbe-marke);
+	}
+}
+
+/* Seite: dunkler Grund, was direkt auf ihm steht, wird hell */
+.fantasy .inhalt > h1 {
+	color: var(--f-seite-titel);
+}
+
+.fantasy .inhalt > :is(h2, p) {
+	color: var(--f-seite-text);
+}
+
+.fantasy .inhalt > .leise,
+.fantasy .inhalt > p.leise {
+	color: var(--f-seite-leise);
+}
+
+.fantasy .inhalt > a:not(.karte),
+.fantasy .inhalt > .zurueck,
+.fantasy .inhalt > p a {
+	color: var(--f-seite-text);
+}
+
+/* Links und «Zurück» direkt auf der Seite bekommen gedrückt keinen Hintergrund */
+.fantasy .inhalt > p a:active,
+.fantasy .inhalt > .zurueck:active {
+	background: none;
+}
+
+/* Umschalter direkt auf der Seite und in der Rundenwahl */
+.fantasy .inhalt > .umschalter,
+.fantasy .rundenwahl .umschalter {
+	border-bottom-color: var(--farbe-marke);
+}
+
+.fantasy .inhalt > .umschalter > button,
+.fantasy .rundenwahl .umschalter > button {
+	color: var(--farbe-marke-hell);
+}
+
+.fantasy .inhalt > .umschalter > button[aria-pressed='true'],
+.fantasy .rundenwahl .umschalter > button[aria-pressed='true'] {
+	color: var(--farbe-flaeche);
+	box-shadow: inset 0 calc(-1 * var(--rand-akzent)) 0 var(--farbe-marke-hell);
+}
+
+.fantasy :focus-visible {
+	outline-color: var(--farbe-marke-hell);
+}
+
+.fantasy .karte :focus-visible,
+.fantasy dialog :focus-visible {
+	outline-color: var(--farbe-marke);
+}
+
+/*
+ * Bausteine des Spiels (Leitbild, Rahmen «Fantasy», Bausteine im Rahmen): Platzzeile, Captain,
+ * Prio-Taste und Punktestand. Sie stehen nur in Karten und im Blatt.
+ */
+
+/* Platzzeile: ein Team der Aufstellung, Spieler darunter; vor dem Stichtag eine Taste wie eine Kachel */
+.platz-zeile {
+	display: flex;
+	align-items: center;
+	gap: var(--abstand-3);
+	color: var(--farbe-text);
+	text-decoration: none;
+}
+
+.platz-zeile > :first-child {
+	flex: 1;
+	min-width: 0;
+}
+
+/* Die Taste sieht aus wie eine Kachel als Kartenteil: Linie oben aus .karte-teil, sonst ohne Rahmen */
+button.platz-zeile {
+	width: 100%;
+	min-height: var(--tippflaeche);
+	padding-inline: 0;
+	padding-bottom: 0;
+	border-inline: 0;
+	border-bottom: 0;
+	background: none;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+}
+
+button.platz-zeile:active {
+	background-color: var(--farbe-marke-zart);
+	transform: scale(0.98);
+}
+
+.platz-spieler,
+.platz-leer {
+	display: block;
+	font-size: var(--groesse-klein);
+}
+
+.platz-leer {
+	color: var(--farbe-text-leise);
+}
+
+.prio {
+	color: var(--farbe-text-leise);
+	font-size: var(--groesse-klein);
+	font-weight: 600;
+}
+
+/* Captain: Kreis mit «C» neben dem Team */
+.captain {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: var(--radius-rund);
+	background: var(--farbe-marke);
+	color: var(--farbe-flaeche);
+	font-size: var(--groesse-klein);
+	font-weight: 800;
+	line-height: 1;
+	vertical-align: middle;
+}
+
+/* Prio-Tasten im Blatt: je Spieler «1» und «2» rechts neben dem Namen; gewählt grün gefüllt */
+.prio-zeile {
+	display: flex;
+	align-items: center;
+	gap: var(--abstand-2);
+}
+
+.prio-zeile > :first-child {
+	flex: 1;
+	min-width: 0;
+}
+
+.prio-taste {
+	min-width: var(--tippflaeche);
+	padding-inline: 0;
+}
+
+.prio-taste[aria-pressed='true'] {
+	background: var(--farbe-marke);
+	border-color: var(--farbe-marke);
+	color: var(--farbe-flaeche);
+}
+
+/* Punktestand: Punkte gross, daneben der Rang; bricht bei Platzmangel um */
+.punktestand {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: var(--abstand-2) var(--abstand-4);
+}
+
+.punktestand-zahl {
+	font-size: calc(var(--groesse-titel) * 1.6);
+	font-weight: 800;
+	line-height: 1;
+	color: var(--farbe-marke);
+	font-variant-numeric: tabular-nums;
+}
+
+.punktestand-rang {
+	font-size: var(--groesse-gross);
+	font-weight: 700;
+}
+
+.punktestand-grund {
+	margin: var(--abstand-2) 0 0;
+}
+
+/* Punkte eines Platzes nach dem Stichtag, rechts in der Platzzeile */
+.platz-punkte {
+	font-size: var(--groesse-gross);
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+/* Rang-Marke: Rang 1 bis 3 der Rangliste als Kreis statt Zahl */
+.rang-marke {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 1.75em;
+	height: 1.75em;
+	border-radius: var(--radius-rund);
+	background: var(--farbe-marke-hell);
+	color: var(--farbe-marke-dunkel);
+	font-weight: 800;
+}
+
+.rang-marke-1 {
+	background: var(--farbe-marke);
+	color: var(--farbe-flaeche);
+}
+
+/* Rangliste der Teilnehmenden: Namen in Schriftfarbe mit Linie, Punkte fett */
+.rangliste-spiel a {
+	color: var(--farbe-text);
+}
+
+.rangliste .zahl-gross {
+	font-weight: 700;
+}
+
+/* Rundenwahl: ‹ Umschalter › und je Runde mit Punkten ein Punkt darunter */
+.rundenwahl {
+	display: flex;
+	align-items: flex-end;
+	gap: var(--abstand-1);
+}
+
+.rundenwahl .umschalter {
+	flex: 1;
+	min-width: 0;
+	margin-bottom: 0;
+}
+
+.rundenwahl-pfeil {
+	flex-shrink: 0;
+	min-width: var(--tippflaeche);
+	min-height: var(--tippflaeche);
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius);
+	background: none;
+	color: var(--f-seite-text);
+	font: inherit;
+	font-size: var(--groesse-gross);
+	font-weight: 700;
+	cursor: pointer;
+}
+
+/* Ein Pfeil, der nichts tun kann: unsichtbar und nicht erreichbar, der Platz bleibt */
+.rundenwahl-pfeil[data-leer] {
+	visibility: hidden;
+}
+
+.rundenwahl-punkte {
+	display: flex;
+	justify-content: center;
+	gap: var(--abstand-2);
+	margin: var(--abstand-2) 0 var(--abstand-4);
+	min-height: 0.5rem;
+}
+
+.rundenwahl-punkte > span {
+	width: 0.5rem;
+	height: 0.5rem;
+	border: var(--rand-duenn) solid var(--f-seite-leise);
+	border-radius: var(--radius-rund);
+}
+
+.rundenwahl-punkte > .rundenwahl-aktiv {
+	border-color: var(--f-seite-text);
+	background: var(--f-seite-text);
+}
+
+.rundenwahl-gesamt {
+	visibility: hidden;
+}
+
+/* Auszeichnungen der Runde: Spielerin und Spieler nebeneinander, bei Platzmangel untereinander */
+.auszeichnungen {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+	gap: var(--abstand-3);
+	margin-bottom: var(--abstand-4);
+}
+
+.auszeichnung {
+	margin: 0;
+	text-align: center;
+}
+
+.auszeichnung .ball {
+	width: 2.5rem;
+	height: 2.5rem;
+	--f-ball: var(--farbe-marke-hell);
+	--f-ball-naht: var(--farbe-marke);
+}
+
+.auszeichnung-titel {
+	display: block;
+	color: var(--farbe-text-leise);
+	font-size: var(--groesse-klein);
+}
+
+.auszeichnung-punkte {
+	display: block;
+	font-size: var(--groesse-gross);
+	font-weight: 800;
+	color: var(--farbe-marke);
+}
+
+/* Absätze in einem Aufklappbereich (Regeln): der letzte ohne Abstand nach unten */
+.fantasy .klappe > p:last-child {
+	margin-bottom: 0;
+}

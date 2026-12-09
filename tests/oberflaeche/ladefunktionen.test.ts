@@ -415,10 +415,39 @@ describe('Mitglieder-App: Prüfung der Sitzung (Fall G)', () => {
 				verwaltung: false,
 				nachrichtenOffen: 0,
 				anlaesse: [],
-				turniere: []
+				turniere: [],
+				fantasy: null
 			}
 		});
 		expect(angefragt[0]).toBe('/api/sitzung');
+		// Ohne eingeschaltetes TCO Fantasy keine Anfrage dazu.
+		expect(angefragt.some((pfad) => pfad.startsWith('/api/fantasy'))).toBe(false);
+	});
+
+	describe('TCO Fantasy auf Startseite und Profil', () => {
+		const EINSTIEG = { saison: 2027, phase: 'vor', dabei: false };
+		const mit = (einstieg: Antwort) =>
+			stelle((pfad) =>
+				pfad === '/api/sitzung'
+					? { status: 200, koerper: { ...SITZUNG, fantasy: true } }
+					: pfad === '/api/fantasy/einstieg'
+						? einstieg
+						: { status: 200, koerper: [] }
+			);
+
+		test.each([
+			['/', startseite],
+			['/profil', profil]
+		])('%s: mit fantasy true kommt der Einstieg, bei einer Störung null', async (pfad, load) => {
+			const ok = mit({ status: 200, koerper: EINSTIEG });
+			const r = await ergebnis(() => load(ereignis(ok.holen, { pfad })));
+			expect(r).toMatchObject({ daten: { fantasy: EINSTIEG } });
+			expect(ok.angefragt).toContain('/api/fantasy/einstieg');
+			const stoerung = mit(STOERUNG);
+			expect(await ergebnis(() => load(ereignis(stoerung.holen, { pfad })))).toMatchObject({
+				daten: { fantasy: null }
+			});
+		});
 	});
 
 	test('die Startseite ohne lesbaren Körper der Sitzung: allgemeine Fehlerseite', async () => {
@@ -430,15 +459,23 @@ describe('Mitglieder-App: Prüfung der Sitzung (Fall G)', () => {
 	test('das Wurzel-Layout zeigt das Band nur mit Sitzung und laufender Ansicht', async () => {
 		const band = (a: Antwort) => ergebnis(() => wurzel(ereignis(stelle(a).holen, { pfad: '/' })));
 		expect(await band({ status: 200, koerper: { ...SITZUNG, ansicht: 'cm' } })).toEqual({
-			daten: { ansicht: 'cm', interclub: false }
+			daten: { ansicht: 'cm', interclub: false, fantasy: false }
 		});
 		expect(await band({ status: 200, koerper: SITZUNG })).toEqual({
-			daten: { ansicht: null, interclub: false }
+			daten: { ansicht: null, interclub: false, fantasy: false }
 		});
-		expect(await band({ status: 200 })).toEqual({ daten: { ansicht: null, interclub: false } });
-		expect(await band(ABGEMELDET)).toEqual({ daten: { ansicht: null, interclub: false } });
-		expect(await band(STOERUNG)).toEqual({ daten: { ansicht: null, interclub: false } });
-		expect(await band('netz-weg')).toEqual({ daten: { ansicht: null, interclub: false } });
+		expect(await band({ status: 200 })).toEqual({
+			daten: { ansicht: null, interclub: false, fantasy: false }
+		});
+		expect(await band(ABGEMELDET)).toEqual({
+			daten: { ansicht: null, interclub: false, fantasy: false }
+		});
+		expect(await band(STOERUNG)).toEqual({
+			daten: { ansicht: null, interclub: false, fantasy: false }
+		});
+		expect(await band('netz-weg')).toEqual({
+			daten: { ansicht: null, interclub: false, fantasy: false }
+		});
 	});
 
 	// Anhang E.7, Abschnitt 2: Ohne Sitzung (auch bei Störung oder unlesbarer Sitzung) und mit
@@ -457,12 +494,12 @@ describe('Mitglieder-App: Prüfung der Sitzung (Fall G)', () => {
 			const r = await ergebnis(() => wurzel(ereignis(stelle(a).holen, { url })));
 			return { ...r, liestAdresse: gelesen > 0 };
 		};
-		const ohne = { daten: { ansicht: null, interclub: false } };
+		const ohne = { daten: { ansicht: null, interclub: false, fantasy: false } };
 		expect(
 			await lauf({ status: 200, koerper: { ...SITZUNG, ansicht: 'cm', interclub: true } })
-		).toEqual({ daten: { ansicht: 'cm', interclub: true }, liestAdresse: true });
+		).toEqual({ daten: { ansicht: 'cm', interclub: true, fantasy: false }, liestAdresse: true });
 		expect(await lauf({ status: 200, koerper: { ...SITZUNG, interclub: true } })).toEqual({
-			daten: { ansicht: null, interclub: true },
+			daten: { ansicht: null, interclub: true, fantasy: false },
 			liestAdresse: false
 		});
 		expect(await lauf({ status: 200, koerper: SITZUNG })).toEqual({ ...ohne, liestAdresse: false });
@@ -560,12 +597,32 @@ describe('Interclub', () => {
 
 	test('/interclub: ohne Interclub-Daten bleibt die Seite, mit Daten die Übersicht', async () => {
 		expect((await lauf(interclub, NICHT_GEFUNDEN, {})).r).toEqual({
-			daten: { uebersicht: null }
+			daten: { uebersicht: null, fantasy: null }
 		});
 		const koerper = { saison: 2026, teams: [] };
 		const { r, angefragt } = await lauf(interclub, { status: 200, koerper }, {});
-		expect(r).toEqual({ daten: { uebersicht: koerper } });
+		expect(r).toEqual({ daten: { uebersicht: koerper, fantasy: null } });
 		expect(angefragt).toEqual(['/api/interclub']);
+	});
+
+	test('/interclub: der Einstieg in TCO Fantasy nur bei eingeschaltetem Bereich, Störung gibt null', async () => {
+		const EINSTIEG = { saison: 2027, phase: 'laeuft', dabei: false };
+		const lade = (fantasy: boolean, einstieg: Antwort) => {
+			const { holen, angefragt } = stelle((pfad) =>
+				pfad === '/api/fantasy/einstieg' ? einstieg : { status: 200, koerper: { saison: 2026 } }
+			);
+			return ergebnis(() => interclub(ereignis(holen, { eltern: { fantasy } }))).then((r) => ({
+				r,
+				angefragt
+			}));
+		};
+		const an = await lade(true, { status: 200, koerper: EINSTIEG });
+		expect(an.r).toMatchObject({ daten: { fantasy: EINSTIEG } });
+		expect(an.angefragt).toContain('/api/fantasy/einstieg');
+		expect((await lade(true, STOERUNG)).r).toMatchObject({ daten: { fantasy: null } });
+		const aus = await lade(false, { status: 200, koerper: EINSTIEG });
+		expect(aus.r).toMatchObject({ daten: { fantasy: null } });
+		expect(aus.angefragt).toEqual(['/api/interclub']);
 	});
 
 	test('/interclub/[id]: ungültige Nummer ohne Anfrage zur Übersicht', async () => {

@@ -53,7 +53,14 @@ const EBENE: Record<string, number> = {
 	'/clubmeisterschaft/[id]/kontakt': 2,
 	'/interclub': 0,
 	'/interclub/[id]': 1,
-	'/interclub/[id]/[begegnung]': 2
+	'/interclub/[id]/[begegnung]': 2,
+	// TCO Fantasy: die vier Reiter oben, «Mitmachen» und die fremde Aufstellung eine Stufe tiefer
+	'/fantasy': 0,
+	'/fantasy/rangliste': 0,
+	'/fantasy/spieler': 0,
+	'/fantasy/regeln': 0,
+	'/fantasy/mitmachen': 1,
+	'/fantasy/aufstellung/[teilnahme]/[runde]': 1
 };
 
 const FUSSZEILE = new Set(['/', '/login', '/login/mail', '/willkommen']);
@@ -61,6 +68,30 @@ const LOGIN_SEITEN = new Set(['/login', '/login/mail', '/willkommen']);
 
 export function bereichVon(routeId: string | null): Bereich | null {
 	return routeId === null ? null : (BEREICH[routeId] ?? null);
+}
+
+/** Die vier Reiter des Bereichs TCO Fantasy (eigene Navigation, UI-Leitbild, Rahmen «Fantasy»). */
+export type FantasyReiter =
+	'/fantasy' | '/fantasy/rangliste' | '/fantasy/spieler' | '/fantasy/regeln';
+
+/** Gehört die Seite zum Bereich TCO Fantasy? */
+export function istFantasy(routeId: string | null): boolean {
+	return routeId !== null && (routeId === '/fantasy' || routeId.startsWith('/fantasy/'));
+}
+
+/** Reiter, unter dem eine Seite des Bereichs steht (die fremde Aufstellung unter *Rangliste*). */
+export function fantasyReiterVon(routeId: string | null): FantasyReiter | null {
+	if (!istFantasy(routeId)) return null;
+	switch (routeId) {
+		case '/fantasy/rangliste':
+		case '/fantasy/spieler':
+		case '/fantasy/regeln':
+			return routeId;
+		case '/fantasy/aufstellung/[teilnahme]/[runde]':
+			return '/fantasy/rangliste';
+		default:
+			return '/fantasy';
+	}
 }
 
 /** Reiter nach dem Login auf jeder Seite eines Bereichs; Hilfe und Datenschutz nur mit Sitzung. */
@@ -103,6 +134,10 @@ export function elternVon(
 			return { route: '/interclub', text: 'Interclub' };
 		case '/interclub/[id]/[begegnung]':
 			return { route: '/interclub/[id]', text: null };
+		case '/fantasy/aufstellung/[teilnahme]/[runde]':
+			return { route: '/fantasy/rangliste', text: 'Rangliste' };
+		case '/fantasy/mitmachen':
+			return { route: '/fantasy', text: 'Aufstellung' };
 		default:
 			return null;
 	}
@@ -114,6 +149,8 @@ export function elternVon(
  */
 export function uebergang(von: string | null, nach: string | null, typ: string): Uebergang | null {
 	if (typ === 'popstate' || von === null || nach === null || von === nach) return null;
+	// In den Bereich TCO Fantasy und hinaus ist ein Wechsel in einen anderen Bereich.
+	if (istFantasy(von) !== istFantasy(nach)) return 'blende';
 	const bereichAlt = bereichVon(von);
 	const bereichNach = bereichVon(nach);
 	if (bereichAlt !== null && bereichNach !== null && bereichAlt !== bereichNach) return 'blende';

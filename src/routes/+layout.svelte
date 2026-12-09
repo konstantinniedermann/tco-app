@@ -10,14 +10,18 @@
 	import '../lib/design/pc-layout.css';
 	import '../lib/design/druck.css';
 	import '../lib/design/verlauf.css';
+	import '../lib/design/fantasy.css';
 	import { onMount } from 'svelte';
 	import { afterNavigate, beforeNavigate, goto, onNavigate, refreshAll } from '$app/navigation';
 	import { asset, resolve } from '$app/paths';
 	import { page, updated } from '$app/state';
+	import FantasyKopf from '../lib/fantasy/FantasyKopf.svelte';
+	import FantasyReiter from '../lib/fantasy/FantasyReiter.svelte';
 	import Reiter from '../lib/ui/Reiter.svelte';
 	import { beobachteKopftitel } from '../lib/ui/kopftitel.ts';
 	import { klappeWeich, vergissKlappen } from '../lib/ui/klappe.ts';
 	import {
+		istFantasy,
 		zeigtReiter,
 		stelltStandWiederHer,
 		uebergang,
@@ -44,6 +48,10 @@
 	const verwaltung = $derived(
 		(page.route.id?.startsWith('/verwaltung') ?? false) && page.error === null
 	);
+
+	// TCO Fantasy hat Kopfleiste und Reiter des eigenen Rahmens (UI-Leitbild, Rahmen «Fantasy»);
+	// Rollbereich, Rückfrage und Übergänge sind dieselben. Die Fehlerseite bekommt den Rahmen der App.
+	const fantasy = $derived(istFantasy(page.route.id) && page.error === null);
 
 	// Nur der Rollbereich scrollt (UI-Leitbild, Baustein Rollbereich), darum führt die App die
 	// Position selbst: Jede Seite beginnt oben, der Zurück-Link und die Zurück-Taste des Browsers
@@ -111,7 +119,11 @@
 		// Stehen auf beiden Seiten Reiter, bleiben sie beim Schieben stehen (UI-Leitbild).
 		const vonId = navigation.from?.route.id ?? null;
 		const nachId = navigation.to?.route.id ?? null;
-		if (zeigtReiter(vonId, true) && zeigtReiter(nachId, true)) wurzel.dataset.reiterBleibt = '';
+		if (
+			(zeigtReiter(vonId, true) && zeigtReiter(nachId, true)) ||
+			(istFantasy(vonId) && istFantasy(nachId))
+		)
+			wurzel.dataset.reiterBleibt = '';
 		else delete wurzel.dataset.reiterBleibt;
 		return new Promise<void>((bereit) => {
 			const uebergangJetzt = document.startViewTransition(async () => {
@@ -183,7 +195,7 @@
 App die Seite ganz neu, mit dem neuen Code. So entfällt auch das Vorladen dieser Links, das ein
 späteres Neuladen abbrechen würde. `goto` und die Zurück-Geste bleiben in der App. -->
 <div
-	class={['app', { schale: !verwaltung }]}
+	class={['app', { schale: !verwaltung, fantasy }]}
 	data-sveltekit-reload={updated.current ? 'true' : 'false'}
 >
 	{#if data.ansicht}
@@ -199,21 +211,25 @@ späteres Neuladen abbrechen würde. `goto` und die Zurück-Geste bleiben in der
 		{@render children()}
 	{:else}
 		<div class="app-rahmen">
-			<header class="kopf">
-				<span class="kopf-marke">
-					<a
-						class="kopf-start"
-						href={resolve('/')}
-						aria-label="Zur Startseite"
-						onclick={schliesstNurTastatur}
-						><img class="kopf-wappen" src={asset('wappen.svg')} alt="" /></a
-					>
-					MyTCO
-					<span class="kopf-titel" aria-hidden="true" data-sichtbar={zeigeTitel ? '' : undefined}
-						>{kopftitel}</span
-					>
-				</span>
-			</header>
+			{#if fantasy}
+				<FantasyKopf />
+			{:else}
+				<header class="kopf">
+					<span class="kopf-marke">
+						<a
+							class="kopf-start"
+							href={resolve('/')}
+							aria-label="Zur Startseite"
+							onclick={schliesstNurTastatur}
+							><img class="kopf-wappen" src={asset('wappen.svg')} alt="" /></a
+						>
+						MyTCO
+						<span class="kopf-titel" aria-hidden="true" data-sichtbar={zeigeTitel ? '' : undefined}
+							>{kopftitel}</span
+						>
+					</span>
+				</header>
+			{/if}
 
 			<div class="rollbereich" bind:this={rollbereich}>
 				<main class="inhalt" bind:this={inhaltsbereich}>
@@ -235,7 +251,9 @@ späteres Neuladen abbrechen würde. `goto` und die Zurück-Geste bleiben in der
 				{/if}
 			</div>
 
-			{#if mitReiter}
+			{#if fantasy}
+				<FantasyReiter />
+			{:else if mitReiter}
 				<Reiter />
 			{/if}
 		</div>

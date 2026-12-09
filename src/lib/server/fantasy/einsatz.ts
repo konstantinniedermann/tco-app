@@ -15,7 +15,7 @@ export type Einsatz = {
 	damen: boolean; // Liga enthält «Damen»
 };
 
-type Eigene = { runde: number; liga: string };
+type Eigene = { teamId: number; runde: number; liga: string };
 
 const schluessel = (teamId: number, begegnungId: number) => `${teamId}:${begegnungId}`;
 
@@ -61,7 +61,11 @@ async function ladeEigene(db: Db, saison: number): Promise<Map<string, Eigene>> 
 		);
 	const eigene = new Map<string, Eigene>();
 	for (const z of [...gruppe, ...entscheide]) {
-		eigene.set(schluessel(z.teamId, z.begegnungId), { runde: z.runde, liga: z.liga });
+		eigene.set(schluessel(z.teamId, z.begegnungId), {
+			teamId: z.teamId,
+			runde: z.runde,
+			liga: z.liga
+		});
 	}
 	return eigene;
 }
@@ -134,23 +138,48 @@ export async function ladeEinsaetze(db: Db, saison: number): Promise<Einsatz[]> 
 	return einsaetze;
 }
 
-// Je Runde: eigene Begegnungen und wie viele davon noch keinen Bericht haben.
-export async function ladeRundenStand(
+// Eigene Begegnungen einer Saison mit Runde, Team und ob schon ein Bericht gespeichert ist.
+async function ladeBegegnungenMitBericht(
 	db: Db,
 	saison: number
-): Promise<Map<number, { begegnungen: number; fehlend: number }>> {
+): Promise<{ teamId: number; runde: number; hatBericht: boolean }[]> {
 	const eigene = await ladeEigene(db, saison);
 	const berichte = await db
 		.select({ teamId: icBericht.teamId, begegnungId: icBericht.begegnungId })
 		.from(icBericht)
 		.where(eq(icBericht.saison, saison));
 	const mitBericht = new Set(berichte.map((b) => schluessel(b.teamId, b.begegnungId)));
+	return [...eigene].map(([k, b]) => ({
+		teamId: b.teamId,
+		runde: b.runde,
+		hatBericht: mitBericht.has(k)
+	}));
+}
+
+// Je Runde: eigene Begegnungen und wie viele davon noch keinen Bericht haben.
+export async function ladeRundenStand(
+	db: Db,
+	saison: number
+): Promise<Map<number, { begegnungen: number; fehlend: number }>> {
 	const stand = new Map<number, { begegnungen: number; fehlend: number }>();
-	for (const [k, b] of eigene) {
+	for (const b of await ladeBegegnungenMitBericht(db, saison)) {
 		const z = stand.get(b.runde) ?? { begegnungen: 0, fehlend: 0 };
 		z.begegnungen += 1;
-		if (!mitBericht.has(k)) z.fehlend += 1;
+		if (!b.hatBericht) z.fehlend += 1;
 		stand.set(b.runde, z);
 	}
 	return stand;
+}
+
+// Je Runde die Teams, deren eigene Begegnung noch keinen Bericht hat («Spiel fehlt»).
+export async function ladeTeamsOhneBericht(
+	db: Db,
+	saison: number
+): Promise<Map<number, Set<number>>> {
+	const ergebnis = new Map<number, Set<number>>();
+	for (const b of await ladeBegegnungenMitBericht(db, saison)) {
+		if (b.hatBericht) continue;
+		ergebnis.set(b.runde, (ergebnis.get(b.runde) ?? new Set<number>()).add(b.teamId));
+	}
+	return ergebnis;
 }

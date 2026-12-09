@@ -135,3 +135,59 @@ test('FR-40: «Nein, danke» blendet den Hinweis auf der Startseite dauerhaft au
 	await expect(pushHinweis).toHaveCount(0);
 	expect(fehler).toEqual([]);
 });
+
+test('#107: Der Countdown von TCO Fantasy wartet, bis feststeht, ob der Push-Hinweis kommt', async ({
+	page
+}, info) => {
+	test.setTimeout(90_000);
+	const fehler = sammleKonsolenfehler(page);
+	if (info.project.name === 'android') await nochNichtGefragt(page);
+	// TCO Fantasy vor der ersten Runde, nicht dabei: aus der echten Antwort abgeändert.
+	await page.route('**/api/fantasy/einstieg', async (route) => {
+		const echt = await route.fetch();
+		const einstieg = await echt.json();
+		await route.fulfill({ response: echt, json: { ...einstieg, phase: 'vor', dabei: false } });
+	});
+	await meldeAn(page, 'Tamina');
+	const countdown = page.locator('.hinweis').filter({ hasText: 'TCO Fantasy startet.' });
+	const pushHinweis = page.locator('.hinweis').filter({ hasText: PUSH_HINWEIS });
+	const passkeyHinweis = page.locator('.hinweis').filter({ hasText: 'Nächstes Mal ohne Code?' });
+	if (await passkeyHinweis.isVisible()) {
+		await expect(countdown).toHaveCount(0);
+		await passkeyHinweis.getByRole('button', { name: 'Nein, danke' }).click();
+	}
+
+	if (info.project.name === 'android') {
+		// Die Prüfung, ob Push hier aus ist, hängt: Solange steht kein Countdown.
+		let freigeben = () => {};
+		const frei = new Promise<void>((weiter) => (freigeben = weiter));
+		let meldeAnfrage = () => {};
+		const angefragt = new Promise<void>((weiter) => (meldeAnfrage = weiter));
+		await page.route('**/api/benachrichtigungen', async (route) => {
+			if (route.request().method() !== 'GET') return route.continue();
+			meldeAnfrage();
+			await frei;
+			await route.continue();
+		});
+		await page.reload();
+		await expect(page.getByRole('heading', { level: 1, name: 'Hoi Tamina' })).toBeVisible();
+		await angefragt;
+		await expect(countdown).toBeHidden();
+		freigeben();
+		await expect(pushHinweis).toBeVisible();
+		await expect(countdown).toHaveCount(0);
+		await pushHinweis.getByRole('button', { name: 'Nein, danke' }).click();
+	}
+
+	// Ohne Push-Hinweis (PC, iPhone im Browser) steht der Countdown gleich.
+	await expect(countdown).toBeVisible();
+	await expect(countdown).toContainText('Noch 1 Tag: TCO Fantasy startet.');
+	await expect(countdown.getByRole('link', { name: 'Ansehen' })).toHaveAttribute(
+		'href',
+		'/fantasy/mitmachen'
+	);
+	await pruefeBildschirm(page, info, 'startseite-fantasy-countdown');
+	await countdown.getByRole('button', { name: 'Nein, danke' }).click();
+	await expect(countdown).toHaveCount(0);
+	expect(fehler).toEqual([]);
+});

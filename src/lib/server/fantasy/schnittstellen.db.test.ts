@@ -15,6 +15,7 @@ import {
 	FANTASY_SCHNITTSTELLEN,
 	getFantasy,
 	getFantasyAufstellung,
+	getFantasyEinstieg,
 	getFantasyRangliste,
 	getFantasySpieler,
 	postFantasyAufstellung,
@@ -117,9 +118,18 @@ const sechsPlaetze = (teams: Teams) =>
 		prio2: t.spieler[1].schluessel,
 		captain: i === 0
 	}));
+// Die Antwort nennt je Platz die Namen der Prios (aus den Teams der Runde, in der gewählt wurde).
+const mitNamen = (plaetze: ReturnType<typeof sechsPlaetze>, teams: Teams) => {
+	const namen = new Map(teams.flatMap((t) => t.spieler.map((s) => [s.schluessel, s.name])));
+	return plaetze.map((p) => ({
+		...p,
+		prio1Name: namen.get(p.prio1),
+		prio2Name: namen.get(p.prio2)
+	}));
+};
 
 describe('Schnittstellen für TCO Fantasy (Mitglied)', () => {
-	test('aus: alle drei 404, auch mit Sitzung', async () => {
+	test('aus: alle 404, auch mit Sitzung', async () => {
 		const konto = await einloggen();
 		const aus = { ...d, an: false };
 		for (const a of [
@@ -129,10 +139,11 @@ describe('Schnittstellen für TCO Fantasy (Mitglied)', () => {
 		]) {
 			expect([a.status, await a.json()]).toEqual([404, { fehler: 'nicht-gefunden' }]);
 		}
-		expect(Object.keys(FANTASY_SCHNITTSTELLEN)).toHaveLength(6);
+		expect(Object.keys(FANTASY_SCHNITTSTELLEN)).toHaveLength(7);
 		for (const a of [
 			await getFantasyRangliste(aus, get(konto)),
 			await getFantasySpieler(aus, get(konto)),
+			await getFantasyEinstieg(aus, get(konto)),
 			await getFantasyAufstellung(
 				aus,
 				ereignis({ method: 'GET', konto, params: { teilnahme: '1', runde: '1' } })
@@ -158,7 +169,8 @@ describe('Schnittstellen für TCO Fantasy (Mitglied)', () => {
 		expect(Object.keys(j.teams[0].spieler[0]).sort()).toEqual([
 			'klassierung',
 			'name',
-			'schluessel'
+			'schluessel',
+			'schnitt'
 		]);
 		expect(text).not.toMatch(/9\d{5}/);
 	});
@@ -174,13 +186,56 @@ describe('Schnittstellen für TCO Fantasy (Mitglied)', () => {
 		const a = await postFantasyAufstellung(d, post(konto, { plaetze }));
 		const text = await a.text();
 		expect(a.status).toBe(200);
-		const erwartet = { herkunft: 'eigene', runde: 1, plaetze };
+		const erwartet = {
+			herkunft: 'eigene',
+			runde: 1,
+			plaetze: mitNamen(plaetze, vorher.json.teams)
+		};
 		expect(JSON.parse(text)).toEqual(erwartet);
 		expect(text).not.toMatch(/9\d{5}/);
 
 		const danach = await lade(konto);
 		expect(danach.json.aufstellung).toEqual(erwartet);
 		expect(JSON.stringify(danach.json)).not.toMatch(/9\d{5}/);
+	});
+
+	test('Einstieg: dabei und angepasst werden mit Teilnahme und Aufstellung wahr, Rang vor dem Stichtag null', async () => {
+		const konto = await einloggen();
+		const einstieg = async () => {
+			const a = await getFantasyEinstieg(d, get(konto));
+			return { status: a.status, json: await a.json() };
+		};
+		const erst = await einstieg();
+		expect(erst.status).toBe(200);
+		expect(erst.json).toEqual({
+			saison: S,
+			phase: 'vor',
+			dabei: false,
+			runde: { nummer: 1, stichtag: stichtag1.toISOString() },
+			ersteRunde: { stichtag: stichtag1.toISOString() },
+			angepasst: false,
+			auszeichnung: null,
+			rang: null,
+			teilnehmende: erst.json.teilnehmende
+		});
+		await postFantasyTeilnahme(d, post(konto, {}));
+		expect((await einstieg()).json).toMatchObject({ dabei: true, angepasst: false, rang: null });
+		const plaetze = sechsPlaetze((await lade(konto)).json.teams);
+		await postFantasyAufstellung(d, post(konto, { plaetze }));
+		const nachher = (await einstieg()).json;
+		expect(nachher).toMatchObject({ dabei: true, angepasst: true, rang: null });
+		expect(nachher.teilnehmende).toBeGreaterThanOrEqual(1);
+
+		// Runde 2: die Aufstellung ist nur übernommen, nicht angepasst.
+		zeit = new Date(stichtag1.getTime() + 1000);
+		try {
+			const r2 = (await einstieg()).json;
+			expect(r2).toMatchObject({ phase: 'laeuft', dabei: true, angepasst: false });
+			expect(r2.runde.nummer).toBe(2);
+			expect(r2.ersteRunde.stichtag).toBe(stichtag1.toISOString());
+		} finally {
+			zeit = VOR;
+		}
 	});
 
 	test('Eingaben: falsche Form 400, unbekannter Schlüssel 409 passt-nicht, nicht dabei 409', async () => {
@@ -225,7 +280,8 @@ describe('Schnittstellen für TCO Fantasy (Mitglied)', () => {
 	test('übernommene Aufstellung zeigt Schlüssel auch für Spieler ausserhalb der neuen Teams', async () => {
 		const konto = await einloggen();
 		await postFantasyTeilnahme(d, post(konto, {}));
-		const plaetze = sechsPlaetze((await lade(konto)).json.teams);
+		const teams1 = (await lade(konto)).json.teams;
+		const plaetze = sechsPlaetze(teams1);
 		expect((await postFantasyAufstellung(d, post(konto, { plaetze }))).status).toBe(200);
 
 		zeit = new Date(stichtag1.getTime() + 1000);
@@ -233,7 +289,13 @@ describe('Schnittstellen für TCO Fantasy (Mitglied)', () => {
 			const j = (await lade(konto)).json;
 			expect(j.runde.nummer).toBe(2);
 			expect(j.teams).toHaveLength(4);
-			expect(j.aufstellung).toEqual({ herkunft: 'vorrunde', runde: 1, plaetze });
+			// Auch für Spieler, die in Runde 2 nicht mehr wählbar sind, steht der Name da.
+			expect(j.aufstellung).toEqual({
+				herkunft: 'vorrunde',
+				runde: 1,
+				plaetze: mitNamen(plaetze, teams1)
+			});
+			expect(j.aufstellung.plaetze[5].prio1Name).toMatch(/^Gast F/);
 			const text = JSON.stringify(j);
 			expect(text).not.toMatch(/9\d{5}/);
 			// Teams 5 und 6 gibt es in Runde 2 nicht; ihre Schlüssel stehen trotzdem da.
@@ -292,6 +354,171 @@ describe('Schnittstellen für TCO Fantasy ohne Fantasy-Saison', () => {
 		},
 		ZEIT_EIGENE_DB.timeout
 	);
+});
+
+// Schnitt je Spieler: drei Runden; A spielt in Runde 1 und 2 (und in der noch offenen Runde 3 schon
+// einen Bericht, der nicht zählt), B nie.
+describe('Schnittstellen für TCO Fantasy: Schnitt je Spieler', () => {
+	const ST = 2027;
+	let s: EigeneDatenbank;
+	let ds: FantasyDienste;
+	let stichtage: Date[];
+	beforeAll(async () => {
+		s = await legeEigeneDatenbankAn('fantasyschnitt');
+		for (const saison of [ST - 1, ST]) await legeTeamAn(s.db, { saison, teamId: 1 });
+		await legeBegegnungAn(s.db, {
+			saison: ST - 1,
+			teamId: 1,
+			begegnungId: 1,
+			runde: 1,
+			datum: '2026-05-02'
+		});
+		await legeEinsatzAn(s.db, {
+			saison: ST - 1,
+			teamId: 1,
+			begegnungId: 1,
+			stId: 930002,
+			name: 'Bauer Beat',
+			position: 1
+		});
+		const tage = ['2027-05-08', '2027-05-15', '2027-05-22'];
+		for (const [i, datum] of tage.entries()) {
+			await legeBegegnungAn(s.db, {
+				saison: ST,
+				teamId: 1,
+				begegnungId: 10 + i,
+				runde: i + 1,
+				datum
+			});
+		}
+		// A: Runde 1 Sieg gegen N4 (53,2), Runde 2 Sieg gegen R5 (32,2), Runde 3 Sieg gegen N4.
+		for (const [i, gegner] of ['N4', 'R5', 'N4'].entries()) {
+			await legeEinsatzAn(s.db, {
+				saison: ST,
+				teamId: 1,
+				begegnungId: 10 + i,
+				stId: 930001,
+				name: 'Aebi Anton',
+				klassierung: 'R6',
+				saetze: ['6:4', '6:4'],
+				gegner: [gegner]
+			});
+		}
+		stichtage = (await ladeRunden(s.db, ST)).map((r) => r.stichtag);
+		ds = { db: s.db, jetzt: () => new Date(stichtage[1].getTime() + 1000), an: true };
+	}, ZEIT_EIGENE_DB.timeout);
+	afterAll(async () => {
+		await s.abbauen();
+	});
+
+	test('getFantasy: Punkte durch Runden mit Einsatz, null ohne Einsatz, offene Runde zählt nicht', async () => {
+		const m = await legeMitgliedAn(s.db, { vorname: 'Vreni', nachname: 'Schnitt' });
+		const kennung = await erstelleSitzung(s.db, m.kontoId, VOR);
+		const konto = (await pruefeSitzung(s.db, kennung, VOR))!.konto;
+		const a = await getFantasy(ds, get(konto));
+		const j = await a.json();
+		expect(j.runde.nummer).toBe(3);
+		const spieler = j.teams[0].spieler as { name: string; schnitt: number | null }[];
+		expect(spieler.find((x) => x.name === 'Aebi Anton')!.schnitt).toBe(42.7);
+		expect(spieler.find((x) => x.name === 'Bauer Beat')!.schnitt).toBeNull();
+	});
+});
+
+// Auszeichnung im Einstieg: Team 1 Herren, Team 2 Damen.
+describe('Schnittstellen für TCO Fantasy: Auszeichnung im Einstieg', () => {
+	const ST = 2027;
+	let a: EigeneDatenbank;
+	let stichtage: Date[];
+	let konto: AngemeldetesKonto;
+	beforeAll(async () => {
+		a = await legeEigeneDatenbankAn('fantasyauszeichnung');
+		await legeTeamAn(a.db, { saison: ST, teamId: 1, liga: 'NLC' });
+		await legeTeamAn(a.db, { saison: ST, teamId: 2, liga: 'NLC Damen' });
+		const runden = [
+			['2027-05-08', 1],
+			['2027-05-15', 2],
+			['2027-05-22', 3]
+		] as const;
+		for (const [datum, runde] of runden) {
+			for (const t of [1, 2]) {
+				await legeBegegnungAn(a.db, {
+					saison: ST,
+					teamId: t,
+					begegnungId: 10 * t + runde,
+					runde,
+					datum
+				});
+			}
+		}
+		const einsatz = (
+			teamId: number,
+			runde: number,
+			stId: number,
+			name: string,
+			gegner: string,
+			art: 'einzel' | 'doppel' = 'einzel'
+		) =>
+			legeEinsatzAn(a.db, {
+				saison: ST,
+				teamId,
+				begegnungId: 10 * teamId + runde,
+				stId,
+				name,
+				klassierung: 'R6',
+				art,
+				position: art === 'doppel' ? 2 : 1,
+				saetze: ['6:4', '6:4'],
+				gegner: art === 'doppel' ? [gegner, gegner] : [gegner]
+			});
+		// Runde 1: die Dame gewinnt Einzel (53,2) und Doppel, der Herr nur das Einzel.
+		await einsatz(1, 1, 940001, 'Zeller Hans', 'N4');
+		await einsatz(2, 1, 940002, 'Aebi Anna', 'N4');
+		await einsatz(2, 1, 940002, 'Aebi Anna', 'R6', 'doppel');
+		// Runde 2: gleich viele Punkte; der erste Name gewinnt.
+		await einsatz(1, 2, 940001, 'Zeller Hans', 'N4');
+		await einsatz(2, 2, 940003, 'Muster Berta', 'N4');
+		stichtage = (await ladeRunden(a.db, ST)).map((r) => r.stichtag);
+		const m = await legeMitgliedAn(a.db, { vorname: 'Vreni', nachname: 'Auszeichnung' });
+		await a.db.insert(fantasyTeilnahme).values({ mitgliedId: m.mitgliedId, saison: ST, seit: VOR });
+		const kennung = await erstelleSitzung(a.db, m.kontoId, VOR);
+		konto = (await pruefeSitzung(a.db, kennung, VOR))!.konto;
+	}, ZEIT_EIGENE_DB.timeout);
+	afterAll(async () => {
+		await a.abbauen();
+	});
+
+	const am = async (t: Date) => {
+		const r = await getFantasyEinstieg({ db: a.db, jetzt: () => t, an: true }, get(konto));
+		return { status: r.status, json: await r.json() };
+	};
+	const nach = (i: number) => new Date(stichtage[i].getTime() + 1000);
+
+	test('Spielerin der Runde, wenn sie mehr Punkte hat als der Spieler', async () => {
+		const r = await am(nach(0));
+		expect(r.status).toBe(200);
+		expect(r.json.auszeichnung).toEqual({
+			titel: 'Spielerin der Runde',
+			name: 'Aebi Anna',
+			runde: 1
+		});
+		expect(r.json.rang).toBe(1);
+	});
+
+	test('Gleichstand: der erste Name nach Alphabet, neueste Runde', async () => {
+		const r = await am(nach(1));
+		expect(r.json.auszeichnung).toEqual({
+			titel: 'Spielerin der Runde',
+			name: 'Muster Berta',
+			runde: 2
+		});
+	});
+
+	test('Runde ohne Punkte: keine Auszeichnung', async () => {
+		const r = await am(nach(2));
+		expect(r.json.auszeichnung).toBeNull();
+		expect(r.json.phase).toBe('vorbei');
+		expect(r.json.runde).toBeNull();
+	});
 });
 
 // Punkte und Ranglisten: eigene Datenbank, zwölf Mitglieder mit je einem Platz in Team 1.
@@ -465,8 +692,12 @@ describe('Schnittstellen für TCO Fantasy: Punkte', () => {
 		expect(s6).toMatchObject({
 			teams: [1],
 			total: 32.2,
-			runden: [{ nummer: 1, klassierung: 'R6', einzel: 32.2, doppel: null, punkte: 32.2 }]
+			runden: [
+				{ nummer: 1, teamId: 1, klassierung: 'R6', einzel: 32.2, doppel: null, punkte: 32.2 }
+			]
 		});
+		// Alle Teams der Saison mit ihrem Titel, damit die Seite die Spieler je Team gruppieren kann.
+		expect(j.teams).toContainEqual({ teamId: 1, teamName: expect.any(String), liga: 'NLC' });
 		expect(typeof s6.schluessel).toBe('number');
 		expect(j.runden[0].spieler).toContain(j.spieler[0].schluessel);
 		expect(text).not.toMatch(/9\d{5}/);
@@ -492,11 +723,16 @@ describe('Schnittstellen für TCO Fantasy: Punkte', () => {
 			{
 				teamId: 1,
 				teamName: 'TC Olten 1',
+				liga: 'NLC',
 				captain: true,
 				prio1: { schluessel: expect.any(Number), name: 'Spieler F' },
 				prio2: { schluessel: expect.any(Number), name: 'Rest Reserve' },
 				einzel: 1,
 				doppel: null,
+				// Spieler 6: Sieg gegen R5, 28 * 1,15 = 32,2 (vor der Captain-Verdopplung).
+				einzelPunkte: 32.2,
+				doppelPunkte: null,
+				spielFehlt: false,
 				punkte: 64.4
 			}
 		]);
@@ -534,5 +770,104 @@ describe('Schnittstellen für TCO Fantasy: Punkte', () => {
 			})
 		);
 		expect(roh.status).toBe(404);
+	});
+});
+
+// Punkte je Einzel und Doppel und «Spiel fehlt»: Team 1 hat einen Bericht, bei Team 2 fehlt er.
+describe('Schnittstellen für TCO Fantasy: Aufstellung mit Einzel, Doppel und fehlendem Spiel', () => {
+	const ST = 2027;
+	const SPIELER = 921001;
+	const VORHER = new Date('2027-05-07T10:00:00Z');
+	const NACH = new Date('2027-05-20T10:00:00Z');
+	let q: EigeneDatenbank;
+	let dq: FantasyDienste;
+	let konto: AngemeldetesKonto;
+	let teilnahmeId: number;
+
+	beforeAll(async () => {
+		q = await legeEigeneDatenbankAn('fantasyspielfehlt');
+		dq = { db: q.db, jetzt: () => NACH, an: true };
+		for (const saison of [ST - 1, ST]) {
+			await legeTeamAn(q.db, { saison, teamId: 1 });
+			await legeTeamAn(q.db, { saison, teamId: 2 });
+		}
+		for (const t of [1, 2]) {
+			await legeBegegnungAn(q.db, {
+				saison: ST,
+				teamId: t,
+				begegnungId: 10 * t,
+				runde: 1,
+				datum: '2027-05-08'
+			});
+		}
+		// Nur Team 1 hat einen Bericht: Einzelsieg 6:4 6:4 gegen N4 (28 * 1,9 = 53,2).
+		await legeEinsatzAn(q.db, {
+			saison: ST,
+			teamId: 1,
+			begegnungId: 10,
+			stId: SPIELER,
+			name: 'Spieler Eins',
+			klassierung: 'R6',
+			saetze: ['6:4', '6:4'],
+			gegner: ['N4']
+		});
+		const st1 = (await ladeRunden(q.db, ST)).find((r) => r.nummer === 1)!.stichtag;
+		const m = await legeMitgliedAn(q.db, { vorname: 'Vreni', nachname: 'Fehlt' });
+		const [t] = await q.db
+			.insert(fantasyTeilnahme)
+			.values({ mitgliedId: m.mitgliedId, saison: ST, seit: VORHER })
+			.returning({ id: fantasyTeilnahme.id });
+		teilnahmeId = t.id;
+		const [a] = await q.db
+			.insert(fantasyAufstellung)
+			.values({ teilnahmeId: t.id, runde: 1, gespeichertAm: VORHER })
+			.returning({ id: fantasyAufstellung.id });
+		await q.db.insert(fantasyPlatz).values([
+			{ aufstellungId: a.id, teamId: 1, prio1: SPIELER, prio2: SPIELER + 1, captain: false },
+			{ aufstellungId: a.id, teamId: 2, prio1: SPIELER + 2, prio2: SPIELER + 3, captain: false }
+		]);
+		expect(st1.getTime()).toBeLessThan(NACH.getTime());
+		const kennung = await erstelleSitzung(q.db, m.kontoId, VORHER);
+		konto = (await pruefeSitzung(q.db, kennung, VORHER))!.konto;
+	}, ZEIT_EIGENE_DB.timeout);
+	afterAll(async () => {
+		await q.abbauen();
+	});
+
+	const lade = async (dienste: FantasyDienste) => {
+		const a = await getFantasyAufstellung(
+			dienste,
+			ereignis({
+				method: 'GET',
+				konto,
+				params: { teilnahme: String(teilnahmeId), runde: '1' }
+			})
+		);
+		return JSON.parse(await a.text());
+	};
+
+	test('Punkte je Einzel und Doppel (ohne Captain-Verdopplung), spielFehlt je Team', async () => {
+		const j = await lade(dq);
+		const eins = j.plaetze.find((p: { teamId: number }) => p.teamId === 1);
+		const zwei = j.plaetze.find((p: { teamId: number }) => p.teamId === 2);
+		expect(eins).toMatchObject({
+			einzelPunkte: 53.2,
+			doppelPunkte: null,
+			punkte: 53.2,
+			spielFehlt: false
+		});
+		expect(zwei).toMatchObject({
+			einzelPunkte: null,
+			doppelPunkte: null,
+			punkte: 0,
+			spielFehlt: true
+		});
+	});
+
+	test('Vor dem Stichtag: keine Punkte je Art, kein spielFehlt', async () => {
+		const j = await lade({ ...dq, jetzt: () => VORHER });
+		for (const p of j.plaetze) {
+			expect(p).toMatchObject({ einzelPunkte: null, doppelPunkte: null, spielFehlt: false });
+		}
 	});
 });

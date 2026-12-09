@@ -241,7 +241,8 @@ describe('Schnittstellen', () => {
 				verwaltung: false,
 				ansicht: null,
 				nachrichtenOffen: 0,
-				interclub: expect.any(Boolean)
+				interclub: expect.any(Boolean),
+				fantasy: false
 			});
 
 			await s.dienst.beendeAlleSitzungen(s.kontoId);

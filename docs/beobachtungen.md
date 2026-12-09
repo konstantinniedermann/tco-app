@@ -121,17 +121,75 @@ Letzte Auswertung: 24.11.2026
 
 ## Offen
 
-### 2026-12-07 — Fantasy: Rollen-Doku verspricht Punkte aller Saisons
+### 2026-12-09 — Beispiel-Saison im E2E kippt am 1.1.2028 in den Rückblick
 
-**Thema:** Doku
+**Thema:** Code
 
-**Fundort:** `docs/rollen-und-rechte.md` («eigene Aufstellungen und Punkte aller Saisons mit Rang»).
+**Fundort:** `scripts/beispiel-interclub.ts` (Saison 2026 fest), `tests/e2e/hilfen/fantasy.ts` → `BEISPIEL_SAISON`, `src/lib/server/fantasy/einstieg.ts` (Phase), `src/lib/server/fantasy/schnittstellen.ts` → `istVoll`
 
-**Beobachtung:** Die Schnittstellen liefern nur die aktuelle Fantasy-Saison (die Spec schliesst ältere aus), ältere Saisons nur die Auskunft. Doku und Umsetzung weichen ab.
+**Beobachtung:** Die Beispiel-Saison ist immer die Kopie der Beispieldaten 2026, also 2027. Ab dem 1.1.2028 gilt sie als vergangene Saison: Phase «rueckblick», Rangliste nur Top 10. Die Fantasy-E2E, die eine laufende Saison erwarten, werden dann rot; lokal (`make seed`) zeigt Fantasy nur den Rückblick.
 
-**Ursprung:** merge-reviewer #106.
+**Ursprung:** #107, Final-Review (Jahreswechsel der Beispiel-Saison)
 
-**Einschätzung:** Für #107 klären: Doku zurücknehmen oder Schnittstelle erweitern.
+**Einschätzung:** Vor Ende 2027 die Beispieldaten auf eine jüngere Saison ziehen oder ihr Jahr beim Einlesen mitschieben.
+
+### 2026-12-09 — Beispiel-Saison nach dem echten Spielplan-Import ohne wählbare Teams
+
+**Thema:** Betrieb
+
+**Fundort:** `scripts/beispiel-fantasy.ts` → `legeBeispielFantasyAn`, `src/lib/server/fantasy/spieler.ts` → `ladeWaehlbareTeams`
+
+**Beobachtung:** Ist auf Test der Spielplan der neuen Saison N importiert, aber noch nichts gespielt, kopiert das Skript N als N+1. Die Vorsaison N hat keine Einsätze, Runde 1 der Kopie hat keine wählbaren Teams und keine erfundenen Aufstellungen. Die Kopie hat dann auch keine Spielberichte; `--weg` erkennt sie nicht und ein erneuter Lauf legt eine zweite Kopie N+2 an. Dasselbe gilt für eine halbe Kopie nach einem abgebrochenen Lauf (das Kopieren läuft ohne Transaktion).
+
+**Ursprung:** #107, Final-Review (Jahreswechsel der Beispiel-Saison)
+
+**Einschätzung:** Betrifft nur ein Wiederanlegen zwischen Spielplan-Freigabe und Saisonstart; dann keine Beispiel-Saison anlegen oder als Quelle die letzte gespielte Saison nehmen; das Kopieren in eine Transaktion legen.
+
+### 2026-12-09 — Screenshots kurzer Fantasy-Seiten enden hell statt dunkel
+
+**Thema:** Code
+
+**Fundort:** `tests/e2e/hilfen/seite.ts`, `rolleAus` in `pruefeBildschirm`
+
+**Beobachtung:** Für den Screenshot der ganzen Seite wird der Rollbereich so hoch wie sein Inhalt.
+Auf kurzen Seiten im Rahmen «Fantasy» (Saison vorbei, Mitmachen) endet der dunkle Hintergrund dann
+unter den Reitern, darunter steht der helle Grund. In der App (Bildschirm-Screenshot) ist alles
+dunkel bis unten.
+
+**Ursprung:** #107, Bildvergleich in Task 9
+
+**Einschätzung:** Nur ein Bild-Artefakt, die Prüfungen (axe) stimmen. Wer Fantasy-Screenshots
+vergleicht, sollte es wissen; ein Mindestmass auf die Fensterhöhe im Helfer würde es beheben.
+
+### 2026-12-09 — Fantasy ohne Zeitgeber: Startseite sagt «Runde 2», Aufstellung «Runde 1»
+
+**Thema:** Code
+
+**Fundort:** `einstiegStart` (`src/lib/fantasy/anzeige.ts`), `hinweisText` (`src/lib/fantasy/aufstellung.ts`)
+
+**Beobachtung:** Ohne Festschreiben am Stichtag (E2E mit `ZEITGEBER=aus`) übernimmt Runde 3 die
+Aufstellung aus Runde 1. Die Kachel der Startseite schreibt immer «sonst gilt Runde n-1», die Seite
+«gilt deine Aufstellung aus Runde 1». Mit Zeitgeber steht nach dem Stichtag eine Kopie in Runde 2,
+beide sagen dasselbe; bis zum nächsten Lauf des Zeitgebers nach Mitternacht kann es abweichen.
+
+**Ursprung:** #107, E2E in Task 9
+
+**Einschätzung:** Gering; beide Sätze stimmen in der Sache. Prüfen, wie oft der Zeitgeber nach dem
+Stichtag läuft.
+
+### 2026-12-09 — Eigene Aufstellung einer Runde: Reiter «Rangliste» aktiv, Zurück «Aufstellung»
+
+**Thema:** Design
+
+**Fundort:** `src/routes/fantasy/aufstellung/[teilnahme]/[runde]/+page.svelte`, `fantasyReiterVon`
+
+**Beobachtung:** Die Detailseite der eigenen Aufstellung führt mit «‹ Aufstellung» zurück, der
+aktive Reiter ist aber «Rangliste» (Elternseite in der festen Ordnung).
+
+**Ursprung:** #107, Bildvergleich in Task 9
+
+**Einschätzung:** Folge der Regel R2 im Plan; mit dem PL klären, ob der Reiter der Herkunft folgen
+soll.
 
 ### 2026-12-07 — Fantasy: Total zählt Runden ohne festgeschriebene Aufstellung
 

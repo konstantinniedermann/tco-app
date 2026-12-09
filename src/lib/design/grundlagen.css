@@ -2,10 +2,10 @@
  * Grundstil und Bausteine von MyTCO — Regeln: docs/ui-leitbild.md.
  * Nur Tokens aus tokens.css (var(--…)) und relative Einheiten; die CI prüft das (design-festwerte).
  * Neue Bausteine erst ins Leitbild; ihre Regeln kommen dann in die Datei ihres Bausteins (Liste unten).
- * Das Stylesheet liegt in zehn Dateien unter src/lib/design/; Reihenfolge der Importe in
+ * Das Stylesheet liegt in elf Dateien unter src/lib/design/; Reihenfolge der Importe in
  * src/routes/+layout.svelte ist verbindlich (spätere Regeln übersteuern frühere):
  * grundlagen, rahmen, bedienelemente, karten, verwaltung, anleitung, uebergaenge, pc-layout,
- * druck, verlauf. Teil 1 von 10: Grundstil und Bedienung wie in einer App.
+ * druck, verlauf, fantasy. Teil 1 von 11: Grundstil und Bedienung wie in einer App.
  */
 
 /*

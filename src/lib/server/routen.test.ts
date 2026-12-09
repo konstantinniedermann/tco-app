@@ -119,6 +119,7 @@ import {
 import {
 	getFantasy,
 	getFantasyAufstellung,
+	getFantasyEinstieg,
 	getFantasyRangliste,
 	getFantasySpieler,
 	postFantasyAufstellung,
@@ -296,6 +297,7 @@ const ROUTEN: Record<string, Partial<Record<Methode, Verdrahtung>> | typeof EIGE
 	'/api/fantasy': { GET: [getFantasy, 'fantasy'] },
 	'/api/fantasy/aufstellung': { POST: [postFantasyAufstellung, 'fantasy'] },
 	'/api/fantasy/aufstellung/[teilnahme]/[runde]': { GET: [getFantasyAufstellung, 'fantasy'] },
+	'/api/fantasy/einstieg': { GET: [getFantasyEinstieg, 'fantasy'] },
 	'/api/fantasy/rangliste': { GET: [getFantasyRangliste, 'fantasy'] },
 	'/api/fantasy/spieler': { GET: [getFantasySpieler, 'fantasy'] },
 	'/api/fantasy/teilnahme': { POST: [postFantasyTeilnahme, 'fantasy'] },
@@ -417,8 +419,10 @@ describe('Verdrahtung der Routen', () => {
 				// Der Name macht die Meldung lesbar; entscheidend ist dieselbe Funktion.
 				expect([wer, name(aufruf.funktion)]).toEqual([wer, name(funktion)]);
 				expect([wer, aufruf.funktion === funktion]).toEqual([wer, true]);
-				// Dienste und Anfrage, in der Reihenfolge der Funktion (getSitzung: Anfrage zuerst).
-				expect([wer, aufruf.args.length, aufruf.args.includes(e)]).toEqual([wer, 2, true]);
+				// Dienste und Anfrage, in der Reihenfolge der Funktion (getSitzung: Anfrage zuerst, danach
+				// Datenbank, Uhr und der Schalter `FANTASY`).
+				const zahl = funktion === getSitzung ? 4 : 2;
+				expect([wer, aufruf.args.length, aufruf.args.includes(e)]).toEqual([wer, zahl, true]);
 				const von = Object.entries(EINSTIEGE)
 					.filter(([, hole]) => aufruf.args.includes(hole()))
 					.map(([schluessel]) => schluessel);

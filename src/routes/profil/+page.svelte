@@ -26,6 +26,8 @@
 	import { geburtsdatumText } from '../../lib/geburtsdatum.ts';
 	import { pruefeRufname } from '../../lib/name.ts';
 	import { vergissWechsel } from '../../lib/profil/wechselanfrage.ts';
+	import { einstiegProfil } from '../../lib/fantasy/anzeige.ts';
+	import FantasyKachel from '../../lib/fantasy/FantasyKachel.svelte';
 	import Benachrichtigungen from '../../lib/push/Benachrichtigungen.svelte';
 	import {
 		KLASSIERUNGEN,
@@ -40,6 +42,7 @@
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+	const fantasy = $derived(einstiegProfil(data.fantasy));
 	// «Ansicht als …» ist nur ansehen (UI-Leitbild, Baustein Nur lesen): keine Taste, die speichert.
 	const nurAnsehen = $derived(data.ansicht !== null);
 
@@ -645,6 +648,10 @@
 </details>
 
 <Benachrichtigungen {nurAnsehen} interclub={data.interclub} />
+
+{#if fantasy}
+	<FantasyKachel titel="TCO Fantasy {fantasy.saison}" text={fantasy.text} ziel="gesamt" />
+{/if}
 
 <div class="karte">
 	<button

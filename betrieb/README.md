@@ -242,6 +242,37 @@ ohne Vorsaison und die TCO-Spieler mit Personennummer) und `… --team <nr> --sp
 Die Liste nennt Namen und Personennummern, sie ist für das Terminal des Projektleiters gedacht; Fehlermeldungen
 nennen nie Werte.
 
+TCO Fantasy auf Test (#107): `FANTASY=an` steht nur in `test/geheim.env` auf dem Server (die Compose-Vorgabe
+ist `aus`, Live bleibt aus); danach `up -d app`. Die Beispiel-Saison kopiert die neueste echte Interclub-Saison in
+der Datenbank (auf Test die echten öffentlichen Daten 2026) als nächste Saison mit verschobenen Daten: Runde 1 und 2
+vorbei, Runde 3 offen, dazu sechs erfundene Mitspielende. Aufruf wie oben, mit
+`exec app node scripts/beispiel-fantasy.ts` (mit `--ohne-mitspielende` ohne die erfundenen Mitglieder). Ein zweiter Lauf ersetzt die Kopie;
+**neu aufsetzen** also nach der letzten Runde dieselbe Zeile noch einmal. Die Daten werden um ganze
+Tage verschoben: das früheste Spiel von Runde 3 liegt auf heute + 4.
+
+Welche Saison die Kopie ist, erkennt das Skript an den Daten, nicht am Kalender: Eine Saison ist die Kopie, wenn
+ihre Einzelpartien (Team, Begegnungsnummer, Position, Sätze) genau denen der Saison davor gleichen; eine echte
+Saison hat neue Begegnungsnummern. Das Zieljahr ist darum immer «neueste echte Saison + 1», auch nach Neujahr.
+`exec app node scripts/beispiel-fantasy.ts --weg` entfernt nur eine erkannte Kopie samt Teilnahmen, Aufstellungen
+und Spieler-Vorgaben; findet es keine, löscht es nichts und endet mit Fehlercode. Die drei erfundenen Mitspielenden
+(Nora Entwurf, Ben Skizze, Lia Vorschau) und die drei Beispiel-Personen (Erika, Kurt, Hanna) bleiben als Mitglieder
+stehen (erfunden, keine echten Personen).
+
+**Frist für `--weg`: bis 31.12.** Ab dem 1.1. ist die Kopie die Saison des laufenden Jahres, bis die echte neue
+Saison importiert ist. In diesem Fenster gilt:
+- Der stündliche Endstand-Push meldet die gespielten, verschobenen Begegnungen der Kopie allen, die einem Team
+  folgen (die Team-Nummern gelten über die Saisons); auf Test sind das echte Testpersonen.
+- Der stündliche Interclub-Abruf holt die Saison des laufenden Jahres. Sobald Swiss Tennis den Spielplan
+  freigibt (in der Regel im Januar), schreibt der echte Import in die Kopie; echte und erfundene Spieler
+  mischen sich, und `--weg` erkennt die Kopie danach nicht mehr.
+
+Das gilt auch für eine Kopie, die erst im Januar angelegt wird. Soll die Beispiel-Saison über Neujahr stehen
+bleiben, `IC_ABRUF=aus` in `test/geheim.env` setzen und `up -d app` (Endstand-Push und Abruf hängen am selben
+Zeitgeber, `src/hooks.server.ts`; die Vorgabe der Compose-Datei ist `an`), vor dem Wiedereinschalten `--weg`.
+
+Läuft auf Test ein Probelauf mit `TESTDATEN=aus`, das Skript nur mit `--ohne-mitspielende` ausführen: sonst
+erscheinen sechs erfundene Mitglieder neben der echten Testgruppe. Lokal legt `make seed` die Beispiel-Saison an.
+
 ## Auslieferung ohne CI
 
 Fällt die CI aus (GitHub-Ausfall, oder das Repo wird wieder privat und die Actions-Minuten

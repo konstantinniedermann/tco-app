@@ -1,5 +1,11 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { einstiegInterclub } from '../../lib/fantasy/anzeige.ts';
+	import FantasyHinweis from '../../lib/fantasy/FantasyHinweis.svelte';
+	import FantasyKachel from '../../lib/fantasy/FantasyKachel.svelte';
+	import { fantasyAbgelehnt } from '../../lib/fantasy/merker.ts';
+	import StilleZeile from '../../lib/fantasy/StilleZeile.svelte';
+	import { holeSpeicher } from '../../lib/login/mailanfrage.ts';
 	import Resultat from '../../lib/interclub/Resultat.svelte';
 	import {
 		datumText,
@@ -19,6 +25,16 @@
 	let { data }: PageProps = $props();
 	const u = $derived(data.uebersicht);
 	let ansicht = $derived<Ansicht>(data.uebersicht ? vorgewaehlt(data.uebersicht) : 'resultate');
+
+	// TCO Fantasy: «Nein, danke» merkt sich das Gerät je Saison; der Hinweis geht sofort weg. In der
+	// «Ansicht als …» kein Hinweis: «Nein, danke» würde etwas speichern.
+	let fantasyWeg = $state(false);
+	const fantasy = $derived(
+		einstiegInterclub(
+			data.fantasy,
+			fantasyWeg || (data.fantasy !== null && fantasyAbgelehnt(holeSpeicher(), data.fantasy.saison))
+		)
+	);
 
 	const OPTIONEN: readonly { wert: Ansicht; text: string }[] = [
 		{ wert: 'resultate', text: 'Resultate' },
@@ -67,6 +83,15 @@
 {:else}
 	<h1>Interclub {u.saison}</h1>
 	<p class="leise">{standText(u.stand)}</p>
+	{#if fantasy?.art === 'hinweis' && data.fantasy && data.ansicht === null}
+		<FantasyHinweis
+			kopf="Neu: TCO Fantasy."
+			saison={data.fantasy.saison}
+			onweg={() => (fantasyWeg = true)}
+		/>
+	{:else if fantasy?.art === 'kachel'}
+		<FantasyKachel text={fantasy.text} />
+	{/if}
 	<Umschalter wahl={ansicht} optionen={OPTIONEN} onwahl={(w) => (ansicht = w)} />
 	{#if ansicht === 'resultate'}
 		{#if u.abgeschlossen}
@@ -86,5 +111,8 @@
 		{/if}
 		{@render abschnitt('Aktive und Senioren', u.aktive, u.saison)}
 		{@render abschnitt('Junioren', u.junioren, u.saison)}
+	{/if}
+	{#if fantasy?.art === 'zeile'}
+		<StilleZeile text={fantasy.text} ziel={fantasy.ziel} />
 	{/if}
 {/if}

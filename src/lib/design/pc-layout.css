@@ -1,4 +1,4 @@
-/* PC-Layout ab 60rem als ein Block; übersteuert die Regeln davor allein durch seine Stelle (Teil 8 von 10). */
+/* PC-Layout ab 60rem als ein Block; übersteuert die Regeln davor allein durch seine Stelle (Teil 8 von 11). */
 
 /* PC-Layout ab 60rem Breite des App-Rahmens (Abfragen erlauben keine Tokens; Wert im Leitbild) */
 @container app (min-width: 60rem) {

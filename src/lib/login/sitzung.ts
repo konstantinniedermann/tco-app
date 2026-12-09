@@ -10,6 +10,7 @@ export type Sitzung = {
 	ansicht: AnsichtRolle | null;
 	nachrichtenOffen: number;
 	interclub: boolean;
+	fantasy: boolean;
 };
 
 /**
