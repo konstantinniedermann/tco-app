@@ -65,7 +65,8 @@
 		Bis zum 31.12. nach der Saison sehen alle Mitglieder die ganze Rangliste mit Name, Rufname und
 		Punkten und die Aufstellungen der anderen, jede erst nach dem Stichtag ihrer Runde. Ab dem 1.1.
 		sehen alle nur noch die Top 10 der Endrangliste. Deinen eigenen Rang, deine Aufstellungen und
-		deine Punkte siehst du immer.
+		deine Punkte der letzten Saison siehst du immer in der App; ältere Saisons bekommst du auf
+		Anfrage mit der Auskunft über deine Daten.
 	</p>
 	<p>
 		Die Punkte der Interclub-Spieler und die Spielerin und der Spieler der Runde sehen alle
