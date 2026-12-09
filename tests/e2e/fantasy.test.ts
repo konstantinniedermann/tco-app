@@ -708,7 +708,7 @@ test('#111: Aufstellung: Runden wählen, Team bleibt offen und gemerkt', async (
 	await page.getByRole('link', { name: '‹ Aufstellung', exact: true }).click();
 	await expect(page).toHaveURL(/\/fantasy$/);
 	weiter();
-	await spaeteAntwort;
+	await (await spaeteAntwort).finished();
 	await page.evaluate(() => new Promise((fertig) => requestAnimationFrame(fertig)));
 	await expect(page).toHaveURL(/\/fantasy$/);
 	await page.unroute('**/api/fantasy/aufstellung/*/2');

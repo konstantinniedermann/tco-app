@@ -87,7 +87,7 @@
 		};
 	});
 	$effect(() => {
-		const gemerkt = page.state.runde;
+		const gemerkt = page.state.aufstellungRunde;
 		untrack(() => {
 			if (gemerkt !== undefined && gemerkt !== runde) void zeige(gemerkt, false);
 		});
@@ -107,7 +107,7 @@
 				teilnahme: String(teilnahme),
 				runde: String(nummer)
 			}),
-			{ runde: nummer }
+			{ aufstellungRunde: nummer }
 		);
 	}
 

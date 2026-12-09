@@ -15,7 +15,7 @@ declare global {
 			/** Rückmeldung, die die CM-Seite nach dem Wechsel von der Doppel-Anmelde-Seite zeigt. */
 			cmMeldung?: string;
 			/** Die Runde, die die Aufstellung nach einem Wechsel in der Rundenwahl zeigt (Vor und Zurück). */
-			runde?: number;
+			aufstellungRunde?: number;
 		}
 		// interface Platform {}
 	}
