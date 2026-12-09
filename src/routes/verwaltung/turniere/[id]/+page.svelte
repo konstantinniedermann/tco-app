@@ -161,7 +161,7 @@
 		{#if zuErledigen.length === 0}
 			<p>Nichts zu erledigen.</p>
 		{/if}
-		{#each zuErledigen as p (`${p.kategorieId}-${p.ziel}`)}
+		{#each zuErledigen as p (`${p.art}-${p.ziel}-${p.mitgliedId}`)}
 			{@const vermerk = p.art === 'mitgliedstatus' ? mitgliedVermerk(p.mitgliedStatus) : null}
 			<a
 				class="kachel karte-teil"
@@ -171,8 +171,9 @@
 				})}
 				><span
 					>{p.kategorie} · <Name name={p.name} form="nachname-zuerst" /> ·
-					{#if vermerk}<span class="plakette {vermerk.klasse}">{vermerk.text}</span
-						>{:else}{pendenzText(p)}{/if}</span
+					{#if vermerk}<span class={vermerk.klasse}>{vermerk.text}</span>{:else}{pendenzText(
+							p
+						)}{/if}</span
 				><span class="kachel-pfeil" aria-hidden="true">›</span></a
 			>
 		{/each}

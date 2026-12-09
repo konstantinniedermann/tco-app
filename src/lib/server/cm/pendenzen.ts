@@ -29,6 +29,8 @@ export type Pendenz = {
 	kategorie: string;
 	/** Betroffener Spieler, Suchender oder Anfragender. */
 	name: Namensteile;
+	/** Mitglied in `name`; mit Art und Ziel der eindeutige Schlüssel eines Punkts. */
+	mitgliedId: number;
 	/** Nur bei `anfrage`: der Angefragte. */
 	an: Namensteile | null;
 	/** Mitgliedsstatus des Spielers in `name`; bei `mitgliedstatus` die Plakette. */
@@ -93,6 +95,7 @@ export async function ladePendenzen(
 		kategorieId: z.kategorieId,
 		kategorie: z.kategorieName,
 		name: namensteile(z),
+		mitgliedId: z.mitgliedId,
 		an: null,
 		mitgliedStatus: z.status as MitgliedStatus,
 		ziel,
@@ -109,7 +112,9 @@ export async function ladePendenzen(
 		}
 		if (sucht) liste.push(punkt(spieler[0], 'sucht-partner', zeile));
 		for (const z of spieler) {
-			if (z.klassierung === null) liste.push(punkt(z, 'klassierung-fehlt', zeile));
+			// Die Löschung leert die Klassierung; sie lässt sich dort nicht mehr nachtragen.
+			if (z.klassierung === null && z.status !== 'geloescht')
+				liste.push(punkt(z, 'klassierung-fehlt', zeile));
 			if (HINWEIS_STATUS.includes(z.status as MitgliedStatus)) {
 				liste.push(punkt(z, 'mitgliedstatus', zeile, false));
 			}
@@ -122,6 +127,7 @@ export async function ladePendenzen(
 			anfrageId: partnerAnfrage.id,
 			kategorieId: kategorie.id,
 			kategorieName: kategorie.name,
+			vonId: mitglied.id,
 			vonVorname: mitglied.vorname,
 			vonNachname: mitglied.nachname,
 			vonRufname: mitglied.rufname,
@@ -147,6 +153,7 @@ export async function ladePendenzen(
 			kategorieId: a.kategorieId,
 			kategorie: a.kategorieName,
 			name: { rufname: a.vonRufname, vorname: a.vonVorname, nachname: a.vonNachname },
+			mitgliedId: a.vonId,
 			an: { rufname: a.anRufname, vorname: a.anVorname, nachname: a.anNachname },
 			mitgliedStatus: a.vonStatus as MitgliedStatus,
 			ziel: `anfrage-von-${a.anfrageId}`,

@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { legeMitgliedAn } from '../../../../tests/hilfen/mitglieder.ts';
 import { turnierjahre } from '../../../../tests/hilfen/turnierjahre.ts';
 import { erstelleDb } from '../db/index.ts';
-import { anmeldung, anmeldungSpieler, konto, mitglied } from '../db/schema.ts';
+import { anmeldung, anmeldungSpieler, konto, mitglied, partnerAnfrage } from '../db/schema.ts';
 import type { KategorieWerte } from '../turnier/angaben.ts';
 import {
 	legeKategorieAn,
@@ -148,6 +148,10 @@ describe('Offene Punkte der CM-Verwaltung je Turnier (#110)', () => {
 		expect(await meldeAn(db, t.doppel, sucher, t.jetzt)).toBe('ok');
 		expect(await stelleAnfrage(db, t.doppel, anfrager, sucher, t.jetzt)).toBe('ok');
 		const suchend = await anmeldungIdVon(t.doppel, sucher);
+		const [anfrage] = await db
+			.select({ id: partnerAnfrage.id })
+			.from(partnerAnfrage)
+			.where(eq(partnerAnfrage.kategorieId, t.doppel));
 		const liste = await ladePendenzen(db, t.id, t.jahr, t.jetzt);
 		expect(liste).toHaveLength(2);
 		expect(liste).toContainEqual(
@@ -165,7 +169,7 @@ describe('Offene Punkte der CM-Verwaltung je Turnier (#110)', () => {
 				name: expect.objectContaining({ nachname: 'Probeanfrager' }),
 				an: expect.objectContaining({ nachname: 'Probesucher' }),
 				zaehlt: true,
-				ziel: expect.stringMatching(/^anfrage-von-\d+$/)
+				ziel: `anfrage-von-${anfrage.id}`
 			})
 		);
 	});
@@ -244,5 +248,57 @@ describe('Offene Punkte der CM-Verwaltung je Turnier (#110)', () => {
 		expect(await beantrageWildcard(db, t.einzel, antrag, 'Antrag', t.jetzt)).toBe('ok');
 		const liste = (await ladePendenzen(db, t.id, t.jahr, t.jetzt))!;
 		expect(liste.map((p) => p.art)).toEqual(['wildcard', 'klassierung-fehlt', 'mitgliedstatus']);
+	});
+
+	test('Gleiches Sprungziel: Pendenzen bleiben je Art und Spieler unterscheidbar', async () => {
+		const t = await turnier();
+		const ohneA = await spieler({ klassierung: null });
+		const ohneB = await spieler({ klassierung: null });
+		const sucher = await spieler();
+		const r = await meldeDoppelVonHandAn(db, admin, t.doppel, [ohneA, ohneB], t.jetzt, true);
+		expect(r).toEqual(expect.objectContaining({ ergebnis: 'ok' }));
+		expect(await meldeAn(db, t.doppel, sucher, t.jetzt)).toBe('ok');
+		// Die Klassierung fällt erst nach der Anmeldung weg.
+		await db.update(mitglied).set({ klassierung: null }).where(eq(mitglied.id, sucher));
+		const liste = (await ladePendenzen(db, t.id, t.jahr, t.jetzt))!;
+		expect(liste.map((p) => p.art).sort()).toEqual([
+			'klassierung-fehlt',
+			'klassierung-fehlt',
+			'klassierung-fehlt',
+			'sucht-partner'
+		]);
+		const schluessel = liste.map((p) => `${p.art}-${p.ziel}-${p.mitgliedId}`);
+		expect(new Set(schluessel).size).toBe(liste.length);
+		expect(liste.map((p) => p.mitgliedId).sort()).toEqual([ohneA, ohneB, sucher, sucher].sort());
+	});
+
+	test('Gelöscht mit Anmeldung: nur der Hinweis, keine unlösbare Klassierung', async () => {
+		const t = await turnier();
+		const s = await spieler();
+		expect(await meldeAn(db, t.einzel, s, t.jetzt)).toBe('ok');
+		// Die Löschung leert die Klassierung.
+		await db
+			.update(mitglied)
+			.set({ status: 'geloescht', klassierung: null })
+			.where(eq(mitglied.id, s));
+		const liste = (await ladePendenzen(db, t.id, t.jahr, t.jetzt))!;
+		expect(liste.map((p) => [p.art, p.zaehlt, p.mitgliedStatus])).toEqual([
+			['mitgliedstatus', false, 'geloescht']
+		]);
+		expect(liste.filter((p) => p.zaehlt)).toHaveLength(0);
+	});
+
+	test('Zum Löschen vorgemerkt: Hinweis, zählt nicht', async () => {
+		const t = await turnier();
+		const s = await spieler();
+		expect(await meldeAn(db, t.einzel, s, t.jetzt)).toBe('ok');
+		await db
+			.update(mitglied)
+			.set({ status: 'vorgemerkt', vorgemerktAm: new Date(), statusVorher: 'aktiv' })
+			.where(eq(mitglied.id, s));
+		const liste = (await ladePendenzen(db, t.id, t.jahr, t.jetzt))!;
+		expect(liste.map((p) => [p.art, p.zaehlt, p.mitgliedStatus])).toEqual([
+			['mitgliedstatus', false, 'vorgemerkt']
+		]);
 	});
 });

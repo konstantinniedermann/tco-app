@@ -405,8 +405,20 @@ test('#110, FR-63: Zu erledigen führt zum Wildcard-Antrag, Nicht mehr dabei zei
 	const fehler = sammleKonsolenfehler(page);
 	const {
 		jahr,
-		kategorieIds: [hoch, tief]
-	} = await legeOffenesTurnierAn(KATEGORIEN);
+		kategorieIds: [hoch, tief, doppel]
+	} = await legeOffenesTurnierAn([
+		...KATEGORIEN,
+		{
+			name: 'Offenes Doppel',
+			geschlecht: 'offen',
+			art: 'doppel',
+			jahrgangVon: null,
+			jahrgangBis: null,
+			klassierungVon: null,
+			klassierungBis: null,
+			mindestsumme: 5
+		}
+	]);
 	const turnier = `Clubmeisterschaft ${jahr}`;
 	const nachnameAntrag = `Probe${randomUUID().slice(0, 6)}`;
 	const antragsteller = await legeKontoAn('Anton', nachnameAntrag);
@@ -421,6 +433,16 @@ test('#110, FR-63: Zu erledigen führt zum Wildcard-Antrag, Nicht mehr dabei zei
 	await setzeSpielerangaben(weg.mitgliedId, { geschlecht: 'm', jahrgang: 1991, klassierung: 'R8' });
 	await meldeZurCmAn(tief, weg.mitgliedId);
 	await meldeAbDirekt(tief, weg.mitgliedId);
+	// Suchende im Doppel, deren Klassierung nach der Anmeldung fehlt: zwei Punkte mit demselben Ziel.
+	const nachnameSucht = `Probe${randomUUID().slice(0, 6)}`;
+	const sucht = await legeKontoAn('Dora', nachnameSucht);
+	await setzeSpielerangaben(sucht.mitgliedId, {
+		geschlecht: 'w',
+		jahrgang: 1992,
+		klassierung: 'R6'
+	});
+	await meldeZurCmAn(doppel, sucht.mitgliedId);
+	await setzeSpielerangaben(sucht.mitgliedId, { klassierung: null });
 	const cm = await legeCmMitBriefCodeAn('Cyrill');
 
 	await meldeAn(page, cm);
@@ -431,7 +453,7 @@ test('#110, FR-63: Zu erledigen führt zum Wildcard-Antrag, Nicht mehr dabei zei
 	const spalte = (await page.locator('thead th').allTextContents()).indexOf('Zu erledigen');
 	expect(spalte).toBeGreaterThanOrEqual(0);
 	const zeile = page.getByRole('row').filter({ has: page.getByRole('link', { name: turnier }) });
-	await expect(zeile.getByRole('cell').nth(spalte)).toHaveText('1');
+	await expect(zeile.getByRole('cell').nth(spalte)).toHaveText('3');
 
 	// Turnierseite: Karte nennt den Antrag; der Link springt zur Zeile in der Kategorie.
 	await page.getByRole('link', { name: turnier }).click();
@@ -439,6 +461,13 @@ test('#110, FR-63: Zu erledigen führt zum Wildcard-Antrag, Nicht mehr dabei zei
 	await expect(page.getByRole('heading', { level: 2, name: 'Zu erledigen' })).toBeVisible();
 	const antrag = page.getByRole('link', { name: /Herren R1–R6 ·.*Wildcard-Antrag/ });
 	await expect(antrag).toContainText(nachnameAntrag);
+	// Dieselbe Zeile, zwei Punkte: beide stehen in der Karte.
+	await expect(page.getByRole('link', { name: /Offenes Doppel ·.*sucht Partner/ })).toContainText(
+		nachnameSucht
+	);
+	await expect(
+		page.getByRole('link', { name: /Offenes Doppel ·.*Klassierung fehlt/ })
+	).toContainText(nachnameSucht);
 	await pruefeBildschirm(page, info, 'cm-zu-erledigen-karte');
 	await antrag.click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Herren R1–R6' })).toBeVisible();

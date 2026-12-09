@@ -3,6 +3,7 @@
 import { and, desc, eq } from 'drizzle-orm';
 import {
 	beantrageWildcard,
+	istAktiv,
 	meldeAb,
 	meldeAn as meldeZurCmAnInDb
 } from '../../../src/lib/server/cm/anmeldungen.ts';
@@ -109,7 +110,7 @@ export async function setzeSpielerangaben(
 	angaben: Partial<{
 		geschlecht: 'w' | 'm';
 		jahrgang: number;
-		klassierung: Klassierung;
+		klassierung: Klassierung | null;
 		telefon: string;
 	}>
 ): Promise<void> {
@@ -233,9 +234,13 @@ export async function meldeAbDirekt(kategorieId: number, mitgliedId: number): Pr
 		.from(anmeldung)
 		.innerJoin(anmeldungSpieler, eq(anmeldungSpieler.anmeldungId, anmeldung.id))
 		.where(
-			and(eq(anmeldung.kategorieId, kategorieId), eq(anmeldungSpieler.mitgliedId, mitgliedId))
+			and(
+				eq(anmeldung.kategorieId, kategorieId),
+				eq(anmeldungSpieler.mitgliedId, mitgliedId),
+				istAktiv
+			)
 		);
-	if (!zeile) throw new Error(`Keine Anmeldung in Kategorie ${kategorieId}`);
+	if (!zeile) throw new Error(`Keine aktive Anmeldung in Kategorie ${kategorieId}`);
 	const r = await meldeAb(hole().db, zeile.id, mitgliedId, new Date());
 	if (typeof r === 'string') throw new Error(`Abmeldung aus Kategorie ${kategorieId}: ${r}`);
 }
