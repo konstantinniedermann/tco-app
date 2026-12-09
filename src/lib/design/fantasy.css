@@ -99,8 +99,10 @@
 	border-top-color: transparent;
 }
 
+/* Aktiv nicht fett: Das fette «Aufstellung» bräche auf 375 px um, die Leiste spränge in der Höhe */
 .fantasy .reiter a[aria-current='page'] {
 	color: var(--f-reiter-aktiv);
+	font-weight: 400;
 }
 
 .fantasy .reiter-balken {
@@ -135,6 +137,7 @@
 	.fantasy .reiter a[aria-current='page'] {
 		background-color: var(--farbe-marke-zart);
 		color: var(--farbe-marke);
+		font-weight: 700;
 	}
 }
 
@@ -309,12 +312,154 @@ button.platz-zeile:active {
 	margin: var(--abstand-2) 0 0;
 }
 
-/* Punkte eines Platzes nach dem Stichtag, rechts in der Platzzeile */
-.platz-punkte {
-	font-size: var(--groesse-gross);
-	font-weight: 700;
+/* Resultat-Tabelle: Plätze nach dem Stichtag, Team · Einzel · Doppel · Total; je Team aufklappbar */
+.resultat-kopf,
+.resultat-zeile {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 2.9rem 2.9rem 3.3rem 0.8rem;
+	column-gap: var(--abstand-2);
+	align-items: baseline;
+}
+
+.resultat-kopf {
+	font-size: var(--groesse-klein);
+	color: var(--farbe-text-leise);
+	padding-bottom: var(--abstand-2);
+}
+
+.resultat-kopf > :nth-child(n + 2),
+.resultat-zahl {
+	text-align: right;
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
+}
+
+/* `.resultat` ist auch die Resultatzeile des Interclubs (karten.css): deren Flex-Regeln hier aufheben */
+details.resultat {
+	display: block;
+}
+
+details.resultat > .resultat-detail {
+	display: grid;
+	align-items: normal;
+}
+
+details.resultat.karte-teil > summary.resultat-zeile {
+	display: grid;
+	font-weight: 400;
+	min-height: var(--tippflaeche);
+}
+
+details.resultat.karte-teil > summary.resultat-zeile::after {
+	justify-self: end;
+}
+
+.resultat-team {
+	font-weight: 700;
+	min-width: 0;
+	hyphens: manual;
+}
+
+/* Tipp-Zeile unter dem Kartenkopf: bricht wie das Team nur am Leerzeichen */
+.resultat-tipp {
+	hyphens: manual;
+}
+
+.resultat-total {
+	font-weight: 700;
+	font-size: var(--groesse-gross);
+}
+
+.resultat-leer {
+	color: var(--farbe-text-leise);
+}
+
+.resultat-detail {
+	font-size: var(--groesse-klein);
+	display: grid;
+	gap: var(--abstand-3);
+	padding-bottom: var(--abstand-3);
+}
+
+.resultat-block p {
+	margin: 0;
+	white-space: nowrap;
+}
+
+/* Zeilen mit Namen oder Gegnern brechen immer um, nur am Leerzeichen */
+.resultat-block .resultat-grund {
+	white-space: normal;
+	hyphens: manual;
+}
+
+.resultat-wer {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	border-bottom: var(--rand-duenn) solid var(--farbe-linie);
+	margin-bottom: var(--abstand-1);
+}
+
+.resultat-wer .resultat-zahl,
+.resultat-art {
+	font-weight: 700;
+}
+
+.resultat-rechnung {
+	font-variant-numeric: tabular-nums;
+}
+
+.resultat-captain {
+	margin: 0;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.resultat-detail .partie-saetze {
+	font-weight: 700;
+}
+
+/* Grosse Schrift: die festen Zeilen dürfen umbrechen */
+@container app (width < 22rem) {
+	.resultat-block p,
+	.resultat-captain {
+		white-space: normal;
+	}
+
+	/* Titelzeile gestapelt: Team und Pfeil oben, darunter Einzel, Doppel und Total je auf einer
+	   Zeile; das Wort ist der sichtbar gemachte Vorlesetext der Zahl. */
+	.resultat-kopf {
+		display: none;
+	}
+
+	.resultat-zeile {
+		grid-template-columns: minmax(0, 1fr) auto;
+		row-gap: var(--abstand-1);
+	}
+
+	details.resultat.karte-teil > summary.resultat-zeile::after {
+		grid-row: 1;
+		grid-column: 2;
+	}
+
+	.resultat-zeile > .resultat-zahl {
+		grid-column: 1;
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: var(--abstand-2);
+	}
+
+	.resultat-zahl > .vorlesen {
+		position: static;
+		width: auto;
+		height: auto;
+		overflow: visible;
+		clip-path: none;
+		font-size: var(--groesse-klein);
+		font-weight: 400;
+		color: var(--farbe-text-leise);
+	}
 }
 
 /* Rang-Marke: Rang 1 bis 3 der Rangliste als Kreis statt Zahl */
@@ -401,6 +546,27 @@ button.platz-zeile:active {
 	visibility: hidden;
 }
 
+/* Rundenwahl ohne Gesamt: «Runde n» als Text, so hoch wie der Umschalter */
+.rundenwahl-runde {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 0;
+	min-height: var(--tippflaeche);
+	margin: 0;
+	border-bottom: var(--rand-duenn) solid transparent;
+	color: var(--f-seite-text);
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+/* Wischfläche unter der Rundenwahl: senkrecht scrollen und zoomen bleibt beim Browser, waagrecht
+   wischt die Seite (UI-Leitbild, «Wischen») */
+.wischflaeche {
+	touch-action: pan-y pinch-zoom;
+}
+
 /* Auszeichnungen der Runde: Spielerin und Spieler nebeneinander, bei Platzmangel untereinander */
 .auszeichnungen {
 	display: grid;
@@ -437,4 +603,86 @@ button.platz-zeile:active {
 /* Absätze in einem Aufklappbereich (Regeln): der letzte ohne Abstand nach unten */
 .fantasy .klappe > p:last-child {
 	margin-bottom: 0;
+}
+
+/* Regeln: kurze Listen, Tabellen und ein Beispiel je Thema; Wörter brechen nicht mitten im Wort */
+.regel {
+	hyphens: manual;
+}
+
+.regel p {
+	margin: var(--abstand-2) 0;
+}
+
+.regel p.leise {
+	font-size: var(--groesse-klein);
+}
+
+.regel h2 {
+	font-size: var(--groesse-text);
+	margin: var(--abstand-3) 0 0;
+}
+
+.regel-liste {
+	margin: var(--abstand-2) 0;
+	padding-left: 1.2em;
+}
+
+.regel-liste li {
+	margin-bottom: var(--abstand-1);
+}
+
+.regel-tabelle {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: var(--groesse-klein);
+	margin: var(--abstand-2) 0 var(--abstand-3);
+}
+
+.regel-tabelle th,
+.regel-tabelle td {
+	text-align: left;
+	padding: var(--abstand-1) 0;
+	border-bottom: var(--rand-duenn) solid var(--farbe-linie);
+	vertical-align: baseline;
+}
+
+.regel-tabelle thead th {
+	color: var(--farbe-text-leise);
+	font-weight: 400;
+}
+
+.regel-tabelle td:last-child,
+.regel-tabelle th:last-child {
+	text-align: right;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	padding-left: var(--abstand-3);
+}
+
+.regel-tabelle thead th:last-child {
+	font-weight: 400;
+}
+
+.regel-beispiel {
+	background: var(--farbe-marke-zart);
+	border-radius: var(--radius);
+	padding: var(--abstand-2) var(--abstand-3);
+	font-size: var(--groesse-klein);
+	font-variant-numeric: tabular-nums;
+}
+
+.regel-beispiel p {
+	margin: 0;
+	white-space: nowrap;
+}
+
+/* Grosse Schrift: feste Zeilen der Regeln dürfen umbrechen (nach den Grundregeln, gleiche Gewichtung) */
+@container app (width < 22rem) {
+	.regel-beispiel p,
+	.regel-tabelle td:last-child,
+	.regel-tabelle th:last-child {
+		white-space: normal;
+	}
 }

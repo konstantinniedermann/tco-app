@@ -100,6 +100,8 @@ Was nicht belegt ist, steht als *Vermutung* da.
 | Stichtag (Fantasy) | 24 Uhr Schweizer Zeit am letzten freien Tag vor dem ersten Spiel eines TCO-Teams der Runde; danach ist die Aufstellung fest | Stichtag | [FR-58](fachmodell.md#fachregeln) |
 | Spieler-Schlüssel (Fantasy) | Eine MyTCO-Nummer je Interclub-Spieler, über die Saisons gleich; interne Nummer zwischen Seite und Server (die Seite zeigt Namen), nie die Personennummer bei Swiss Tennis | Spieler | [Fachmodell](fachmodell.md#tco-fantasy) |
 | Handliste (Fantasy) | Spieler, die der Projektleiter per Befehl einem neuen Team ohne Vorsaison zuordnet, damit es wählbar ist | — | [FR-57](fachmodell.md#fachregeln) |
+| Rechnung (Fantasy) | Die Herleitung der Punkte einer Partie auf der Aufstellung nach dem Stichtag: Klassierungen, Sätze, Games, Faktor, halbiertes Doppel, Captain. Gerechnet vom Server, die Seite zeigt sie nur; aufgeklappt je Team | Rechnung | [FR-60](fachmodell.md#fachregeln) |
+| Team-Reihenfolge | Eine Reihenfolge der Interclub-Teams für alle neutralen Seiten: Damen vor Herren, höhere vor tieferer Liga, Aktive vor Senioren, jüngere Altersklasse zuerst, Team 1 vor Team 2, Junioren-Teams zuletzt. Ausnahme: die Resultat-Tabelle von Fantasy ordnet nach Punkten | — | [Leitbild](ui-leitbild.md#team-reihenfolge) |
 | Fantasy-Punkte | Punkte eines Spielers je Partie nach Sieg, Sätzen und Games, gewichtet nach der Klassierung gegenüber dem Gegner; das Doppel zählt halb | Punkte | [FR-60](fachmodell.md#fachregeln) |
 
 ## Lizenz

@@ -35,6 +35,8 @@ const MITSPIELENDE = [
 	'Lia Vorschau'
 ];
 
+const RESULTAT_TIPP = 'Tippe auf ein Team: wer gezählt hat und woher die Punkte kommen.';
+
 type Konto = Awaited<ReturnType<typeof legeKontoMitBriefCodeAn>>;
 
 async function meldeAn(page: Page, isMobile: boolean, konto: Konto) {
@@ -228,7 +230,7 @@ test('#107: Nach dem Stichtag ist die Aufstellung fest; der Stichtag läuft beim
 	const plaetze = page.getByRole('region', { name: 'Deine Plätze' });
 	await expect(plaetze.getByText('fest', { exact: true })).toBeVisible();
 	await expect(page.getByRole('region', { name: 'Punktestand' })).toBeVisible();
-	await expect(plaetze.getByText(/^Einzel: /).first()).toBeVisible();
+	await expect(plaetze.getByText(RESULTAT_TIPP, { exact: true })).toBeVisible();
 	await expect(page.getByRole('button', { name: /^Prio/ })).toHaveCount(0);
 	await expect(page.getByRole('link', { name: '‹ Aufstellung', exact: true })).toHaveAttribute(
 		'href',
@@ -302,6 +304,189 @@ test('#107: Nach dem Stichtag ist die Aufstellung fest; der Stichtag läuft beim
 	await expect(gesamt.getByRole('link', { name: /^Deine Aufstellung in Runde 1/ })).toBeVisible();
 	await expect(gesamt.getByRole('link', { name: /^Deine Aufstellung in Runde 2/ })).toBeVisible();
 	await pruefeBildschirm(page, info, 'fantasy-saison-vorbei');
+	expect(fehler).toEqual([]);
+});
+
+test('#111: Resultat einer Runde: Tabelle nach Punkten, aufgeklappt die Rechnung', async ({
+	page,
+	isMobile
+}, info) => {
+	test.skip(info.project.name === 'android', 'iPhone und PC'); // skip: Der Rahmen «Fantasy» ist für iPhone und PC gezeichnet; Android teilt den Code mit dem PC-Chrome
+	test.setTimeout(90_000);
+	const fehler = sammleKonsolenfehler(page);
+	const konto = await neuesKonto('Marta');
+	const teilnahme = await spieltBeispielSaisonMit(konto.mitgliedId);
+	await meldeAn(page, isMobile, konto);
+	await page.goto(`/fantasy/aufstellung/${teilnahme}/1`);
+
+	const plaetze = page.getByRole('region', { name: 'Deine Plätze' });
+	await expect(plaetze.getByText(RESULTAT_TIPP, { exact: true })).toBeVisible();
+	// Die Kopfzeile ist für Screenreader verborgen (jede Zahl trägt ihren Vorlesetext).
+	const kopf = plaetze.locator('.resultat-kopf');
+	for (const spalte of ['Team', 'Einzel', 'Doppel', 'Total']) {
+		await expect(kopf.getByText(spalte, { exact: true })).toBeVisible();
+	}
+	// Sortiert nach Total, das beste zuoberst (Total hat keine Rolle, darum die Klasse).
+	const totals = (await plaetze.locator('.resultat-total').allTextContents()).map((t) =>
+		Number(t.replace(/[^\d.]/g, ''))
+	);
+	expect(totals.length).toBeGreaterThan(1);
+	expect(totals).toEqual([...totals].sort((a, b) => b - a));
+
+	const teams = plaetze.getByRole('group');
+	const titel = teams.first().locator('summary');
+	await expect(titel).toHaveAccessibleName(/Einzel.*Doppel.*Total/);
+	await pruefeBildschirm(page, info, 'fantasy-resultat-zu');
+
+	await titel.click();
+	await expect(teams.first()).toHaveAttribute('open', '');
+	await expect(
+		teams
+			.first()
+			.getByText(/^\d+ Games · \d+ (Satz|Sätze) · (Sieg|ohne Sieg) = \d+$|^w\.o\.: [05] Punkte$/)
+			.first()
+	).toBeVisible();
+	await expect(
+		teams
+			.first()
+			.getByText(/× [\d.]+( · halb)? = \d+\.\d$/)
+			.first()
+	).toBeVisible();
+	await pruefeBildschirm(page, info, 'fantasy-resultat-auf');
+
+	// Grosse Schrift (App-Rahmen schmaler als 22rem): Team oben, Einzel, Doppel und Total darunter
+	// je auf einer Zeile; keine Zeile ragt aus der Karte, der Vorlesename bleibt gleich.
+	const fenster = page.viewportSize()!;
+	await page.setViewportSize({ width: 390, height: 800 });
+	await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+	await expect(titel).toBeVisible();
+	// Jedes Wort genau einmal (der Pfeil der Klappe kommt aus `::after` mit).
+	await expect(titel).toHaveAccessibleName(
+		/^(?:(?!Einzel|Doppel|Total).)+ Einzel \S+ Doppel \S+ Total \S+(?: ›)?$/
+	);
+	expect(await plaetze.evaluate((k) => k.scrollWidth <= k.clientWidth)).toBe(true);
+	// Das Total (keine Rolle, darum die Klasse) endet innerhalb der Karte.
+	const totalRand = (await titel.locator('.resultat-total').boundingBox())!;
+	const kartenRand = (await plaetze.boundingBox())!;
+	expect(totalRand.x + totalRand.width).toBeLessThanOrEqual(kartenRand.x + kartenRand.width);
+	await pruefeBildschirm(page, info, 'fantasy-resultat-gross');
+	await page.evaluate(() => (document.documentElement.style.fontSize = ''));
+	await page.setViewportSize(fenster);
+
+	// Spielfrei: Die Beispiel-Saison hat für jedes Team ein Spiel, darum die Antwort abgeändert
+	// (der letzte Platz, damit die Reihenfolge nach Punkten bleibt).
+	let spielfrei = '';
+	await aendereAntwort(page, '**/api/fantasy/aufstellung/*/*', (a) => {
+		const alle = a.plaetze as Record<string, unknown>[];
+		const letzter = alle[alle.length - 1];
+		spielfrei = String(letzter.teamName);
+		return {
+			...a,
+			plaetze: [
+				...alle.slice(0, -1),
+				{
+					...letzter,
+					einzel: null,
+					doppel: null,
+					einzelSpalte: null,
+					doppelSpalte: null,
+					punkte: 0,
+					spiel: null,
+					spielFehlt: false,
+					rechnung: { einzel: [], doppel: [] }
+				}
+			]
+		};
+	});
+	await page.reload();
+	await teams.last().locator('summary').click();
+	await expect(
+		teams.last().getByText(`${spielfrei} ist in Runde 1 spielfrei.`, { exact: true })
+	).toBeVisible();
+	await expect(teams.last().getByText('Team ohne Spiel: 0 Punkte', { exact: true })).toBeVisible();
+	await page.unroute('**/api/fantasy/aufstellung/*/*');
+
+	// Team spielte, beide Prios nicht eingesetzt: Die Zeile mit dem langen Gegner bricht auf dem
+	// schmalen iPhone (375 px) um, statt über den Kartenrand zu laufen.
+	await aendereAntwort(page, '**/api/fantasy/aufstellung/*/*', (a) => {
+		const alle = a.plaetze as Record<string, unknown>[];
+		const letzter = alle[alle.length - 1];
+		return {
+			...a,
+			plaetze: [
+				...alle.slice(0, -1),
+				{
+					...letzter,
+					einzel: null,
+					doppel: null,
+					einzelSpalte: null,
+					doppelSpalte: null,
+					punkte: 0,
+					spiel: { ...(letzter.spiel as object), gegner: 'Tennishalle Grenchen AG 2' },
+					spielFehlt: false,
+					rechnung: { einzel: [], doppel: [] }
+				}
+			]
+		};
+	});
+	await page.setViewportSize({ width: 375, height: 800 });
+	await page.reload();
+	await teams.last().locator('summary').click();
+	await expect(teams.last()).toHaveAttribute('open', '');
+	const gegnerZeile = teams.last().getByText(/^Team spielte: .+ gegen Tennishalle Grenchen AG 2$/);
+	await expect(gegnerZeile).toBeVisible();
+	// Die Zeile endet innerhalb der Karte (der Aufklappbereich wächst sonst mit ihr mit).
+	const zeileRand = (await gegnerZeile.boundingBox())!;
+	const karteRand = (await plaetze.boundingBox())!;
+	expect(zeileRand.x + zeileRand.width).toBeLessThanOrEqual(karteRand.x + karteRand.width);
+	expect(await plaetze.evaluate((k) => k.scrollWidth <= k.clientWidth)).toBe(true);
+	await page.unroute('**/api/fantasy/aufstellung/*/*');
+	await page.setViewportSize(fenster);
+
+	// Spiel fehlt und noch nichts gezählt: aufgeklappt steht, warum nichts da ist.
+	await aendereAntwort(page, '**/api/fantasy/aufstellung/*/*', (a) => {
+		const [erster, ...rest] = a.plaetze as Record<string, unknown>[];
+		return {
+			...a,
+			plaetze: [
+				{
+					...erster,
+					spielFehlt: true,
+					einzel: null,
+					doppel: null,
+					einzelSpalte: null,
+					doppelSpalte: null,
+					punkte: 0,
+					rechnung: { einzel: [], doppel: [] }
+				},
+				...rest
+			]
+		};
+	});
+	await page.reload();
+	await expect(teams.first().getByText('Spiel fehlt', { exact: true })).toBeVisible();
+	await teams.first().locator('summary').click();
+	await expect(
+		teams.first().getByText('Der Spielbericht fehlt noch.', { exact: true })
+	).toBeVisible();
+	await page.unroute('**/api/fantasy/aufstellung/*/*');
+
+	// Fremde Aufstellung: dieselbe Tabelle.
+	await page.goto('/fantasy/rangliste');
+	await page.getByRole('button', { name: 'Vorherige Runde' }).click();
+	await expect(page.getByRole('heading', { level: 2, name: 'Runde 1' })).toBeVisible();
+	await page.getByRole('link', { name: 'Nora Entwurf', exact: true }).click();
+	await expect(
+		page
+			.getByRole('region', { name: 'Aufstellung Runde 1' })
+			.getByText(RESULTAT_TIPP, { exact: true })
+	).toBeVisible();
+
+	// Runde 2 hat keine eigene Aufstellung: Die aus Runde 1 gilt weiter.
+	await page.goto(`/fantasy/aufstellung/${teilnahme}/2`);
+	await expect(
+		page.getByText('Runde 2 · Aufstellung aus Runde 1 übernommen', { exact: true })
+	).toBeVisible();
 	expect(fehler).toEqual([]);
 });
 
@@ -398,6 +583,267 @@ test('#107: Rangliste blättert, Spieler zeigt die Auszeichnungen, «Zurück zu 
 	await expect(page.getByRole('heading', { level: 1, name: `Hoi ${konto.vorname}` })).toBeVisible();
 	await expect(hauptnavigation(page)).toBeVisible();
 	expect(fehler).toEqual([]);
+});
+
+/**
+ * Ein Wisch auf der Wischfläche, waagrecht von `vonX` nach `bisX` (Finger, sonst `art`). Danach ein
+ * Bild abwarten: Ein Wechsel ist dann sichtbar, «nichts geändert» ist also wirklich nichts.
+ */
+async function wische(page: Page, vonX: number, bisX: number, art = 'touch') {
+	const flaeche = page.locator('.wischflaeche'); // Klasse: Die Wischfläche hat weder Rolle noch Beschriftung
+	const zeiger = { pointerType: art, isPrimary: true, pointerId: 1, clientY: 400 };
+	await flaeche.dispatchEvent('pointerdown', { ...zeiger, clientX: vonX });
+	await flaeche.dispatchEvent('pointermove', { ...zeiger, clientX: (vonX + bisX) / 2 });
+	await flaeche.dispatchEvent('pointerup', { ...zeiger, clientX: bisX });
+	await page.evaluate(() => new Promise((fertig) => requestAnimationFrame(fertig)));
+}
+
+test('#111: Spieler: Wischen blättert die Runde, das Team bleibt offen, die Stelle bleibt', async ({
+	page,
+	isMobile
+}, info) => {
+	test.skip(info.project.name === 'android', 'iPhone und PC'); // skip: Der Rahmen «Fantasy» ist für iPhone und PC gezeichnet; Android teilt den Code mit dem PC-Chrome
+	test.setTimeout(90_000);
+	const fehler = sammleKonsolenfehler(page);
+	const konto = await neuesKonto('Dario');
+	await meldeAn(page, isMobile, konto);
+
+	await page.goto('/fantasy/spieler');
+	await expect(reiter(page, 'Spieler')).toHaveAttribute('aria-current', 'page');
+	const runde = (n: number) => page.getByRole('button', { name: `Runde ${n}`, exact: true });
+	await expect(runde(2)).toHaveAttribute('aria-pressed', 'true');
+
+	// Das zweite Team öffnen, über seine Titelzeile.
+	const titelzeilen = page.getByRole('group').locator('summary');
+	const name = (await titelzeilen.nth(1).textContent())!.trim();
+	const genau = new RegExp('^' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$');
+	const titel = page.locator('summary').filter({ hasText: genau });
+	const team = page.getByRole('group').filter({ has: titel });
+	await titel.click();
+	await expect(team).toHaveAttribute('open', '');
+	const hoehe = (await titel.boundingBox())!.y;
+
+	// Mit der Maus wird nicht gewischt; am Rand beginnt die Zurück-Geste des Browsers: kein Wisch.
+	await wische(page, 120, 260, 'mouse');
+	await expect(runde(2)).toHaveAttribute('aria-pressed', 'true');
+	await expect(page.getByRole('button', { name: 'Nächste Runde' })).toHaveCount(0);
+	await wische(page, 10, 150);
+	await expect(runde(2)).toHaveAttribute('aria-pressed', 'true');
+	await expect(page.getByRole('button', { name: 'Nächste Runde' })).toHaveCount(0);
+
+	await wische(page, 120, 260);
+	await expect(runde(1)).toHaveAttribute('aria-pressed', 'true');
+	await expect(team).toHaveAttribute('open', '');
+	await expect
+		.poll(async () => Math.abs((await titel.boundingBox())!.y - hoehe))
+		.toBeLessThanOrEqual(2);
+
+	// In der ersten Runde tut ein Wisch nach rechts nichts.
+	await wische(page, 120, 260);
+	await expect(runde(1)).toHaveAttribute('aria-pressed', 'true');
+
+	await wische(page, 260, 120);
+	await expect(runde(2)).toHaveAttribute('aria-pressed', 'true');
+	await expect(team).toHaveAttribute('open', '');
+
+	await reiter(page, 'Rangliste').click();
+	await expect(page.getByRole('heading', { level: 2, name: 'Runde 2' })).toBeVisible();
+	await wische(page, 120, 260);
+	await expect(page.getByRole('heading', { level: 2, name: 'Runde 1' })).toBeVisible();
+	expect(fehler).toEqual([]);
+});
+
+test('#111: Aufstellung: Runden wählen, Team bleibt offen und gemerkt', async ({
+	page,
+	isMobile
+}, info) => {
+	test.skip(info.project.name === 'android', 'iPhone und PC'); // skip: Der Rahmen «Fantasy» ist für iPhone und PC gezeichnet; Android teilt den Code mit dem PC-Chrome
+	test.setTimeout(90_000);
+	const fehler = sammleKonsolenfehler(page);
+	const konto = await neuesKonto('Ilse');
+	await spieltBeispielSaisonMit(konto.mitgliedId);
+	const name = `${konto.vorname} ${konto.nachname}`;
+	await meldeAn(page, isMobile, konto);
+
+	// Über die Rangliste zur eigenen Aufstellung der Runde 2 (aus Runde 1 übernommen, dieselben Teams).
+	await page.goto('/fantasy/rangliste');
+	await expect(page.getByRole('heading', { level: 2, name: 'Runde 2' })).toBeVisible();
+	const runde2 = page.waitForResponse((r) =>
+		/^\/api\/fantasy\/aufstellung\/\d+\/2$/.test(new URL(r.url()).pathname)
+	);
+	await page.getByRole('link', { name, exact: true }).click();
+	await expect(page).toHaveURL(/\/fantasy\/aufstellung\/\d+\/2$/);
+	// Erst wenn die Aufstellung steht und die Rangliste weg ist (auf langsamen Geräten stehen beide
+	// kurz im Dokument), nennt nur noch die Rundenwahl «Runde 2».
+	await expect(page.getByText(/^Runde 2 · /)).toBeVisible();
+	await expect(page.getByRole('heading', { level: 2, name: 'Runde 2' })).toHaveCount(0);
+	const rundeText = (n: number) => page.getByText(`Runde ${n}`, { exact: true });
+	await expect(rundeText(2)).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Vorherige Runde' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Nächste Runde' })).toHaveCount(0);
+	await pruefeBildschirm(page, info, 'fantasy-aufstellung-runden');
+
+	// Das zweite Team öffnen, über seine Titelzeile (Team-Name aus der Antwort des Servers).
+	const plaetze = (await (await runde2).json()).plaetze as { teamId: number; liga: string }[];
+	const zweites = plaetze[1];
+	const genau = new RegExp('^' + zweites.liga.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s');
+	const titel = page.locator('summary').filter({ hasText: genau });
+	const team = page.getByRole('group').filter({ has: titel });
+	// Die Teams stehen je Runde nach Punkten, das Team rückt also; damit die Seite es an derselben
+	// Höhe halten kann, muss sie rollen können (am PC passt sie sonst ganz ins Fenster).
+	if (!isMobile) await page.setViewportSize({ width: page.viewportSize()!.width, height: 600 });
+	await titel.click();
+	await expect(team).toHaveAttribute('open', '');
+	let hoehe = (await titel.boundingBox())!.y;
+
+	await wische(page, 120, 260);
+	await expect(page).toHaveURL(/\/fantasy\/aufstellung\/\d+\/1$/);
+	await expect(page.getByText(/^Runde 1 · /)).toBeVisible();
+	await expect(rundeText(1)).toBeVisible();
+	await expect(team).toHaveAttribute('open', '');
+	await expect
+		.poll(async () => Math.abs((await titel.boundingBox())!.y - hoehe))
+		.toBeLessThanOrEqual(2);
+
+	// «Nächste Runde», die Antwort kommt verzögert: Bis sie da ist, bleibt Runde 1; danach steht das
+	// Team an derselben Höhe.
+	let freigeben = () => {};
+	const freigegeben = new Promise<void>((weiter) => (freigeben = weiter));
+	await page.route('**/api/fantasy/aufstellung/*/2', async (route) => {
+		await freigegeben;
+		await route.fallback();
+	});
+	const naechste = page.getByRole('button', { name: 'Nächste Runde' });
+	await naechste.scrollIntoViewIfNeeded();
+	hoehe = (await titel.boundingBox())!.y;
+	await naechste.click();
+	await expect(rundeText(1)).toBeVisible();
+	await expect(page).toHaveURL(/\/fantasy\/aufstellung\/\d+\/1$/);
+	freigeben();
+	await expect(page).toHaveURL(/\/fantasy\/aufstellung\/\d+\/2$/);
+	await expect(page.getByText(/^Runde 2 · /)).toBeVisible();
+	await expect(team).toHaveAttribute('open', '');
+	await expect
+		.poll(async () => Math.abs((await titel.boundingBox())!.y - hoehe))
+		.toBeLessThanOrEqual(2);
+	await page.unroute('**/api/fantasy/aufstellung/*/2');
+
+	// Fehlt das Team in Runde 1, bleibt die Rundenwahl sichtbar; zurück in Runde 2 ist es wieder offen.
+	await aendereAntwort(page, '**/api/fantasy/aufstellung/*/1', (a) => ({
+		...a,
+		plaetze: (a.plaetze as { teamId: number }[]).filter((p) => p.teamId !== zweites.teamId)
+	}));
+	await wische(page, 120, 260);
+	await expect(page.getByText(/^Runde 1 · /)).toBeVisible();
+	await expect(titel).toHaveCount(0);
+	await expect(rundeText(1)).toBeInViewport();
+	await wische(page, 260, 120);
+	await expect(page.getByText(/^Runde 2 · /)).toBeVisible();
+	await expect(team).toHaveAttribute('open', '');
+	await page.unroute('**/api/fantasy/aufstellung/*/1');
+
+	// Das Blättern hinterlässt keine Einträge im Verlauf; zurück auf der Seite steht die zuletzt
+	// gezeigte Runde.
+	await wische(page, 120, 260);
+	await expect(page).toHaveURL(/\/fantasy\/aufstellung\/\d+\/1$/);
+	await page.goBack();
+	await expect(page).toHaveURL(/\/fantasy\/rangliste$/);
+	await expect(page.getByRole('heading', { level: 1, name: 'Rangliste' })).toBeVisible();
+	await page.goForward();
+	await expect(page).toHaveURL(/\/fantasy\/aufstellung\/\d+\/1$/);
+	await expect(page.getByText(/^Runde 1 · /)).toBeVisible();
+
+	// Wer die Seite verlässt, während eine Runde lädt, bleibt dort: Die späte Antwort ändert die
+	// Adresse nicht mehr.
+	let weiter = () => {};
+	const spaeter = new Promise<void>((los) => (weiter = los));
+	await page.route('**/api/fantasy/aufstellung/*/2', async (route) => {
+		await spaeter;
+		await route.fallback();
+	});
+	const spaeteAntwort = page.waitForResponse((r) =>
+		/^\/api\/fantasy\/aufstellung\/\d+\/2$/.test(new URL(r.url()).pathname)
+	);
+	await page.getByRole('button', { name: 'Nächste Runde' }).click();
+	await page.getByRole('link', { name: '‹ Aufstellung', exact: true }).click();
+	await expect(page).toHaveURL(/\/fantasy$/);
+	weiter();
+	await (await spaeteAntwort).finished();
+	await page.evaluate(() => new Promise((fertig) => requestAnimationFrame(fertig)));
+	await expect(page).toHaveURL(/\/fantasy$/);
+	await page.unroute('**/api/fantasy/aufstellung/*/2');
+	expect(fehler).toEqual([]);
+});
+
+test('#111: Regeln zeigen vier Tabellen und die Übernahme der Vorrunde', async ({
+	page,
+	isMobile
+}, info) => {
+	test.skip(info.project.name === 'android', 'iPhone und PC'); // skip: Der Rahmen «Fantasy» ist für iPhone und PC gezeichnet; Android teilt den Code mit dem PC-Chrome
+	const konto = await neuesKonto('Regula');
+	await meldeAn(page, isMobile, konto);
+	await page.goto('/fantasy/rangliste');
+	await reiter(page, 'Regeln').click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Regeln' })).toBeVisible();
+
+	// Nur «Aufstellen» ist offen, die anderen vier Karten sind zu.
+	for (const titel of ['Stichtag', 'So gibt es Punkte', 'Rangliste', 'Wer sieht was']) {
+		await expect(
+			page.getByRole('main').getByRole('group').filter({ hasText: titel }).first()
+		).not.toHaveAttribute('open');
+	}
+	// «Aufstellen» ist offen und zeigt die Tabelle «Wer zählt».
+	await expect(page.getByRole('columnheader', { name: 'Wenn …' })).toBeVisible();
+	await expect(page.getByRole('columnheader', { name: 'zählt', exact: true })).toBeVisible();
+	await expect(page.getByRole('cell', { name: 'Team spielt nicht (spielfrei)' })).toBeVisible();
+
+	await page.getByText('So gibt es Punkte', { exact: true }).click();
+	await expect(page.getByRole('columnheader', { name: 'Punkte', exact: true })).toBeVisible();
+	await expect(page.getByRole('columnheader', { name: 'Wer gibt auf' })).toBeVisible();
+	await expect(page.getByRole('columnheader', { name: 'Faktor', exact: true })).toBeVisible();
+	await expect(page.getByText('Gegner schwächer × 0.85 = 23.8')).toBeVisible();
+	await expect(page.getByRole('columnheader', { name: 'Was', exact: true })).toHaveCount(2);
+
+	await page.getByText('Stichtag', { exact: true }).click();
+	await expect(
+		page.getByText(
+			'Nichts eingetragen: Es gilt die Aufstellung der Vorrunde, auch mit Teams, die jetzt spielfrei sind.'
+		)
+	).toBeVisible();
+	await pruefeBildschirm(page, info, 'fantasy-regeln-tabellen');
+
+	// Grosse Schrift (App-Rahmen schmaler als 22rem): Beispielzeile und letzte Spalte brechen um.
+	await page.setViewportSize({ width: 390, height: 800 });
+	await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+	const zeile = page.getByText('Gegner schwächer × 0.85 = 23.8');
+	await expect(zeile).toBeVisible();
+	// Eine nowrap-Zeile ragt über ihren Kasten hinaus: scrollWidth > clientWidth.
+	const ragtHeraus = await zeile.evaluate((p) => p.scrollWidth > p.clientWidth);
+	expect(ragtHeraus).toBe(false);
+	const zelle = page.getByRole('cell', { name: '± 0.075' });
+	const tabelle = zelle.locator('xpath=ancestor::table');
+	expect(await tabelle.evaluate((t) => t.scrollWidth > t.clientWidth)).toBe(false);
+});
+
+test('#111: Die Reiter bleiben gleich hoch, egal welcher aktiv ist (375 px)', async ({
+	page,
+	isMobile
+}, info) => {
+	test.skip(info.project.name === 'android', 'iPhone und PC'); // skip: Der Rahmen «Fantasy» ist für iPhone und PC gezeichnet; Android teilt den Code mit dem PC-Chrome
+	const konto = await neuesKonto('Reto');
+	await meldeAn(page, isMobile, konto);
+	// Schmales iPhone (SE, mini): Ein fetter aktiver Reiter brach hier in «Aufstel-/lung» um.
+	await page.setViewportSize({ width: 375, height: 800 });
+	const leiste = page.getByRole('navigation', { name: 'TCO Fantasy' });
+
+	await page.goto('/fantasy/rangliste');
+	await expect(reiter(page, 'Rangliste')).toHaveAttribute('aria-current', 'page');
+	const hoeheRangliste = (await leiste.boundingBox())!.height;
+
+	await reiter(page, 'Aufstellung').click();
+	await expect(reiter(page, 'Aufstellung')).toHaveAttribute('aria-current', 'page');
+	await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+	expect((await leiste.boundingBox())!.height).toBe(hoeheRangliste);
 });
 
 test('#107: Tastatur: Reiter per Tab, im Blatt bis «Übernehmen», Esc schliesst', async ({

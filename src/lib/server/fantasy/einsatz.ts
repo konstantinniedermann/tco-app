@@ -2,7 +2,19 @@
 import { and, eq, or, sql } from 'drizzle-orm';
 import type { Db } from '../db/index.ts';
 import { icBegegnung, icBericht, icEntscheid, icPartie, icSpieler, icTeam } from '../db/schema.ts';
-import { partieZehntel } from './partie.ts';
+import { partieRechnung } from './partie.ts';
+import type { Rechnung } from './partie.ts';
+
+export type Partie = {
+	begegnungId: number;
+	datum: string; // 'YYYY-MM-DD' der Begegnung
+	position: number;
+	saetze: string[]; // TCO-Sicht
+	aufgabe: 'tco' | 'gegner' | null;
+	partner: { name: string; klassierung: string } | null; // nur Doppel: der andere TCO-Spieler
+	gegner: string[]; // Klassierungen der Gegner nach `nr`
+	rechnung: Rechnung;
+};
 
 export type Einsatz = {
 	runde: number;
@@ -13,9 +25,17 @@ export type Einsatz = {
 	art: 'einzel' | 'doppel';
 	zehntel: number;
 	damen: boolean; // Liga enthält «Damen»
+	partie: Partie;
 };
 
-type Eigene = { teamId: number; runde: number; liga: string };
+type Eigene = {
+	teamId: number;
+	runde: number;
+	liga: string;
+	begegnungId: number;
+	datum: string;
+	gegner: string;
+};
 
 const schluessel = (teamId: number, begegnungId: number) => `${teamId}:${begegnungId}`;
 
@@ -26,7 +46,11 @@ async function ladeEigene(db: Db, saison: number): Promise<Map<string, Eigene>> 
 			teamId: icBegegnung.teamId,
 			begegnungId: icBegegnung.begegnungId,
 			runde: icBegegnung.runde,
-			liga: icTeam.liga
+			liga: icTeam.liga,
+			datum: icBegegnung.datum,
+			heim: icBegegnung.heim,
+			gast: icBegegnung.gast,
+			teamName: icTeam.teamName
 		})
 		.from(icBegegnung)
 		.innerJoin(
@@ -45,7 +69,11 @@ async function ladeEigene(db: Db, saison: number): Promise<Map<string, Eigene>> 
 			teamId: icEntscheid.teamId,
 			begegnungId: icEntscheid.begegnungId,
 			runde: icEntscheid.runde,
-			liga: icTeam.liga
+			liga: icTeam.liga,
+			datum: icEntscheid.datum,
+			heimId: icEntscheid.heimId,
+			heimName: icEntscheid.heimName,
+			gastName: icEntscheid.gastName
 		})
 		.from(icEntscheid)
 		.innerJoin(
@@ -60,11 +88,24 @@ async function ladeEigene(db: Db, saison: number): Promise<Map<string, Eigene>> 
 			)
 		);
 	const eigene = new Map<string, Eigene>();
-	for (const z of [...gruppe, ...entscheide]) {
+	for (const z of gruppe) {
 		eigene.set(schluessel(z.teamId, z.begegnungId), {
 			teamId: z.teamId,
 			runde: z.runde,
-			liga: z.liga
+			liga: z.liga,
+			begegnungId: z.begegnungId,
+			datum: z.datum,
+			gegner: z.heim === z.teamName ? z.gast : z.heim
+		});
+	}
+	for (const z of entscheide) {
+		eigene.set(schluessel(z.teamId, z.begegnungId), {
+			teamId: z.teamId,
+			runde: z.runde,
+			liga: z.liga,
+			begegnungId: z.begegnungId,
+			datum: z.datum,
+			gegner: z.heimId === z.teamId ? z.gastName : z.heimName
 		});
 	}
 	return eigene;
@@ -113,7 +154,7 @@ export async function ladeEinsaetze(db: Db, saison: number): Promise<Einsatz[]> 
 			jePartie.get(`${schluessel(p.teamId, p.begegnungId)}:${p.art}:${p.position}`) ?? [];
 		const tco = zeilen.filter((s) => s.seite === 'tco');
 		const gegner = zeilen.filter((s) => s.seite === 'gegner');
-		const zehntel = partieZehntel({
+		const rechnung = partieRechnung({
 			art: p.art,
 			saetze: p.saetze,
 			aufgabe: p.aufgabe,
@@ -123,6 +164,7 @@ export async function ladeEinsaetze(db: Db, saison: number): Promise<Einsatz[]> 
 		});
 		for (const s of tco) {
 			if (s.stId === null) continue;
+			const partner = tco.find((x) => x !== s);
 			einsaetze.push({
 				runde: b.runde,
 				teamId: p.teamId,
@@ -130,12 +172,44 @@ export async function ladeEinsaetze(db: Db, saison: number): Promise<Einsatz[]> 
 				name: s.name,
 				klassierung: s.klassierung,
 				art: p.art,
-				zehntel,
-				damen: b.liga.includes('Damen')
+				zehntel: rechnung.zehntel,
+				damen: b.liga.includes('Damen'),
+				partie: {
+					begegnungId: p.begegnungId,
+					datum: b.datum,
+					position: p.position,
+					saetze: p.saetze,
+					aufgabe: p.aufgabe,
+					partner: partner ? { name: partner.name, klassierung: partner.klassierung } : null,
+					gegner: gegner.map((x) => x.klassierung),
+					rechnung
+				}
 			});
 		}
 	}
 	return einsaetze;
+}
+
+export type SpielDerRunde = { datum: string; gegner: string };
+
+/** Je Team das früheste eigene Spiel (Gruppe oder Auf-/Abstieg) der Runde; fehlt ein Team, ist es spielfrei. */
+export async function ladeSpieleDerRunde(
+	db: Db,
+	saison: number,
+	runde: number
+): Promise<Map<number, SpielDerRunde>> {
+	const spiele = new Map<number, Eigene>();
+	for (const b of (await ladeEigene(db, saison)).values()) {
+		if (b.runde !== runde) continue;
+		const bisher = spiele.get(b.teamId);
+		// Bei gleichem Datum gewinnt die kleinere begegnungId (feste Wahl).
+		const frueher =
+			!bisher ||
+			b.datum < bisher.datum ||
+			(b.datum === bisher.datum && b.begegnungId < bisher.begegnungId);
+		if (frueher) spiele.set(b.teamId, b);
+	}
+	return new Map([...spiele].map(([t, b]) => [t, { datum: b.datum, gegner: b.gegner }]));
 }
 
 // Eigene Begegnungen einer Saison mit Runde, Team und ob schon ein Bericht gespeichert ist.

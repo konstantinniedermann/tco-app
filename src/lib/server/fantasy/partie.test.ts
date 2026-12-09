@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { partieZehntel } from './partie.ts';
+import { partieRechnung, partieZehntel } from './partie.ts';
 import type { PartieDaten } from './partie.ts';
 
 function p(teil: Partial<PartieDaten>): PartieDaten {
@@ -88,5 +88,127 @@ describe('FR-60: partieZehntel', () => {
 	test('nie negativ', () => {
 		expect(partieZehntel(p({ saetze: ['0:6', '0:6'] }))).toBe(0);
 		expect(partieZehntel(p({ saetze: ['0:6', '0:6'], gegner: ['R9'], tco: ['N1'] }))).toBe(0);
+	});
+});
+
+const FAELLE: PartieDaten[] = [
+	p({ saetze: ['6:3', '6:4'] }),
+	p({ saetze: ['3:6', '4:6'] }),
+	p({ saetze: ['6:4', '4:6', '10:8'] }),
+	p({ saetze: ['7:6', '6:7', '8:10'] }),
+	p({ saetze: [], aufgabe: 'gegner' }),
+	p({ saetze: [], aufgabe: 'tco' }),
+	p({ saetze: ['6:3', '2:1'], aufgabe: 'gegner' }),
+	p({ saetze: ['3:6', '1:2'], aufgabe: 'tco' }),
+	p({ saetze: ['6:3', '2:4'], aufgabe: 'tco' }),
+	p({ saetze: ['4:6', '6:4', '2:0'], aufgabe: 'gegner', nla: false }),
+	p({ saetze: ['4:6', '6:4', '2:0'], aufgabe: 'gegner', nla: true }),
+	p({ saetze: ['4:6', '6:4', '6:3'], aufgabe: 'gegner', nla: false }),
+	p({ saetze: ['4:6', '6:4', '6:3'], aufgabe: 'gegner', nla: true }),
+	p({ art: 'doppel', saetze: ['4:6', '6:4', '6:3'], aufgabe: 'gegner' }),
+	p({ saetze: ['6:4', '4:6', '6:3'], aufgabe: 'tco', nla: false }),
+	p({ saetze: ['6:4', '4:6', '6:3'], aufgabe: 'tco', nla: true }),
+	p({ saetze: ['4:6', '6:4', '6:4'] }),
+	p({ saetze: ['6:3', '6:4'], gegner: ['R4'] }),
+	p({ saetze: ['6:3', '6:4'], tco: ['N1'], gegner: ['R9'] }),
+	p({ saetze: ['6:3', '6:4'], tco: ['R9'], gegner: ['N1'] }),
+	p({ saetze: ['7:5', '6:4'], gegner: ['R5'] }),
+	p({ art: 'doppel', tco: ['R6', 'R7'], gegner: ['R5', 'R5'], saetze: ['6:3', '6:4'] }),
+	p({ saetze: ['6:3', '6:4'], gegner: [''] }),
+	p({ art: 'doppel', tco: ['R6', 'R7'], gegner: ['R1'], saetze: ['6:3', '6:4'] }),
+	p({ saetze: ['0:6', '0:6'] }),
+	p({ saetze: ['0:6', '0:6'], gegner: ['R9'], tco: ['N1'] })
+];
+
+describe('#111: partieRechnung', () => {
+	test('#111: jede bisherige Partie hat dieselben Zehntel und eine aufgehende Rechnung', () => {
+		for (const d of FAELLE) {
+			const r = partieRechnung(d);
+			expect(r.zehntel).toBe(partieZehntel(d));
+			expect(r.grund).toBe(
+				r.wo ? (d.aufgabe === 'gegner' ? 5 : 0) : r.games + 3 * r.saetze + (r.sieg ? 10 : 0)
+			);
+			expect(r.zehntel).toBe(Math.floor((r.grund * r.faktor * (r.halb ? 5 : 10) + 500) / 1000));
+		}
+	});
+	test('#111: verlorene Partie gegen Stärkeren: Teile und Faktor', () => {
+		expect(partieRechnung(p({ saetze: ['1:6', '6:3', '2:6'], gegner: ['R5'] }))).toMatchObject({
+			games: 9,
+			saetze: 1,
+			sieg: false,
+			wo: false,
+			grund: 12,
+			faktor: 1150,
+			klassierungFehlt: false,
+			halb: false,
+			zehntel: 138
+		});
+	});
+	test('#111: Doppel mit Match-Tiebreak: halbe Punkte', () => {
+		expect(
+			partieRechnung(
+				p({
+					art: 'doppel',
+					tco: ['R1', 'R4'],
+					gegner: ['R4', 'R1'],
+					saetze: ['6:3', '6:7', '10:7']
+				})
+			)
+		).toMatchObject({
+			games: 12,
+			saetze: 2,
+			sieg: true,
+			grund: 28,
+			faktor: 1000,
+			halb: true,
+			zehntel: 140
+		});
+	});
+	test('#111: Aufgabe des Gegners zählt immer zwei Sätze', () => {
+		expect(
+			partieRechnung(
+				p({
+					art: 'doppel',
+					tco: ['R7', 'R9'],
+					gegner: ['R8', 'R8'],
+					saetze: ['6:0', '4:3'],
+					aufgabe: 'gegner'
+				})
+			)
+		).toMatchObject({ games: 10, saetze: 2, sieg: true, grund: 26, zehntel: 130 });
+	});
+	test('#111: Aufgabe des TCO: kein Sieg, angefangener 3. Satz ohne Games', () => {
+		expect(partieRechnung(p({ saetze: ['6:3', '3:6', '0:3'], aufgabe: 'tco' }))).toMatchObject({
+			games: 9,
+			saetze: 1,
+			sieg: false,
+			aufgabe: 'tco',
+			grund: 12,
+			zehntel: 120
+		});
+	});
+	test('#111: w.o. nennt Sieg bzw. Niederlage ohne Sätze', () => {
+		expect(partieRechnung(p({ saetze: [], aufgabe: 'gegner' }))).toMatchObject({
+			wo: true,
+			sieg: true,
+			grund: 5,
+			zehntel: 50
+		});
+		expect(partieRechnung(p({ saetze: [], aufgabe: 'tco' }))).toMatchObject({
+			wo: true,
+			sieg: false,
+			grund: 0
+		});
+	});
+	test('#111: unbekannte Klassierung oder fehlender Gegner meldet klassierungFehlt', () => {
+		expect(partieRechnung(p({ saetze: ['6:3', '6:4'], gegner: [''] }))).toMatchObject({
+			klassierungFehlt: true,
+			faktor: 1000
+		});
+		expect(
+			partieRechnung(
+				p({ art: 'doppel', tco: ['R6', 'R7'], gegner: ['R1'], saetze: ['6:3', '6:4'] })
+			)
+		).toMatchObject({ klassierungFehlt: true });
 	});
 });

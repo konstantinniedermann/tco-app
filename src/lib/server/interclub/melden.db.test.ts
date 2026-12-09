@@ -306,6 +306,24 @@ describe('meldeEndstaende', () => {
 		expect(gesendet[0].nutzlast.link).toBe(`https://mytco.example/interclub/1/${id}`);
 	});
 
+	test(
+		'#111: TCO gegen TCO: Text und Link nennen das Team der Team-Reihenfolge',
+		ZEIT_EIGENE_DB,
+		async () => {
+			await e.db.update(icTeam).set({ liga: '3L Herren 1' }).where(eq(icTeam.teamId, 1));
+			await e.db.update(icTeam).set({ liga: '2L Damen' }).where(eq(icTeam.teamId, 2));
+			await neuesKonto({ folgt: [1, 2] });
+			const id = naechsteId;
+			await spiel({ teamId: 1, heim: 'Olten 1', gast: 'Olten 2', punkte: [5, 4] });
+			naechsteId = id;
+			await spiel({ teamId: 2, heim: 'Olten 1', gast: 'Olten 2', punkte: [5, 4] });
+			expect(await meldeEndstaende(dienste())).toBe(1);
+			expect(gesendet).toHaveLength(1);
+			expect(gesendet[0].nutzlast.text).toBe('2L Damen: Olten 1 – Olten 2 5:4');
+			expect(gesendet[0].nutzlast.link).toBe(`https://mytco.example/interclub/2/${id}`);
+		}
+	);
+
 	test('Auf-/Abstiegsspiel wird gemeldet wie ein Gruppenspiel', ZEIT_EIGENE_DB, async () => {
 		const k = await neuesKonto();
 		const id = naechsteId++;

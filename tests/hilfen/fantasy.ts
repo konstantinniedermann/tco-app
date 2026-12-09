@@ -44,6 +44,7 @@ export async function legeBegegnungAn(
 		datum: string;
 		eigen?: boolean;
 		tcoHeim?: boolean;
+		gegnerName?: string; // Name des Gegners, Standard «TC Gegner»
 	}
 ): Promise<void> {
 	const eigen = b.eigen ?? true;
@@ -54,8 +55,8 @@ export async function legeBegegnungAn(
 		begegnungId: b.begegnungId,
 		runde: b.runde,
 		datum: b.datum,
-		heim: !eigen ? 'TC Fremd A' : heim ? teamNameVon(b.teamId) : 'TC Gegner',
-		gast: !eigen ? 'TC Fremd B' : heim ? 'TC Gegner' : teamNameVon(b.teamId)
+		heim: !eigen ? 'TC Fremd A' : heim ? teamNameVon(b.teamId) : (b.gegnerName ?? 'TC Gegner'),
+		gast: !eigen ? 'TC Fremd B' : heim ? (b.gegnerName ?? 'TC Gegner') : teamNameVon(b.teamId)
 	});
 }
 
@@ -70,6 +71,7 @@ export async function legeEntscheidAn(
 		datum: string;
 		eigen?: boolean;
 		tcoHeim?: boolean;
+		gegnerName?: string; // Name des Gegners, Standard «TC Gegner»
 	}
 ): Promise<void> {
 	const eigen = e.eigen ?? true;
@@ -82,10 +84,10 @@ export async function legeEntscheidAn(
 		runde: e.runde,
 		datum: e.datum,
 		heimId: eigen && heim ? e.teamId : 990001,
-		heimName: !eigen ? 'TC Fremd A' : heim ? teamNameVon(e.teamId) : 'TC Gegner',
+		heimName: !eigen ? 'TC Fremd A' : heim ? teamNameVon(e.teamId) : (e.gegnerName ?? 'TC Gegner'),
 		heimMarkiert: false,
 		gastId: eigen && !heim ? e.teamId : 990002,
-		gastName: !eigen ? 'TC Fremd B' : heim ? 'TC Gegner' : teamNameVon(e.teamId),
+		gastName: !eigen ? 'TC Fremd B' : heim ? (e.gegnerName ?? 'TC Gegner') : teamNameVon(e.teamId),
 		gastMarkiert: false
 	});
 }

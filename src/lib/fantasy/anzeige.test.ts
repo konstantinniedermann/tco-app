@@ -1,20 +1,27 @@
 import { describe, expect, test } from 'vitest';
 import {
+	captainZeile,
 	countdownKopf,
 	aendernBisText,
 	einstiegInterclub,
 	einstiegProfil,
 	einstiegStart,
-	festZeilen,
+	faktorZahl,
+	faktorZeile,
+	gruendeDerArt,
 	namensteile,
+	nullGruende,
+	partieZeile,
 	plaetzeFuerAnzeige,
 	punkteText,
 	ranglisteHinweis,
+	rechnungZeile,
+	saetzeText,
 	spieleFehlenText,
 	spieltagText,
 	tageBis
 } from './anzeige.ts';
-import type { Aufstellung, AufstellungDetail, Einstieg, Fantasy } from './api.ts';
+import type { Aufstellung, AufstellungDetail, Einstieg, Fantasy, PartieDetail } from './api.ts';
 
 // Runde 1: Spieltag So 14.03.2027, Stichtag = 0 Uhr am Spieltag (Zürich, Winterzeit).
 const STICHTAG = '2027-03-13T23:00:00.000Z';
@@ -275,51 +282,216 @@ describe('Rangliste und fremde Aufstellung', () => {
 		punkte: 0,
 		einzelPunkte: null,
 		doppelPunkte: null,
+		einzelSpalte: null,
+		doppelSpalte: null,
+		prio1Gespielt: false,
+		prio2Gespielt: false,
+		rechnung: { einzel: [], doppel: [] },
+		spiel: null,
 		spielFehlt: false,
 		...teil
 	});
 
-	test('Einzel und Doppel mit der Prio, die gespielt hat; Captain doppelt', () => {
+	const partie = (teil: Partial<PartieDetail>): PartieDetail => ({
+		position: 1,
+		klassierung: 'R6',
+		saetze: ['6:3', '6:4'],
+		aufgabe: null,
+		partner: null,
+		gegner: ['R5'],
+		games: 12,
+		gewonneneSaetze: 2,
+		sieg: true,
+		wo: false,
+		grund: 28,
+		faktor: 1000,
+		klassierungFehlt: false,
+		halb: false,
+		punkte: 28,
+		...teil
+	});
+
+	test('#111: faktorZahl schreibt Tausendstel ohne überflüssige Nullen', () => {
+		expect(faktorZahl(1150)).toBe('1.15');
+		expect(faktorZahl(1000)).toBe('1');
+		expect(faktorZahl(925)).toBe('0.925');
+		expect(faktorZahl(850)).toBe('0.85');
+		expect(faktorZahl(2000)).toBe('2');
+		expect(faktorZahl(400)).toBe('0.4');
+	});
+
+	test('#111: rechnungZeile nennt Games, Sätze und Sieg, bei w.o. die Punkte', () => {
+		expect(rechnungZeile(partie({ games: 9, gewonneneSaetze: 1, sieg: false, grund: 12 }))).toBe(
+			'9 Games · 1 Satz · ohne Sieg = 12'
+		);
+		expect(rechnungZeile(partie({ games: 3, gewonneneSaetze: 0, sieg: false, grund: 3 }))).toBe(
+			'3 Games · 0 Sätze · ohne Sieg = 3'
+		);
+		expect(rechnungZeile(partie({}))).toBe('12 Games · 2 Sätze · Sieg = 28');
+		// Die Punkte der w.o. kommen vom Server (`grund`).
+		expect(rechnungZeile(partie({ wo: true, sieg: true, grund: 5 }))).toBe('w.o.: 5 Punkte');
+		expect(rechnungZeile(partie({ wo: true, sieg: false, grund: 0 }))).toBe('w.o.: 0 Punkte');
+	});
+
+	test('#111: faktorZeile nennt Faktor, halbe Wertung und Ergebnis', () => {
+		expect(faktorZeile(partie({ faktor: 1150, punkte: 13.8 }))).toBe(
+			'Gegner stärker × 1.15 = 13.8'
+		);
+		expect(faktorZeile(partie({ faktor: 925, halb: true, punkte: 1.4 }))).toBe(
+			'Gegner schwächer × 0.925 · halb = 1.4'
+		);
+		expect(faktorZeile(partie({ faktor: 1000, halb: true, punkte: 14 }))).toBe(
+			'Gegner gleich stark × 1 · halb = 14.0'
+		);
+		expect(faktorZeile(partie({ klassierungFehlt: true, faktor: 1000, punkte: 28 }))).toBe(
+			'Klassierung fehlt × 1 = 28.0'
+		);
+	});
+
+	test('#111: faktorZeile nennt bei w.o. ohne gemeldeten Gegner «Gegner unbekannt»', () => {
 		expect(
-			festZeilen(
+			faktorZeile(
+				partie({
+					saetze: [],
+					wo: true,
+					gegner: [],
+					klassierungFehlt: true,
+					faktor: 1000,
+					punkte: 5
+				})
+			)
+		).toBe('Gegner unbekannt × 1 = 5.0');
+	});
+
+	test('#111: partieZeile nennt Art, Position und Gegner', () => {
+		expect(partieZeile('einzel', partie({ position: 1, gegner: ['R5'] }))).toBe(
+			'Einzel 1 gegen R5'
+		);
+		expect(partieZeile('doppel', partie({ position: 2, gegner: ['R7', 'R8'] }))).toBe(
+			'Doppel 2 gegen R7 / R8'
+		);
+		expect(partieZeile('doppel', partie({ position: 2, gegner: ['', 'R8'] }))).toBe(
+			'Doppel 2 gegen ? / R8'
+		);
+		expect(partieZeile('einzel', partie({ position: 1, gegner: [] }))).toBe('Einzel 1');
+	});
+
+	test('#111: saetzeText zeigt Sätze, Aufgabe und w.o.', () => {
+		expect(saetzeText(partie({ saetze: ['1:6', '6:3', '2:6'] }))).toBe('1:6 6:3 2:6');
+		expect(saetzeText(partie({ saetze: ['6:0', '4:3'], aufgabe: 'gegner' }))).toBe(
+			'6:0 4:3 Aufgabe'
+		);
+		expect(saetzeText(partie({ saetze: [], wo: true }))).toBe('w.o.');
+	});
+
+	test('#111: gruendeDerArt erklärt, warum Prio 2 zählt und wer aufgab', () => {
+		expect(
+			gruendeDerArt(platz({ einzel: 2, prio1Gespielt: true }), 'einzel', 'Muster Hans')
+		).toEqual(['Prio 1 ohne Einzel → Prio 2']);
+		expect(
+			gruendeDerArt(platz({ doppel: 2, prio1Gespielt: false }), 'doppel', 'Muster Hans')
+		).toEqual(['Prio 1 spielte nicht → Prio 2']);
+		expect(gruendeDerArt(platz({ doppel: null }), 'doppel', 'Muster Hans')).toEqual([
+			'Prio 1 und Prio 2 ohne Doppel'
+		]);
+		expect(
+			gruendeDerArt(
 				platz({
 					einzel: 1,
-					doppel: 2,
-					einzelPunkte: 22,
-					doppelPunkte: 6.5,
-					captain: true,
-					punkte: 57
+					rechnung: {
+						einzel: [partie({ saetze: ['6:3', '3:6', '1:2'], aufgabe: 'tco' })],
+						doppel: []
+					}
 				}),
-				2
+				'einzel',
+				'Muster Hans'
 			)
-		).toEqual({
-			spiele: [
-				{ art: 'Einzel', prio: 1, name: 'Punktgewinn Remo', punkte: 22 },
-				{ art: 'Doppel', prio: 2, name: 'Testmann Fabio', punkte: 6.5 }
-			],
-			hinweise: ['Captain: doppelt']
-		});
+		).toContain('Muster Hans gab im 3. Satz auf');
+		expect(
+			gruendeDerArt(
+				platz({
+					doppel: 1,
+					rechnung: { einzel: [], doppel: [partie({ saetze: ['6:3', '1:2'], aufgabe: 'tco' })] }
+				}),
+				'doppel',
+				'Muster Hans'
+			)
+		).toEqual(['Doppel gab im 2. Satz auf']);
 	});
 
-	test('Prio 1 hat nicht gespielt, aber Prio 2 sprang ein', () => {
-		expect(festZeilen(platz({ einzel: 2, doppel: 2, punkte: 18.5 }), 2).hinweise).toEqual([
-			'Prio 1 hat nicht gespielt'
+	test('#111: gruendeDerArt nennt bei w.o. keine Aufgabe (die Partie zeigt «w.o.»)', () => {
+		const wo = partie({ saetze: [], wo: true, aufgabe: 'tco', sieg: false, grund: 0, punkte: 0 });
+		expect(
+			gruendeDerArt(
+				platz({ einzel: 1, rechnung: { einzel: [wo], doppel: [] } }),
+				'einzel',
+				'Muster Hans'
+			)
+		).toEqual([]);
+		expect(
+			gruendeDerArt(
+				platz({ doppel: 1, rechnung: { einzel: [], doppel: [wo] } }),
+				'doppel',
+				'Muster Hans'
+			)
+		).toEqual([]);
+	});
+
+	test('#111: nullGruende sagt, warum der Platz null Punkte hat', () => {
+		const prios = {
+			prio1: { schluessel: 1, name: 'Muster Hans' },
+			prio2: { schluessel: 2, name: 'Beispiel Paul' }
+		};
+		expect(
+			nullGruende(
+				platz({ ...prios, spiel: { datum: '2027-05-03', gegner: 'Zollikofen' } }),
+				2,
+				null
+			)
+		).toEqual([
+			'Team spielte: Mo 03.05. gegen Zollikofen',
+			'Muster Hans (Prio 1) nicht eingesetzt',
+			'Beispiel Paul (Prio 2) nicht eingesetzt'
 		]);
+		expect(nullGruende(platz({ teamName: 'Olten 2' }), 2, 1)).toEqual([
+			'Olten 2 ist in Runde 2 spielfrei.',
+			'Aufstellung aus Runde 1 galt weiter.',
+			'Team ohne Spiel: 0 Punkte'
+		]);
+		expect(nullGruende(platz({ teamName: 'Olten 2' }), 2, null)).toEqual([
+			'Olten 2 ist in Runde 2 spielfrei.',
+			'Team ohne Spiel: 0 Punkte'
+		]);
+		expect(nullGruende(platz({ spielFehlt: true }), 2, null)).toEqual([]);
+		expect(nullGruende(platz({ einzel: 1, einzelPunkte: 5 }), 2, null)).toEqual([]);
 	});
 
-	test('Prio 2 muss nicht gespielt haben: kein Hinweis', () => {
-		expect(festZeilen(platz({ einzel: 1, punkte: 15.5 }), 2).hinweise).toEqual([]);
-	});
-
-	test('Kein Einsatz: der Platz spielt in dieser Runde nicht', () => {
-		expect(festZeilen(platz({ captain: true }), 2)).toEqual({
-			spiele: [],
-			hinweise: ['spielt in Runde 2 nicht']
+	test('#111: ohne Punkte (Runde offen) gibt es keine Gründe', () => {
+		const offen = platz({
+			punkte: null,
+			spiel: { datum: '2027-05-03', gegner: 'Zollikofen' }
 		});
+		expect(nullGruende(offen, 2, null)).toEqual([]);
+		expect(gruendeDerArt(offen, 'einzel', 'Muster Hans')).toEqual([]);
+		expect(gruendeDerArt(offen, 'doppel', 'Muster Hans')).toEqual([]);
+		expect(
+			nullGruende(
+				platz({ spielFehlt: true, spiel: { datum: '2027-05-03', gegner: 'Zollikofen' } }),
+				2,
+				null
+			)
+		).toEqual([]);
 	});
 
-	test('Fehlt das Spiel noch, steht dafür die Plakette und kein «spielt nicht»', () => {
-		expect(festZeilen(platz({ spielFehlt: true }), 2)).toEqual({ spiele: [], hinweise: [] });
+	test('#111: captainZeile zeigt die Verdopplung nur mit Captain und Punkten', () => {
+		expect(
+			captainZeile(platz({ captain: true, einzelPunkte: 13.8, doppelPunkte: 1.4, punkte: 30.4 }))
+		).toBe('Captain: (13.8 + 1.4) × 2 = 30.4');
+		expect(captainZeile(platz({ captain: true, einzelPunkte: 13.8, punkte: 27.6 }))).toBe(
+			'Captain: 13.8 × 2 = 27.6'
+		);
+		expect(captainZeile(platz({ captain: false, einzelPunkte: 13.8, punkte: 13.8 }))).toBeNull();
+		expect(captainZeile(platz({ captain: true, punkte: 0 }))).toBeNull();
 	});
 });
 

@@ -384,3 +384,36 @@ test('#81: Folgen ohne Push auf dem Server (kein-push): der Satz erscheint, der 
 	await expect(page.getByRole('link', { name: 'Push einrichten', exact: true })).toBeFocused();
 	expect(fehler).toEqual([]);
 });
+
+test('#111: Teams in der Regel des PL: Damen vor Herren, Aktive vor Senioren, Junioren zuletzt', async ({
+	page,
+	isMobile
+}) => {
+	test.setTimeout(90_000);
+	await meldeAn(page, isMobile, 'Ida');
+	await reiterleiste(page).getByRole('link', { name: 'IC', exact: true }).click();
+	await page.getByRole('button', { name: 'Teams', exact: true }).click();
+	await expect(page.getByRole('heading', { level: 2, name: 'Junioren' })).toBeVisible();
+
+	// Die Liga-Zeilen der Kacheln stehen in DOM-Reihenfolge; die Junioren folgen auf die Aktiven.
+	const ligen = await page.locator('a.kachel strong').allTextContents();
+	expect(ligen).toEqual([
+		'2L Damen',
+		'30+ 2L Damen',
+		'35+ NLA Herren',
+		'35+ 1L Herren',
+		'65+ 1L Herren',
+		'2L Herren 1',
+		'2L Herren 2',
+		'35+ 2L Herren',
+		'3L Herren 1',
+		'3L Herren 2',
+		'15&U Boys Liga B 1',
+		'15&U Boys Liga B 2',
+		'15&U Girls Liga B',
+		'12&U Boys Liga B 1',
+		'12&U Boys Liga B 2',
+		'12&U Girls Liga B',
+		'Kids 10&U'
+	]);
+});

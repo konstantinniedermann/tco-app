@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import {
 	legeEigeneDatenbankAn,
@@ -124,6 +124,46 @@ describe('Interclub-Teams folgen', () => {
 		});
 		const ohne = await neuesKonto(false);
 		expect(await ladeGefolgteTeams(e.db, ohne)).toEqual({ teams: [], push: false });
+	});
+
+	test('#111: gefolgte Teams und Auskunft in der Team-Reihenfolge', ZEIT_EIGENE_DB, async () => {
+		const k = await neuesKonto(true);
+		const team = (
+			saison: number,
+			teamId: number,
+			liga: string,
+			reihenfolge: number,
+			wettbewerb: 'ic' | 'jic' = 'ic'
+		) => ({
+			saison,
+			teamId,
+			wettbewerb,
+			teamName: `Olten ${teamId}`,
+			liga,
+			gruppe: 1,
+			reihenfolge
+		});
+		await e.db
+			.insert(icTeam)
+			.values([
+				team(2029, 21, '3L Herren 1', 1),
+				team(2029, 22, '2L Damen', 2),
+				team(2029, 23, '35+ NLA Herren', 3),
+				team(2029, 24, 'Kids 10&U', 0, 'jic'),
+				team(2028, 25, '1L Damen', 4)
+			]);
+		try {
+			for (const t of [21, 22, 23, 24, 25]) await setzeFolgen(e.db, k, t, true, JETZT);
+			expect((await ladeGefolgteTeams(e.db, k)).teams.map((t) => t.teamId)).toEqual([
+				22, 23, 21, 24
+			]);
+			expect((await ladeAlleGefolgtenTeams(e.db, k)).map((t) => t.teamId)).toEqual([
+				22, 23, 21, 24, 25
+			]);
+		} finally {
+			await e.db.delete(icFolgen).where(eq(icFolgen.kontoId, k));
+			await e.db.delete(icTeam).where(inArray(icTeam.teamId, [21, 22, 23, 24, 25]));
+		}
 	});
 
 	test(

@@ -3,6 +3,7 @@
 // scheitert der Versand, gibt es keinen zweiten Versuch. Der Text enthält keine Spielernamen
 // (DS-05, DS-08). Die Funktion wirft nie und loggt nur einen festen Text (DS-06).
 import { and, asc, between, eq, inArray, isNotNull } from 'drizzle-orm';
+import { ordneTeams } from '../../interclub/reihenfolge.ts';
 import type { Db } from '../db/index.ts';
 import { heuteInZuerich, jahrInZuerich, plusTage } from '../datum.ts';
 import {
@@ -155,7 +156,7 @@ export async function meldeEndstaende(d: MeldeDienste): Promise<number> {
 		const neue = endstaende.filter((s) => neu.has(s.begegnungId));
 		if (neue.length === 0 || d.push === null) return neu.size;
 
-		const reihenfolge = new Map(teams.map((t) => [t.teamId, t.reihenfolge]));
+		const stelle = new Map(ordneTeams(teams).map((t, i) => [t.teamId, i]));
 		const liga = new Map(teams.map((t) => [t.teamId, t.liga]));
 		const beteiligt = [...new Set(neue.flatMap((s) => s.teamIds))];
 		const folgende = await d.db
@@ -184,8 +185,7 @@ export async function meldeEndstaende(d: MeldeDienste): Promise<number> {
 			.orderBy(asc(pushAbo.endpunkt));
 
 		const basis = d.adresse.replace(/\/+$/, '');
-		const nachReihenfolge = (a: number, b: number) =>
-			(reihenfolge.get(a) ?? 0) - (reihenfolge.get(b) ?? 0);
+		const nachReihenfolge = (a: number, b: number) => (stelle.get(a) ?? 0) - (stelle.get(b) ?? 0);
 		const push = d.push;
 		for (const kontoId of kontoIds) {
 			const meineAbos = abos.filter((a) => a.kontoId === kontoId);

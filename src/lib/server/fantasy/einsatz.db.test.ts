@@ -11,7 +11,7 @@ import {
 	legeTeamAn
 } from '../../../../tests/hilfen/fantasy.ts';
 import { icBegegnung, icBericht, icEntscheid, icTeam } from '../db/schema.ts';
-import { ladeEinsaetze, ladeRundenStand } from './einsatz.ts';
+import { ladeEinsaetze, ladeRundenStand, ladeSpieleDerRunde } from './einsatz.ts';
 
 let eigene: EigeneDatenbank;
 beforeAll(async () => {
@@ -49,7 +49,7 @@ describe('FR-60: ladeEinsaetze', () => {
 			name: 'Anna Muster',
 			klassierung: 'R6'
 		});
-		expect(await ladeEinsaetze(eigene.db, S)).toEqual([
+		expect(await ladeEinsaetze(eigene.db, S)).toMatchObject([
 			{
 				runde: 3,
 				teamId: 1,
@@ -225,5 +225,172 @@ describe('ladeRundenStand', () => {
 		await legeEinsatzAn(eigene.db, { saison: S, teamId: 1, begegnungId: 10, stId: 501 });
 		const stand = await ladeRundenStand(eigene.db, S);
 		expect(stand.get(2)).toEqual({ begegnungen: 2, fehlend: 1 });
+	});
+});
+
+describe('#111: Partie-Angaben', () => {
+	test('#111: Doppel trägt Partner, Gegner-Klassierungen, Position, Datum und die Rechnung', async () => {
+		await leere();
+		await legeTeamAn(eigene.db, { saison: S, teamId: 1 });
+		await legeBegegnungAn(eigene.db, {
+			saison: S,
+			teamId: 1,
+			begegnungId: 10,
+			runde: 1,
+			datum: '2027-05-08'
+		});
+		await legeEinsatzAn(eigene.db, {
+			saison: S,
+			teamId: 1,
+			begegnungId: 10,
+			art: 'doppel',
+			position: 2,
+			stId: 921001,
+			name: 'Muster Hans',
+			klassierung: 'R6',
+			saetze: ['6:3', '6:4'],
+			gegner: ['R5', 'R5']
+		});
+		await legeEinsatzAn(eigene.db, {
+			saison: S,
+			teamId: 1,
+			begegnungId: 10,
+			art: 'doppel',
+			position: 2,
+			stId: 921002,
+			name: 'Beispiel Paul',
+			klassierung: 'R7',
+			nr: 2
+		});
+		const e = (await ladeEinsaetze(eigene.db, S)).find((x) => x.stId === 921001);
+		expect(e?.partie).toMatchObject({
+			begegnungId: 10,
+			datum: '2027-05-08',
+			position: 2,
+			saetze: ['6:3', '6:4'],
+			aufgabe: null,
+			partner: { name: 'Beispiel Paul', klassierung: 'R7' },
+			gegner: ['R5', 'R5']
+		});
+		expect(e?.zehntel).toBe(172);
+		expect(e?.partie.rechnung.zehntel).toBe(172);
+	});
+
+	test('#111: Einzel ohne Partner', async () => {
+		await leere();
+		await legeTeamAn(eigene.db, { saison: S, teamId: 1 });
+		await legeBegegnungAn(eigene.db, {
+			saison: S,
+			teamId: 1,
+			begegnungId: 10,
+			runde: 1,
+			datum: '2027-05-08'
+		});
+		await legeEinsatzAn(eigene.db, {
+			saison: S,
+			teamId: 1,
+			begegnungId: 10,
+			stId: 921001,
+			gegner: ['R5']
+		});
+		const [e] = await ladeEinsaetze(eigene.db, S);
+		expect(e.partie.partner).toBeNull();
+		expect(e.partie.gegner).toEqual(['R5']);
+	});
+
+	test('#111: Spiel der Runde: Gruppe und Auf-/Abstieg, früheste Begegnung, spielfrei fehlt', async () => {
+		await leere();
+		for (const teamId of [1, 2, 3]) await legeTeamAn(eigene.db, { saison: S, teamId });
+		await legeBegegnungAn(eigene.db, {
+			saison: S,
+			teamId: 1,
+			begegnungId: 10,
+			runde: 1,
+			datum: '2027-05-09'
+		});
+		await legeBegegnungAn(eigene.db, {
+			saison: S,
+			teamId: 1,
+			begegnungId: 11,
+			runde: 1,
+			datum: '2027-05-08',
+			tcoHeim: false
+		});
+		await legeEntscheidAn(eigene.db, {
+			saison: S,
+			teamId: 2,
+			begegnungId: 20,
+			runde: 1,
+			datum: '2027-05-10',
+			tcoHeim: false
+		});
+		const spiele = await ladeSpieleDerRunde(eigene.db, S, 1);
+		expect(spiele.get(1)).toEqual({ datum: '2027-05-08', gegner: 'TC Gegner' });
+		expect(spiele.get(2)).toEqual({ datum: '2027-05-10', gegner: 'TC Gegner' });
+		expect(spiele.has(3)).toBe(false);
+	});
+
+	test('#111: Spiel der Runde: Heim und Auswärts, gleiches Datum nimmt die kleinere Nummer', async () => {
+		await leere();
+		for (const teamId of [1, 2, 3, 4]) await legeTeamAn(eigene.db, { saison: S, teamId });
+		// Team 1: frühestes Spiel ist ein Heimspiel (Gegner steht in «gast»).
+		await legeBegegnungAn(eigene.db, {
+			saison: S,
+			teamId: 1,
+			begegnungId: 10,
+			runde: 1,
+			datum: '2027-05-08',
+			gegnerName: 'TC Heimgast'
+		});
+		await legeBegegnungAn(eigene.db, {
+			saison: S,
+			teamId: 1,
+			begegnungId: 11,
+			runde: 1,
+			datum: '2027-05-09',
+			tcoHeim: false,
+			gegnerName: 'TC Später'
+		});
+		// Team 2: Entscheid als Heim (heimId = Team), Gegner steht in «gastName».
+		await legeEntscheidAn(eigene.db, {
+			saison: S,
+			teamId: 2,
+			begegnungId: 20,
+			runde: 1,
+			datum: '2027-05-10',
+			gegnerName: 'TC Entscheidgast'
+		});
+		// Team 3: Entscheid auswärts, Gegner steht in «heimName».
+		await legeEntscheidAn(eigene.db, {
+			saison: S,
+			teamId: 3,
+			begegnungId: 30,
+			runde: 1,
+			datum: '2027-05-10',
+			tcoHeim: false,
+			gegnerName: 'TC Entscheidheim'
+		});
+		// Team 4: zwei Spiele am selben Tag, die kleinere Nummer gilt (zuerst die grössere angelegt).
+		await legeBegegnungAn(eigene.db, {
+			saison: S,
+			teamId: 4,
+			begegnungId: 41,
+			runde: 1,
+			datum: '2027-05-08',
+			gegnerName: 'TC Zweiter'
+		});
+		await legeBegegnungAn(eigene.db, {
+			saison: S,
+			teamId: 4,
+			begegnungId: 40,
+			runde: 1,
+			datum: '2027-05-08',
+			gegnerName: 'TC Erster'
+		});
+		const spiele = await ladeSpieleDerRunde(eigene.db, S, 1);
+		expect(spiele.get(1)).toEqual({ datum: '2027-05-08', gegner: 'TC Heimgast' });
+		expect(spiele.get(2)?.gegner).toBe('TC Entscheidgast');
+		expect(spiele.get(3)?.gegner).toBe('TC Entscheidheim');
+		expect(spiele.get(4)?.gegner).toBe('TC Erster');
 	});
 });

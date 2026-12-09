@@ -3,6 +3,7 @@
 import { and, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import type { Db } from '../db/index.ts';
 import { fantasyVorgabe, icSpieler, icTeam } from '../db/schema.ts';
+import { ordneTeams } from '../../interclub/reihenfolge.ts';
 import { juenger, mitBegegnung } from './spieler.ts';
 
 export type TeamOhneVorsaison = { teamId: number; teamName: string; liga: string; vorgabe: number };
@@ -17,24 +18,36 @@ export type Kandidat = {
 // Teams der Saison im Wettbewerb `ic`, für die die Vorsaison keinen TCO-Einsatz unter derselben
 // Team-Nummer kennt, mit der Zahl ihrer Handliste-Spieler.
 export async function ladeTeamsOhneVorsaison(db: Db, saison: number): Promise<TeamOhneVorsaison[]> {
-	const teams = await db
-		.select({ teamId: icTeam.teamId, teamName: icTeam.teamName, liga: icTeam.liga })
-		.from(icTeam)
-		.where(
-			and(
-				eq(icTeam.saison, saison),
-				eq(icTeam.wettbewerb, 'ic'),
-				sql`not exists (select 1 from ${icSpieler} where ${icSpieler.saison} = ${saison - 1} and ${icSpieler.teamId} = ${icTeam.teamId} and ${icSpieler.seite} = 'tco' and ${icSpieler.stId} is not null)`
+	const teams = ordneTeams(
+		await db
+			.select({
+				teamId: icTeam.teamId,
+				teamName: icTeam.teamName,
+				liga: icTeam.liga,
+				wettbewerb: icTeam.wettbewerb,
+				reihenfolge: icTeam.reihenfolge
+			})
+			.from(icTeam)
+			.where(
+				and(
+					eq(icTeam.saison, saison),
+					eq(icTeam.wettbewerb, 'ic'),
+					sql`not exists (select 1 from ${icSpieler} where ${icSpieler.saison} = ${saison - 1} and ${icSpieler.teamId} = ${icTeam.teamId} and ${icSpieler.seite} = 'tco' and ${icSpieler.stId} is not null)`
+				)
 			)
-		)
-		.orderBy(icTeam.reihenfolge, icTeam.teamId);
+	);
 	const vorgaben = await db
 		.select({ teamId: fantasyVorgabe.teamId, anzahl: sql<number>`count(*)::int` })
 		.from(fantasyVorgabe)
 		.where(eq(fantasyVorgabe.saison, saison))
 		.groupBy(fantasyVorgabe.teamId);
 	const proTeam = new Map(vorgaben.map((v) => [v.teamId, v.anzahl]));
-	return teams.map((t) => ({ ...t, vorgabe: proTeam.get(t.teamId) ?? 0 }));
+	return teams.map((t) => ({
+		teamId: t.teamId,
+		teamName: t.teamName,
+		liga: t.liga,
+		vorgabe: proTeam.get(t.teamId) ?? 0
+	}));
 }
 
 // Alle TCO-Spieler mit bekannter Personennummer, je Person der neueste Einsatz.

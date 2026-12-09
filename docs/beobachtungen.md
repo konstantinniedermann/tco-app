@@ -121,6 +121,66 @@ Letzte Auswertung: 24.11.2026
 
 ## Offen
 
+### 2026-12-09 — Der Pfeil «›» gehört zum zugänglichen Namen jeder Klappe
+
+**Thema:** Design
+
+**Fundort:** `src/lib/design/` (Klappe, `summary::after`), sichtbar in den Fantasy-Resultaten
+
+**Beobachtung:** Der Pfeil kommt als CSS-Inhalt; Screenreader und `toHaveAccessibleName` lesen ihn mit («… Total 69.8 ›»). Das war schon vor #111 so.
+
+**Ursprung:** Fix-Welle Schluss-Review #111.
+
+**Einschätzung:** Klein; mit `content: '›' / ''` (Alternativtext leer) fiele er aus dem Namen, sofern WebKit das unterstützt.
+
+### 2026-12-09 — `replaceState` ist in SvelteKit 3.2 veraltet; der Ersatz setzt die Scrollhöhe zurück
+
+**Thema:** Code
+
+**Fundort:** `src/routes/fantasy/aufstellung/[teilnahme]/[runde]/+page.svelte` (Rundenwechsel), `src/routes/+layout.svelte` (`afterNavigate`)
+
+**Beobachtung:** Der Rundenwechsel auf der Aufstellung nutzt `replaceState` (Entscheid E5 aus #111). Kit 3.2 meldet es im Dev-Modus als veraltet; der Ersatz `goto(url, { shallow: true, replace: true })` löst `afterNavigate` aus, und das Wurzel-Layout setzt dort die Scrollhöhe auf 0 und startet den Übergang.
+
+**Ursprung:** #111, Task 10.
+
+**Einschätzung:** Erst nötig, wenn Kit `replaceState` entfernt; dann das Layout flache Navigationen auslassen lassen (`navigation.type`/Ziel gleich Route).
+
+### 2026-12-09 — Aufstellung lädt für die Rundenwahl die Aufstellung jeder vergangenen Runde
+
+**Thema:** Code
+
+**Fundort:** `src/lib/server/fantasy/schnittstellen.ts`, `getFantasyAufstellung` (Liste `runden`)
+
+**Beobachtung:** Für `runden` ruft die Schnittstelle `ladeGueltigeAufstellung` je vergangene Runde auf (eine Abfrage-Reihe pro Runde), obwohl nur «gibt es eine» gefragt ist.
+
+**Ursprung:** Schluss-Review und merge-reviewer zu #111.
+
+**Einschätzung:** Bei höchstens 7 Runden harmlos; eine Existenzprüfung genügte, falls die Seite einmal langsam wird.
+
+### 2026-12-09 — Resultat-Tabelle bei 200 % Schrift: Rechen-Zeilen mit Silbentrennung
+
+**Thema:** Design
+
+**Fundort:** `src/lib/design/fantasy.css` (`.resultat-block p` bei grosser Schrift)
+
+**Beobachtung:** Bei 200 % dürfen die Rechen-Zeilen umbrechen; der Browser trennt dabei («Sät-/ze»), und in «R8 / R6» kann der Schrägstrich allein auf einer Zeile stehen.
+
+**Ursprung:** Fix-Welle Schluss-Review #111 (Bild `fantasy-resultat-gross`).
+
+**Einschätzung:** Lesbar, aber unschön; `hyphens: manual` und ein geschütztes Leerzeichen um « / » wären die kleine Lösung.
+
+### 2026-12-09 — Test-Server ohne Interclub 2024 und 2025: Fantasy-Wahl leer ohne Vorgaben
+
+**Thema:** Daten
+
+**Fundort:** Test-Datenbank (`ic_team`: Saisons 2021–2023 und 2026); `src/lib/server/fantasy/spieler.ts` → `ladeWaehlbareTeams`
+
+**Beobachtung:** Wählbar sind Spieler der Vorsaison, früherer Runden und der Vorgaben. Auf Test fehlt die Saison 2025, darum gäbe es in Runde 1 von 2026 ohne Vorgaben kein wählbares Team. Für die Spielrunde des PL (alle Konten spielen 2026 zufällig mit) wurden darum Vorgaben für alle 10 Teams aus dem Kader 2026 eingetragen. Lokal ist 2025 da, darum fällt die Lücke dort nicht auf.
+
+**Ursprung:** Fantasy auf Test einschalten, Session vom 09.12.2026 (vor #111).
+
+**Einschätzung:** Für eine echte Fantasy-Saison auf Test die Vorsaison mit importieren (`importiereSaison` per stdin wie für 2026), sonst die Handliste nötig. Die Vorgaben 2026 stammen aus dem Spielbetrieb und sind kein echter Stand der Handliste.
+
 ### 2026-12-09 — Fantasy-Beitritt: Thema einschalten nicht in derselben Transaktion
 
 **Thema:** Code

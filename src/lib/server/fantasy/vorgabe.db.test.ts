@@ -62,6 +62,22 @@ const vorgabeVon = async (teamId: number) =>
 	(await eigene.db.select().from(fantasyVorgabe)).filter((v) => v.teamId === teamId).length;
 
 describe('ladeTeamsOhneVorsaison', () => {
+	test('#111: Teams in der Team-Reihenfolge', async () => {
+		await leere();
+		await legeTeamAn(eigene.db, { saison: S, teamId: 1, liga: '3L Herren 1', reihenfolge: 1 });
+		await legeTeamAn(eigene.db, { saison: S, teamId: 2, liga: '2L Damen', reihenfolge: 2 });
+		await legeTeamAn(eigene.db, { saison: S, teamId: 3, liga: '35+ NLA Herren', reihenfolge: 3 });
+		await legeTeamAn(eigene.db, {
+			saison: S,
+			teamId: 4,
+			wettbewerb: 'jic',
+			liga: 'Kids 10&U',
+			reihenfolge: 0
+		});
+		const teams = await ladeTeamsOhneVorsaison(eigene.db, S);
+		expect(teams.map((t) => t.teamId)).toEqual([2, 3, 1]);
+	});
+
 	test('neues Team mit Vorgabe 0, danach 2; Team mit Vorsaison fehlt; jic fehlt', async () => {
 		await leere();
 		await legeTeamAn(eigene.db, { saison: S, teamId: 7395 });
