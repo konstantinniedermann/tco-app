@@ -2,7 +2,13 @@
 // gültige Aufstellung bestimmen (FR-59, FR-62). Keine HTTP-Kenntnis; Zeit kommt hinein.
 import { and, asc, desc, eq, lt } from 'drizzle-orm';
 import type { Db } from '../db/index.ts';
-import { fantasyAufstellung, fantasyPlatz, fantasyTeilnahme, mitglied } from '../db/schema.ts';
+import {
+	fantasyAufstellung,
+	fantasyPlatz,
+	fantasyTeilnahme,
+	konto,
+	mitglied
+} from '../db/schema.ts';
 import { ladeFantasySaison, ladeRunden, offeneRunde } from './runde.ts';
 import type { Runde } from './runde.ts';
 import { ladeWaehlbareTeams } from './spieler.ts';
@@ -55,10 +61,14 @@ export async function machMit(
 ): Promise<'ok' | 'keine-saison' | 'geschlossen'> {
 	const o = await offen(db, jetzt);
 	if (typeof o === 'string') return o;
-	await db
+	const neu = await db
 		.insert(fantasyTeilnahme)
 		.values({ mitgliedId, saison: o.saison, seit: jetzt })
-		.onConflictDoNothing();
+		.onConflictDoNothing()
+		.returning({ id: fantasyTeilnahme.id });
+	// Das Thema «Fantasy» geht nur beim ersten Beitritt an (#108); ein abgestelltes bleibt aus.
+	if (neu.length > 0)
+		await db.update(konto).set({ themaFantasy: true }).where(eq(konto.mitgliedId, mitgliedId));
 	return 'ok';
 }
 

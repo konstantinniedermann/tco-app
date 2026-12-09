@@ -26,7 +26,8 @@ export async function ladeMitgliedEinstellungen(
 			.select({
 				themaAnlaesse: konto.themaAnlaesse,
 				themaCm: konto.themaCm,
-				themaVerein: konto.themaVerein
+				themaVerein: konto.themaVerein,
+				themaFantasy: konto.themaFantasy
 			})
 			.from(konto)
 			.where(eq(konto.id, kontoId)),
@@ -58,6 +59,7 @@ export async function ladeMitgliedEinstellungen(
 	if (k?.themaAnlaesse) themen.push('anlaesse');
 	if (k?.themaCm) themen.push('cm');
 	if (k?.themaVerein) themen.push('verein');
+	if (k?.themaFantasy) themen.push('fantasy');
 	return {
 		themen,
 		geraete: sitzungen.filter((s) => !sitzungAbgelaufen(s.zuletztGenutzt, jetzt)),
