@@ -103,6 +103,7 @@ export function faktorZeile(p: PartieDetail): string {
 export function gruendeDerArt(platz: Platz, art: 'einzel' | 'doppel', name: string): string[] {
 	const wort = art === 'einzel' ? 'Einzel' : 'Doppel';
 	const gruende: string[] = [];
+	if (platz.punkte === null) return [];
 	if (platz[art] === null) return [`Prio 1 und Prio 2 ohne ${wort}`];
 	if (platz[art] === 2) {
 		gruende.push(
@@ -119,7 +120,8 @@ export function gruendeDerArt(platz: Platz, art: 'einzel' | 'doppel', name: stri
 
 /** Warum ein Platz null Punkte hat; leer, wenn das nicht zutrifft oder das Spiel noch fehlt. */
 export function nullGruende(platz: Platz, runde: number, uebernommenAus: number | null): string[] {
-	if (platz.spielFehlt || platz.einzel !== null || platz.doppel !== null) return [];
+	if (platz.punkte === null || platz.spielFehlt || platz.einzel !== null || platz.doppel !== null)
+		return [];
 	if (platz.spiel) {
 		return [
 			`Team spielte: ${interclubDatumText(platz.spiel.datum)} gegen ${platz.spiel.gegner}`,

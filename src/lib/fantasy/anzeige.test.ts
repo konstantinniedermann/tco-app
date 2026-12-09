@@ -432,6 +432,23 @@ describe('Rangliste und fremde Aufstellung', () => {
 		expect(nullGruende(platz({ einzel: 1, einzelPunkte: 5 }), 2, null)).toEqual([]);
 	});
 
+	test('#111: ohne Punkte (Runde offen) gibt es keine Gründe', () => {
+		const offen = platz({
+			punkte: null,
+			spiel: { datum: '2027-05-03', gegner: 'Zollikofen' }
+		});
+		expect(nullGruende(offen, 2, null)).toEqual([]);
+		expect(gruendeDerArt(offen, 'einzel', 'Muster Hans')).toEqual([]);
+		expect(gruendeDerArt(offen, 'doppel', 'Muster Hans')).toEqual([]);
+		expect(
+			nullGruende(
+				platz({ spielFehlt: true, spiel: { datum: '2027-05-03', gegner: 'Zollikofen' } }),
+				2,
+				null
+			)
+		).toEqual([]);
+	});
+
 	test('#111: captainZeile zeigt die Verdopplung nur mit Captain und Punkten', () => {
 		expect(
 			captainZeile(platz({ captain: true, einzelPunkte: 13.8, doppelPunkte: 1.4, punkte: 30.4 }))
