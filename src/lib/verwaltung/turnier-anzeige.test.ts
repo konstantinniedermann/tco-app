@@ -11,6 +11,8 @@ import {
 	jahrgangText,
 	jahrgangWirkung,
 	mitgliedVermerk,
+	pendenzText,
+	zuErledigenText,
 	nichtAktivGrund,
 	verschiebenGesperrt,
 	klassierungText,
@@ -202,5 +204,32 @@ describe('Anzeigehilfen für Turniere', () => {
 		expect(verschiebenGesperrt([s('vorgemerkt')])).toBe(
 			'Der Spieler ist nicht mehr aktiv. Verschieben geht nicht; lösche die Anmeldung.'
 		);
+	});
+
+	it('#110: Text je Art eines offenen Punkts «Zu erledigen»', () => {
+		const an = { rufname: null, vorname: 'Anna', nachname: 'Beispiel' };
+		expect(pendenzText({ art: 'wildcard', an: null, mitgliedStatus: 'aktiv' })).toBe(
+			'Wildcard-Antrag'
+		);
+		expect(pendenzText({ art: 'sucht-partner', an: null, mitgliedStatus: 'aktiv' })).toBe(
+			'sucht Partner'
+		);
+		expect(pendenzText({ art: 'anfrage', an, mitgliedStatus: 'aktiv' })).toBe(
+			'Anfrage an Anna Beispiel'
+		);
+		expect(pendenzText({ art: 'klassierung-fehlt', an: null, mitgliedStatus: 'aktiv' })).toBe(
+			'Klassierung fehlt'
+		);
+		expect(pendenzText({ art: 'mitgliedstatus', an: null, mitgliedStatus: 'vorgemerkt' })).toBe(
+			'wird gelöscht'
+		);
+		expect(pendenzText({ art: 'mitgliedstatus', an: null, mitgliedStatus: 'ausgetreten' })).toBe(
+			'ausgetreten'
+		);
+	});
+
+	it('#110: Zahl der offenen Punkte als Wort', () => {
+		expect(zuErledigenText(1)).toBe('1 offen');
+		expect(zuErledigenText(3)).toBe('3 offen');
 	});
 });

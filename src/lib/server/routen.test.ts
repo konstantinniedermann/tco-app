@@ -68,6 +68,7 @@ import {
 import {
 	getAnmeldungen,
 	getDoppel,
+	getNichtMehrDabei,
 	getSpieler,
 	postAnfrageAlsPaar,
 	postAnfrageLoeschen,
@@ -231,6 +232,7 @@ const ROUTEN: Record<string, Partial<Record<Methode, Verdrahtung>> | typeof EIGE
 		GET: [getDoppel, 'mitteilungAdmin'],
 		POST: [postDoppelVonHand, 'mitteilungAdmin']
 	},
+	'/api/admin/kategorien/[id]/nicht-mehr-dabei': { GET: [getNichtMehrDabei, 'mitteilungAdmin'] },
 	'/api/admin/mitglieder': { GET: [getMitglieder, 'admin'], POST: [postMitglieder, 'admin'] },
 	'/api/admin/mitglieder/[id]': {
 		GET: [getMitglied, 'admin'],

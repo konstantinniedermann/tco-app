@@ -4,6 +4,7 @@
 	import { resolve } from '$app/paths';
 	import Anmeldungsliste from '../../../../../../lib/verwaltung/Anmeldungsliste.svelte';
 	import DoppelListe from '../../../../../../lib/verwaltung/DoppelListe.svelte';
+	import NichtMehrDabei from '../../../../../../lib/verwaltung/NichtMehrDabei.svelte';
 	import Kategorieformular, {
 		anfrage,
 		werteAusKategorie,
@@ -166,6 +167,7 @@
 	{:else}
 		<DoppelListe kategorieId={kategorie.id} liste={data.doppel} turnier={data.turnier} {nurLesen} />
 	{/if}
+	<NichtMehrDabei zeilen={data.nichtMehrDabei} />
 
 	{#if !nurLesen}
 		<h2>Kategorie absagen</h2>

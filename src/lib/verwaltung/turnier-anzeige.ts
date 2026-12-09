@@ -5,6 +5,7 @@ import type { Geschlecht, TurnierStatus } from '../server/db/schema.ts';
 import { nameText, type Namensteile } from '../name.ts';
 import { klassierungName } from '../turnier/klassierung.ts';
 import { plakette } from './anzeige.ts';
+import type { Pendenz } from './turnier-api.ts';
 
 const STATUS: Record<
 	TurnierStatus,
@@ -150,6 +151,25 @@ export const anmeldungStatus = (s: AnmeldungZeile['status']) => ANMELDUNG_STATUS
 export function mitgliedVermerk(status: AnmeldungZeile['mitgliedStatus']) {
 	return status === 'aktiv' ? null : plakette({ login: 'ohne-brief', status });
 }
+
+/** #110: Was bei einem offenen Punkt der Karte «Zu erledigen» zu tun ist, in einem Wort oder Satz. */
+export function pendenzText(p: Pick<Pendenz, 'art' | 'an' | 'mitgliedStatus'>): string {
+	switch (p.art) {
+		case 'wildcard':
+			return 'Wildcard-Antrag';
+		case 'sucht-partner':
+			return 'sucht Partner';
+		case 'anfrage':
+			return p.an ? `Anfrage an ${nameText(p.an, 'vorname-zuerst')}` : 'Anfrage';
+		case 'klassierung-fehlt':
+			return 'Klassierung fehlt';
+		case 'mitgliedstatus':
+			return mitgliedVermerk(p.mitgliedStatus)?.text ?? '';
+	}
+}
+
+/** #110: Zahl der offenen Punkte als Plakettentext. */
+export const zuErledigenText = (n: number) => `${n} offen`;
 
 /**
  * FR-46: Wer nicht *aktiv* ist (ausgetreten, zum Löschen vorgemerkt), bleibt beim Partner

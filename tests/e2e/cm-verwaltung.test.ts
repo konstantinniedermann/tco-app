@@ -13,6 +13,7 @@ import {
 import {
 	beantrageWildcardDirekt,
 	legeOffenesTurnierAn,
+	meldeAbDirekt,
 	meldeZurCmAn,
 	setzeSpielerangaben
 } from './hilfen/turnier.ts';
@@ -76,7 +77,8 @@ async function oeffneKategorieAlsCm(page: Page, cm: Konto, turnier: string, kate
 	await bestaetige(page, cm, 'Clubmeisterschaft');
 	await page.getByRole('link', { name: turnier }).click();
 	await expect(page.getByRole('heading', { level: 1, name: turnier })).toBeVisible();
-	await page.getByRole('link', { name: kategorie }).click();
+	// exact: Die Karte «Zu erledigen» verlinkt die Kategorie auch, mit längerem Namen.
+	await page.getByRole('link', { name: kategorie, exact: true }).click();
 	await expect(page.getByRole('heading', { level: 1, name: kategorie })).toBeVisible();
 }
 
@@ -394,6 +396,101 @@ test('PC: Ein Fokussprung landet nicht unter dem klebenden Seitenkopf', async ({
 		.evaluate((e) => e.getBoundingClientRect().bottom);
 	const feldOben = await erstes.evaluate((e) => e.getBoundingClientRect().top);
 	expect(feldOben).toBeGreaterThanOrEqual(kopfUnten);
+});
+
+test('#110, FR-63: Zu erledigen führt zum Wildcard-Antrag, Nicht mehr dabei zeigt die Abmeldung', async ({
+	page
+}, info) => {
+	test.skip(info.project.name !== 'desktop', 'nur PC'); // skip: Verwaltung am Computer; die Seiten sind am Handy dieselben, der klebende Seitenkopf nur am PC
+	test.setTimeout(120_000);
+	const fehler = sammleKonsolenfehler(page);
+	const {
+		jahr,
+		kategorieIds: [hoch, tief, doppel]
+	} = await legeOffenesTurnierAn([
+		...KATEGORIEN,
+		{
+			name: 'Offenes Doppel',
+			geschlecht: 'offen',
+			art: 'doppel',
+			jahrgangVon: null,
+			jahrgangBis: null,
+			klassierungVon: null,
+			klassierungBis: null,
+			mindestsumme: 5
+		}
+	]);
+	const turnier = `Clubmeisterschaft ${jahr}`;
+	const nachnameAntrag = `Probe${randomUUID().slice(0, 6)}`;
+	const antragsteller = await legeKontoAn('Anton', nachnameAntrag);
+	await setzeSpielerangaben(antragsteller.mitgliedId, {
+		geschlecht: 'm',
+		jahrgang: 1990,
+		klassierung: 'R8'
+	});
+	await beantrageWildcardDirekt(hoch, antragsteller.mitgliedId, 'Ich will es versuchen.');
+	const nachnameWeg = `Probe${randomUUID().slice(0, 6)}`;
+	const weg = await legeKontoAn('Berta', nachnameWeg);
+	await setzeSpielerangaben(weg.mitgliedId, { geschlecht: 'm', jahrgang: 1991, klassierung: 'R8' });
+	await meldeZurCmAn(tief, weg.mitgliedId);
+	await meldeAbDirekt(tief, weg.mitgliedId);
+	// Suchende im Doppel, deren Klassierung nach der Anmeldung fehlt: zwei Punkte mit demselben Ziel.
+	const nachnameSucht = `Probe${randomUUID().slice(0, 6)}`;
+	const sucht = await legeKontoAn('Dora', nachnameSucht);
+	await setzeSpielerangaben(sucht.mitgliedId, {
+		geschlecht: 'w',
+		jahrgang: 1992,
+		klassierung: 'R6'
+	});
+	await meldeZurCmAn(doppel, sucht.mitgliedId);
+	await setzeSpielerangaben(sucht.mitgliedId, { klassierung: null });
+	const cm = await legeCmMitBriefCodeAn('Cyrill');
+
+	await meldeAn(page, cm);
+	await page.getByRole('link', { name: 'Verwaltung' }).click();
+	await bestaetige(page, cm, 'Clubmeisterschaft');
+
+	// Turnierliste: Zahl in der Spalte «Zu erledigen».
+	const spalte = (await page.locator('thead th').allTextContents()).indexOf('Zu erledigen');
+	expect(spalte).toBeGreaterThanOrEqual(0);
+	const zeile = page.getByRole('row').filter({ has: page.getByRole('link', { name: turnier }) });
+	await expect(zeile.getByRole('cell').nth(spalte)).toHaveText('3');
+
+	// Turnierseite: Karte nennt den Antrag; der Link springt zur Zeile in der Kategorie.
+	await page.getByRole('link', { name: turnier }).click();
+	await expect(page.getByRole('heading', { level: 1, name: turnier })).toBeVisible();
+	await expect(page.getByRole('heading', { level: 2, name: 'Zu erledigen' })).toBeVisible();
+	const antrag = page.getByRole('link', { name: /Herren R1–R6 ·.*Wildcard-Antrag/ });
+	await expect(antrag).toContainText(nachnameAntrag);
+	// Dieselbe Zeile, zwei Punkte: beide stehen in der Karte.
+	await expect(page.getByRole('link', { name: /Offenes Doppel ·.*sucht Partner/ })).toContainText(
+		nachnameSucht
+	);
+	await expect(
+		page.getByRole('link', { name: /Offenes Doppel ·.*Klassierung fehlt/ })
+	).toContainText(nachnameSucht);
+	await pruefeBildschirm(page, info, 'cm-zu-erledigen-karte');
+	await antrag.click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Herren R1–R6' })).toBeVisible();
+	const ziel = new URL(page.url()).hash.slice(1);
+	expect(ziel).toMatch(/^anmeldung-\d+$/);
+	const zielZeile = page.locator(`#${ziel}`);
+	await expect(zielZeile).toContainText(nachnameAntrag);
+	await expect(zielZeile).toBeInViewport();
+	const kopfUnten = await page
+		.locator('.seitenkopf')
+		.evaluate((e) => e.getBoundingClientRect().bottom);
+	const zeileOben = await zielZeile.evaluate((e) => e.getBoundingClientRect().top);
+	expect(zeileOben).toBeGreaterThanOrEqual(kopfUnten);
+
+	// Kategorie R7–R9: «Nicht mehr dabei» zeigt die Abmeldung.
+	await page.getByRole('navigation', { name: 'Pfad' }).getByRole('link', { name: turnier }).click();
+	await page.getByRole('link', { name: 'Herren R7–R9' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Herren R7–R9' })).toBeVisible();
+	await klappeAuf(page, 'Nicht mehr dabei');
+	await expect(page.getByRole('region', { name: 'Nicht mehr dabei' })).toContainText(nachnameWeg);
+	await pruefeBildschirm(page, info, 'cm-nicht-mehr-dabei-klappe');
+	expect(fehler).toEqual([]);
 });
 
 test('Spielersuche springt nicht', async ({ page }, info) => {

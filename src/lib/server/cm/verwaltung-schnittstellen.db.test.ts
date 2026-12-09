@@ -18,6 +18,7 @@ import {
 	CM_ADMIN_SCHNITTSTELLEN,
 	getAnmeldungen,
 	getDoppel,
+	getNichtMehrDabei,
 	getSpieler,
 	postAnfrageAlsPaar,
 	postAnfrageLoeschen,
@@ -585,6 +586,48 @@ async function doppelSpieler(vorname: string, klassierung: string | null = 'R5')
 
 const mailsAn = (s: ReturnType<typeof baue>) =>
 	s.mails.map((m) => [m.an, m.text.split('\n\n')[0]]).sort();
+
+describe('«Nicht mehr dabei» (#110)', () => {
+	test('Der CM-Admin bekommt die Liste, eine unbekannte Kategorie gibt 404, der Mitglieder-Admin 403', async () => {
+		const t = await cmTurnier([['Herren A']]);
+		const s = baue(t.jetzt);
+		const cm = await bestaetigt(s, ['cm']);
+		const k = { id: String(t.kategorien[0]) };
+		const sp = await spieler('R3', 'Probeabgemeldet');
+		const [a] = await db
+			.insert(anmeldung)
+			.values({
+				kategorieId: t.kategorien[0],
+				status: 'zurueckgezogen',
+				angemeldetAm: t.jetzt,
+				geaendertAm: new Date(t.jetzt.getTime() + 86_400_000)
+			})
+			.returning({ id: anmeldung.id });
+		await db.insert(anmeldungSpieler).values({ anmeldungId: a.id, mitgliedId: sp.mitgliedId });
+
+		const r = await getNichtMehrDabei(s.d, hole(cm, k));
+		expect(await antwortVon(r)).toEqual([
+			200,
+			[
+				{
+					mitgliedId: sp.mitgliedId,
+					name: { rufname: null, vorname: expect.any(String), nachname: 'Probeabgemeldet' },
+					mitgliedStatus: 'aktiv',
+					angemeldetAm: t.jetzt.toISOString(),
+					zurueckgezogenAm: new Date(t.jetzt.getTime() + 86_400_000).toISOString(),
+					abgelehnt: false
+				}
+			]
+		]);
+		expect((await getNichtMehrDabei(s.d, hole(cm, { id: '999999999' }))).status).toBe(404);
+		expect((await getNichtMehrDabei(s.d, hole(cm, { id: 'x' }))).status).toBe(404);
+		const mitglieder = await bestaetigt(s, ['mitglieder']);
+		expect(await antwortVon(await getNichtMehrDabei(s.d, hole(mitglieder, k)))).toEqual([
+			403,
+			{ fehler: 'kein-admin' }
+		]);
+	});
+});
 
 describe('Doppel verwalten (#59 Etappe 2)', () => {
 	test('A-ANMELDUNG-06, FR-46, FR-47: Paar von Hand anmelden warnt, Meldung an beide, Liste lesbar', async () => {
@@ -1196,7 +1239,7 @@ describe('Rechte der Anmeldungs-Verwaltung', () => {
 				params: { id: '999999999' },
 				konto
 			});
-		expect(Object.keys(CM_ADMIN_SCHNITTSTELLEN)).toHaveLength(13);
+		expect(Object.keys(CM_ADMIN_SCHNITTSTELLEN)).toHaveLength(14);
 		for (const [name, fn] of Object.entries(CM_ADMIN_SCHNITTSTELLEN)) {
 			const ohne = await fn(s.d, mach(name));
 			expect([name, ohne.status, await ohne.json()]).toEqual([name, 401, { fehler: 'abgemeldet' }]);

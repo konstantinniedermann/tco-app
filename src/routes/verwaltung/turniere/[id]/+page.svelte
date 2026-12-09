@@ -18,9 +18,13 @@
 		geschlechtText,
 		jahrgangText,
 		klassierungText,
-		statusText
+		mitgliedVermerk,
+		pendenzText,
+		statusText,
+		zuErledigenText
 	} from '../../../../lib/verwaltung/turnier-anzeige.ts';
 	import { amtlicherName } from '../../../../lib/name.ts';
+	import Name from '../../../../lib/ui/Name.svelte';
 	import { fehlerText } from '../../../../lib/verwaltung/anzeige.ts';
 	import { ladeMitteilungen } from '../../../../lib/verwaltung/mitteilung-api.ts';
 	import Mitteilungsformular from '../../../../lib/verwaltung/Mitteilungsformular.svelte';
@@ -55,6 +59,9 @@
 	const aktive = $derived(detail.kategorien.filter((k) => k.status === 'aktiv').length);
 	const schluss = $derived(datumLang(detail.anmeldeschluss));
 	const nachrichten = $derived(detail.nachrichten);
+	// `null`: vergangenes Turnier, dann gibt es die Karte nicht. Die Plakette zählt nur, was `zaehlt`.
+	const zuErledigen = $derived(detail.zuErledigen);
+	const zuErledigenAnzahl = $derived((zuErledigen ?? []).filter((p) => p.zaehlt).length);
 	const kontakt = $derived(detail.kontakt?.gueltig ? detail.kontakt : null);
 	// Ohne Link in der Tabelle (alle Kategorien abgesagt) muss der Bereich selbst per Tastatur scrollbar sein.
 	const ohneLinks = $derived(aktive === 0);
@@ -141,6 +148,37 @@
 	Anmeldeschluss {schluss} · {aktive}
 	{aktive === 1 ? 'Kategorie' : 'Kategorien'}
 </p>
+
+{#if zuErledigen !== null}
+	<h2>Zu erledigen</h2>
+	<div class="karte">
+		{#if zuErledigenAnzahl > 0}
+			<div class="karte-kopf">
+				<p><strong>Offene Punkte der Anmeldungen</strong></p>
+				<span class="plakette plakette-offen">{zuErledigenText(zuErledigenAnzahl)}</span>
+			</div>
+		{/if}
+		{#if zuErledigen.length === 0}
+			<p>Nichts zu erledigen.</p>
+		{/if}
+		{#each zuErledigen as p (`${p.art}-${p.ziel}-${p.mitgliedId}`)}
+			{@const vermerk = p.art === 'mitgliedstatus' ? mitgliedVermerk(p.mitgliedStatus) : null}
+			<a
+				class="kachel karte-teil"
+				href={resolve(`/verwaltung/turniere/[id]/kategorien/[kid]#${p.ziel}`, {
+					id: String(detail.id),
+					kid: String(p.kategorieId)
+				})}
+				><span
+					>{p.kategorie} · <Name name={p.name} form="nachname-zuerst" /> ·
+					{#if vermerk}<span class={vermerk.klasse}>{vermerk.text}</span>{:else}{pendenzText(
+							p
+						)}{/if}</span
+				><span class="kachel-pfeil" aria-hidden="true">›</span></a
+			>
+		{/each}
+	</div>
+{/if}
 
 <h2>Nachrichten</h2>
 <div class="karte">

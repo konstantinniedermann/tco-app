@@ -1,5 +1,6 @@
 // Turniere und Kategorien speichern, Anmeldung öffnen und schliessen (FR-33 bis FR-35).
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
+import { ladePendenzen, type Pendenz } from '../cm/pendenzen.ts';
 import { nameFuerText, zaehleAktive, zaehleUnpassende } from '../cm/anmeldungen.ts';
 import type { Db, DbOderTx } from '../db/index.ts';
 import { offeneZahlen } from '../gespraech/gespraech.ts';
@@ -30,6 +31,8 @@ export type TurnierZeile = {
 	kategorien: number;
 	/** Offene Gespräche mit der Turnierleitung (FR-52). */
 	offen: number;
+	/** Zählende offene Punkte der CM-Verwaltung (#110); `null` bei einem vergangenen Turnier. */
+	zuErledigen: number | null;
 };
 
 export type KategorieZeile = KategorieWerte & {
@@ -50,6 +53,8 @@ export type TurnierDetail = Omit<TurnierWerte, 'kontakt'> & {
 	kontaktWahl: { mitgliedId: number; name: Namensteile }[];
 	/** Gespräche mit der Turnierleitung nach Zustand (FR-52). */
 	nachrichten: { offen: number; erledigt: number };
+	/** Offene Punkte der CM-Verwaltung (#110); `null` bei einem vergangenen Turnier. */
+	zuErledigen: Pendenz[] | null;
 };
 
 const namenOrdnung = new Intl.Collator('de-CH');
@@ -159,11 +164,15 @@ export async function listeTurniere(db: Db, jetzt: Date): Promise<TurnierZeile[]
 		db,
 		zeilen.map((z) => z.id)
 	);
-	return zeilen.map((z) => ({
-		...z,
-		status: wirksamerStatus(z.status, z.anmeldeschluss, jetzt),
-		offen: zahlen.get(z.id)?.offen ?? 0
-	}));
+	return Promise.all(
+		zeilen.map(async (z) => ({
+			...z,
+			status: wirksamerStatus(z.status, z.anmeldeschluss, jetzt),
+			offen: zahlen.get(z.id)?.offen ?? 0,
+			zuErledigen:
+				(await ladePendenzen(db, z.id, z.jahr, jetzt))?.filter((p) => p.zaehlt).length ?? null
+		}))
+	);
 }
 
 export async function legeTurnierAn(
@@ -212,7 +221,8 @@ export async function ladeTurnier(db: Db, id: number, jetzt: Date): Promise<Turn
 		),
 		kontakt: await ladeKontakt(db, t.kontaktMitgliedId),
 		kontaktWahl: await kontaktWahl(db),
-		nachrichten: (await offeneZahlen(db, [id])).get(id) ?? { offen: 0, erledigt: 0 }
+		nachrichten: (await offeneZahlen(db, [id])).get(id) ?? { offen: 0, erledigt: 0 },
+		zuErledigen: await ladePendenzen(db, id, t.jahr, jetzt)
 	};
 }
 

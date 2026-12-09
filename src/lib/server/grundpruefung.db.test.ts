@@ -225,9 +225,9 @@ describe('Grundprüfung der Schnittstellen', () => {
 		}
 	});
 
-	test('die Listen der Verwaltung haben 66 Einträge, und jede Ausnahme gehört zu einem', () => {
+	test('die Listen der Verwaltung haben 67 Einträge, und jede Ausnahme gehört zu einem', () => {
 		const namen = verwaltungsDienste().liste.map(([name]) => name);
-		expect(namen).toHaveLength(66);
+		expect(namen).toHaveLength(67);
 		expect(new Set(namen).size).toBe(namen.length);
 		for (const name of [...Object.keys(OHNE_ROLLE_ANDERS), ...Object.keys(UNBESTAETIGT_ANDERS)]) {
 			expect(namen).toContain(name);

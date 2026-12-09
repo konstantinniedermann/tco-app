@@ -4,6 +4,7 @@ import {
 	ladeAnmeldungen,
 	ladeDoppel,
 	ladeKategorie,
+	ladeNichtMehrDabei,
 	ladeTurnier,
 	type AnmeldungZeile,
 	type DoppelVerwaltung
@@ -20,9 +21,10 @@ export const load: PageLoad = async ({ fetch, params }) => {
 		const art = a.daten.art;
 		// A-ANMELDUNG-06: Anmeldungen (Einzel) bzw. Paare, Suchende und Anfragen (Doppel) und die
 		// übrigen Kategorien derselben Art (zum Verschieben) laden mit.
-		const [einzel, doppel, t] = await Promise.all([
+		const [einzel, doppel, nicht, t] = await Promise.all([
 			art === 'einzel' ? ladeAnmeldungen(kid, fetch) : null,
 			art === 'doppel' ? ladeDoppel(kid, fetch) : null,
+			ladeNichtMehrDabei(kid, fetch),
 			turnierLaden
 		]);
 		return {
@@ -30,6 +32,8 @@ export const load: PageLoad = async ({ fetch, params }) => {
 			// `null`: Die Liste liess sich nicht laden; die Seite sagt es in der Karte.
 			anmeldungen: einzel?.art === 'ok' ? einzel.daten : (null as AnmeldungZeile[] | null),
 			doppel: doppel?.art === 'ok' ? doppel.daten : (null as DoppelVerwaltung | null),
+			// `null`: Die Liste liess sich nicht laden; dann fehlt die Klappe, ohne Fehlertext.
+			nichtMehrDabei: nicht.art === 'ok' ? nicht.daten : null,
 			// `null`: Das Turnier liess sich nicht laden; die Karte sagt es, statt falsch zu wirken.
 			turnier:
 				t.art === 'ok'
