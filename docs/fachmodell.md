@@ -144,7 +144,7 @@ Server gebaut mit #105 (Teilnahme, Aufstellung, Spielerliste, Handliste) und #10
 | **Spieler-Schlüssel (Fantasy)** | Laufende Nummer, je Personennummer bei Swiss Tennis genau eine, über die Saisons stabil. Die Oberfläche bekommt nur den Schlüssel, nie die Personennummer | Personennummer |
 | **Handliste (Fantasy)** | Saison, Team (Team-Nummer), Spieler (Personennummer). Setzt der Projektleiter per Befehl (`make fantasy-spieler`) für ein neues Team ohne Vorsaison; sie ergänzt die Spielerliste des Teams (FR-57) | Spieler (Personennummer) |
 | **Push gemeldet (Fantasy)** | Saison, Runde, Art (*Resultat* / *Erinnerung*), gemeldet am. Je Saison, Runde und Art höchstens einer; ohne Konto und ohne Namen (FR-64) | — |
-| **Punkte (Fantasy)** | Je Teilnahme und Runde Punkte und Captain-Punkte, je Spieler und Runde die Fantasy-Punkte, *vorläufig* / *fertig*; beim Anzeigen aus den Einzelpartien und der festgeschriebenen Aufstellung gerechnet, nicht gespeichert (FR-59, FR-60). Dazu je Runde *Spielerin der Runde* (Teams, deren Liga «Damen» enthält) und *Spieler der Runde*, vereinsweit, bei Gleichstand alle | Teilnahme, Punkte je Spieler |
+| **Punkte (Fantasy)** | Je Teilnahme und Runde Punkte und Captain-Punkte, je Spieler und Runde die Fantasy-Punkte, *vorläufig* / *fertig*; beim Anzeigen aus den Einzelpartien und der festgeschriebenen Aufstellung gerechnet, nicht gespeichert (FR-59, FR-60); die Aufstellung nach dem Stichtag zeigt dazu je Partie die *Rechnung* (Klassierungen, Sätze, Games, Faktor, Punkte), vom Server geliefert, ohne Personennummer. Dazu je Runde *Spielerin der Runde* (Teams, deren Liga «Damen» enthält) und *Spieler der Runde*, vereinsweit, bei Gleichstand alle | Teilnahme, Punkte je Spieler |
 
 ### Lizenzen
 
