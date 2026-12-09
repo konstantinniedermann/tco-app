@@ -9,7 +9,8 @@
 	import { hinweisAbgelehnt, lehneHinweisAb, pushMoeglich, schalteEin } from './geraet.ts';
 
 	// `aktiv`: Die Startseite zeigt gerade kein anderes Angebot und keine «Ansicht als …».
-	let { aktiv }: { aktiv: boolean } = $props();
+	// `sichtbar`: meldet der Seite, ob der Hinweis gerade steht (ein Angebot nach dem anderen, UI-04).
+	let { aktiv, sichtbar = $bindable(false) }: { aktiv: boolean; sichtbar?: boolean } = $props();
 
 	const ABGELEHNT =
 		'Ohne deine Erlaubnis schickt MyTCO keine Push-Mitteilungen. Erlauben kannst du sie in den Einstellungen des Browsers.';
@@ -25,7 +26,11 @@
 	let erledigt = $state(false);
 	let laeuft = $state(false);
 	let fehler = $state<string | null>(null);
-	const sichtbar = $derived(aktiv && schluessel !== null && !erledigt);
+	const zeigt = $derived(aktiv && schluessel !== null && !erledigt);
+
+	$effect(() => {
+		sichtbar = zeigt;
+	});
 
 	// Ist Push auf diesem Gerät aus und auf dem Server eingerichtet (Schlüssel vorhanden)?
 	onMount(async () => {
@@ -50,7 +55,7 @@
 	}
 </script>
 
-{#if sichtbar}
+{#if zeigt}
 	<div class="hinweis">
 		<strong>Mitteilungen aufs Handy?</strong><br />
 		MyTCO meldet dir Neues zu Anlässen, zur Clubmeisterschaft und zum Verein direkt aufs Handy. Was du

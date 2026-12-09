@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import {
+	countdownKopf,
 	aendernBisText,
 	einstiegInterclub,
+	einstiegProfil,
 	einstiegStart,
 	festZeilen,
 	namensteile,
@@ -318,5 +320,24 @@ describe('Rangliste und fremde Aufstellung', () => {
 
 	test('Fehlt das Spiel noch, steht dafür die Plakette und kein «spielt nicht»', () => {
 		expect(festZeilen(platz({ spielFehlt: true }), 2)).toEqual({ spiele: [], hinweise: [] });
+	});
+});
+
+describe('Kopf des Countdown-Hinweises', () => {
+	test('Mehrzahl, «Noch 1 Tag» und nie weniger als einer', () => {
+		expect(countdownKopf(12)).toBe('Noch 12 Tage: TCO Fantasy startet.');
+		expect(countdownKopf(1)).toBe('Noch 1 Tag: TCO Fantasy startet.');
+		expect(countdownKopf(0)).toBe('Noch 1 Tag: TCO Fantasy startet.');
+	});
+});
+
+describe('Kachel im Profil', () => {
+	test('nur wer dabei war, ab dem Rückblick; mit Rang, wenn es einen gibt', () => {
+		const rueck = einstieg({ phase: 'rueckblick', dabei: true, runde: null, rang: 4 });
+		expect(einstiegProfil(rueck)).toEqual({ saison: 2027, text: 'Rückblick · Rang 4' });
+		expect(einstiegProfil({ ...rueck, rang: null })).toEqual({ saison: 2027, text: 'Rückblick' });
+		expect(einstiegProfil({ ...rueck, dabei: false })).toBeNull();
+		expect(einstiegProfil({ ...rueck, phase: 'vorbei' })).toBeNull();
+		expect(einstiegProfil(null)).toBeNull();
 	});
 });

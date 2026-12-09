@@ -97,6 +97,12 @@ export function festZeilen(
 	return { spiele, hinweise };
 }
 
+/** Kopf des Hinweises vor der ersten Runde: «Noch 12 Tage: TCO Fantasy startet.», am Vortag «Noch 1 Tag». */
+export function countdownKopf(tage: number): string {
+	const n = Math.max(1, tage);
+	return `Noch ${n} ${n === 1 ? 'Tag' : 'Tage'}: TCO Fantasy startet.`;
+}
+
 export type StartEinstieg =
 	{ art: 'countdown'; tage: number; spieltag: string } | { art: 'kachel'; text: string } | null;
 
@@ -170,6 +176,12 @@ export function einstiegInterclub(e: Einstieg | null, abgelehnt: boolean): Inter
 		return { art: 'zeile', text: `Runde ${(e.runde?.nummer ?? 2) - 1} läuft`, ziel: 'zuschauen' };
 	}
 	return { art: 'zeile', text: 'Endrangliste', ziel: 'gesamt' };
+}
+
+/** Die Kachel im Profil: nach dem Jahr der Saison für alle, die mitgespielt haben (Rückblick). */
+export function einstiegProfil(e: Einstieg | null): { saison: number; text: string } | null {
+	if (e === null || e.phase !== 'rueckblick' || !e.dabei) return null;
+	return { saison: e.saison, text: e.rang === null ? 'Rückblick' : `Rückblick · Rang ${e.rang}` };
 }
 
 /** Ein Platz, wie die Seite ihn hält: Prios als Schlüssel, `null` solange nicht gewählt. */

@@ -4,7 +4,12 @@
 	import { formatiereBeginn } from '../lib/anlass/zeit.ts';
 	import { nachrichtenOffenText } from '../lib/cm/anzeige.ts';
 	import CmKachel from '../lib/cm/CmKachel.svelte';
+	import { countdownKopf, einstiegStart } from '../lib/fantasy/anzeige.ts';
+	import FantasyHinweis from '../lib/fantasy/FantasyHinweis.svelte';
+	import FantasyKachel from '../lib/fantasy/FantasyKachel.svelte';
+	import { fantasyAbgelehnt } from '../lib/fantasy/merker.ts';
 	import { MELDUNG } from '../lib/login/anmelden.ts';
+	import { holeSpeicher } from '../lib/login/mailanfrage.ts';
 	import { hinweisErledigt, kannPasskey, richtePasskeyEin } from '../lib/login/passkey.ts';
 	import { anredeName } from '../lib/name.ts';
 	import PushHinweis from '../lib/push/PushHinweis.svelte';
@@ -15,6 +20,21 @@
 	// In der «Ansicht als …» kein Angebot: Einrichten und «Nein, danke» speichern etwas.
 	const sichtbar = $derived(
 		data.passkeyHinweis && kannPasskey() && !erledigt && data.ansicht === null
+	);
+	let pushSichtbar = $state(false);
+	// TCO Fantasy: «Nein, danke» merkt sich das Gerät je Saison; der Hinweis geht sofort weg.
+	let fantasyWeg = $state(false);
+	const fantasy = $derived(
+		einstiegStart(
+			data.fantasy,
+			fantasyWeg || (data.fantasy !== null && fantasyAbgelehnt(holeSpeicher(), data.fantasy.saison))
+		)
+	);
+	// Ein Angebot nach dem anderen (UI-04): erst Passkey, dann Push, dann TCO Fantasy.
+	const fantasyHinweis = $derived(
+		fantasy?.art === 'countdown' && !sichtbar && !pushSichtbar && data.ansicht === null
+			? fantasy
+			: null
 	);
 	let laeuft = $state(false);
 	let fehler = $state<string | null>(null);
@@ -77,9 +97,18 @@
 {/if}
 
 <!-- Ein Angebot nach dem anderen: Push erst, wenn der Passkey-Hinweis weg ist (UI-04). -->
-<PushHinweis aktiv={!sichtbar && data.ansicht === null} />
+<PushHinweis aktiv={!sichtbar && data.ansicht === null} bind:sichtbar={pushSichtbar} />
 
-{#if data.turniere.length > 0 || data.anlaesse.length > 0}
+{#if fantasyHinweis && data.fantasy}
+	<FantasyHinweis
+		kopf={countdownKopf(fantasyHinweis.tage)}
+		saison={data.fantasy.saison}
+		nachKopf={`Runde 1 am ${fantasyHinweis.spieltag}`}
+		onweg={() => (fantasyWeg = true)}
+	/>
+{/if}
+
+{#if data.turniere.length > 0 || data.anlaesse.length > 0 || fantasy?.art === 'kachel'}
 	<h2>Jetzt aktuell</h2>
 	{#each data.turniere.filter((t) => t.neueAntwort) as t (t.id)}
 		<a
@@ -96,6 +125,9 @@
 	{#each data.turniere as t (t.id)}
 		<CmKachel turnier={t} />
 	{/each}
+	{#if fantasy?.art === 'kachel'}
+		<FantasyKachel text={fantasy.text} />
+	{/if}
 	{#each data.anlaesse as a (a.id)}
 		<a class="karte kachel hervor" href={resolve('/anlass/[id]', { id: String(a.id) })}>
 			<span>
