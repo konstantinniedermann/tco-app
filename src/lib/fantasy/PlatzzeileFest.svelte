@@ -1,7 +1,7 @@
 <!-- Platzzeile nach dem Stichtag (Leitbild, Rahmen «Fantasy», Bausteine im Rahmen): ein Team der
 Aufstellung als Kartenteil, fett das Team und der Captain; darunter wer das Einzel und das Doppel
-gespielt hat, leise was fehlt; rechts die Punkte des Platzes. Ohne Punkte (Runde noch nicht fest)
-stehen nur die beiden Prios. -->
+gespielt hat (mit Punkten), die Plakette «Spiel fehlt» und leise, was fehlt; rechts die Punkte des
+Platzes. Ohne Punkte (Runde noch nicht fest) stehen nur die beiden Prios. -->
 <script lang="ts">
 	import { festZeilen, punkteText } from './anzeige.ts';
 	import type { AufstellungDetail } from './api.ts';
@@ -22,9 +22,13 @@ stehen nur die beiden Prios. -->
 		{#if fest}
 			{#each zeilen.spiele as s (s.art)}
 				<span class="platz-spieler"
-					>{s.art}: {s.name}&nbsp;<span class="prio">Prio&nbsp;{s.prio}</span></span
+					>{s.art}: {s.name}&nbsp;<span class="prio">Prio&nbsp;{s.prio}</span
+					>&nbsp;·&nbsp;{punkteText(s.punkte)}</span
 				>
 			{/each}
+			{#if platz.spielFehlt}
+				<span class="platz-spieler"><span class="plakette plakette-offen">Spiel fehlt</span></span>
+			{/if}
 			{#each zeilen.hinweise as h (h)}
 				<span class="platz-spieler leise">{h}</span>
 			{/each}

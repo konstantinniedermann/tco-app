@@ -46,6 +46,7 @@
 	// Was die Karte zeigt: Titel, fehlende Spiele, Zeilen und wohin der Name führt.
 	const karte = $derived.by(() => {
 		const w = wahl;
+		const neuesteRunde = Math.max(...rangliste.runden.map((r) => r.nummer));
 		const nummer = w.art === 'runde' ? w.nummer : null;
 		const runde = rangliste.runden.find((r) => r.nummer === nummer);
 		const gezeigt = w.art === 'gesamt' ? rangliste.gesamt : (runde?.rangliste ?? []);
@@ -65,7 +66,7 @@
 			zeilen: anhaengen && eigene ? [...gezeigt, eigene] : gezeigt,
 			// Der Link führt zur Aufstellung dieser Runde, unter Gesamt zu der der neuesten; nach dem
 			// Jahr der Saison gibt es keinen.
-			linkRunde: rangliste.voll ? (nummer ?? rangliste.runden.at(-1)?.nummer ?? null) : null
+			linkRunde: rangliste.voll ? (nummer ?? neuesteRunde) : null
 		};
 	});
 </script>

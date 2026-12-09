@@ -58,7 +58,7 @@ export function namensteile(name: string, rufname: string | null): Namensteile {
 		: { rufname, vorname: name.slice(0, i), nachname: name.slice(i + 1) };
 }
 
-export type FestSpiel = { art: 'Einzel' | 'Doppel'; prio: 1 | 2; name: string };
+export type FestSpiel = { art: 'Einzel' | 'Doppel'; prio: 1 | 2; name: string; punkte: number };
 
 /**
  * Was eine Platzzeile nach dem Stichtag sagt: wer das Einzel und das Doppel gespielt hat (die Prio,
@@ -70,11 +70,27 @@ export function festZeilen(
 ): { spiele: FestSpiel[]; hinweise: string[] } {
 	const name = (prio: 1 | 2) => (prio === 1 ? platz.prio1.name : platz.prio2.name);
 	const spiele: FestSpiel[] = [];
-	if (platz.einzel) spiele.push({ art: 'Einzel', prio: platz.einzel, name: name(platz.einzel) });
-	if (platz.doppel) spiele.push({ art: 'Doppel', prio: platz.doppel, name: name(platz.doppel) });
+	if (platz.einzel) {
+		spiele.push({
+			art: 'Einzel',
+			prio: platz.einzel,
+			name: name(platz.einzel),
+			punkte: platz.einzelPunkte ?? 0
+		});
+	}
+	if (platz.doppel) {
+		spiele.push({
+			art: 'Doppel',
+			prio: platz.doppel,
+			name: name(platz.doppel),
+			punkte: platz.doppelPunkte ?? 0
+		});
+	}
 	const hinweise: string[] = [];
-	if (spiele.length === 0) hinweise.push(`Kein Einsatz in Runde ${runde}`);
-	else {
+	// Fehlt das Spiel noch ganz, sagt das die Plakette «Spiel fehlt»; sonst spielt der Platz nicht.
+	if (spiele.length === 0) {
+		if (!platz.spielFehlt) hinweise.push(`spielt in Runde ${runde} nicht`);
+	} else {
 		if (!spiele.some((s) => s.prio === 1)) hinweise.push('Prio 1 hat nicht gespielt');
 		if (platz.captain) hinweise.push('Captain: doppelt');
 	}

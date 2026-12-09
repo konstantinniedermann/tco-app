@@ -124,6 +124,11 @@ export type AufstellungDetail = {
 		/** Welche Prio das Einzel (bzw. Doppel) gespielt hat; `null`: keines (oder vor dem Stichtag). */
 		einzel: 1 | 2 | null;
 		doppel: 1 | 2 | null;
+		/** Punkte des Einzels bzw. Doppels vor der Captain-Verdopplung; `null`: nicht gespielt. */
+		einzelPunkte: number | null;
+		doppelPunkte: number | null;
+		/** Das eigene Spiel des Teams in dieser Runde hat noch keinen Spielbericht. */
+		spielFehlt: boolean;
 		/** Summe des Platzes mit Captain; `null` vor dem Stichtag. */
 		punkte: number | null;
 	}[];

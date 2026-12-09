@@ -32,7 +32,14 @@ describe('platzPunkte', () => {
 			e(10, 'doppel', 140),
 			e(20, 'einzel', 90)
 		]);
-		expect(p).toMatchObject({ einzel: 1, doppel: 1, zehntel: 420, captainZehntel: 0 });
+		expect(p).toMatchObject({
+			einzel: 1,
+			doppel: 1,
+			einzelZehntel: 280,
+			doppelZehntel: 140,
+			zehntel: 420,
+			captainZehntel: 0
+		});
 	});
 	it('Doppel von Prio 2, wenn Prio 1 nur Einzel spielte', () => {
 		const p = platzPunkte(platz(), [e(10, 'einzel', 280), e(20, 'doppel', 100)]);
@@ -52,7 +59,14 @@ describe('platzPunkte', () => {
 	});
 	it('Captain verdoppelt, captainZehntel einfach (Punkte von Prio 2)', () => {
 		const p = platzPunkte(platz(10, 20, true), [e(20, 'einzel', 60)]);
-		expect(p).toMatchObject({ einzel: 2, zehntel: 120, captainZehntel: 60, captain: true });
+		expect(p).toMatchObject({
+			einzel: 2,
+			einzelZehntel: 60,
+			doppelZehntel: 0,
+			zehntel: 120,
+			captainZehntel: 60,
+			captain: true
+		});
 	});
 	it('Team spielt nicht: 0 und null', () => {
 		const p = platzPunkte(platz(), [e(10, 'einzel', 280, 2)]);

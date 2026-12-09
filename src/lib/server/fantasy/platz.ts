@@ -7,6 +7,8 @@ export type PlatzPunkte = {
 	captain: boolean;
 	einzel: 1 | 2 | null; // welche Prio zählt; null = keiner hat gespielt
 	doppel: 1 | 2 | null;
+	einzelZehntel: number; // Punkte des Einzels vor dem Verdoppeln
+	doppelZehntel: number;
 	zehntel: number; // inkl. Captain-Verdopplung
 	captainZehntel: number; // Punkte des Captain-Platzes vor dem Verdoppeln, sonst 0
 };
@@ -38,6 +40,8 @@ export function platzPunkte(platz: Platz, einsaetzeDerRunde: Einsatz[]): PlatzPu
 		captain: platz.captain,
 		einzel: einzel.prio,
 		doppel: doppel.prio,
+		einzelZehntel: einzel.zehntel,
+		doppelZehntel: doppel.zehntel,
 		zehntel: platz.captain ? einfach * 2 : einfach,
 		captainZehntel: platz.captain ? einfach : 0
 	};

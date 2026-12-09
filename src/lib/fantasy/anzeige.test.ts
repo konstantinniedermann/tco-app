@@ -271,14 +271,29 @@ describe('Rangliste und fremde Aufstellung', () => {
 		einzel: null,
 		doppel: null,
 		punkte: 0,
+		einzelPunkte: null,
+		doppelPunkte: null,
+		spielFehlt: false,
 		...teil
 	});
 
 	test('Einzel und Doppel mit der Prio, die gespielt hat; Captain doppelt', () => {
-		expect(festZeilen(platz({ einzel: 1, doppel: 2, captain: true, punkte: 57 }), 2)).toEqual({
+		expect(
+			festZeilen(
+				platz({
+					einzel: 1,
+					doppel: 2,
+					einzelPunkte: 22,
+					doppelPunkte: 6.5,
+					captain: true,
+					punkte: 57
+				}),
+				2
+			)
+		).toEqual({
 			spiele: [
-				{ art: 'Einzel', prio: 1, name: 'Punktgewinn Remo' },
-				{ art: 'Doppel', prio: 2, name: 'Testmann Fabio' }
+				{ art: 'Einzel', prio: 1, name: 'Punktgewinn Remo', punkte: 22 },
+				{ art: 'Doppel', prio: 2, name: 'Testmann Fabio', punkte: 6.5 }
 			],
 			hinweise: ['Captain: doppelt']
 		});
@@ -297,7 +312,11 @@ describe('Rangliste und fremde Aufstellung', () => {
 	test('Kein Einsatz: der Platz spielt in dieser Runde nicht', () => {
 		expect(festZeilen(platz({ captain: true }), 2)).toEqual({
 			spiele: [],
-			hinweise: ['Kein Einsatz in Runde 2']
+			hinweise: ['spielt in Runde 2 nicht']
 		});
+	});
+
+	test('Fehlt das Spiel noch, steht dafür die Plakette und kein «spielt nicht»', () => {
+		expect(festZeilen(platz({ spielFehlt: true }), 2)).toEqual({ spiele: [], hinweise: [] });
 	});
 });

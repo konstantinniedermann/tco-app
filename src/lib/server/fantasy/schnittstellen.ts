@@ -34,7 +34,7 @@ import {
 } from './spieler.ts';
 import { ladeWertung } from './wertung.ts';
 import type { Wertung, Zeile } from './wertung.ts';
-import type { Einsatz } from './einsatz.ts';
+import { ladeTeamsOhneBericht, type Einsatz } from './einsatz.ts';
 import type { FantasyDienste } from './typen.ts';
 
 export type FantasyEreignis = Ereignis & Pick<RequestEvent, 'params'>;
@@ -307,6 +307,9 @@ export function getFantasyAufstellung(d: FantasyDienste, e: FantasyEreignis): Pr
 		const schluessel = await schluesselFuer(d.db, stIds);
 		const namen = await neuesteEintraege(d.db, stIds);
 		const teamNamen = await ladeTeamNamen(d.db, saison);
+		const ohneBericht = gespielt
+			? ((await ladeTeamsOhneBericht(d.db, saison)).get(runde.nummer) ?? new Set<number>())
+			: new Set<number>();
 		const spieler = (stId: number) => ({
 			schluessel: schluessel.get(stId)!,
 			name: namen.get(stId)?.name ?? ''
@@ -324,6 +327,15 @@ export function getFantasyAufstellung(d: FantasyDienste, e: FantasyEreignis): Pr
 				prio2: spieler(p.prio2),
 				einzel: gespielt ? berechnet.plaetze[i].einzel : null,
 				doppel: gespielt ? berechnet.plaetze[i].doppel : null,
+				einzelPunkte:
+					gespielt && berechnet.plaetze[i].einzel !== null
+						? punkte(berechnet.plaetze[i].einzelZehntel)
+						: null,
+				doppelPunkte:
+					gespielt && berechnet.plaetze[i].doppel !== null
+						? punkte(berechnet.plaetze[i].doppelZehntel)
+						: null,
+				spielFehlt: ohneBericht.has(p.teamId),
 				punkte: gespielt ? punkte(berechnet.plaetze[i].zehntel) : null
 			}))
 		});
