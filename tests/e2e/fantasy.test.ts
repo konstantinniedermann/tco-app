@@ -400,6 +400,27 @@ test('#107: Rangliste blättert, Spieler zeigt die Auszeichnungen, «Zurück zu 
 	expect(fehler).toEqual([]);
 });
 
+test('#111: Die Reiter bleiben gleich hoch, egal welcher aktiv ist (375 px)', async ({
+	page,
+	isMobile
+}, info) => {
+	test.skip(info.project.name === 'android', 'iPhone und PC'); // skip: Der Rahmen «Fantasy» ist für iPhone und PC gezeichnet; Android teilt den Code mit dem PC-Chrome
+	const konto = await neuesKonto('Reto');
+	await meldeAn(page, isMobile, konto);
+	// Schmales iPhone (SE, mini): Ein fetter aktiver Reiter brach hier in «Aufstel-/lung» um.
+	await page.setViewportSize({ width: 375, height: 800 });
+	const leiste = page.getByRole('navigation', { name: 'TCO Fantasy' });
+
+	await page.goto('/fantasy/rangliste');
+	await expect(reiter(page, 'Rangliste')).toHaveAttribute('aria-current', 'page');
+	const hoeheRangliste = (await leiste.boundingBox())!.height;
+
+	await reiter(page, 'Aufstellung').click();
+	await expect(reiter(page, 'Aufstellung')).toHaveAttribute('aria-current', 'page');
+	await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+	expect((await leiste.boundingBox())!.height).toBe(hoeheRangliste);
+});
+
 test('#107: Tastatur: Reiter per Tab, im Blatt bis «Übernehmen», Esc schliesst', async ({
 	page,
 	isMobile

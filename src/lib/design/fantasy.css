@@ -99,8 +99,10 @@
 	border-top-color: transparent;
 }
 
+/* Aktiv nicht fett: Das fette «Aufstellung» bräche auf 375 px um, die Leiste spränge in der Höhe */
 .fantasy .reiter a[aria-current='page'] {
 	color: var(--f-reiter-aktiv);
+	font-weight: 400;
 }
 
 .fantasy .reiter-balken {
@@ -135,6 +137,7 @@
 	.fantasy .reiter a[aria-current='page'] {
 		background-color: var(--farbe-marke-zart);
 		color: var(--farbe-marke);
+		font-weight: 700;
 	}
 }
 

@@ -591,7 +591,7 @@ Keine neuen Tokens: Der Rahmen ordnet die bestehenden neu zu. Alle Paare gemesse
 | Seite | `--farbe-marke-dunkel` | Titel, Zwischentitel, Absätze, Textlinks und *Zurück* direkt auf der Seite `--farbe-flaeche` | 8.7 : 1 |
 | Leise Zeilen direkt auf der Seite | `--farbe-marke-dunkel` | `--farbe-marke-hell` | 6.3 : 1 |
 | Kopfleiste | `--farbe-marke`, unten eine Linie `--rand-duenn` in `--farbe-marke-hell` | `--farbe-flaeche`; Ball `--farbe-marke-hell` mit Naht `--farbe-marke` | 6.5 : 1 |
-| Reiter (Handy) | `--farbe-marke` | nicht aktiv `--farbe-marke-hell`, aktiv `--farbe-flaeche` fett, Balken `--farbe-flaeche` | 4.7 : 1 bzw. 6.5 : 1 |
+| Reiter (Handy) | `--farbe-marke` | nicht aktiv `--farbe-marke-hell`, aktiv `--farbe-flaeche` (nicht fett), Balken `--farbe-flaeche` | 4.7 : 1 bzw. 6.5 : 1 |
 | Reiter am PC (in der Kopfleiste) | wie Kopfleiste; Hover `--farbe-marke-hover`; aktiv Pille `--farbe-marke-zart` | nicht aktiv `--farbe-flaeche`, aktiv `--farbe-marke` | 6.5, 5.3 bzw. 5.5 : 1 |
 | Umschalter direkt auf der Seite | — (Linie darunter `--farbe-marke`) | nicht aktiv `--farbe-marke-hell`, aktiv `--farbe-flaeche` mit Balken `--farbe-marke-hell` | 6.3 bzw. 8.7 : 1 |
 | Fokusrahmen | auf der Seite, in Kopfleiste und Reitern `--farbe-marke-hell`, in Karten und im Blatt `--farbe-marke` | | 6.3 (Seite), 4.7 (Kopfleiste, Reiter) bzw. 6.5 : 1 |
@@ -627,6 +627,10 @@ auf der Seite, nur in Karten; eine Fehlermeldung beim Speichern steht in der Kar
   `min-width: 0`, damit alle vier Reiter gleich breit bleiben. Bei normaler Schrift steht kein
   Trennstrich. Nur hier sind Reiter mit mehrzeiligem Wort erlaubt; die Reiter der App bleiben
   kurz.
+- **Aktiv nicht fett** (anders als in der App): Das fette «Aufstellung» passt auf einem iPhone mit
+  375 px Breite nicht in seine Spalte und bräche um; die Leiste spränge dann in der Höhe, je nachdem,
+  welcher Reiter aktiv ist. Den aktiven Reiter zeigen die Schrift `--farbe-flaeche` und der Balken.
+  Am PC (Pille in der Kopfleiste, ohne Umbruch) bleibt er fett.
 - Verhalten (sofort aktiv, gleitender Balken, nochmals antippen, weg bei offener Tastatur) und am
   PC die Lage in der Kopfleiste wie in der App.
 
