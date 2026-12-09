@@ -21,3 +21,23 @@ export function neueScrollhoehe(e: Stelle): number {
 	if (e.nachher !== null) return e.scrollTop + (e.nachher - e.vorher);
 	return e.scrollTop + Math.min(0, e.rundenwahlOben - e.flaecheOben);
 }
+
+/**
+ * Misst den Anker `name` vor und nach `wechsel`, beide Male denselben, auch wenn inzwischen ein
+ * anderer Bereich angetippt wurde; ohne Anker misst es nichts. Scheitert der Wechsel, `null`: Die
+ * Seite bleibt, wie sie ist, und es gibt keine Stelle zu halten.
+ */
+export async function messeUmWechsel(
+	name: string | null,
+	oben: (name: string) => number | null,
+	wechsel: () => unknown
+): Promise<{ vorher: number | null; nachher: number | null } | null> {
+	const messe = () => (name === null ? null : oben(name));
+	const vorher = messe();
+	try {
+		await wechsel();
+	} catch {
+		return null;
+	}
+	return { vorher, nachher: messe() };
+}

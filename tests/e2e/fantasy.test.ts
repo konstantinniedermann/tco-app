@@ -529,13 +529,17 @@ test('#107: Rangliste blättert, Spieler zeigt die Auszeichnungen, «Zurück zu 
 	expect(fehler).toEqual([]);
 });
 
-/** Ein Wisch mit dem Finger auf der Wischfläche, waagrecht von `vonX` nach `bisX`. */
-async function wische(page: Page, vonX: number, bisX: number) {
+/**
+ * Ein Wisch auf der Wischfläche, waagrecht von `vonX` nach `bisX` (Finger, sonst `art`). Danach ein
+ * Bild abwarten: Ein Wechsel ist dann sichtbar, «nichts geändert» ist also wirklich nichts.
+ */
+async function wische(page: Page, vonX: number, bisX: number, art = 'touch') {
 	const flaeche = page.locator('.wischflaeche'); // Klasse: Die Wischfläche hat weder Rolle noch Beschriftung
-	const zeiger = { pointerType: 'touch', isPrimary: true, pointerId: 1, clientY: 400 };
+	const zeiger = { pointerType: art, isPrimary: true, pointerId: 1, clientY: 400 };
 	await flaeche.dispatchEvent('pointerdown', { ...zeiger, clientX: vonX });
 	await flaeche.dispatchEvent('pointermove', { ...zeiger, clientX: (vonX + bisX) / 2 });
 	await flaeche.dispatchEvent('pointerup', { ...zeiger, clientX: bisX });
+	await page.evaluate(() => new Promise((fertig) => requestAnimationFrame(fertig)));
 }
 
 test('#111: Spieler: Wischen blättert die Runde, das Team bleibt offen, die Stelle bleibt', async ({
@@ -563,9 +567,13 @@ test('#111: Spieler: Wischen blättert die Runde, das Team bleibt offen, die Ste
 	await expect(team).toHaveAttribute('open', '');
 	const hoehe = (await titel.boundingBox())!.y;
 
-	// Am Rand beginnt die Zurück-Geste des Browsers: kein Wisch.
+	// Mit der Maus wird nicht gewischt; am Rand beginnt die Zurück-Geste des Browsers: kein Wisch.
+	await wische(page, 120, 260, 'mouse');
+	await expect(runde(2)).toHaveAttribute('aria-pressed', 'true');
+	await expect(page.getByRole('button', { name: 'Nächste Runde' })).toHaveCount(0);
 	await wische(page, 10, 150);
 	await expect(runde(2)).toHaveAttribute('aria-pressed', 'true');
+	await expect(page.getByRole('button', { name: 'Nächste Runde' })).toHaveCount(0);
 
 	await wische(page, 120, 260);
 	await expect(runde(1)).toHaveAttribute('aria-pressed', 'true');

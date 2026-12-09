@@ -6,7 +6,7 @@ Zierde; die Runde steht im Umschalter (ohne *Gesamt* als Text). Darunter der Inh
 geöffnete oder angetippte Bereich (`data-stelle`) an derselben Höhe im Bildschirm. -->
 <script lang="ts">
 	import { tick, type Snippet } from 'svelte';
-	import { neueScrollhoehe } from '../ui/stelle.ts';
+	import { messeUmWechsel, neueScrollhoehe } from '../ui/stelle.ts';
 	import { wischen } from '../ui/wischen.ts';
 	import { vor, zurueck, type Wahl } from './rundenwahl.ts';
 
@@ -16,7 +16,10 @@ geöffnete oder angetippte Bereich (`data-stelle`) an derselben Höhe im Bildsch
 		wahl: Wahl;
 		/** Die Runde, die der Umschalter nennt (unter *Gesamt* die zuletzt gezeigte). */
 		runde: number;
-		/** Wechselt die Anzeige; ein `Promise` hält die Stelle erst, wenn die neue Runde da ist. */
+		/**
+		 * Wechselt die Anzeige; ein `Promise` hält die Stelle erst, wenn die neue Runde da ist. Wird es
+		 * abgewiesen, gilt die Runde, die die Seite zeigt, und die Stelle bleibt.
+		 */
 		onwahl: (w: Wahl) => void | Promise<void>;
 		/** Der zugängliche Name des Umschalters: die Seite, deren Anzeige er wählt. */
 		bezeichnung?: string;
@@ -62,22 +65,30 @@ geöffnete oder angetippte Bereich (`data-stelle`) an derselben Höhe im Bildsch
 		if (eingabe) anker = stelleVon(e.target) ?? anker;
 	}
 
-	const oben = (el: Element | null | undefined) => el?.getBoundingClientRect().top ?? null;
-	const ankerElement = (name: string | null) =>
-		name === null ? null : (flaeche?.querySelector(`[data-stelle="${CSS.escape(name)}"]`) ?? null);
+	const ankerElement = (name: string) =>
+		flaeche?.querySelector(`[data-stelle="${CSS.escape(name)}"]`) ?? null;
 
 	async function wechsle(neu: Wahl | null) {
 		if (!neu) return;
-		const vorher = oben(ankerElement(anker));
+		// Gemessen wird der Anker beim Beginn, auch wenn während des Ladens etwas anderes angetippt
+		// wird. Danach zählt ein `toggle` erst nach einer neuen Eingabe: Bereiche, die mit der neuen
+		// Runde geöffnet erscheinen, melden sich nach dem Wechsel.
 		eingabe = false;
-		await onwahl(neu);
-		await tick();
+		const stelle = await messeUmWechsel(
+			anker,
+			(name) => ankerElement(name)?.getBoundingClientRect().top ?? null,
+			async () => {
+				await onwahl(neu);
+				await tick();
+			}
+		);
+		eingabe = false;
 		const rollbereich = flaeche?.closest('.rollbereich');
-		if (!rollbereich || !rundenwahl) return;
+		if (!stelle || !rollbereich || !rundenwahl) return;
 		rollbereich.scrollTop = neueScrollhoehe({
 			scrollTop: rollbereich.scrollTop,
-			vorher,
-			nachher: oben(ankerElement(anker)),
+			vorher: stelle.vorher,
+			nachher: stelle.nachher,
 			rundenwahlOben: rundenwahl.getBoundingClientRect().top,
 			flaecheOben: rollbereich.getBoundingClientRect().top
 		});
