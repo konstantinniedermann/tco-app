@@ -1,19 +1,31 @@
 // TCO Fantasy melden (#108): Nach einer fertigen Runde bekommt jede Person aus der Rangliste einen
-// Push mit eigenen Punkten und eigenem Rang. Nur Push, nur mit Thema «Fantasy». Je Saison, Runde und
+// Push mit eigenen Punkten und eigenem Rang; am Vortag des Stichtags ab 18 Uhr erinnert ein Push alle
+// ohne eigene Aufstellung für die Runde. Nur Push, nur mit Thema «Fantasy». Je Saison, Runde und
 // Art ein Merker: erst eintragen, dann senden; scheitert der Versand, gibt es keinen zweiten Versuch.
 // Der Text nennt keine anderen Personen (DS-05). Keine HTTP-Kenntnis; Zeit und Versender kommen
 // hinein. Die Funktion wirft nie und loggt nur feste Texte (DS-06).
 import { and, asc, eq, inArray } from 'drizzle-orm';
+import { zuerichZuUtc } from '../../anlass/zeit.ts';
+import { heuteInZuerich, plusTage } from '../datum.ts';
 import type { Db } from '../db/index.ts';
-import { fantasyGemeldet, konto, mitglied, pushAbo, type GemeldetArt } from '../db/schema.ts';
+import {
+	fantasyAufstellung,
+	fantasyGemeldet,
+	fantasyTeilnahme,
+	konto,
+	mitglied,
+	pushAbo,
+	type GemeldetArt
+} from '../db/schema.ts';
 import { sendePush, type PushSender } from '../mitteilung/versand.ts';
-import { ladeFantasySaison } from './runde.ts';
+import { ladeFantasySaison, ladeRunden, offeneRunde } from './runde.ts';
 import { ladeWertung } from './wertung.ts';
 
 const TAG_MS = 24 * 60 * 60 * 1000;
 // Ein Resultat geht nur raus, solange der Stichtag der Runde höchstens so lange zurückliegt.
 const FRISCH_TAGE = 21;
 const TITEL = 'TCO Fantasy';
+const WOCHENTAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 
 export type FantasyMeldeDienste = {
 	db: Db;
@@ -127,6 +139,52 @@ export async function meldeResultat(
 	return runde.nummer;
 }
 
+/** Letzter Tag vor dem Spieltag `YYYY-MM-DD` wie in der App, z. B. «Fr 07.05.». */
+function stichtagText(spieltag: string): string {
+	const tag = plusTage(spieltag, -1);
+	const [j, m, t] = tag.split('-').map(Number);
+	return `${WOCHENTAGE[new Date(Date.UTC(j, m - 1, t)).getUTCDay()]} ${tag.slice(8, 10)}.${tag.slice(5, 7)}.`;
+}
+
+/**
+ * Erinnert für die offene Runde, wenn der Lauf zwischen dem Vortag des Stichtags um 18 Uhr (Zürich)
+ * und dem Stichtag liegt. Der Stichtag ist 0 Uhr am Spieltag, das Fenster beginnt also zwei
+ * Kalendertage vor dem Spieltag. Empfänger: alle Teilnahmen der Saison ohne eigene Aufstellung für
+ * die Runde. Gibt die erinnerte Runde zurück, sonst `null`.
+ */
+export async function meldeErinnerung(
+	d: FantasyMeldeDienste,
+	saison: number
+): Promise<number | null> {
+	const jetzt = d.jetzt();
+	const runde = offeneRunde(await ladeRunden(d.db, saison), jetzt);
+	if (runde === null) return null;
+	const spieltag = heuteInZuerich(runde.stichtag);
+	const ab = zuerichZuUtc(`${plusTage(spieltag, -2)}T18:00`);
+	if (ab === null || jetzt < ab) return null;
+	const neu = await trageEin(d.db, saison, [runde.nummer], 'erinnerung', jetzt);
+	if (!neu.has(runde.nummer)) return null;
+
+	const teilnahmen = await d.db
+		.select({ id: fantasyTeilnahme.id, mitgliedId: fantasyTeilnahme.mitgliedId })
+		.from(fantasyTeilnahme)
+		.where(eq(fantasyTeilnahme.saison, saison));
+	const mitEigener = new Set(
+		(
+			await d.db
+				.select({ teilnahmeId: fantasyAufstellung.teilnahmeId })
+				.from(fantasyAufstellung)
+				.where(eq(fantasyAufstellung.runde, runde.nummer))
+		).map((a) => a.teilnahmeId)
+	);
+	const text = `Runde ${runde.nummer}: Aufstellung bis ${stichtagText(spieltag)}, 24 Uhr`;
+	await sende(
+		d,
+		teilnahmen.filter((t) => !mitEigener.has(t.id)).map((t) => ({ mitgliedId: t.mitgliedId, text }))
+	);
+	return runde.nummer;
+}
+
 /** Läuft stündlich im Fantasy-Takt. Wirft nie. */
 export async function meldeFantasy(d: FantasyMeldeDienste): Promise<void> {
 	let saison: number | null;
@@ -137,9 +195,15 @@ export async function meldeFantasy(d: FantasyMeldeDienste): Promise<void> {
 		return;
 	}
 	if (saison === null) return;
+	// Resultat und Erinnerung bleiben unabhängig: Scheitert das eine, läuft das andere trotzdem.
 	try {
 		await meldeResultat(d, saison);
 	} catch {
 		console.error('Fantasy-Resultat melden fehlgeschlagen');
+	}
+	try {
+		await meldeErinnerung(d, saison);
+	} catch {
+		console.error('Fantasy-Erinnerung fehlgeschlagen');
 	}
 }

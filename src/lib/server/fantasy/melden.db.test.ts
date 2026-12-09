@@ -283,3 +283,77 @@ describe('#108: Rundenresultat', () => {
 		expect(gesendet).toEqual([]);
 	});
 });
+
+describe('#108: Erinnerung am Vortag des Stichtags', () => {
+	// Runde 1 spielt am Samstag 2027-05-08: Stichtag Fr 07.05., 24 Uhr; Erinnerung Do 06.05., 18 Uhr
+	// Sommerzeit = 16:00 UTC.
+	test('Vortag 17:59: nichts; ab 18:00 die Erinnerung mit dem Tag des Stichtags', async () => {
+		const ohne = await dabei('Ohne', 1, { aufstellung: false });
+		await meldeFantasy(dienste(new Date('2027-05-06T15:59:00Z')));
+		expect(gesendet).toEqual([]);
+		await meldeFantasy(dienste(new Date('2027-05-06T16:00:00Z')));
+		expect(gesendet).toEqual([
+			{
+				endpunkt: ohne.endpunkt,
+				nutzlast: {
+					titel: 'TCO Fantasy',
+					text: 'Runde 1: Aufstellung bis Fr 07.05., 24 Uhr',
+					link: 'https://mytco.example/fantasy'
+				}
+			}
+		]);
+	});
+
+	test('Winterzeit: Spieltag 2027-03-27, Erinnerung ab Do 25.03. 18:00 = 17:00 UTC', async () => {
+		await db().update(icBegegnung).set({ datum: '2027-03-27' }).where(eq(icBegegnung.runde, 1));
+		await dabei('Ohne', 1, { aufstellung: false });
+		await meldeFantasy(dienste(new Date('2027-03-25T16:59:00Z')));
+		expect(gesendet).toEqual([]);
+		await meldeFantasy(dienste(new Date('2027-03-25T17:00:00Z')));
+		expect(texte()).toEqual(['Runde 1: Aufstellung bis Fr 26.03., 24 Uhr']);
+	});
+
+	test('am Stichtag und danach: keine Erinnerung mehr für die Runde', async () => {
+		await dabei('Ohne', 1, { aufstellung: false });
+		await meldeFantasy(dienste(r1.stichtag));
+		await meldeFantasy(dienste(nach(r1)));
+		expect(gesendet).toEqual([]);
+	});
+
+	test('nur ohne eigene Aufstellung für die Runde, auch wenn die Vorrunde übernommen würde', async () => {
+		const mitEigener = await dabei('MitEigener', 1);
+		const plaetze: Platz[] = [1, 2].map((t) => ({
+			teamId: t,
+			prio1: sp(t, 2),
+			prio2: sp(t, 3),
+			captain: t === 1
+		}));
+		expect(await speichereAufstellung(db(), mitEigener.mitgliedId, plaetze, nach(r1))).toBe('ok');
+		const nurVorrunde = await dabei('NurVorrunde', 1);
+		const ohne = await dabei('Ohne', 1, { aufstellung: false });
+
+		// Runde 2 spielt am 2027-05-15: Erinnerung Do 13.05., 18 Uhr.
+		await meldeFantasy(dienste(new Date('2027-05-13T16:00:00Z')));
+		expect(gesendet.map((g) => g.endpunkt).sort()).toEqual(
+			[nurVorrunde.endpunkt, ohne.endpunkt].sort()
+		);
+		expect(texte()).toEqual([
+			'Runde 2: Aufstellung bis Fr 14.05., 24 Uhr',
+			'Runde 2: Aufstellung bis Fr 14.05., 24 Uhr'
+		]);
+	});
+
+	test('höchstens eine Erinnerung je Runde', async () => {
+		await dabei('Ohne', 1, { aufstellung: false });
+		await meldeFantasy(dienste(new Date('2027-05-06T16:00:00Z')));
+		await meldeFantasy(dienste(new Date('2027-05-06T20:00:00Z')));
+		expect(gesendet).toHaveLength(1);
+	});
+
+	test('ohne Thema keine Erinnerung', async () => {
+		const ohne = await dabei('Ohne', 1, { aufstellung: false });
+		await db().update(konto).set({ themaFantasy: false }).where(eq(konto.id, ohne.kontoId));
+		await meldeFantasy(dienste(new Date('2027-05-06T16:00:00Z')));
+		expect(gesendet).toEqual([]);
+	});
+});
