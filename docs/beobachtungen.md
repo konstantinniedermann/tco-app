@@ -602,3 +602,27 @@ korrigieren.
 **Ursprung:** Task- und Merge-Review von #110.
 
 **Einschätzung:** Bei einem Turnier pro Jahr unkritisch. Falls es stört: Pendenzen nur in `getTurnier` laden oder `ladeTurnier` einen Schalter geben.
+
+### 2026-12-09 — Zwei schnelle Reiter-Klicks: Adresse und Reiter auf «Start», Inhalt bleibt «Profil»
+
+**Thema:** Code
+
+**Fundort:** `tests/e2e/bewegung.test.ts` («Zwei schnelle Reiter-Klicks hintereinander»); `src/routes/+layout.svelte` (`onNavigate` mit `startViewTransition`)
+
+**Beobachtung:** Zweites Auftreten auf der iPhone-CI (WebKit, Linux) nach dem Eintrag vom 05.12. Diesmal stimmten Adresse `/` und `aria-current` auf «Start», aber der Inhalt zeigte nach 5 s noch die Überschrift «Profil». Derselbe Stand war auf dem Branch grün. Kein Trace im Artefakt (nur Bild und `error-context.md`).
+
+**Ursprung:** CI-Lauf auf `dev` nach dem Merge von #107.
+
+**Einschätzung:** Eher ein echter Wettlauf zwischen zwei Navigationen samt Übergang als ein Zeitbudget: Ein Mitglied, das zweimal schnell tippt, könnte die falsche Seite unter dem richtigen Reiter sehen. Lokal mit gedrosselter Ladefunktion von `/profil` nachstellen, dann Ursache in `onNavigate` suchen.
+
+### 2026-12-09 — Verwaltungs-E2E SI-08 reisst auf der iPhone-CI die 30 s
+
+**Thema:** Code
+
+**Fundort:** `tests/e2e/verwaltung.test.ts` («SI-08, A-MITGLIED-01 … sieht den Verlauf»)
+
+**Beobachtung:** «Test timeout of 30000ms exceeded» beim Bildschirmfoto gegen Ende des Ablaufs; der Test hat kein `test.setTimeout`, drei andere in der Datei schon. Auf dem Branch grün.
+
+**Ursprung:** CI-Lauf auf `dev` nach dem Merge von #107.
+
+**Einschätzung:** Langer Ablauf, Zeitbudget der WebKit-CI. Tritt es wieder auf: `test.setTimeout(90_000)` wie bei den anderen langen Abläufen.
