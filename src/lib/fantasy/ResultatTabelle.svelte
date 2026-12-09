@@ -14,7 +14,7 @@ mit Einzel, Doppel und Total, je Team aufklappbar. Die Reihenfolge (nach Punkten
 	let { plaetze, runde, uebernommenAus }: Props = $props();
 </script>
 
-<p class="leise">Tippe auf ein Team: wer gezählt hat und woher die Punkte kommen.</p>
+<p class="leise resultat-tipp">Tippe auf ein Team: wer gezählt hat und woher die Punkte kommen.</p>
 <div class="resultat-kopf" aria-hidden="true">
 	<span>Team</span><span>Einzel</span><span>Doppel</span><span>Total</span><span></span>
 </div>

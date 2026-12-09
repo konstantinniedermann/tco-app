@@ -387,6 +387,45 @@ test('#111: Resultat einer Runde: Tabelle nach Punkten, aufgeklappt die Rechnung
 	await expect(teams.last().getByText('Team ohne Spiel: 0 Punkte', { exact: true })).toBeVisible();
 	await page.unroute('**/api/fantasy/aufstellung/*/*');
 
+	// Spiel fehlt und noch nichts gezählt: aufgeklappt steht, warum nichts da ist.
+	await aendereAntwort(page, '**/api/fantasy/aufstellung/*/*', (a) => {
+		const [erster, ...rest] = a.plaetze as Record<string, unknown>[];
+		return {
+			...a,
+			plaetze: [
+				{
+					...erster,
+					spielFehlt: true,
+					einzel: null,
+					doppel: null,
+					einzelSpalte: null,
+					doppelSpalte: null,
+					punkte: 0,
+					rechnung: { einzel: [], doppel: [] }
+				},
+				...rest
+			]
+		};
+	});
+	await page.reload();
+	await expect(teams.first().getByText('Spiel fehlt', { exact: true })).toBeVisible();
+	await teams.first().locator('summary').click();
+	await expect(
+		teams.first().getByText('Der Spielbericht fehlt noch.', { exact: true })
+	).toBeVisible();
+	await page.unroute('**/api/fantasy/aufstellung/*/*');
+
+	// Fremde Aufstellung: dieselbe Tabelle.
+	await page.goto('/fantasy/rangliste');
+	await page.getByRole('button', { name: 'Vorherige Runde' }).click();
+	await expect(page.getByRole('heading', { level: 2, name: 'Runde 1' })).toBeVisible();
+	await page.getByRole('link', { name: 'Nora Entwurf', exact: true }).click();
+	await expect(
+		page
+			.getByRole('region', { name: 'Aufstellung Runde 1' })
+			.getByText(RESULTAT_TIPP, { exact: true })
+	).toBeVisible();
+
 	// Runde 2 hat keine eigene Aufstellung: Die aus Runde 1 gilt weiter.
 	await page.goto(`/fantasy/aufstellung/${teilnahme}/2`);
 	await expect(

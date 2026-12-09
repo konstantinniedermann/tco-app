@@ -1,7 +1,7 @@
 <!-- Ein Team der Resultat-Tabelle (Leitbild, Rahmen «Fantasy», Resultat-Tabelle): ein
 Aufklappbereich mit Team, Einzel, Doppel und Total in der Titelzeile; aufgeklappt je Art wer
-gezählt hat und die Rechnung, beim Captain die Verdopplung, ohne Punkte beider Arten der Grund. Die
-Zahlen kommen vom Server; hier wird nur formatiert. -->
+gezählt hat und die Rechnung, beim Captain die Verdopplung, ohne gespielte Art der Grund (oder dass
+der Spielbericht fehlt). Die Zahlen kommen vom Server; hier wird nur formatiert. -->
 <script lang="ts">
 	import { istKlappeOffen, merkeKlappe } from '../ui/klappe.ts';
 	import type { AufstellungDetail } from './api.ts';
@@ -60,18 +60,22 @@ Zahlen kommen vom Server; hier wird nur formatiert. -->
 	</summary>
 	<div class="resultat-detail">
 		{#if ohneSpiel}
-			{#if nullGruende(platz, runde, uebernommenAus).length > 0}
+			{@const gruende = nullGruende(platz, runde, uebernommenAus)}
+			{#if platz.spielFehlt}
+				<div class="resultat-block"><p class="leise">Der Spielbericht fehlt noch.</p></div>
+			{:else if gruende.length > 0}
 				<div class="resultat-block">
-					{#each nullGruende(platz, runde, uebernommenAus) as grund, j (j)}
+					{#each gruende as grund, j (j)}
 						<p class="leise">{grund}</p>
 					{/each}
 				</div>
 			{/if}
 		{:else}
+			{@const captain = captainZeile(platz)}
 			{#each ARTEN as { art, wort } (art)}
 				{@const punkte = art === 'einzel' ? platz.einzelPunkte : platz.doppelPunkte}
 				{@const prio = platz[art]}
-				{@const name = prio === 1 ? platz.prio1.name : platz.prio2.name}
+				{@const name = prio === null ? '' : prio === 1 ? platz.prio1.name : platz.prio2.name}
 				{@const gruende = gruendeDerArt(platz, art, name)}
 				<div class="resultat-block">
 					<p class="resultat-wer">
@@ -105,7 +109,7 @@ Zahlen kommen vom Server; hier wird nur formatiert. -->
 					{/each}
 				</div>
 			{/each}
-			{#if captainZeile(platz)}<p class="resultat-captain">{captainZeile(platz)}</p>{/if}
+			{#if captain}<p class="resultat-captain">{captain}</p>{/if}
 		{/if}
 	</div>
 </details>

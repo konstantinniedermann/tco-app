@@ -357,6 +357,12 @@ details.resultat.karte-teil > summary.resultat-zeile::after {
 .resultat-team {
 	font-weight: 700;
 	min-width: 0;
+	hyphens: manual;
+}
+
+/* Tipp-Zeile unter dem Kartenkopf: bricht wie das Team nur am Leerzeichen */
+.resultat-tipp {
+	hyphens: manual;
 }
 
 .resultat-total {
