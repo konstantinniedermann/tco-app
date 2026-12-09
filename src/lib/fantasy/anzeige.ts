@@ -82,15 +82,20 @@ export function saetzeText(p: PartieDetail): string {
 
 /** Die erste Rechenzeile einer Partie: «9 Games · 1 Satz · ohne Sieg = 12» bzw. «w.o.: 5 Punkte». */
 export function rechnungZeile(p: PartieDetail): string {
-	if (p.wo) return `w.o.: ${p.sieg ? 5 : 0} Punkte`;
+	if (p.wo) return `w.o.: ${p.grund} Punkte`;
 	const saetze = `${p.gewonneneSaetze} ${p.gewonneneSaetze === 1 ? 'Satz' : 'Sätze'}`;
 	return `${p.games} Games · ${saetze} · ${p.sieg ? 'Sieg' : 'ohne Sieg'} = ${p.grund}`;
 }
 
-/** Die zweite Rechenzeile: Faktor aus der Klassierung, «halb» bei halber Wertung, Ergebnis. */
+/**
+ * Die zweite Rechenzeile: Faktor aus der Klassierung, «halb» bei halber Wertung, Ergebnis. Bei w.o.
+ * ohne gemeldeten Gegner fehlt die Klassierung, weil es keinen Gegner gibt: «Gegner unbekannt».
+ */
 export function faktorZeile(p: PartieDetail): string {
 	const wort = p.klassierungFehlt
-		? 'Klassierung fehlt'
+		? p.wo
+			? 'Gegner unbekannt'
+			: 'Klassierung fehlt'
 		: p.faktor > 1000
 			? 'Gegner stärker'
 			: p.faktor < 1000
@@ -111,7 +116,8 @@ export function gruendeDerArt(platz: Platz, art: 'einzel' | 'doppel', name: stri
 		);
 	}
 	for (const p of platz.rechnung[art]) {
-		if (p.aufgabe === 'tco') {
+		// Bei w.o. (keine Sätze) erklärt die Zeile «w.o.» der Partie, warum es keine Punkte gibt.
+		if (p.aufgabe === 'tco' && !p.wo && p.saetze.length > 0) {
 			gruende.push(`${art === 'einzel' ? name : wort} gab im ${p.saetze.length}. Satz auf`);
 		}
 	}

@@ -328,8 +328,9 @@ describe('Rangliste und fremde Aufstellung', () => {
 			'3 Games · 0 Sätze · ohne Sieg = 3'
 		);
 		expect(rechnungZeile(partie({}))).toBe('12 Games · 2 Sätze · Sieg = 28');
-		expect(rechnungZeile(partie({ wo: true, sieg: true }))).toBe('w.o.: 5 Punkte');
-		expect(rechnungZeile(partie({ wo: true, sieg: false }))).toBe('w.o.: 0 Punkte');
+		// Die Punkte der w.o. kommen vom Server (`grund`).
+		expect(rechnungZeile(partie({ wo: true, sieg: true, grund: 5 }))).toBe('w.o.: 5 Punkte');
+		expect(rechnungZeile(partie({ wo: true, sieg: false, grund: 0 }))).toBe('w.o.: 0 Punkte');
 	});
 
 	test('#111: faktorZeile nennt Faktor, halbe Wertung und Ergebnis', () => {
@@ -345,6 +346,21 @@ describe('Rangliste und fremde Aufstellung', () => {
 		expect(faktorZeile(partie({ klassierungFehlt: true, faktor: 1000, punkte: 28 }))).toBe(
 			'Klassierung fehlt × 1 = 28.0'
 		);
+	});
+
+	test('#111: faktorZeile nennt bei w.o. ohne gemeldeten Gegner «Gegner unbekannt»', () => {
+		expect(
+			faktorZeile(
+				partie({
+					saetze: [],
+					wo: true,
+					gegner: [],
+					klassierungFehlt: true,
+					faktor: 1000,
+					punkte: 5
+				})
+			)
+		).toBe('Gegner unbekannt × 1 = 5.0');
 	});
 
 	test('#111: partieZeile nennt Art, Position und Gegner', () => {
@@ -401,6 +417,24 @@ describe('Rangliste und fremde Aufstellung', () => {
 				'Muster Hans'
 			)
 		).toEqual(['Doppel gab im 2. Satz auf']);
+	});
+
+	test('#111: gruendeDerArt nennt bei w.o. keine Aufgabe (die Partie zeigt «w.o.»)', () => {
+		const wo = partie({ saetze: [], wo: true, aufgabe: 'tco', sieg: false, grund: 0, punkte: 0 });
+		expect(
+			gruendeDerArt(
+				platz({ einzel: 1, rechnung: { einzel: [wo], doppel: [] } }),
+				'einzel',
+				'Muster Hans'
+			)
+		).toEqual([]);
+		expect(
+			gruendeDerArt(
+				platz({ doppel: 1, rechnung: { einzel: [], doppel: [wo] } }),
+				'doppel',
+				'Muster Hans'
+			)
+		).toEqual([]);
 	});
 
 	test('#111: nullGruende sagt, warum der Platz null Punkte hat', () => {
