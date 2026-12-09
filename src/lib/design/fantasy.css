@@ -515,6 +515,7 @@ details.resultat.karte-teil > summary.resultat-zeile::after {
 	min-height: var(--tippflaeche);
 	margin: 0;
 	border-bottom: var(--rand-duenn) solid transparent;
+	color: var(--f-seite-text);
 	font-weight: 700;
 	white-space: nowrap;
 }
