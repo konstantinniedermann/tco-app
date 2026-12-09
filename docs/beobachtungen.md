@@ -139,11 +139,11 @@ Letzte Auswertung: 24.11.2026
 
 **Fundort:** `scripts/beispiel-fantasy.ts` → `legeBeispielFantasyAn`, `src/lib/server/fantasy/spieler.ts` → `ladeWaehlbareTeams`
 
-**Beobachtung:** Ist auf Test der Spielplan der neuen Saison N importiert, aber noch nichts gespielt, kopiert das Skript N als N+1. Die Vorsaison N hat keine Einsätze, Runde 1 der Kopie hat keine wählbaren Teams und keine erfundenen Aufstellungen.
+**Beobachtung:** Ist auf Test der Spielplan der neuen Saison N importiert, aber noch nichts gespielt, kopiert das Skript N als N+1. Die Vorsaison N hat keine Einsätze, Runde 1 der Kopie hat keine wählbaren Teams und keine erfundenen Aufstellungen. Die Kopie hat dann auch keine Spielberichte; `--weg` erkennt sie nicht und ein erneuter Lauf legt eine zweite Kopie N+2 an. Dasselbe gilt für eine halbe Kopie nach einem abgebrochenen Lauf (das Kopieren läuft ohne Transaktion).
 
 **Ursprung:** #107, Final-Review (Jahreswechsel der Beispiel-Saison)
 
-**Einschätzung:** Betrifft nur ein Wiederanlegen zwischen Spielplan-Freigabe und Saisonstart; dann keine Beispiel-Saison anlegen oder als Quelle die letzte gespielte Saison nehmen.
+**Einschätzung:** Betrifft nur ein Wiederanlegen zwischen Spielplan-Freigabe und Saisonstart; dann keine Beispiel-Saison anlegen oder als Quelle die letzte gespielte Saison nehmen; das Kopieren in eine Transaktion legen.
 
 ### 2026-12-09 — Screenshots kurzer Fantasy-Seiten enden hell statt dunkel
 
