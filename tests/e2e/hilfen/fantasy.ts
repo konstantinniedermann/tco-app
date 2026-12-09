@@ -1,12 +1,56 @@
-// Hilfen der E2E-Tests für TCO Fantasy: eine Teilnahme mit einer Aufstellung, direkt in der
-// Datenbank. Ohne `ic_*`-Zeilen: Schon ein einziges Team würde `hatInterclub` für alle Tests kippen,
-// darum nennt die Auskunft das Team nur mit Nummer und die Spieler als «unbekannter Spieler».
+// Hilfen der E2E-Tests für TCO Fantasy: Teilnahmen mit Aufstellung, direkt in der Datenbank.
+// `legeFantasyAn` schreibt in eine Saison ohne `ic_*`-Zeilen (die Auskunft nennt das Team nur mit
+// Nummer und die Spieler als «unbekannter Spieler»); `spieltBeispielSaisonMit` nimmt die
+// Beispiel-Saison, die jeder E2E-Lauf einspielt (scripts/beispiel-fantasy.ts).
+import { jahrInZuerich } from '../../../src/lib/server/datum.ts';
 import {
 	fantasyAufstellung,
 	fantasyPlatz,
 	fantasyTeilnahme
 } from '../../../src/lib/server/db/schema.ts';
+import { MAX_PLAETZE } from '../../../src/lib/server/fantasy/aufstellung.ts';
+import { ladeRunden } from '../../../src/lib/server/fantasy/runde.ts';
+import { ladeWaehlbareTeams } from '../../../src/lib/server/fantasy/spieler.ts';
 import { hole } from './verbindung.ts';
+
+const STUNDE = 3_600_000;
+
+/**
+ * Das Mitglied spielt in der Beispiel-Saison («Jahr + 1») seit Runde 1 mit und hat für Runde 1
+ * eine eigene Aufstellung: je Team die ersten beiden wählbaren Spieler, Captain im ersten Team.
+ * Runde 2 und die offene Runde 3 übernehmen sie. Gibt die Nummer der Teilnahme zurück.
+ */
+export async function spieltBeispielSaisonMit(mitgliedId: number): Promise<number> {
+	const { db } = hole();
+	const saison = jahrInZuerich(new Date()) + 1;
+	const runde = (await ladeRunden(db, saison)).find((r) => r.nummer === 1);
+	if (!runde) throw new Error('Beispiel-Saison ohne Runde 1');
+	const teams = (await ladeWaehlbareTeams(db, saison, runde))
+		.filter((t) => t.spieler.length >= 2)
+		.slice(0, MAX_PLAETZE);
+	const [teilnahme] = await db
+		.insert(fantasyTeilnahme)
+		.values({ mitgliedId, saison, seit: new Date(runde.stichtag.getTime() - 24 * STUNDE) })
+		.returning({ id: fantasyTeilnahme.id });
+	const [aufstellung] = await db
+		.insert(fantasyAufstellung)
+		.values({
+			teilnahmeId: teilnahme.id,
+			runde: 1,
+			gespeichertAm: new Date(runde.stichtag.getTime() - 12 * STUNDE)
+		})
+		.returning({ id: fantasyAufstellung.id });
+	await db.insert(fantasyPlatz).values(
+		teams.map((t, k) => ({
+			aufstellungId: aufstellung.id,
+			teamId: t.teamId,
+			prio1: t.spieler[0].stId,
+			prio2: t.spieler[1].stId,
+			captain: k === 0
+		}))
+	);
+	return teilnahme.id;
+}
 
 /** Teilnahme für `saison` mit einer Aufstellung der Runde 1 mit einem Platz (Captain). */
 export async function legeFantasyAn(

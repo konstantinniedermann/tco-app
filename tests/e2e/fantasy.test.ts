@@ -1,0 +1,549 @@
+import { randomUUID } from 'node:crypto';
+import { expect, test, type Locator, type Page, type Request } from '@playwright/test';
+import { MELDUNG } from '../../src/lib/fantasy/aufstellung.ts';
+import { jahrInZuerich } from '../../src/lib/server/datum.ts';
+import { formatiereBriefCode } from '../../src/lib/server/login/codes.ts';
+import { spieltBeispielSaisonMit } from './hilfen/fantasy.ts';
+import { startetVomSymbol } from './hilfen/geraet.ts';
+import {
+	bestaetigeVerwaltungDirekt,
+	legeKontoMitBriefCodeAn,
+	legeRollenkontoMitBriefCodeAn,
+	schliesseLoginHilfen
+} from './hilfen/login.ts';
+import { pruefeBildschirm, sammleKonsolenfehler, wartetAufVorladen } from './hilfen/seite.ts';
+
+// TCO Fantasy (#107): Bereich, Einstieg und Beispiel-Saison. Jeder E2E-Lauf spielt die
+// Beispiel-Saison ein (playwright.config.ts, FANTASY an): eine Kopie der Beispieldaten 2026 als
+// «Jahr + 1», Runde 1 und 2 vorbei, Runde 3 offen (Stichtag in vier Tagen), sechs erfundene
+// Mitspielende. Die Projekte teilen sich diese Saison und legen eigene Teilnahmen an: Kein Test
+// zählt Mitspielende oder Ränge genau. Zustände, die die Beispiel-Saison nicht hat (Runde 1,
+// «Spiel fehlt», Saison vorbei), entstehen aus der echten Antwort des Servers, abgeändert mit
+// `page.route`. Die Anmeldung geht per Brief-Code (kein Mail-Code, Budget pro IP).
+// Läuft auf iPhone und PC (Rahmen «Fantasy» ist für beide gezeichnet); die Tastatur nur am PC.
+
+test.afterAll(async () => {
+	await schliesseLoginHilfen();
+});
+
+const SAISON = jahrInZuerich(new Date()) + 1;
+const MITSPIELENDE = [
+	'Erika Beispiel',
+	'Kurt Erfunden',
+	'Hanna Muster',
+	'Nora Entwurf',
+	'Ben Skizze',
+	'Lia Vorschau'
+];
+
+type Konto = Awaited<ReturnType<typeof legeKontoMitBriefCodeAn>>;
+
+async function meldeAn(page: Page, isMobile: boolean, konto: Konto) {
+	if (isMobile) await startetVomSymbol(page);
+	await page.goto('/login');
+	await page.getByLabel('Code aus dem Brief').fill(formatiereBriefCode(konto.code));
+	await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+	await expect(page.getByRole('heading', { level: 1, name: `Hoi ${konto.vorname}` })).toBeVisible();
+	await wartetAufVorladen(page);
+}
+
+/** Ein Konto mit eindeutigem Nachnamen: Die eigene Zeile der Rangliste ist so zu finden. */
+async function neuesKonto(vorname: string) {
+	const nachname = `Probe${randomUUID().slice(0, 8)}`;
+	return { ...(await legeKontoMitBriefCodeAn(vorname, nachname)), nachname };
+}
+
+const hauptnavigation = (page: Page) => page.getByRole('navigation', { name: 'Hauptnavigation' });
+const fantasyReiter = (page: Page) => page.getByRole('navigation', { name: 'TCO Fantasy' });
+// Die Reiter trennen lange Wörter mit weichen Trennstrichen («Auf&shy;stel&shy;lung»).
+const reiterName = (text: string) => new RegExp(`^${[...text].join('­?')}$`);
+const reiter = (page: Page, text: string) =>
+	fantasyReiter(page).getByRole('link', { name: reiterName(text) });
+const fantasyHinweis = (page: Page) =>
+	page.locator('.hinweis').filter({ hasText: 'Neu: TCO Fantasy.' });
+const teamsKarte = (page: Page) => page.getByRole('region', { name: /^\d+ Teams? spiel(t|en)$/ });
+
+/** Ändert die echte Antwort einer Lese-Schnittstelle (nur GET) mit `aendere`. */
+async function aendereAntwort(
+	page: Page,
+	muster: string,
+	aendere: (daten: Record<string, unknown>) => Record<string, unknown>
+) {
+	await page.route(muster, async (route) => {
+		if (route.request().method() !== 'GET') return route.fallback();
+		const echt = await route.fetch();
+		await route.fulfill({ response: echt, json: aendere(await echt.json()) });
+	});
+}
+
+/** Wählt im Blatt Prio 1 und 2 (zwei verschiedene Spieler) und übernimmt. */
+async function besetzeTeam(page: Page, zeile: Locator, captain: boolean) {
+	await zeile.click();
+	const blatt = page.getByRole('dialog');
+	await expect(blatt).toBeVisible();
+	await blatt
+		.getByRole('button', { name: /^Prio 1: / })
+		.first()
+		.click();
+	await blatt
+		.getByRole('button', { name: /^Prio 2: / })
+		.nth(1)
+		.click();
+	await expect(blatt.getByRole('button', { name: /^Prio 1: / }).first()).toHaveAttribute(
+		'aria-pressed',
+		'true'
+	);
+	if (captain) await blatt.getByRole('checkbox', { name: /^Captain/ }).check();
+	await blatt.getByRole('button', { name: 'Übernehmen', exact: true }).click();
+	await expect(blatt).toBeHidden();
+}
+
+/**
+ * Besetzt Teams ohne Wahl, bis die Aufstellung voll ist: Die übernommene Aufstellung einer
+ * Vorrunde fehlt bei Teams, die in der offenen Runde nicht mehr spielen.
+ */
+async function fuelleAuf(page: Page) {
+	const karte = teamsKarte(page);
+	const zeilen = karte.getByRole('button');
+	const anzahl = await zeilen.count();
+	const voll = karte.getByText(`${Math.min(6, anzahl)} von ${Math.min(6, anzahl)}`, {
+		exact: true
+	});
+	for (let i = 0; i < anzahl && (await voll.count()) === 0; i++) {
+		if ((await zeilen.nth(i).textContent())?.includes('nicht gewählt')) {
+			await besetzeTeam(page, zeilen.nth(i), false);
+		}
+	}
+	await expect(voll).toBeVisible();
+}
+
+test('#107: Mitglied steigt über die Interclub-Seite ein, stellt Runde 3 auf und speichert', async ({
+	page,
+	isMobile
+}, info) => {
+	test.skip(info.project.name === 'android', 'iPhone und PC'); // skip: Der Rahmen «Fantasy» ist für iPhone und PC gezeichnet; Android teilt den Code mit dem PC-Chrome
+	test.setTimeout(90_000);
+	const fehler = sammleKonsolenfehler(page);
+	const konto = await neuesKonto('Vreni');
+	await meldeAn(page, isMobile, konto);
+
+	await hauptnavigation(page).getByRole('link', { name: 'IC', exact: true }).click();
+	await expect(page.getByRole('heading', { level: 1, name: `Interclub ${SAISON}` })).toBeVisible();
+	await expect(fantasyHinweis(page)).toBeVisible();
+	await pruefeBildschirm(page, info, 'fantasy-einstieg-interclub');
+	await fantasyHinweis(page).getByRole('link', { name: 'Ansehen' }).click();
+
+	await expect(page).toHaveURL(/\/fantasy\/mitmachen$/);
+	await expect(
+		page.getByRole('heading', { level: 1, name: `TCO Fantasy ${SAISON}` })
+	).toBeVisible();
+	await expect(
+		page.getByText('Dein Name steht in der Rangliste, die alle Mitglieder sehen.')
+	).toBeVisible();
+	await pruefeBildschirm(page, info, 'fantasy-mitmachen');
+	await page.getByRole('button', { name: 'Mitmachen', exact: true }).click();
+
+	await expect(page).toHaveURL(/\/fantasy$/);
+	await expect(page.getByRole('heading', { level: 1, name: 'Aufstellung' })).toBeVisible();
+	await expect(
+		page.getByText(/^Runde 3 · ändern bis \p{L}{2} \d{2}\.\d{2}\., 24 Uhr$/u)
+	).toBeVisible();
+	await expect(reiter(page, 'Aufstellung')).toHaveAttribute('aria-current', 'page');
+	const karte = teamsKarte(page);
+	const zeilen = karte.getByRole('button');
+	const teams = await zeilen.count();
+	const zuWaehlen = Math.min(6, teams);
+	await expect(karte.getByText(`0 von ${zuWaehlen}`, { exact: true })).toBeVisible();
+
+	await zeilen.first().click();
+	await expect(page.getByRole('dialog')).toBeVisible();
+	await pruefeBildschirm(page, info, 'fantasy-blatt');
+	await page.getByRole('dialog').getByRole('button', { name: 'Abbrechen' }).click();
+	for (let i = 0; i < zuWaehlen; i++) {
+		await besetzeTeam(page, zeilen.nth(i), i === 0);
+		await expect(karte.getByText(`${i + 1} von ${zuWaehlen}`, { exact: true })).toBeVisible();
+	}
+	await pruefeBildschirm(page, info, 'fantasy-aufstellung-gewaehlt');
+
+	// Ungespeichert einen Link nehmen: Die App fragt nach.
+	await reiter(page, 'Rangliste').click();
+	const rueckfrage = page.getByRole('dialog', { name: 'Nicht gespeichert – trotzdem verlassen?' });
+	await expect(rueckfrage).toBeVisible();
+	await rueckfrage.getByRole('button', { name: 'Abbrechen' }).click();
+	await expect(rueckfrage).toBeHidden();
+	await expect(page).toHaveURL(/\/fantasy$/);
+
+	// Ein Spieler passt nicht mehr (z. B. inzwischen in einem anderen Team): Meldung in der Karte.
+	await page.route('**/api/fantasy/aufstellung', (route) =>
+		route.request().method() === 'POST'
+			? route.fulfill({ status: 409, json: { fehler: 'passt-nicht' } })
+			: route.fallback()
+	);
+	await page.getByRole('button', { name: 'Aufstellung speichern' }).click();
+	await expect(karte.getByRole('alert')).toHaveText(MELDUNG.passtNicht);
+	await page.unroute('**/api/fantasy/aufstellung');
+
+	await page.getByRole('button', { name: 'Aufstellung speichern' }).click();
+	await expect(karte.getByText('gespeichert', { exact: true })).toBeVisible();
+	await expect(karte.getByRole('alert')).toHaveCount(0);
+	await expect(page.getByRole('button', { name: 'Aufstellung speichern' })).toHaveCount(0);
+	await pruefeBildschirm(page, info, 'fantasy-aufstellung-gespeichert');
+	await page.reload();
+	await expect(teamsKarte(page).getByText('gespeichert', { exact: true })).toBeVisible();
+	await expect(
+		teamsKarte(page).getByText('Ändern bis zum Stichtag: Tippe auf ein Team.')
+	).toBeVisible();
+	expect(fehler).toEqual([]);
+});
+
+test('#107: Nach dem Stichtag ist die Aufstellung fest; der Stichtag läuft beim Speichern ab', async ({
+	page,
+	isMobile
+}, info) => {
+	test.skip(info.project.name === 'android', 'iPhone und PC'); // skip: Der Rahmen «Fantasy» ist für iPhone und PC gezeichnet; Android teilt den Code mit dem PC-Chrome
+	test.setTimeout(90_000);
+	const fehler = sammleKonsolenfehler(page);
+	const konto = await neuesKonto('Walo');
+	await spieltBeispielSaisonMit(konto.mitgliedId);
+	const name = `${konto.vorname} ${konto.nachname}`;
+	await meldeAn(page, isMobile, konto);
+
+	// Für Runde 3 ist nichts eigenes gespeichert: Die Startseite zeigt die Kachel.
+	const kachel = page.getByRole('link', { name: /^TCO Fantasy/ });
+	await expect(kachel).toContainText('Runde 3: noch nicht angepasst, sonst gilt Runde 2');
+	await kachel.click();
+	await expect(page).toHaveURL(/\/fantasy$/);
+	await expect(
+		page.getByText('Trägst du nichts ein, gilt deine Aufstellung aus Runde 1.', { exact: false })
+	).toBeVisible();
+
+	await reiter(page, 'Rangliste').click();
+	await expect(page.getByRole('heading', { level: 2, name: 'Runde 2' })).toBeVisible();
+	await page.getByRole('button', { name: 'Vorherige Runde' }).click();
+	await expect(page.getByRole('heading', { level: 2, name: 'Runde 1' })).toBeVisible();
+	await page.getByRole('link', { name, exact: true }).click();
+
+	// Eigene Aufstellung der Runde 1: fest, mit Punkten, ohne Prio-Tasten; zurück zur Aufstellung.
+	await expect(page.getByRole('heading', { level: 1, name: 'Aufstellung' })).toBeVisible();
+	await expect(page.getByText(/^Runde 1 · fest seit /)).toBeVisible();
+	const plaetze = page.getByRole('region', { name: 'Deine Plätze' });
+	await expect(plaetze.getByText('fest', { exact: true })).toBeVisible();
+	await expect(page.getByRole('region', { name: 'Punktestand' })).toBeVisible();
+	await expect(plaetze.getByText(/^Einzel: /).first()).toBeVisible();
+	await expect(page.getByRole('button', { name: /^Prio/ })).toHaveCount(0);
+	await expect(page.getByRole('link', { name: '‹ Aufstellung', exact: true })).toHaveAttribute(
+		'href',
+		'/fantasy'
+	);
+	await pruefeBildschirm(page, info, 'fantasy-eigene-runde');
+
+	// «Spiel fehlt»: Die Beispiel-Saison hat alle Berichte, darum die Antwort abgeändert.
+	await aendereAntwort(page, '**/api/fantasy/aufstellung/*/*', (a) => {
+		const [erster, ...rest] = a.plaetze as Record<string, unknown>[];
+		return { ...a, plaetze: [{ ...erster, spielFehlt: true }, ...rest] };
+	});
+	await page.reload();
+	await expect(plaetze.getByText('Spiel fehlt', { exact: true })).toBeVisible();
+	await pruefeBildschirm(page, info, 'fantasy-spiel-fehlt');
+	await page.unroute('**/api/fantasy/aufstellung/*/*');
+
+	// Fremde Aufstellung: Name als Titel, zurück zur Rangliste.
+	await reiter(page, 'Rangliste').click();
+	await page.getByRole('button', { name: 'Vorherige Runde' }).click();
+	await expect(page.getByRole('heading', { level: 2, name: 'Runde 1' })).toBeVisible();
+	await page.getByRole('link', { name: 'Nora Entwurf', exact: true }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Nora Entwurf' })).toBeVisible();
+	const fremd = page.getByRole('region', { name: 'Aufstellung Runde 1' });
+	await expect(fremd.getByText('fest', { exact: true })).toBeVisible();
+	await expect(page.getByRole('link', { name: '‹ Rangliste', exact: true })).toHaveAttribute(
+		'href',
+		'/fantasy/rangliste'
+	);
+	await pruefeBildschirm(page, info, 'fantasy-fremde-aufstellung');
+
+	// Der Stichtag läuft ab, während die Aufstellung offen ist (Review Focus 2): Meldung in der
+	// Karte, die Seite lädt neu, die Änderung verfällt. Der Server hat Runde 3 noch offen; er
+	// lädt darum dieselbe Runde, nur ohne die Änderung.
+	await reiter(page, 'Aufstellung').click();
+	const karte = teamsKarte(page);
+	const zeilen = karte.getByRole('button');
+	await expect(zeilen.first()).toBeVisible();
+	const vorher = await zeilen.allTextContents();
+	const captainVorher = vorher.findIndex((t) => t.includes('Captain'));
+	const ziel = vorher.findIndex((t) => !t.includes('Captain') && !t.includes('nicht gewählt'));
+	expect(ziel).toBeGreaterThanOrEqual(0);
+	await zeilen.nth(ziel).click();
+	const blatt = page.getByRole('dialog');
+	await blatt.getByRole('checkbox', { name: /^Captain/ }).check();
+	await blatt.getByRole('button', { name: 'Übernehmen', exact: true }).click();
+	await expect(zeilen.nth(ziel)).toContainText('Captain');
+	await fuelleAuf(page);
+	await page.route('**/api/fantasy/aufstellung', (route) =>
+		route.request().method() === 'POST'
+			? route.fulfill({ status: 409, json: { fehler: 'frist-abgelaufen' } })
+			: route.fallback()
+	);
+	const neuGeladen = page.waitForRequest(
+		(r: Request) => new URL(r.url()).pathname === '/api/fantasy' && r.method() === 'GET'
+	);
+	await page.getByRole('button', { name: 'Aufstellung speichern' }).click();
+	await expect(karte.getByRole('alert')).toHaveText(MELDUNG.fristAbgelaufen);
+	await neuGeladen;
+	await expect(zeilen.nth(ziel)).not.toContainText('Captain');
+	if (captainVorher >= 0) await expect(zeilen.nth(captainVorher)).toContainText('Captain');
+	await expect(karte.getByRole('alert')).toHaveText(MELDUNG.fristAbgelaufen);
+	await pruefeBildschirm(page, info, 'fantasy-frist-abgelaufen');
+	await page.unroute('**/api/fantasy/aufstellung');
+
+	// Saison vorbei (keine offene Runde): Gesamt und je Runde die eigene Aufstellung.
+	await aendereAntwort(page, '**/api/fantasy', (f) => ({ ...f, runde: null }));
+	await page.reload();
+	await expect(page.getByText(`Saison ${SAISON} vorbei`, { exact: true })).toBeVisible();
+	const gesamt = page.getByRole('region', { name: 'Gesamt' });
+	await expect(gesamt.getByRole('link', { name: /^Deine Aufstellung in Runde 1/ })).toBeVisible();
+	await expect(gesamt.getByRole('link', { name: /^Deine Aufstellung in Runde 2/ })).toBeVisible();
+	await pruefeBildschirm(page, info, 'fantasy-saison-vorbei');
+	expect(fehler).toEqual([]);
+});
+
+test('#107: Runde 1 ohne Schnitt und ohne Vorrunde; wenige Teams', async ({
+	page,
+	isMobile
+}, info) => {
+	test.skip(info.project.name === 'android', 'iPhone und PC'); // skip: Der Rahmen «Fantasy» ist für iPhone und PC gezeichnet; Android teilt den Code mit dem PC-Chrome
+	const fehler = sammleKonsolenfehler(page);
+	const konto = await neuesKonto('Rahel');
+	await spieltBeispielSaisonMit(konto.mitgliedId);
+	// Die Beispiel-Saison hat Runde 3 offen: die Antwort als Runde 1 ohne Aufstellung.
+	await aendereAntwort(page, '**/api/fantasy', (f) => ({
+		...f,
+		runde: { ...(f.runde as object), nummer: 1 },
+		aufstellung: null
+	}));
+	await meldeAn(page, isMobile, konto);
+	await page.goto('/fantasy');
+	await expect(page.getByText(/^Runde 1 · ändern bis /)).toBeVisible();
+	await expect(page.getByText(/Trägst du nichts ein/)).toHaveCount(0);
+	await expect(page.getByRole('region', { name: /^Runde \d$/ })).toHaveCount(0);
+	await teamsKarte(page).getByRole('button').first().click();
+	const blatt = page.getByRole('dialog');
+	await expect(
+		blatt.getByText('Prio 1 spielt, Prio 2 springt ein.', { exact: true })
+	).toBeVisible();
+	await expect(blatt.getByText(/^Ø /)).toHaveCount(0);
+	await pruefeBildschirm(page, info, 'fantasy-runde-1-blatt');
+	await page.keyboard.press('Escape');
+	await expect(blatt).toBeHidden();
+
+	// Spielen weniger als 6 Teams, wählt man alle: die Antwort mit nur vier Teams.
+	await page.unroute('**/api/fantasy');
+	await aendereAntwort(page, '**/api/fantasy', (f) => ({
+		...f,
+		teams: (f.teams as unknown[]).slice(0, 4),
+		aufstellung: null
+	}));
+	await page.reload();
+	const karte = teamsKarte(page);
+	await expect(karte.getByRole('heading', { name: '4 Teams spielen' })).toBeVisible();
+	await expect(karte.getByText('0 von 4', { exact: true })).toBeVisible();
+	await expect(
+		karte.getByText('In Runde 3 spielen nur noch 4 Teams. Du wählst alle 4, also 8 Spieler.')
+	).toBeVisible();
+	await pruefeBildschirm(page, info, 'fantasy-wenige-teams');
+	expect(fehler).toEqual([]);
+});
+
+test('#107: Rangliste blättert, Spieler zeigt die Auszeichnungen, «Zurück zu MyTCO» führt zur Startseite', async ({
+	page,
+	isMobile
+}, info) => {
+	test.skip(info.project.name === 'android', 'iPhone und PC'); // skip: Der Rahmen «Fantasy» ist für iPhone und PC gezeichnet; Android teilt den Code mit dem PC-Chrome
+	test.setTimeout(90_000);
+	const fehler = sammleKonsolenfehler(page);
+	const konto = await neuesKonto('Silvan');
+	await meldeAn(page, isMobile, konto);
+
+	await page.goto('/fantasy/rangliste');
+	await expect(reiter(page, 'Rangliste')).toHaveAttribute('aria-current', 'page');
+	await expect(page.getByRole('heading', { level: 2, name: 'Runde 2' })).toBeVisible();
+	await page.getByRole('button', { name: 'Vorherige Runde' }).click();
+	await expect(page.getByRole('heading', { level: 2, name: 'Runde 1' })).toBeVisible();
+	// Am Anfang ist «‹» unsichtbar und nicht erreichbar.
+	await expect(page.getByRole('button', { name: 'Vorherige Runde' })).toHaveCount(0);
+	await page.getByRole('button', { name: 'Gesamt', exact: true }).click();
+	await expect(page.getByRole('heading', { level: 2, name: 'Gesamt nach 2 Runden' })).toBeVisible();
+	for (const name of MITSPIELENDE) {
+		await expect(page.getByRole('link', { name, exact: true }).first()).toBeVisible();
+	}
+	await pruefeBildschirm(page, info, 'fantasy-rangliste-gesamt');
+
+	// Vom Profil und von der Endrangliste her beginnt die Rangliste beim Gesamt.
+	await page.goto('/fantasy/rangliste?wahl=gesamt');
+	await expect(page.getByRole('button', { name: 'Gesamt', exact: true })).toHaveAttribute(
+		'aria-pressed',
+		'true'
+	);
+	await expect(page.getByRole('heading', { level: 2, name: 'Gesamt nach 2 Runden' })).toBeVisible();
+
+	await reiter(page, 'Spieler').click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Spieler' })).toBeVisible();
+	await expect(page.getByText(/^Spiel(er|erin) der Runde$/).first()).toBeVisible();
+	await pruefeBildschirm(page, info, 'fantasy-spieler');
+
+	await reiter(page, 'Regeln').click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Regeln' })).toBeVisible();
+	await pruefeBildschirm(page, info, 'fantasy-regeln');
+
+	await page.getByRole('link', { name: 'Zurück zu MyTCO' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: `Hoi ${konto.vorname}` })).toBeVisible();
+	await expect(hauptnavigation(page)).toBeVisible();
+	expect(fehler).toEqual([]);
+});
+
+test('#107: Tastatur: Reiter per Tab, im Blatt bis «Übernehmen», Esc schliesst', async ({
+	page,
+	isMobile
+}, info) => {
+	test.skip(info.project.name !== 'desktop', 'nur PC'); // skip: Safari springt mit Tab keine Links an; Android teilt den Code mit dem PC-Chrome
+	const fehler = sammleKonsolenfehler(page);
+	const konto = await neuesKonto('Tobias');
+	await spieltBeispielSaisonMit(konto.mitgliedId);
+	await meldeAn(page, isMobile, konto);
+	await page.goto('/fantasy');
+	await expect(page.getByRole('heading', { level: 1, name: 'Aufstellung' })).toBeVisible();
+
+	/** Drückt Tab, bis `ziel` den Fokus hat. */
+	async function tabBis(ziel: Locator) {
+		for (let i = 0; i < 80; i++) {
+			await page.keyboard.press('Tab');
+			if (await ziel.evaluate((el) => el === document.activeElement)) return;
+		}
+		throw new Error('Mit Tab nicht erreichbar');
+	}
+
+	for (const text of ['Aufstellung', 'Rangliste', 'Spieler', 'Regeln']) {
+		await tabBis(reiter(page, text));
+	}
+	await expect(fantasyReiter(page).locator('[aria-current="page"]')).toHaveCount(1);
+	await expect(reiter(page, 'Aufstellung')).toHaveAttribute('aria-current', 'page');
+
+	const zeile = teamsKarte(page).getByRole('button').first();
+	await zeile.focus();
+	await page.keyboard.press('Enter');
+	const blatt = page.getByRole('dialog');
+	await expect(blatt).toBeVisible();
+	await tabBis(blatt.getByRole('button', { name: 'Übernehmen', exact: true }));
+	await page.keyboard.press('Escape');
+	await expect(blatt).toBeHidden();
+	await expect(zeile).toBeFocused();
+	expect(fehler).toEqual([]);
+});
+
+test('#107: «Nein, danke» blendet den Hinweis aus; die stille Zeile führt zum Zuschauen', async ({
+	page,
+	isMobile
+}, info) => {
+	test.skip(info.project.name === 'android', 'iPhone und PC'); // skip: Der Rahmen «Fantasy» ist für iPhone und PC gezeichnet; Android teilt den Code mit dem PC-Chrome
+	test.setTimeout(90_000);
+	const fehler = sammleKonsolenfehler(page);
+	const konto = await neuesKonto('Selina');
+	await meldeAn(page, isMobile, konto);
+
+	await hauptnavigation(page).getByRole('link', { name: 'IC', exact: true }).click();
+	await expect(fantasyHinweis(page)).toBeVisible();
+	const stilleZeile = page.getByRole('link', { name: /^TCO Fantasy · / });
+	await expect(stilleZeile).toHaveCount(0);
+	await fantasyHinweis(page).getByRole('button', { name: 'Nein, danke' }).click();
+	await expect(fantasyHinweis(page)).toHaveCount(0);
+	await expect(stilleZeile).toBeVisible();
+	await pruefeBildschirm(page, info, 'fantasy-stille-zeile');
+	await page.reload();
+	await expect(page.getByRole('heading', { level: 1, name: `Interclub ${SAISON}` })).toBeVisible();
+	await expect(stilleZeile).toBeVisible();
+	await expect(fantasyHinweis(page)).toHaveCount(0);
+
+	await stilleZeile.click();
+	await expect(page).toHaveURL(/\/fantasy$/);
+	const zuschauen = page.getByRole('region', { name: 'Du spielst nicht mit' });
+	await expect(zuschauen).toBeVisible();
+	await expect(zuschauen.getByRole('link', { name: 'Mitmachen' })).toHaveAttribute(
+		'href',
+		'/fantasy/mitmachen'
+	);
+	await expect(page.getByRole('region', { name: 'Runde 2' })).toBeVisible();
+	await pruefeBildschirm(page, info, 'fantasy-zuschauen');
+	expect(fehler).toEqual([]);
+});
+
+test('#107: In der «Ansicht als Mitglied» steht kein Hinweis auf TCO Fantasy', async ({
+	page,
+	isMobile
+}, info) => {
+	test.skip(info.project.name === 'android', 'iPhone und PC'); // skip: Der Rahmen «Fantasy» ist für iPhone und PC gezeichnet; Android teilt den Code mit dem PC-Chrome
+	test.setTimeout(90_000);
+	const fehler = sammleKonsolenfehler(page);
+	const konto = await legeRollenkontoMitBriefCodeAn(
+		'Tamara',
+		['mytco'],
+		`Probe${randomUUID().slice(0, 8)}`
+	);
+	await meldeAn(page, isMobile, konto);
+	await bestaetigeVerwaltungDirekt(konto.kontoId);
+
+	await page.goto('/verwaltung/rollen');
+	await expect(page.getByRole('heading', { level: 1, name: 'Rollen' })).toBeVisible();
+	await page.getByRole('radio', { name: 'Mitglied', exact: true }).check();
+	await page.getByRole('button', { name: 'Ansehen' }).click();
+	const band = page.getByRole('complementary', { name: 'Ansicht' });
+	await expect(band).toContainText('Ansicht als Mitglied — nur ansehen');
+	await expect(page.getByRole('heading', { level: 1, name: 'Hoi Tamara' })).toBeVisible();
+
+	await hauptnavigation(page).getByRole('link', { name: 'IC', exact: true }).click();
+	await expect(page.getByRole('heading', { level: 1, name: `Interclub ${SAISON}` })).toBeVisible();
+	await expect(fantasyHinweis(page)).toHaveCount(0);
+
+	// Gegenprobe: Ohne Ansicht steht der Hinweis für dasselbe Konto.
+	await band.getByRole('button', { name: 'Beenden' }).click();
+	await expect(band).toHaveCount(0);
+	await page.goto('/interclub');
+	await expect(fantasyHinweis(page)).toBeVisible();
+	expect(fehler).toEqual([]);
+});
+
+test('#107: Ist TCO Fantasy aus, fragt keine Seite danach und /fantasy führt zur Startseite', async ({
+	page,
+	isMobile
+}, info) => {
+	test.skip(info.project.name === 'android', 'iPhone und PC'); // skip: Der Rahmen «Fantasy» ist für iPhone und PC gezeichnet; Android teilt den Code mit dem PC-Chrome
+	test.setTimeout(90_000);
+	const fehler = sammleKonsolenfehler(page);
+	// Der E2E-Server läuft mit FANTASY an; die Sitzung meldet hier `fantasy: false` wie mit
+	// FANTASY aus (Live). Andere Antworten als 200 gehen unverändert durch.
+	await page.route('**/api/sitzung', async (route) => {
+		if (route.request().method() !== 'GET') return route.fallback();
+		const echt = await route.fetch();
+		if (echt.status() !== 200) return route.fulfill({ response: echt });
+		await route.fulfill({ response: echt, json: { ...(await echt.json()), fantasy: false } });
+	});
+	const fantasyAnfragen: string[] = [];
+	page.on('request', (r) => {
+		const pfad = new URL(r.url()).pathname;
+		if (pfad.startsWith('/api/fantasy')) fantasyAnfragen.push(pfad);
+	});
+	const konto = await neuesKonto('Urs');
+	await meldeAn(page, isMobile, konto);
+	await page.reload();
+	await expect(page.getByRole('heading', { level: 1, name: 'Hoi Urs' })).toBeVisible();
+	await hauptnavigation(page).getByRole('link', { name: 'IC', exact: true }).click();
+	await expect(page.getByRole('heading', { level: 1, name: `Interclub ${SAISON}` })).toBeVisible();
+	await page.waitForLoadState('networkidle');
+	await expect(page.getByRole('link', { name: /^TCO Fantasy/ })).toHaveCount(0);
+	await expect(fantasyHinweis(page)).toHaveCount(0);
+	expect(fantasyAnfragen).toEqual([]);
+
+	// Direkt aufgerufen: Den Bereich gibt es nicht.
+	await page.goto('/fantasy');
+	await expect(page).toHaveURL(/\/$/);
+	await expect(page.getByRole('heading', { level: 1, name: 'Hoi Urs' })).toBeVisible();
+	expect(fehler).toEqual([]);
+});
