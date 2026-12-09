@@ -715,6 +715,37 @@ test('#111: Aufstellung: Runden wählen, Team bleibt offen und gemerkt', async (
 	expect(fehler).toEqual([]);
 });
 
+test('#111: Regeln zeigen vier Tabellen und die Übernahme der Vorrunde', async ({
+	page,
+	isMobile
+}, info) => {
+	test.skip(info.project.name === 'android', 'iPhone und PC'); // skip: Der Rahmen «Fantasy» ist für iPhone und PC gezeichnet; Android teilt den Code mit dem PC-Chrome
+	const konto = await neuesKonto('Regula');
+	await meldeAn(page, isMobile, konto);
+	await page.goto('/fantasy/rangliste');
+	await reiter(page, 'Regeln').click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Regeln' })).toBeVisible();
+
+	// «Aufstellen» ist offen und zeigt die Tabelle «Wer zählt».
+	await expect(page.getByRole('columnheader', { name: 'Wenn …' })).toBeVisible();
+	await expect(page.getByRole('columnheader', { name: 'zählt', exact: true })).toBeVisible();
+	await expect(page.getByRole('cell', { name: 'Team spielt nicht (spielfrei)' })).toBeVisible();
+
+	await page.getByText('So gibt es Punkte', { exact: true }).click();
+	await expect(page.getByRole('columnheader', { name: 'Punkte', exact: true })).toBeVisible();
+	await expect(page.getByRole('columnheader', { name: 'Wer gibt auf' })).toBeVisible();
+	await expect(page.getByRole('columnheader', { name: 'Faktor', exact: true })).toBeVisible();
+	await expect(page.getByRole('columnheader', { name: 'Was', exact: true })).toHaveCount(2);
+
+	await page.getByText('Stichtag', { exact: true }).click();
+	await expect(
+		page.getByText(
+			'Nichts eingetragen: Es gilt die Aufstellung der Vorrunde, auch mit Teams, die jetzt spielfrei sind.'
+		)
+	).toBeVisible();
+	await pruefeBildschirm(page, info, 'fantasy-regeln-tabellen');
+});
+
 test('#111: Die Reiter bleiben gleich hoch, egal welcher aktiv ist (375 px)', async ({
 	page,
 	isMobile

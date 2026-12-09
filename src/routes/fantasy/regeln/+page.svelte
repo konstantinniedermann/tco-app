@@ -5,75 +5,113 @@
 <h1>Regeln</h1>
 <p class="leise">TCO Fantasy in Worten</p>
 
-<details class="karte klappe" open>
+<details class="karte klappe regel" open>
 	<summary class="klappe-titel">Aufstellen</summary>
-	<p>
-		Jede Runde wählst du 6 Teams, die spielen, und aus jedem Team 2 Spieler: Prio 1 und Prio 2.
-		Spielen weniger als 6 Teams, wählst du alle.
-	</p>
-	<p>
-		Spielt Prio 1 nicht, zählt Prio 2. Spielt Prio 1 nur Einzel, kommt das Doppel von Prio 2 dazu.
-	</p>
-	<p>
-		Ein Team ist dein Captain <span class="captain"
-			><span aria-hidden="true">C</span><span class="vorlesen">Captain</span></span
-		>: Seine Punkte zählen doppelt.
-	</p>
+	<ul class="regel-liste">
+		<li>Je Runde <strong>6 Teams</strong>, die spielen; spielen weniger, alle.</li>
+		<li>Je Team <strong>2 Spieler</strong>: Prio 1 und Prio 2.</li>
+		<li>
+			Ein Team ist <strong>Captain</strong>
+			<span class="captain"
+				><span aria-hidden="true">C</span><span class="vorlesen">Captain</span></span
+			>: zählt doppelt.
+		</li>
+	</ul>
+	<h2>Wer zählt</h2>
+	<table class="regel-tabelle">
+		<thead>
+			<tr><th scope="col">Wenn …</th><th scope="col">zählt</th></tr>
+		</thead>
+		<tbody>
+			<tr><td>Prio 1 spielt Einzel und Doppel</td><td>Prio 1</td></tr>
+			<tr><td>Prio 1 spielt nur Einzel oder nur Doppel</td><td>andere Art: Prio 2</td></tr>
+			<tr><td>Prio 1 spielt nicht</td><td>Prio 2</td></tr>
+			<tr><td>Keiner der beiden spielt</td><td>0</td></tr>
+			<tr><td>Team spielt nicht (spielfrei)</td><td>0</td></tr>
+		</tbody>
+	</table>
 </details>
 
-<details class="karte klappe">
+<details class="karte klappe regel">
 	<summary class="klappe-titel">Stichtag</summary>
-	<p>
-		Du kannst deine Aufstellung ändern bis 24 Uhr am Tag vor dem ersten Spiel eines TCO-Teams der
-		Runde. Beginnt die Runde am Samstag, ist das Freitag 24 Uhr. Danach ist sie fest.
-	</p>
-	<p>
-		Trägst du nichts ein, gilt die Aufstellung der Vorrunde. Für die erste Runde, bei der du
-		mitspielst, brauchst du eine eigene.
-	</p>
+	<ul class="regel-liste">
+		<li>
+			Ändern bis <strong>24 Uhr am Tag vor dem ersten Spiel</strong> der Runde (Runde ab Samstag: Freitag
+			24 Uhr).
+		</li>
+		<li>
+			Nichts eingetragen: Es gilt die Aufstellung der Vorrunde, auch mit Teams, die jetzt spielfrei
+			sind.
+		</li>
+		<li>Für deine erste Runde brauchst du eine eigene.</li>
+	</ul>
 </details>
 
-<details class="karte klappe">
+<details class="karte klappe regel">
 	<summary class="klappe-titel">So gibt es Punkte</summary>
-	<p>
-		Pro Einzel gibt es 10 Punkte für den Sieg, 3 für jeden gewonnenen Satz und 1 für jedes gewonnene
-		Game. Im Match-Tiebreak zählt nur der Satz.
-	</p>
-	<p>
-		Gegen stärkere Gegner gibt es mehr Punkte, gegen schwächere weniger (Faktor 0,4 bis 2,0, nach
-		Klassierung). Das Doppel zählt halb. Ein Sieg ohne Spiel (w.o.) gibt 5 Punkte.
-	</p>
-	<p>Der Captain zählt doppelt, auch wenn die Punkte von Prio 2 kommen. Abzüge gibt es nicht.</p>
+	<p>Je Partie, für deinen Spieler:</p>
+	<table class="regel-tabelle">
+		<thead>
+			<tr><th scope="col">Was</th><th scope="col">Punkte</th></tr>
+		</thead>
+		<tbody>
+			<tr><td>Sieg</td><td>10</td></tr>
+			<tr><td>Gewonnener Satz</td><td>3</td></tr>
+			<tr><td>Gewonnenes Game</td><td>1</td></tr>
+			<tr><td>Match-Tiebreak gewonnen</td><td>3, ohne Games</td></tr>
+			<tr><td>Sieg ohne Spiel (w.o.)</td><td>5</td></tr>
+		</tbody>
+	</table>
+	<h2>Aufgabe</h2>
+	<table class="regel-tabelle">
+		<thead>
+			<tr><th scope="col">Wer gibt auf</th><th scope="col">zählt</th></tr>
+		</thead>
+		<tbody>
+			<tr><td>Gegner</td><td>Games + 2 Sätze + Sieg</td></tr>
+			<tr><td>Dein Spieler</td><td>Games + gewonnene Sätze</td></tr>
+		</tbody>
+	</table>
+	<h2>Faktoren</h2>
+	<table class="regel-tabelle">
+		<thead>
+			<tr><th scope="col">Was</th><th scope="col">Faktor</th></tr>
+		</thead>
+		<tbody>
+			<tr><td>Gegner 1 Stufe stärker (Einzel)</td><td>× 1.15</td></tr>
+			<tr><td>Gegner 1 Stufe schwächer (Einzel)</td><td>× 0.85</td></tr>
+			<tr><td>Doppel: je Stufe beider zusammen</td><td>± 0.075</td></tr>
+			<tr><td>Grenzen</td><td>0.4 bis 2.0</td></tr>
+			<tr><td>Doppel</td><td>halb</td></tr>
+			<tr><td>Captain</td><td>doppelt</td></tr>
+		</tbody>
+	</table>
+	<p class="leise">Stufen: R9 = 1 … R1 = 9, N4 = 10 … N1 = 13. Ohne Klassierung: × 1.</p>
+	<div class="regel-beispiel">
+		<p><strong>Beispiel</strong> R6 gewinnt 6:2 6:3 gegen R7</p>
+		<p>12 Games · 2 Sätze · Sieg = 28</p>
+		<p>Gegner schwächer × 0.85 = 23.8</p>
+	</div>
 </details>
 
-<details class="karte klappe">
+<details class="karte klappe regel">
 	<summary class="klappe-titel">Rangliste</summary>
-	<p>
-		Die Punkte aller Runden zählen zusammen. Bei gleichen Punkten ist vorn, wer mehr Captain-Punkte
-		hat, sonst teilen sich beide den Rang.
-	</p>
-	<p>Eine Runde ist vorläufig, bis alle Spielberichte da sind.</p>
-	<p>
-		Bis zum 31.12. nach der Saison siehst du die ganze Rangliste. Danach bleiben die Top 10 und dein
-		eigener Rang.
-	</p>
+	<ul class="regel-liste">
+		<li>Alle Runden zählen zusammen.</li>
+		<li>Gleich viele Punkte: vorn ist, wer mehr Captain-Punkte hat; sonst gleicher Rang.</li>
+		<li>Eine Runde ist <strong>vorläufig</strong>, bis alle Spielberichte da sind.</li>
+	</ul>
 </details>
 
-<details class="karte klappe">
+<details class="karte klappe regel">
 	<summary class="klappe-titel">Wer sieht was</summary>
-	<p>
-		Bis zum 31.12. nach der Saison sehen alle Mitglieder die ganze Rangliste mit Name, Rufname und
-		Punkten und die Aufstellungen der anderen, jede erst nach dem Stichtag ihrer Runde. Ab dem 1.1.
-		sehen alle nur noch die Top 10 der Endrangliste. Deinen eigenen Rang, deine Aufstellungen und
-		deine Punkte der letzten Saison siehst du immer in der App; ältere Saisons bekommst du auf
-		Anfrage mit der Auskunft über deine Daten.
-	</p>
-	<p>
-		Die Punkte der Interclub-Spieler und die Spielerin und der Spieler der Runde sehen alle
-		Mitglieder.
-	</p>
-	<p>
-		Wer mitspielt, bleibt bis zum Ende der Saison dabei. Aufstellungen und Punkte bleiben über die
-		Saisons gespeichert.
-	</p>
+	<ul class="regel-liste">
+		<li>
+			Bis 31.12.: alle Mitglieder sehen die ganze Rangliste und die Aufstellungen, jede erst nach
+			ihrem Stichtag.
+		</li>
+		<li>Ab 1.1.: nur noch die Top 10; dein Rang und deine Aufstellungen bleiben für dich.</li>
+		<li>Punkte der Interclub-Spieler und Spieler der Runde sehen alle.</li>
+		<li>Wer mitspielt, bleibt bis Saisonende dabei.</li>
+	</ul>
 </details>

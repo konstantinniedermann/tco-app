@@ -563,3 +563,76 @@ details.resultat.karte-teil > summary.resultat-zeile::after {
 .fantasy .klappe > p:last-child {
 	margin-bottom: 0;
 }
+
+/* Regeln: kurze Listen, Tabellen und ein Beispiel je Thema; Wörter brechen nicht mitten im Wort */
+.regel {
+	hyphens: manual;
+}
+
+.regel p {
+	margin: var(--abstand-2) 0;
+}
+
+.regel p.leise {
+	font-size: var(--groesse-klein);
+}
+
+.regel h2 {
+	font-size: var(--groesse-text);
+	margin: var(--abstand-3) 0 0;
+}
+
+.regel-liste {
+	margin: var(--abstand-2) 0;
+	padding-left: 1.2em;
+}
+
+.regel-liste li {
+	margin-bottom: var(--abstand-1);
+}
+
+.regel-tabelle {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: var(--groesse-klein);
+	margin: var(--abstand-2) 0 var(--abstand-3);
+}
+
+.regel-tabelle th,
+.regel-tabelle td {
+	text-align: left;
+	padding: var(--abstand-1) 0;
+	border-bottom: var(--rand-duenn) solid var(--farbe-linie);
+	vertical-align: baseline;
+}
+
+.regel-tabelle thead th {
+	color: var(--farbe-text-leise);
+	font-weight: 400;
+}
+
+.regel-tabelle td:last-child,
+.regel-tabelle th:last-child {
+	text-align: right;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	padding-left: var(--abstand-3);
+}
+
+.regel-tabelle thead th:last-child {
+	font-weight: 400;
+}
+
+.regel-beispiel {
+	background: var(--farbe-marke-zart);
+	border-radius: var(--radius);
+	padding: var(--abstand-2) var(--abstand-3);
+	font-size: var(--groesse-klein);
+	font-variant-numeric: tabular-nums;
+}
+
+.regel-beispiel p {
+	margin: 0;
+	white-space: nowrap;
+}
