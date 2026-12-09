@@ -132,7 +132,7 @@ Schlüsselbund an, MyTCO speichert sie dafür nicht zusätzlich. Ob der Hinweis 
 noch erscheint, merkt sich MyTCO an deiner Sitzung. Damit er dir bei Problemen helfen kann, sieht der Mitglieder-Admin (der MyTCO-Admin nur lesend), welche Themen du eingestellt hast, auf welchen Geräten du angemeldet bist und wann zuletzt, ob dort Push an ist und welche Passkeys du eingerichtet hast; nicht die Adresse beim Push-Dienst und keine Schlüssel.
 
 **Kein Tracking:** MyTCO speichert im Browser nur, was fürs Login und den Wechsel der E-Mail-Adresse nötig ist, und ob du den
-Hinweis auf Push mit «Nein, danke» weggeklickt hast; in der Verwaltung dazu die Spaltenbreiten, die ein Admin für seine
+Hinweis auf Push oder auf TCO Fantasy mit «Nein, danke» weggeklickt hast; in der Verwaltung dazu die Spaltenbreiten, die ein Admin für seine
 Listen eingestellt hat. Schaltest du Push ein, legt dein Browser dafür eine Anmeldung beim
 Push-Dienst an. Keine Werbung, keine Analyse-Dienste.
 
