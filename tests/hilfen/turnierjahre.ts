@@ -26,6 +26,7 @@ export const TURNIERJAHRE: Record<string, Jahresbereich> = {
 	'src/lib/server/mitteilung/empfaenger-turnier.db.test.ts': [9000, 9049],
 	'src/lib/server/mitteilung/verwaltung-schnittstellen.db.test.ts': [9050, 9099],
 	'src/lib/server/gespraech/schnittstellen.db.test.ts': [9100, 9899],
+	'src/lib/server/cm/pendenzen.db.test.ts': [9900, 9929],
 	'src/routes/api/mail-nur-an.db.test.ts': [9960, 9999],
 	'src/lib/server/db/schema.db.test.ts': [10000, 92999]
 };

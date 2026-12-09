@@ -2,7 +2,13 @@ import { eq } from 'drizzle-orm';
 import { afterAll, describe, expect, test } from 'vitest';
 import { legeMitgliedAn } from '../../../../tests/hilfen/mitglieder.ts';
 import { turnierjahre } from '../../../../tests/hilfen/turnierjahre.ts';
-import { ladeCmAnsicht, laufendeTurniere, meldeAb, meldeAn } from '../cm/anmeldungen.ts';
+import {
+	beantrageWildcard,
+	ladeCmAnsicht,
+	laufendeTurniere,
+	meldeAb,
+	meldeAn
+} from '../cm/anmeldungen.ts';
 import { erstelleDb } from '../db/index.ts';
 import {
 	anmeldung,
@@ -477,5 +483,53 @@ describe('Kategorien', () => {
 			['Herren B', 0]
 		]);
 		expect((await ladeKategorie(db, t.kid))?.anmeldungen).toBe(1);
+	});
+});
+
+describe('#110: Zu erledigen', () => {
+	/** Offenes Turnier mit einer Herren-Kategorie (R1 bis R5), ein Antrag und ein ausgetretener Spieler. */
+	async function turnierMitPunkten() {
+		const { id, w } = await neuesTurnier();
+		const k = await legeKategorieAn(db, id, einzel('Herren A'));
+		if (k.ergebnis !== 'ok') throw new Error('Kategorie');
+		expect(await setzeStatus(db, id, 'offen', jetztVor(w))).toBe('ok');
+		const antrag = (await legeMitgliedAn(db)).mitgliedId;
+		const ausgetreten = (await legeMitgliedAn(db)).mitgliedId;
+		await db
+			.update(mitglied)
+			.set({ geschlecht: 'm', jahrgang: 1990, klassierung: 'R8' })
+			.where(eq(mitglied.id, antrag));
+		await db
+			.update(mitglied)
+			.set({ geschlecht: 'm', jahrgang: 1990, klassierung: 'R3' })
+			.where(eq(mitglied.id, ausgetreten));
+		expect(await beantrageWildcard(db, k.id, antrag, 'Probe', jetztVor(w))).toBe('ok');
+		expect(await meldeAn(db, k.id, ausgetreten, jetztVor(w))).toBe('ok');
+		await db
+			.update(mitglied)
+			.set({ status: 'ausgetreten', austrittAm: new Date() })
+			.where(eq(mitglied.id, ausgetreten));
+		return { id, w };
+	}
+
+	test('Liste zählt nur zählende Punkte, ohne Punkte 0, vergangenes Turnier null', async () => {
+		const mit = await turnierMitPunkten();
+		const leer = await neuesTurnier();
+		const liste = await listeTurniere(db, jetztVor(mit.w));
+		expect(liste.find((z) => z.id === mit.id)?.zuErledigen).toBe(1);
+		expect(liste.find((z) => z.id === leer.id)?.zuErledigen).toBe(0);
+		const spaeter = await listeTurniere(db, new Date(`${mit.w.jahr + 1}-02-01T10:00:00Z`));
+		expect(spaeter.find((z) => z.id === mit.id)?.zuErledigen).toBeNull();
+	});
+
+	test('Detail liefert die Punkte als Liste, vergangen null', async () => {
+		const { id, w } = await turnierMitPunkten();
+		const d = await ladeTurnier(db, id, jetztVor(w));
+		expect(d?.zuErledigen?.map((p) => [p.art, p.zaehlt])).toEqual([
+			['wildcard', true],
+			['mitgliedstatus', false]
+		]);
+		const spaeter = await ladeTurnier(db, id, new Date(`${w.jahr + 1}-02-01T10:00:00Z`));
+		expect(spaeter?.zuErledigen).toBeNull();
 	});
 });
