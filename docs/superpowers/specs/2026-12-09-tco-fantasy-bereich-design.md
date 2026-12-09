@@ -33,15 +33,18 @@ Entwurf offen lassen.
 **Beispiel-Saison mit offener Runde** (Seed, E2E und Test):
 
 1. **Gewählt:** Das Skript `scripts/beispiel-fantasy.ts` kopiert die neueste Saison, die
-   in der Datenbank steht, als **Saison «laufendes Jahr + 1»** (lokal und im E2E die Beispieldaten
+   in der Datenbank steht, als **nächste Saison** (lokal und im E2E die Beispieldaten
    2026 mit erfundenen Spielernamen nach DS-08, auf Test die echten öffentlichen Daten 2026; die
    wählbaren Spieler stammen aus der Vorsaison unter derselben Team-Nummer, darum zählt eine Kopie
    aus den Dateien auf Test nie), **mit allen Resultaten**. Die Daten werden relativ zum Lauf verschoben,
    die Abstände zwischen den Runden bleiben: Runde 1 und 2 sind gespielt, Runde 3 ist offen, ihr
    Stichtag liegt in 4 Tagen (verschoben wird um ganze Tage), die übrigen Runden folgen. Fantasy zählt eine Runde erst nach
    ihrem Stichtag, darum erscheinen die Punkte Runde für Runde. Dazu kommen erfundene Mitspielende
-   mit Aufstellungen für Runde 1 und 2. «Jahr + 1» bleibt auch über Neujahr die neueste Saison, und
-   die Rangliste bleibt voll.
+   mit Aufstellungen für Runde 1 und 2. Das Zieljahr kommt aus den Daten, nicht aus dem Kalender:
+   Ist die neueste Saison schon eine Kopie (ihre Einzelpartien gleichen denen der Saison davor), wird
+   sie ersetzt, sonst ist das Ziel die neueste Saison + 1; so hat die Kopie auch nach Neujahr ihre
+   Vorsaison, bleibt die neueste Saison, und die Rangliste bleibt voll. `--weg` entfernt nur eine
+   erkannte Kopie.
 2. Man verschiebt die Beispieldaten 2026 selbst. Am 1.1. kippt die Rangliste dann auf die Top 10, und
    die E2E werden rot.
 3. Ein eigener Testserver mit eigener Datenbank nur für Fantasy. Das ist viel Aufwand.
