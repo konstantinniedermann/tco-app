@@ -74,8 +74,8 @@ und loggt nur einen festen Text. Ohne Fantasy-Saison: nichts.
    mehrere Runden in Frage, wird nur die neueste gemeldet; die älteren trägt der Lauf still als
    gemeldet ein. Die Regel verhindert den Schwall beim ersten Lauf, nach einem Ausfall und nach einem neuen Lauf der
    Beispiel-Saison auf Test (dort liegen Runde 1 und 2 nur wenige Tage zurück, die Frische allein
-   hilft nicht). Im normalen Saisonlauf können zwei Runden zusammen fertig werden, wenn ein Bericht
-   der älteren erst nach der neueren kommt; dann gilt ebenfalls nur die neueste.
+   hilft nicht). Kommt der letzte Bericht einer älteren Runde erst, nachdem eine neuere schon gemeldet
+   ist, gibt es für die ältere keinen Push mehr (sie wird nur eingetragen).
 
 Empfänger: jede Zeile der Rangliste der Runde (also wer für R eine gültige Aufstellung hatte),
 deren Mitglied ein Konto hat mit Thema Fantasy an, Status `aktiv`, nicht gesperrt, mit mindestens

@@ -4,7 +4,7 @@
 // Art ein Merker: erst eintragen, dann senden; scheitert der Versand, gibt es keinen zweiten Versuch.
 // Der Text nennt keine anderen Personen (DS-05). Keine HTTP-Kenntnis; Zeit und Versender kommen
 // hinein. Die Funktion wirft nie und loggt nur feste Texte (DS-06).
-import { and, asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, inArray, max } from 'drizzle-orm';
 import { zuerichZuUtc } from '../../anlass/zeit.ts';
 import { heuteInZuerich, plusTage } from '../datum.ts';
 import type { Db } from '../db/index.ts';
@@ -108,8 +108,9 @@ async function sende(d: FantasyMeldeDienste, empfaenger: Empfaenger[]): Promise<
 
 /**
  * Meldet das Resultat der neuesten fertigen Runde, deren Stichtag höchstens 21 Tage zurückliegt.
- * Sind mehrere Runden zugleich neu fertig, gelten die älteren als gemeldet, ohne Push.
- * Gibt die gemeldete Runde zurück, sonst `null`.
+ * Sind mehrere Runden zugleich neu fertig, gelten die älteren als gemeldet, ohne Push; ebenso eine
+ * Runde, die erst fertig wird, nachdem eine neuere schon gemeldet ist. Gibt die gemeldete Runde
+ * zurück, sonst `null`.
  */
 export async function meldeResultat(
 	d: FantasyMeldeDienste,
@@ -120,6 +121,11 @@ export async function meldeResultat(
 	const kandidaten = wertung.runden.filter(
 		(r) => r.fertig && jetzt.getTime() - r.stichtag.getTime() <= FRISCH_TAGE * TAG_MS
 	);
+	if (kandidaten.length === 0) return null;
+	const [bisher] = await d.db
+		.select({ runde: max(fantasyGemeldet.runde) })
+		.from(fantasyGemeldet)
+		.where(and(eq(fantasyGemeldet.saison, saison), eq(fantasyGemeldet.art, 'resultat')));
 	const neu = await trageEin(
 		d.db,
 		saison,
@@ -128,7 +134,7 @@ export async function meldeResultat(
 		jetzt
 	);
 	const runde = kandidaten.filter((r) => neu.has(r.nummer)).sort((a, b) => b.nummer - a.nummer)[0];
-	if (!runde) return null;
+	if (!runde || runde.nummer < (bisher?.runde ?? 0)) return null;
 	await sende(
 		d,
 		runde.rangliste.map((z) => ({

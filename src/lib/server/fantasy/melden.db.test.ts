@@ -229,6 +229,21 @@ describe('FR-64: Rundenresultat (#108)', () => {
 		]);
 	});
 
+	test('ältere Runde wird erst nach der neueren fertig: kein Push mehr für die ältere', async () => {
+		await dabei('Alpha', 1);
+		await bericht(1, 1);
+		await bericht(1, 2);
+		await bericht(2, 2);
+		await meldeFantasy(dienste(nach(r2)));
+		expect(texte()).toEqual([expect.stringMatching(/^Runde 2: /)]);
+
+		await bericht(2, 1);
+		await meldeFantasy(dienste(new Date(r2.stichtag.getTime() + TAG)));
+		expect(gesendet).toHaveLength(1);
+		const gemeldet = await db().select().from(fantasyGemeldet);
+		expect(gemeldet.map((g) => g.runde).sort()).toEqual([1, 2]);
+	});
+
 	test('kein Push ohne Thema, nach Austritt, mit gesperrtem Konto oder ohne Konto', async () => {
 		const normal = await dabei('Normal', 1);
 		const ohneThema = await dabei('OhneThema', 1);
