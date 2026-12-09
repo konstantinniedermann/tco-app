@@ -712,7 +712,7 @@ danke» gewählt, merkt sich das Gerät das für diese Saison (nur im Gerätespe
 | während der Saison und bis zum 31.12. | nicht dabei, nach «Nein, danke» oder solange kein Hinweis steht | — | ganz unten die *Stille Zeile* «**TCO Fantasy** · Spieler der Runde: <Name>» bzw. nach der letzten Runde «· Endrangliste» |
 | vor und während der Saison | dabei | Kachel *TCO Fantasy* mit Ball unter „Jetzt aktuell", nur solange für die nächste Runde nichts gespeichert ist: Runde 1 «Runde 1: noch nicht aufgestellt · bis <Stichtag>», ab Runde 2 «Runde n: noch nicht angepasst, sonst gilt Runde n-1 · bis <Stichtag>» | Kachel *TCO Fantasy* mit Ball unter dem Stand, leise «Runde n · ändern bis <Stichtag>» |
 | nach der letzten Runde bis zum 31.12. | dabei | — | Kachel mit leise «Endrangliste · Rang r» |
-| ab dem 1.1. | dabei gewesen | — | nichts; der Bereich ist nur noch über das Profil erreichbar (eigener Rückblick: Aufstellungen, Ränge, Top 10; Einzelheiten mit #107) |
+| ab dem 1.1. | dabei gewesen | — | nichts; der Bereich ist nur noch über die Kachel «TCO Fantasy <Jahr>» im Profil erreichbar (eigener Rückblick: Endrangliste mit Top 10 und eigenem Rang, eigene Aufstellungen) |
 
 «Ansehen» führt zu *Mitmachen*, die Kacheln zur *Aufstellung*, die *Stille Zeile* während der Saison zu
 *Zuschauen*, nach der letzten Runde zur *Rangliste* unter *Gesamt*. «Nein, danke» blendet die Hinweise

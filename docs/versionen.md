@@ -11,6 +11,9 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 ## Unveröffentlicht
 
+- TCO Fantasy: eigener Bereich mit Aufstellung, Rangliste, Spieler und Regeln; Einstieg über
+  Startseite, Interclub-Seite und Profil. Seed und E2E haben eine Beispiel-Saison mit offener
+  Runde (#107).
 - Datenschutzerklärung: nennt den weggeklickten Hinweis auf TCO Fantasy, den nur das Gerät speichert
   (#104).
 - Verwaltung: Die Turnierseite zeigt, was in der CM-Anmeldung zu erledigen ist; die Turnierliste nennt
