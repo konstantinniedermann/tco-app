@@ -11,6 +11,7 @@ import {
 	icTeam
 } from '../db/schema.ts';
 import { BEREICH } from '../../turnier/klassierung.ts';
+import { ordneTeams } from '../../interclub/reihenfolge.ts';
 import type { Runde } from './runde.ts';
 
 // Stärke einer Klassierung: N1 = 13 … R9 = 1; unbekannt oder «keine» = 0.
@@ -159,16 +160,35 @@ export async function ladeWaehlbareTeams(
 	return ergebnis;
 }
 
-// Namen und Ligen der Interclub-Teams (Wettbewerb `ic`) einer Saison.
+// Namen und Ligen der Interclub-Teams (Wettbewerb `ic`) einer Saison, in der Team-Reihenfolge
+// (Einfügereihenfolge der Map).
 export async function ladeTeamNamen(
 	db: Db,
 	saison: number
-): Promise<Map<number, { teamName: string; liga: string }>> {
+): Promise<
+	Map<number, { teamName: string; liga: string; wettbewerb: 'ic' | 'jic'; reihenfolge: number }>
+> {
 	const zeilen = await db
-		.select({ teamId: icTeam.teamId, teamName: icTeam.teamName, liga: icTeam.liga })
+		.select({
+			teamId: icTeam.teamId,
+			teamName: icTeam.teamName,
+			liga: icTeam.liga,
+			wettbewerb: icTeam.wettbewerb,
+			reihenfolge: icTeam.reihenfolge
+		})
 		.from(icTeam)
 		.where(and(eq(icTeam.saison, saison), eq(icTeam.wettbewerb, 'ic')));
-	return new Map(zeilen.map((z) => [z.teamId, { teamName: z.teamName, liga: z.liga }]));
+	return new Map(
+		ordneTeams(zeilen).map((z) => [
+			z.teamId,
+			{
+				teamName: z.teamName,
+				liga: z.liga,
+				wettbewerb: z.wettbewerb,
+				reihenfolge: z.reihenfolge
+			}
+		])
+	);
 }
 
 // Gibt jeder Personennummer einen Schlüssel; fehlende legt die Funktion an.

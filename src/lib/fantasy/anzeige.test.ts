@@ -275,6 +275,12 @@ describe('Rangliste und fremde Aufstellung', () => {
 		punkte: 0,
 		einzelPunkte: null,
 		doppelPunkte: null,
+		einzelSpalte: null,
+		doppelSpalte: null,
+		prio1Gespielt: false,
+		prio2Gespielt: false,
+		rechnung: { einzel: [], doppel: [] },
+		spiel: null,
 		spielFehlt: false,
 		...teil
 	});

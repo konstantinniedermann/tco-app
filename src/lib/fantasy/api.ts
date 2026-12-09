@@ -112,11 +112,35 @@ export type Spieler = {
 	}[];
 };
 
+/** Eine gezählte Partie mit ihrer Rechnung; `punkte` sind die Punkte der Partie vor dem Captain. */
+export type PartieDetail = {
+	position: number;
+	/** Klassierung des gezählten Spielers. */
+	klassierung: string;
+	saetze: string[];
+	aufgabe: 'tco' | 'gegner' | null;
+	/** Nur im Doppel: der andere TCO-Spieler. */
+	partner: { name: string; klassierung: string } | null;
+	gegner: string[];
+	games: number;
+	gewonneneSaetze: number;
+	sieg: boolean;
+	wo: boolean;
+	grund: number;
+	/** Tausendstel, 400 bis 2000. */
+	faktor: number;
+	klassierungFehlt: boolean;
+	halb: boolean;
+	punkte: number;
+};
+
 /** Eine Aufstellung mit Namen und, nach dem Stichtag, Punkten (`punkte` sonst `null`). */
 export type AufstellungDetail = {
 	herkunft: 'eigene' | 'vorrunde';
 	runde: number;
 	punkte: number | null;
+	/** Runden nach ihrem Stichtag mit gültiger Aufstellung dieser Teilnahme, aufsteigend. */
+	runden: number[];
 	plaetze: {
 		teamId: number;
 		teamName: string;
@@ -131,6 +155,16 @@ export type AufstellungDetail = {
 		/** Punkte des Einzels bzw. Doppels vor der Captain-Verdopplung; `null`: nicht gespielt. */
 		einzelPunkte: number | null;
 		doppelPunkte: number | null;
+		/** Titelzeile: Einzel bzw. Doppel samt Captain-Verdopplung; `null`: keine Punkte dieser Art oder vor dem Stichtag. */
+		einzelSpalte: number | null;
+		doppelSpalte: number | null;
+		/** Hat Prio 1 bzw. 2 irgendeine Partie für das Team in der Runde gespielt. */
+		prio1Gespielt: boolean;
+		prio2Gespielt: boolean;
+		/** Die gezählten Partien; leer vor dem Stichtag. */
+		rechnung: { einzel: PartieDetail[]; doppel: PartieDetail[] };
+		/** Frühestes Spiel des Teams in der Runde; `null`: spielfrei. */
+		spiel: { datum: string; gegner: string } | null;
 		/** Das eigene Spiel des Teams in dieser Runde hat noch keinen Spielbericht. */
 		spielFehlt: boolean;
 		/** Summe des Platzes mit Captain; `null` vor dem Stichtag. */

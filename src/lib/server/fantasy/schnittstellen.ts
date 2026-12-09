@@ -22,6 +22,7 @@ import {
 } from './aufstellung.ts';
 import type { Platz } from './aufstellung.ts';
 import { aufstellungPunkte } from './platz.ts';
+import type { GezaehltePartie } from './platz.ts';
 import { ladeFantasyStand } from './einstieg.ts';
 import { ladeFantasySaison, ladeRunden, offeneRunde } from './runde.ts';
 import type { Runde } from './runde.ts';
@@ -34,7 +35,7 @@ import {
 } from './spieler.ts';
 import { ladeWertung } from './wertung.ts';
 import type { Wertung, Zeile } from './wertung.ts';
-import { ladeTeamsOhneBericht, type Einsatz } from './einsatz.ts';
+import { ladeSpieleDerRunde, ladeTeamsOhneBericht, type Einsatz } from './einsatz.ts';
 import type { FantasyDienste } from './typen.ts';
 
 export type FantasyEreignis = Ereignis & Pick<RequestEvent, 'params'>;
@@ -313,37 +314,79 @@ export function getFantasyAufstellung(d: FantasyDienste, e: FantasyEreignis): Pr
 		const schluessel = await schluesselFuer(d.db, stIds);
 		const namen = await neuesteEintraege(d.db, stIds);
 		const teamNamen = await ladeTeamNamen(d.db, saison);
+		const spiele = await ladeSpieleDerRunde(d.db, saison, runde.nummer);
 		const ohneBericht = gespielt
 			? ((await ladeTeamsOhneBericht(d.db, saison)).get(runde.nummer) ?? new Set<number>())
 			: new Set<number>();
+		// Runden der Rundenwahl: nach ihrem Stichtag, mit gültiger Aufstellung dieser Teilnahme.
+		const runden: number[] = [];
+		for (const r of await ladeRunden(d.db, saison)) {
+			if (r.stichtag > zeit) continue;
+			if (await ladeGueltigeAufstellung(d.db, teilnahme.id, r)) runden.push(r.nummer);
+		}
 		const spieler = (stId: number) => ({
 			schluessel: schluessel.get(stId)!,
 			name: namen.get(stId)?.name ?? ''
 		});
+		const partieDetail = (g: GezaehltePartie) => ({
+			position: g.position,
+			klassierung: g.klassierung,
+			saetze: g.saetze,
+			aufgabe: g.aufgabe,
+			partner: g.partner ? { name: g.partner.name, klassierung: g.partner.klassierung } : null,
+			gegner: g.gegner,
+			games: g.rechnung.games,
+			gewonneneSaetze: g.rechnung.saetze,
+			sieg: g.rechnung.sieg,
+			wo: g.rechnung.wo,
+			grund: g.rechnung.grund,
+			faktor: g.rechnung.faktor,
+			klassierungFehlt: g.rechnung.klassierungFehlt,
+			halb: g.rechnung.halb,
+			punkte: punkte(g.rechnung.zehntel)
+		});
+		// Team-Reihenfolge; nach dem Stichtag stabil nach Punkten absteigend.
+		const reihenfolge = [...teamNamen.keys()];
+		const rang = (teamId: number) => {
+			const i = reihenfolge.indexOf(teamId);
+			return i < 0 ? reihenfolge.length : i;
+		};
+		const geordnet = a.plaetze
+			.map((p, i) => ({ p, b: berechnet.plaetze[i] }))
+			.sort((x, y) => rang(x.p.teamId) - rang(y.p.teamId));
+		if (gespielt) geordnet.sort((x, y) => y.b.zehntel - x.b.zehntel);
 		return antwort(200, {
 			herkunft: a.herkunft,
 			runde: a.runde,
 			punkte: gespielt ? punkte(berechnet.zehntel) : null,
-			plaetze: a.plaetze.map((p, i) => ({
-				teamId: p.teamId,
-				teamName: teamNamen.get(p.teamId)?.teamName ?? '',
-				liga: teamNamen.get(p.teamId)?.liga ?? '',
-				captain: p.captain,
-				prio1: spieler(p.prio1),
-				prio2: spieler(p.prio2),
-				einzel: gespielt ? berechnet.plaetze[i].einzel : null,
-				doppel: gespielt ? berechnet.plaetze[i].doppel : null,
-				einzelPunkte:
-					gespielt && berechnet.plaetze[i].einzel !== null
-						? punkte(berechnet.plaetze[i].einzelZehntel)
-						: null,
-				doppelPunkte:
-					gespielt && berechnet.plaetze[i].doppel !== null
-						? punkte(berechnet.plaetze[i].doppelZehntel)
-						: null,
-				spielFehlt: ohneBericht.has(p.teamId),
-				punkte: gespielt ? punkte(berechnet.plaetze[i].zehntel) : null
-			}))
+			runden,
+			plaetze: geordnet.map(({ p, b }) => {
+				const spiel = spiele.get(p.teamId);
+				const captainVerdoppelt = (zehntel: number) => punkte(p.captain ? zehntel * 2 : zehntel);
+				return {
+					teamId: p.teamId,
+					teamName: teamNamen.get(p.teamId)?.teamName ?? '',
+					liga: teamNamen.get(p.teamId)?.liga ?? '',
+					captain: p.captain,
+					prio1: spieler(p.prio1),
+					prio2: spieler(p.prio2),
+					einzel: gespielt ? b.einzel : null,
+					doppel: gespielt ? b.doppel : null,
+					einzelPunkte: gespielt && b.einzel !== null ? punkte(b.einzelZehntel) : null,
+					doppelPunkte: gespielt && b.doppel !== null ? punkte(b.doppelZehntel) : null,
+					einzelSpalte: gespielt && b.einzel !== null ? captainVerdoppelt(b.einzelZehntel) : null,
+					doppelSpalte: gespielt && b.doppel !== null ? captainVerdoppelt(b.doppelZehntel) : null,
+					prio1Gespielt: gespielt && b.prio1Gespielt,
+					prio2Gespielt: gespielt && b.prio2Gespielt,
+					rechnung: {
+						einzel: gespielt ? b.einzelPartien.map(partieDetail) : [],
+						doppel: gespielt ? b.doppelPartien.map(partieDetail) : []
+					},
+					spiel: spiel ? { datum: spiel.datum, gegner: spiel.gegner } : null,
+					spielFehlt: ohneBericht.has(p.teamId),
+					punkte: gespielt ? punkte(b.zehntel) : null
+				};
+			})
 		});
 	});
 }

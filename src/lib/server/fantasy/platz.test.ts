@@ -7,7 +7,8 @@ const e = (
 	art: 'einzel' | 'doppel',
 	zehntel: number,
 	teamId = 1,
-	runde = 1
+	runde = 1,
+	position = 1
 ): Einsatz =>
 	({
 		runde,
@@ -17,8 +18,9 @@ const e = (
 		klassierung: 'R5',
 		art,
 		zehntel,
-		damen: false
-	}) as Einsatz; // Partie-Angaben braucht die Platz-Rechnung nicht
+		damen: false,
+		partie: { begegnungId: 1, datum: '2027-05-08', position }
+	}) as Einsatz; // von der Partie braucht die Platz-Rechnung nur Datum und Position
 const platz = (prio1 = 10, prio2 = 20, captain = false, teamId = 1) => ({
 	teamId,
 	prio1,
@@ -83,6 +85,32 @@ describe('platzPunkte', () => {
 	it('mehrere Einzel derselben Prio werden summiert', () => {
 		const p = platzPunkte(platz(), [e(10, 'einzel', 280), e(10, 'einzel', 30)]);
 		expect(p).toMatchObject({ einzel: 1, zehntel: 310 });
+	});
+});
+
+describe('platzPunkte: Partien', () => {
+	it('#111: Prio 2 zählt im Doppel, Prio 1 hat gespielt; Partien der zählenden Prio', () => {
+		const p = platzPunkte(platz(), [e(10, 'einzel', 280), e(20, 'doppel', 100)]);
+		expect(p).toMatchObject({
+			einzel: 1,
+			doppel: 2,
+			prio1Gespielt: true,
+			prio2Gespielt: true
+		});
+		expect(p.doppelPartien).toHaveLength(1);
+		expect(p.doppelPartien[0].klassierung).toBe('R5');
+		expect(p.einzelPartien).toHaveLength(1);
+	});
+	it('#111: zwei Einzel derselben Prio, nach Datum und Position', () => {
+		const spaet = e(10, 'einzel', 30, 1, 1, 2);
+		const frueh = e(10, 'einzel', 280, 1, 1, 1);
+		const p = platzPunkte(platz(), [spaet, frueh]);
+		expect(p.einzelPartien.map((x) => x.position)).toEqual([1, 2]);
+		expect(p.einzelZehntel).toBe(310);
+	});
+	it('#111: nur für das Team des Platzes gespielt', () => {
+		const p = platzPunkte(platz(), [e(10, 'einzel', 280, 2)]);
+		expect(p).toMatchObject({ prio1Gespielt: false, prio2Gespielt: false, einzelPartien: [] });
 	});
 });
 
