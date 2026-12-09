@@ -32,9 +32,11 @@ Entwurf offen lassen.
 
 **Beispiel-Saison mit offener Runde** (Seed, E2E und Test):
 
-1. **Gewählt:** Das Skript `scripts/beispiel-fantasy.ts` kopiert die Beispieldaten 2026
-   (Dateien unter `scripts/beispiel-interclub/2026`, Spielernamen erfunden nach DS-08) als **Saison
-   «laufendes Jahr + 1»**, **mit allen Resultaten**. Die Daten werden relativ zum Lauf verschoben,
+1. **Gewählt:** Das Skript `scripts/beispiel-fantasy.ts` kopiert die neueste Saison, die
+   in der Datenbank steht, als **Saison «laufendes Jahr + 1»** (lokal und im E2E die Beispieldaten
+   2026 mit erfundenen Spielernamen nach DS-08, auf Test die echten öffentlichen Daten 2026; die
+   wählbaren Spieler stammen aus der Vorsaison unter derselben Team-Nummer, darum zählt eine Kopie
+   aus den Dateien auf Test nie), **mit allen Resultaten**. Die Daten werden relativ zum Lauf verschoben,
    die Abstände zwischen den Runden bleiben: Runde 1 und 2 sind gespielt, Runde 3 ist offen, ihr
    Stichtag liegt in etwa 7 Tagen, die übrigen Runden folgen. Fantasy zählt eine Runde erst nach
    ihrem Stichtag, darum erscheinen die Punkte Runde für Runde. Dazu kommen erfundene Mitspielende

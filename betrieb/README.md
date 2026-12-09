@@ -242,6 +242,15 @@ ohne Vorsaison und die TCO-Spieler mit Personennummer) und `… --team <nr> --sp
 Die Liste nennt Namen und Personennummern, sie ist für das Terminal des Projektleiters gedacht; Fehlermeldungen
 nennen nie Werte.
 
+TCO Fantasy auf Test (#107): `FANTASY=an` steht nur in `test/geheim.env` auf dem Server (die Compose-Vorgabe
+ist `aus`, Live bleibt aus); danach `up -d app`. Die Beispiel-Saison kopiert die neueste Interclub-Saison in der
+Datenbank (auf Test die echten öffentlichen Daten 2026) als «Jahr + 1» mit verschobenen Daten: Runde 1 und 2
+vorbei, Runde 3 offen, dazu sechs erfundene Mitspielende. Aufruf wie oben, mit
+`exec app node scripts/beispiel-fantasy.ts` (mit `--ohne-mitspielende` ohne die erfundenen Mitglieder). Ein zweiter Lauf ersetzt die Kopie;
+**neu aufsetzen** also nach der letzten Runde dieselbe Zeile noch einmal. **Vor dem echten Import der Saison 2027 auf
+Test** `exec app node scripts/beispiel-fantasy.ts --weg` (entfernt die Kopie samt Teilnahmen und Aufstellungen; sonst mischen sich echte
+und erfundene Spieler; der Befehl löscht die ganze Saison «Jahr + 1», auch eine echt importierte). Lokal legt `make seed` die Beispiel-Saison an.
+
 ## Auslieferung ohne CI
 
 Fällt die CI aus (GitHub-Ausfall, oder das Repo wird wieder privat und die Actions-Minuten
