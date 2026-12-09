@@ -22,6 +22,16 @@ async function meldeAn(page: Page, vorname: string) {
 	await expect(page.getByRole('heading', { level: 1, name: `Hoi ${vorname}` })).toBeVisible();
 }
 
+// Über die Navigation statt `page.goto`: WebKit meldet sonst, dass das Laden der Startseite
+// abgebrochen wurde («Importing a module script failed»).
+async function zumProfil(page: Page) {
+	await page
+		.getByRole('navigation', { name: 'Hauptnavigation' })
+		.getByRole('link', { name: 'Profil' })
+		.click();
+	await expect(page).toHaveURL(/\/profil$/);
+}
+
 async function oeffneBenachrichtigungen(page: Page) {
 	await klappeAuf(page, 'Benachrichtigungen');
 	await expect(page.getByRole('checkbox', { name: 'Anlässe' })).toBeVisible();
@@ -101,7 +111,7 @@ test('#108: Schalter TCO Fantasy ist für neue Konten aus und bleibt nach Neulad
 }) => {
 	const fehler = sammleKonsolenfehler(page);
 	await meldeAn(page, 'Fabia');
-	await page.goto('/profil');
+	await zumProfil(page);
 	await oeffneBenachrichtigungen(page);
 	const fantasy = page.getByRole('checkbox', { name: 'TCO Fantasy' });
 	await expect(fantasy).not.toBeChecked();
@@ -125,7 +135,7 @@ test('#108: Ist TCO Fantasy aus, fehlt der Schalter', async ({ page }) => {
 		await route.fulfill({ response: echt, json: { ...(await echt.json()), fantasy: false } });
 	});
 	await meldeAn(page, 'Gion');
-	await page.goto('/profil');
+	await zumProfil(page);
 	await oeffneBenachrichtigungen(page);
 	await expect(page.getByRole('checkbox', { name: 'Verein' })).toBeVisible();
 	await expect(page.getByRole('checkbox', { name: 'TCO Fantasy' })).toHaveCount(0);
