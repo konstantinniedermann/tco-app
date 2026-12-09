@@ -10,7 +10,13 @@
 
 	// `aktiv`: Die Startseite zeigt gerade kein anderes Angebot und keine «Ansicht als …».
 	// `sichtbar`: meldet der Seite, ob der Hinweis gerade steht (ein Angebot nach dem anderen, UI-04).
-	let { aktiv, sichtbar = $bindable(false) }: { aktiv: boolean; sichtbar?: boolean } = $props();
+	// `geprueft`: Die Prüfung ist fertig, ob der Hinweis kommt; erst dann darf ein späteres Angebot
+	// stehen, sonst blitzt es auf und weicht dem Hinweis.
+	let {
+		aktiv,
+		sichtbar = $bindable(false),
+		geprueft = $bindable(false)
+	}: { aktiv: boolean; sichtbar?: boolean; geprueft?: boolean } = $props();
 
 	const ABGELEHNT =
 		'Ohne deine Erlaubnis schickt MyTCO keine Push-Mitteilungen. Erlauben kannst du sie in den Einstellungen des Browsers.';
@@ -23,20 +29,27 @@
 		!hinweisAbgelehnt(holeSpeicher());
 
 	let schluessel = $state<string | null>(null);
+	let fertig = $state(!kommtInFrage);
 	let erledigt = $state(false);
 	let laeuft = $state(false);
 	let fehler = $state<string | null>(null);
 	const zeigt = $derived(aktiv && schluessel !== null && !erledigt);
 
+	// Beides zusammen, damit die Seite nie «fertig» ohne den Hinweis sieht.
 	$effect(() => {
 		sichtbar = zeigt;
+		geprueft = fertig;
 	});
 
 	// Ist Push auf diesem Gerät aus und auf dem Server eingerichtet (Schlüssel vorhanden)?
 	onMount(async () => {
 		if (!kommtInFrage) return;
-		const r = await holeBenachrichtigungen();
-		if (r.art === 'ok' && !r.daten.pushHier) schluessel = r.daten.schluessel;
+		try {
+			const r = await holeBenachrichtigungen();
+			if (r.art === 'ok' && !r.daten.pushHier) schluessel = r.daten.schluessel;
+		} finally {
+			fertig = true;
+		}
 	});
 
 	async function einschalten() {

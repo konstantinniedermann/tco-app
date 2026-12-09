@@ -22,6 +22,7 @@
 		data.passkeyHinweis && kannPasskey() && !erledigt && data.ansicht === null
 	);
 	let pushSichtbar = $state(false);
+	let pushGeprueft = $state(false);
 	// TCO Fantasy: «Nein, danke» merkt sich das Gerät je Saison; der Hinweis geht sofort weg.
 	let fantasyWeg = $state(false);
 	const fantasy = $derived(
@@ -30,9 +31,14 @@
 			fantasyWeg || (data.fantasy !== null && fantasyAbgelehnt(holeSpeicher(), data.fantasy.saison))
 		)
 	);
-	// Ein Angebot nach dem anderen (UI-04): erst Passkey, dann Push, dann TCO Fantasy.
+	// Ein Angebot nach dem anderen (UI-04): erst Passkey, dann Push, dann TCO Fantasy. Bis feststeht,
+	// ob der Push-Hinweis kommt, wartet TCO Fantasy (sonst blitzt der Countdown kurz auf).
 	const fantasyHinweis = $derived(
-		fantasy?.art === 'countdown' && !sichtbar && !pushSichtbar && data.ansicht === null
+		fantasy?.art === 'countdown' &&
+			!sichtbar &&
+			pushGeprueft &&
+			!pushSichtbar &&
+			data.ansicht === null
 			? fantasy
 			: null
 	);
@@ -97,7 +103,11 @@
 {/if}
 
 <!-- Ein Angebot nach dem anderen: Push erst, wenn der Passkey-Hinweis weg ist (UI-04). -->
-<PushHinweis aktiv={!sichtbar && data.ansicht === null} bind:sichtbar={pushSichtbar} />
+<PushHinweis
+	aktiv={!sichtbar && data.ansicht === null}
+	bind:sichtbar={pushSichtbar}
+	bind:geprueft={pushGeprueft}
+/>
 
 {#if fantasyHinweis && data.fantasy}
 	<FantasyHinweis
