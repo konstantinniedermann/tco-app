@@ -424,6 +424,57 @@ describe('Schnittstellen für TCO Fantasy: Schnitt je Spieler', () => {
 	});
 });
 
+describe('#111: Spieler-Seite in der Team-Reihenfolge', () => {
+	const ST = 2027;
+	let s: EigeneDatenbank;
+	let ds: FantasyDienste;
+	beforeAll(async () => {
+		s = await legeEigeneDatenbankAn('fantasyspielerteams');
+		await legeTeamAn(s.db, { saison: ST, teamId: 1, liga: '3L Herren 1', reihenfolge: 1 });
+		await legeTeamAn(s.db, { saison: ST, teamId: 2, liga: '2L Damen', reihenfolge: 2 });
+		await legeTeamAn(s.db, { saison: ST, teamId: 3, liga: '35+ NLA Herren', reihenfolge: 3 });
+		await legeTeamAn(s.db, {
+			saison: ST,
+			teamId: 4,
+			wettbewerb: 'jic',
+			liga: 'Kids 10&U',
+			reihenfolge: 0
+		});
+		// Eine Person spielt in Runde 1 im Team 1, in Runde 2 im Team 3.
+		for (const [i, teamId] of [1, 3].entries()) {
+			await legeBegegnungAn(s.db, {
+				saison: ST,
+				teamId,
+				begegnungId: 10 + i,
+				runde: i + 1,
+				datum: i === 0 ? '2027-05-08' : '2027-05-15'
+			});
+			await legeEinsatzAn(s.db, {
+				saison: ST,
+				teamId,
+				begegnungId: 10 + i,
+				stId: 930001,
+				name: 'Aebi Anton',
+				saetze: ['6:4', '6:4'],
+				gegner: ['R6']
+			});
+		}
+		ds = { db: s.db, jetzt: () => new Date('2027-08-01T10:00:00Z'), an: true };
+	}, ZEIT_EIGENE_DB.timeout);
+	afterAll(async () => {
+		await s.abbauen();
+	});
+
+	test('Teams und Teams je Spieler nicht nach Nummer, sondern in der Regel', async () => {
+		const m = await legeMitgliedAn(s.db, { vorname: 'Vreni', nachname: 'Folge' });
+		const kennung = await erstelleSitzung(s.db, m.kontoId, VOR);
+		const konto = (await pruefeSitzung(s.db, kennung, VOR))!.konto;
+		const j = await (await getFantasySpieler(ds, get(konto))).json();
+		expect(j.teams.map((t: { teamId: number }) => t.teamId)).toEqual([2, 3, 1]);
+		expect(j.spieler[0].teams).toEqual([3, 1]);
+	});
+});
+
 // Auszeichnung im Einstieg: Team 1 Herren, Team 2 Damen.
 describe('Schnittstellen für TCO Fantasy: Auszeichnung im Einstieg', () => {
 	const ST = 2027;

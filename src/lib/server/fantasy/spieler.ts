@@ -95,17 +95,24 @@ export async function ladeWaehlbareTeams(
 	runde: Runde
 ): Promise<WaehlbaresTeam[]> {
 	if (runde.teams.length === 0) return [];
-	const teams = await db
-		.select({ teamId: icTeam.teamId, teamName: icTeam.teamName, liga: icTeam.liga })
-		.from(icTeam)
-		.where(
-			and(
-				eq(icTeam.saison, saison),
-				eq(icTeam.wettbewerb, 'ic'),
-				inArray(icTeam.teamId, runde.teams)
+	const teams = ordneTeams(
+		await db
+			.select({
+				teamId: icTeam.teamId,
+				teamName: icTeam.teamName,
+				liga: icTeam.liga,
+				wettbewerb: icTeam.wettbewerb,
+				reihenfolge: icTeam.reihenfolge
+			})
+			.from(icTeam)
+			.where(
+				and(
+					eq(icTeam.saison, saison),
+					eq(icTeam.wettbewerb, 'ic'),
+					inArray(icTeam.teamId, runde.teams)
+				)
 			)
-		)
-		.orderBy(icTeam.reihenfolge, icTeam.teamId);
+	);
 
 	// Einsätze der Vorsaison und früherer Runden dieser Saison, Vorgaben der PL.
 	const einsaetze = await mitBegegnung(db).where(
@@ -155,7 +162,7 @@ export async function ladeWaehlbareTeams(
 		spieler.sort(
 			(a, b) => stufe(b.klassierung) - stufe(a.klassierung) || a.name.localeCompare(b.name, 'de')
 		);
-		ergebnis.push({ ...t, spieler });
+		ergebnis.push({ teamId: t.teamId, teamName: t.teamName, liga: t.liga, spieler });
 	}
 	return ergebnis;
 }

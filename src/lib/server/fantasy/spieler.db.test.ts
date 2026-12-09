@@ -84,6 +84,19 @@ describe('stufe', () => {
 });
 
 describe('FR-57: ladeWaehlbareTeams', () => {
+	test('#111: Teams in der Team-Reihenfolge', async () => {
+		await leere();
+		const team = (teamId: number, liga: string, reihenfolge: number, wettbewerb?: 'jic') =>
+			legeTeamAn(eigene.db, { saison: S, teamId, liga, reihenfolge, wettbewerb });
+		await team(1, '3L Herren 1', 1);
+		await team(2, '2L Damen', 2);
+		await team(3, '35+ NLA Herren', 3);
+		await team(4, 'Kids 10&U', 0, 'jic');
+		for (const t of [1, 2, 3, 4]) await vorsaison(t, [910000 + t * 10, 910001 + t * 10]);
+		const teams = await ladeWaehlbareTeams(eigene.db, S, runde(1, [1, 2, 3, 4]));
+		expect(teams.map((t) => t.teamId)).toEqual([2, 3, 1]);
+	});
+
 	test('Vorsaison gilt nur für dieselbe Team-Nummer', async () => {
 		await leere();
 		await legeTeamAn(eigene.db, { saison: S, teamId: 7395 });

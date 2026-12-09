@@ -1,6 +1,7 @@
 // Fachlogik der Interclub-Ansicht: liest die eingespielten Daten und bereitet sie für Übersicht und
 // Team-Seite auf. Kennt kein HTTP; die Zeit kommt als Parameter.
 import { and, asc, desc, eq, inArray, max } from 'drizzle-orm';
+import { ordneTeams } from '../../interclub/reihenfolge.ts';
 import { heuteInZuerich, plusTage } from '../datum.ts';
 import type { Db } from '../db/index.ts';
 import {
@@ -142,11 +143,24 @@ function entscheidSpiel(team: TeamZeile, e: typeof icEntscheid.$inferSelect): Ic
 	};
 }
 
-const reihenfolge = (a: IcSpiel, b: IcSpiel) =>
+// Stelle der Teams in der Team-Reihenfolge; ohne Eintrag (ein einzelnes Team) gilt Gleichstand.
+type TeamStelle = ReadonlyMap<number, number>;
+const stelleVon = (a: IcSpiel, b: IcSpiel, stelle: TeamStelle) =>
+	(stelle.get(a.teamId) ?? 0) - (stelle.get(b.teamId) ?? 0);
+
+// Datum und Zeit, bei Gleichstand die Team-Reihenfolge.
+const reihenfolge = (a: IcSpiel, b: IcSpiel, stelle: TeamStelle = new Map()) =>
 	a.datum.localeCompare(b.datum) ||
 	(a.zeit ?? '').localeCompare(b.zeit ?? '') ||
-	a.teamId - b.teamId ||
+	stelleVon(a, b, stelle) ||
 	a.runde - b.runde;
+
+// Neueste zuerst; bei Gleichstand trotzdem die Team-Reihenfolge, nicht deren Umkehrung.
+const neuesteZuerst = (a: IcSpiel, b: IcSpiel, stelle: TeamStelle) =>
+	b.datum.localeCompare(a.datum) ||
+	(b.zeit ?? '').localeCompare(a.zeit ?? '') ||
+	stelleVon(a, b, stelle) ||
+	b.runde - a.runde;
 
 async function standVon(db: Db, saison: number, wettbewerbe?: ('ic' | 'jic')[]): Promise<Date> {
 	const wo = wettbewerbe
@@ -164,11 +178,8 @@ export async function ladeUebersicht(db: Db, jetzt: Date): Promise<IcUebersicht 
 	const saison = neueste?.saison;
 	if (saison === null || saison === undefined) return null;
 
-	const teams = await db
-		.select()
-		.from(icTeam)
-		.where(eq(icTeam.saison, saison))
-		.orderBy(asc(icTeam.reihenfolge), asc(icTeam.teamId));
+	const teams = ordneTeams(await db.select().from(icTeam).where(eq(icTeam.saison, saison)));
+	const stelle = new Map(teams.map((t, i) => [t.teamId, i]));
 	const begegnungen = await db.select().from(icBegegnung).where(eq(icBegegnung.saison, saison));
 	const entscheide = await db.select().from(icEntscheid).where(eq(icEntscheid.saison, saison));
 	const raenge = await db
@@ -194,10 +205,12 @@ export async function ladeUebersicht(db: Db, jetzt: Date): Promise<IcUebersicht 
 	const letzte = einmal(
 		eigene
 			.filter((s) => s.datum >= vor && (gespielt(s) ? s.datum <= heute : s.datum < heute))
-			.sort((a, b) => reihenfolge(b, a))
+			.sort((a, b) => neuesteZuerst(a, b, stelle))
 	);
 	const naechste = einmal(
-		eigene.filter((s) => !gespielt(s) && s.datum >= heute && s.datum <= bis).sort(reihenfolge)
+		eigene
+			.filter((s) => !gespielt(s) && s.datum >= heute && s.datum <= bis)
+			.sort((a, b) => reihenfolge(a, b, stelle))
 	);
 	// Abgeschlossen, wenn alle eigenen Spiele vor dem Fenster liegen: Ein Resultat, das nie kommt,
 	// hält die Saison nicht offen.

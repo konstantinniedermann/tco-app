@@ -5,6 +5,7 @@ import {
 	ZEIT_EIGENE_DB,
 	type EigeneDatenbank
 } from '../../../../tests/hilfen/eigene-datenbank.ts';
+import { legeBegegnungAn, legeTeamAn } from '../../../../tests/hilfen/fantasy.ts';
 import { importiereBeispiel } from '../../../../tests/hilfen/interclub.ts';
 import { icBegegnung, icStand, icTeam } from '../db/schema.ts';
 import { hatInterclub, ladeTeam, ladeUebersicht } from './ansicht.ts';
@@ -54,6 +55,50 @@ describe('Saison ohne Begegnungen', () => {
 	});
 });
 
+describe('#111: Team-Reihenfolge', () => {
+	let e: EigeneDatenbank;
+	beforeAll(async () => {
+		e = await legeEigeneDatenbankAn('icansicht');
+		await legeTeamAn(e.db, { saison: 2027, teamId: 1, liga: '3L Herren 1', reihenfolge: 1 });
+		await legeTeamAn(e.db, { saison: 2027, teamId: 2, liga: '2L Damen', reihenfolge: 2 });
+		await legeTeamAn(e.db, { saison: 2027, teamId: 3, liga: '35+ NLA Herren', reihenfolge: 3 });
+		await legeTeamAn(e.db, {
+			saison: 2027,
+			teamId: 4,
+			wettbewerb: 'jic',
+			liga: 'Kids 10&U',
+			reihenfolge: 0
+		});
+		for (const teamId of [1, 2, 3]) {
+			await legeBegegnungAn(e.db, {
+				saison: 2027,
+				teamId,
+				begegnungId: 10 + teamId,
+				runde: 2,
+				datum: '2027-05-12'
+			});
+			await legeBegegnungAn(e.db, {
+				saison: 2027,
+				teamId,
+				begegnungId: 20 + teamId,
+				runde: 1,
+				datum: '2027-05-08'
+			});
+		}
+	}, 30_000);
+	afterAll(async () => {
+		await e.abbauen();
+	});
+
+	test('Kacheln und Spiele gleichen Datums in der Team-Reihenfolge', ZEIT_EIGENE_DB, async () => {
+		const u = (await ladeUebersicht(e.db, J('2027-05-10T10:00:00Z')))!;
+		expect(u.aktive!.map((k) => k.teamId)).toEqual([2, 3, 1]);
+		expect(u.junioren!.map((k) => k.teamId)).toEqual([4]);
+		expect(u.naechste.map((s) => s.teamId)).toEqual([2, 3, 1]);
+		expect(u.letzte.map((s) => s.teamId)).toEqual([2, 3, 1]);
+	});
+});
+
 describe('Saison 2026', () => {
 	let e: EigeneDatenbank;
 	beforeAll(async () => {
@@ -74,7 +119,7 @@ describe('Saison 2026', () => {
 		expect(u.naechste).toEqual([]);
 		expect(u.aktive).toHaveLength(10);
 		expect(u.junioren).toHaveLength(7);
-		expect(u.aktive![0]).toMatchObject({
+		expect(u.aktive!.find((k) => k.liga === '35+ NLA Herren')).toMatchObject({
 			liga: '35+ NLA Herren',
 			rang: 4,
 			von: 4,

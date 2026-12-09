@@ -1,5 +1,6 @@
 // Interclub-Teams folgen: wer welchem Team folgt, und ob das Konto Push eingerichtet hat.
-import { and, asc, desc, eq, inArray, max, or } from 'drizzle-orm';
+import { and, eq, inArray, max, or } from 'drizzle-orm';
+import { ordneTeams, vergleicheTeams } from '../../interclub/reihenfolge.ts';
 import type { Db } from '../db/index.ts';
 import { icFolgen, icTeam, pushAbo } from '../db/schema.ts';
 
@@ -70,15 +71,23 @@ export async function ladeGefolgteTeams(
 	const saisons = neueste.flatMap((n) =>
 		n.saison === null ? [] : [and(eq(icTeam.wettbewerb, n.wettbewerb), eq(icTeam.saison, n.saison))]
 	);
-	const teams: GefolgtesTeam[] =
+	const zeilen =
 		saisons.length === 0
 			? []
 			: await db
-					.select({ teamId: icTeam.teamId, liga: icTeam.liga })
+					.select({
+						teamId: icTeam.teamId,
+						liga: icTeam.liga,
+						wettbewerb: icTeam.wettbewerb,
+						reihenfolge: icTeam.reihenfolge
+					})
 					.from(icFolgen)
 					.innerJoin(icTeam, and(eq(icTeam.teamId, icFolgen.teamId), or(...saisons)))
-					.where(eq(icFolgen.kontoId, kontoId))
-					.orderBy(asc(icTeam.wettbewerb), asc(icTeam.reihenfolge), asc(icTeam.teamId));
+					.where(eq(icFolgen.kontoId, kontoId));
+	const teams: GefolgtesTeam[] = ordneTeams(zeilen).map((z) => ({
+		teamId: z.teamId,
+		liga: z.liga
+	}));
 	return { teams, push: await hatPush(db, kontoId) };
 }
 
@@ -96,16 +105,23 @@ export async function ladeAlleGefolgtenTeams(
 		.from(icFolgen)
 		.where(eq(icFolgen.kontoId, kontoId));
 	if (gefolgt.length === 0) return [];
-	const zeilen = await db
-		.select({ teamId: icTeam.teamId, liga: icTeam.liga })
+	const gefunden = await db
+		.select({
+			teamId: icTeam.teamId,
+			liga: icTeam.liga,
+			saison: icTeam.saison,
+			wettbewerb: icTeam.wettbewerb,
+			reihenfolge: icTeam.reihenfolge
+		})
 		.from(icTeam)
 		.where(
 			inArray(
 				icTeam.teamId,
 				gefolgt.map((z) => z.teamId)
 			)
-		)
-		.orderBy(desc(icTeam.saison), asc(icTeam.reihenfolge), asc(icTeam.teamId));
+		);
+	// Neueste Saison zuerst, darin die Team-Reihenfolge.
+	const zeilen = [...gefunden].sort((a, b) => b.saison - a.saison || vergleicheTeams(a, b));
 	const seit = new Map(gefolgt.map((z) => [z.teamId, z.seit]));
 	const ligen = new Map<number, string>();
 	const ergebnis: GefolgtesTeamSeit[] = [];

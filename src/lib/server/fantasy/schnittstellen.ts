@@ -237,6 +237,11 @@ export function getFantasySpieler(d: FantasyDienste, e: FantasyEreignis): Promis
 			...w.einsaetze.map((x) => x.stId),
 			...w.runden.flatMap((r) => [...r.spielerDerRunde, ...r.spielerinDerRunde])
 		]);
+		const teamNamen = await ladeTeamNamen(d.db, saison);
+		// Stelle in der Team-Reihenfolge (die Map ist so geordnet); unbekannte Teams zuletzt.
+		const stelle = new Map([...teamNamen.keys()].map((id, i) => [id, i]));
+		const imTeamOrdnung = (a: number, b: number) =>
+			(stelle.get(a) ?? stelle.size) - (stelle.get(b) ?? stelle.size) || a - b;
 		const stIds = [...new Set(w.einsaetze.map((x) => x.stId))];
 		const spieler = stIds.map((stId) => {
 			const seine = w.einsaetze.filter((x) => x.stId === stId);
@@ -262,19 +267,20 @@ export function getFantasySpieler(d: FantasyDienste, e: FantasyEreignis): Promis
 			return {
 				schluessel: schluessel.get(stId)!,
 				name: neueste.name,
-				teams: [...new Set(seine.map((x) => x.teamId))].sort((a, b) => a - b),
+				teams: [...new Set(seine.map((x) => x.teamId))].sort(imTeamOrdnung),
 				runden,
 				total: punkte(seine.reduce((s, x) => s + x.zehntel, 0))
 			};
 		});
 		spieler.sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, 'de'));
 		const keys = (liste: number[]) => liste.map((s) => schluessel.get(s)!);
-		const teamNamen = await ladeTeamNamen(d.db, saison);
 		return antwort(200, {
 			saison,
-			teams: [...teamNamen]
-				.sort(([a], [b]) => a - b)
-				.map(([teamId, t]) => ({ teamId, teamName: t.teamName, liga: t.liga })),
+			teams: [...teamNamen].map(([teamId, t]) => ({
+				teamId,
+				teamName: t.teamName,
+				liga: t.liga
+			})),
 			runden: w.runden.map((r) => ({
 				nummer: r.nummer,
 				fertig: r.fertig,
