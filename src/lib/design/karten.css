@@ -629,6 +629,17 @@ dialog.blatt[open]::backdrop {
 	}
 }
 
+/* Inhalt des Blatts: Titel ohne Abstand oben, die Leiste und der Textlink dicht am Schluss */
+dialog.blatt h2 {
+	margin-top: 0;
+}
+
+dialog.blatt .auswahl,
+dialog.blatt .leiste,
+dialog.blatt .leiste + p {
+	margin: var(--abstand-3) 0 0;
+}
+
 .blatt-griff {
 	width: 2.5rem;
 	height: var(--rand-akzent);

@@ -4,6 +4,8 @@ import {
 	einstiegInterclub,
 	einstiegStart,
 	plaetzeFuerAnzeige,
+	punkteText,
+	spieleFehlenText,
 	spieltagText,
 	tageBis
 } from './anzeige.ts';
@@ -216,5 +218,19 @@ describe('Platzzeilen der offenen Runde', () => {
 	test('ein Platz für ein Team, das nicht mehr spielt, erscheint nicht', () => {
 		const zeilen = plaetzeFuerAnzeige([platz(7, 1, 2)], teams, null);
 		expect(zeilen.map((z) => z.teamId)).toEqual([2, 1]);
+	});
+});
+
+describe('Punkte und fehlende Spiele', () => {
+	test('Punkte mit einer Nachkommastelle, Schweizer Schreibweise', () => {
+		expect(punkteText(10)).toBe('10.0');
+		expect(punkteText(131)).toBe('131.0');
+		expect(punkteText(44.5)).toBe('44.5');
+		expect(punkteText(0)).toBe('0.0');
+	});
+
+	test('warum ein Stand vorläufig ist', () => {
+		expect(spieleFehlenText(1)).toBe('Ein Spiel fehlt noch.');
+		expect(spieleFehlenText(3)).toBe('Es fehlen noch 3 Spiele.');
 	});
 });

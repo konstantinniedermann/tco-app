@@ -28,6 +28,16 @@ export function spieltagText(stichtag: string): string {
 	return datumText(tagInZuerich(new Date(stichtag)));
 }
 
+/** Fantasy-Punkte mit einer Nachkommastelle in Schweizer Schreibweise, z. B. «131.0». */
+export function punkteText(punkte: number): string {
+	return punkte.toLocaleString('de-CH', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}
+
+/** Warum ein Stand noch vorläufig ist. */
+export function spieleFehlenText(fehlend: number): string {
+	return fehlend === 1 ? 'Ein Spiel fehlt noch.' : `Es fehlen noch ${fehlend} Spiele.`;
+}
+
 /** Bis wann man die Aufstellung ändert, z. B. «Fr 13.03., 24 Uhr» (der Vortag des Spieltags). */
 export function aendernBisText(stichtag: string): string {
 	return `${datumText(tagInZuerich(new Date(stichtag)) - TAG_MS)}, 24 Uhr`;

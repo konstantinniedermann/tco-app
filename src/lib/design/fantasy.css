@@ -186,3 +186,122 @@
 .fantasy dialog :focus-visible {
 	outline-color: var(--farbe-marke);
 }
+
+/*
+ * Bausteine des Spiels (Leitbild, Rahmen «Fantasy», Bausteine im Rahmen): Platzzeile, Captain,
+ * Prio-Taste und Punktestand. Sie stehen nur in Karten und im Blatt.
+ */
+
+/* Platzzeile: ein Team der Aufstellung, Spieler darunter; vor dem Stichtag eine Taste wie eine Kachel */
+.platz-zeile {
+	display: flex;
+	align-items: center;
+	gap: var(--abstand-3);
+	color: var(--farbe-text);
+	text-decoration: none;
+}
+
+.platz-zeile > :first-child {
+	flex: 1;
+	min-width: 0;
+}
+
+/* Die Taste sieht aus wie eine Kachel als Kartenteil: Linie oben aus .karte-teil, sonst ohne Rahmen */
+button.platz-zeile {
+	width: 100%;
+	min-height: var(--tippflaeche);
+	padding-inline: 0;
+	padding-bottom: 0;
+	border-inline: 0;
+	border-bottom: 0;
+	background: none;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+}
+
+button.platz-zeile:active {
+	background-color: var(--farbe-marke-zart);
+	transform: scale(0.98);
+}
+
+.platz-spieler,
+.platz-leer {
+	display: block;
+	font-size: var(--groesse-klein);
+}
+
+.platz-leer {
+	color: var(--farbe-text-leise);
+}
+
+.prio {
+	color: var(--farbe-text-leise);
+	font-size: var(--groesse-klein);
+	font-weight: 600;
+}
+
+/* Captain: Kreis mit «C» neben dem Team */
+.captain {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: var(--radius-rund);
+	background: var(--farbe-marke);
+	color: var(--farbe-flaeche);
+	font-size: var(--groesse-klein);
+	font-weight: 800;
+	line-height: 1;
+	vertical-align: middle;
+}
+
+/* Prio-Tasten im Blatt: je Spieler «1» und «2» rechts neben dem Namen; gewählt grün gefüllt */
+.prio-zeile {
+	display: flex;
+	align-items: center;
+	gap: var(--abstand-2);
+}
+
+.prio-zeile > :first-child {
+	flex: 1;
+	min-width: 0;
+}
+
+.prio-taste {
+	min-width: var(--tippflaeche);
+	padding-inline: 0;
+}
+
+.prio-taste[aria-pressed='true'] {
+	background: var(--farbe-marke);
+	border-color: var(--farbe-marke);
+	color: var(--farbe-flaeche);
+}
+
+/* Punktestand: Punkte gross, daneben der Rang; bricht bei Platzmangel um */
+.punktestand {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: var(--abstand-2) var(--abstand-4);
+}
+
+.punktestand-zahl {
+	font-size: calc(var(--groesse-titel) * 1.6);
+	font-weight: 800;
+	line-height: 1;
+	color: var(--farbe-marke);
+	font-variant-numeric: tabular-nums;
+}
+
+.punktestand-rang {
+	font-size: var(--groesse-gross);
+	font-weight: 700;
+}
+
+.punktestand-grund {
+	margin: var(--abstand-2) 0 0;
+}
