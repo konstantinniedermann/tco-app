@@ -726,6 +726,12 @@ test('#111: Regeln zeigen vier Tabellen und die Übernahme der Vorrunde', async 
 	await reiter(page, 'Regeln').click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Regeln' })).toBeVisible();
 
+	// Nur «Aufstellen» ist offen, die anderen vier Karten sind zu.
+	for (const titel of ['Stichtag', 'So gibt es Punkte', 'Rangliste', 'Wer sieht was']) {
+		await expect(
+			page.getByRole('main').getByRole('group').filter({ hasText: titel }).first()
+		).not.toHaveAttribute('open');
+	}
 	// «Aufstellen» ist offen und zeigt die Tabelle «Wer zählt».
 	await expect(page.getByRole('columnheader', { name: 'Wenn …' })).toBeVisible();
 	await expect(page.getByRole('columnheader', { name: 'zählt', exact: true })).toBeVisible();
@@ -735,6 +741,7 @@ test('#111: Regeln zeigen vier Tabellen und die Übernahme der Vorrunde', async 
 	await expect(page.getByRole('columnheader', { name: 'Punkte', exact: true })).toBeVisible();
 	await expect(page.getByRole('columnheader', { name: 'Wer gibt auf' })).toBeVisible();
 	await expect(page.getByRole('columnheader', { name: 'Faktor', exact: true })).toBeVisible();
+	await expect(page.getByText('Gegner schwächer × 0.85 = 23.8')).toBeVisible();
 	await expect(page.getByRole('columnheader', { name: 'Was', exact: true })).toHaveCount(2);
 
 	await page.getByText('Stichtag', { exact: true }).click();
