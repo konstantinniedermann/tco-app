@@ -597,6 +597,120 @@ test('#111: Spieler: Wischen blättert die Runde, das Team bleibt offen, die Ste
 	expect(fehler).toEqual([]);
 });
 
+test('#111: Aufstellung: Runden wählen, Team bleibt offen und gemerkt', async ({
+	page,
+	isMobile
+}, info) => {
+	test.skip(info.project.name === 'android', 'iPhone und PC'); // skip: Der Rahmen «Fantasy» ist für iPhone und PC gezeichnet; Android teilt den Code mit dem PC-Chrome
+	test.setTimeout(90_000);
+	const fehler = sammleKonsolenfehler(page);
+	const konto = await neuesKonto('Ilse');
+	await spieltBeispielSaisonMit(konto.mitgliedId);
+	const name = `${konto.vorname} ${konto.nachname}`;
+	await meldeAn(page, isMobile, konto);
+
+	// Über die Rangliste zur eigenen Aufstellung der Runde 2 (aus Runde 1 übernommen, dieselben Teams).
+	await page.goto('/fantasy/rangliste');
+	await expect(page.getByRole('heading', { level: 2, name: 'Runde 2' })).toBeVisible();
+	const runde2 = page.waitForResponse((r) =>
+		/^\/api\/fantasy\/aufstellung\/\d+\/2$/.test(new URL(r.url()).pathname)
+	);
+	await page.getByRole('link', { name, exact: true }).click();
+	await expect(page).toHaveURL(/\/fantasy\/aufstellung\/\d+\/2$/);
+	const rundeText = (n: number) => page.getByText(`Runde ${n}`, { exact: true });
+	await expect(rundeText(2)).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Vorherige Runde' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Nächste Runde' })).toHaveCount(0);
+	await pruefeBildschirm(page, info, 'fantasy-aufstellung-runden');
+
+	// Das zweite Team öffnen, über seine Titelzeile (Team-Name aus der Antwort des Servers).
+	const plaetze = (await (await runde2).json()).plaetze as { teamId: number; liga: string }[];
+	const zweites = plaetze[1];
+	const genau = new RegExp('^' + zweites.liga.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s');
+	const titel = page.locator('summary').filter({ hasText: genau });
+	const team = page.getByRole('group').filter({ has: titel });
+	// Die Teams stehen je Runde nach Punkten, das Team rückt also; damit die Seite es an derselben
+	// Höhe halten kann, muss sie rollen können (am PC passt sie sonst ganz ins Fenster).
+	if (!isMobile) await page.setViewportSize({ width: page.viewportSize()!.width, height: 600 });
+	await titel.click();
+	await expect(team).toHaveAttribute('open', '');
+	let hoehe = (await titel.boundingBox())!.y;
+
+	await wische(page, 120, 260);
+	await expect(page).toHaveURL(/\/fantasy\/aufstellung\/\d+\/1$/);
+	await expect(page.getByText(/^Runde 1 · /)).toBeVisible();
+	await expect(rundeText(1)).toBeVisible();
+	await expect(team).toHaveAttribute('open', '');
+	await expect
+		.poll(async () => Math.abs((await titel.boundingBox())!.y - hoehe))
+		.toBeLessThanOrEqual(2);
+
+	// «Nächste Runde», die Antwort kommt verzögert: Bis sie da ist, bleibt Runde 1; danach steht das
+	// Team an derselben Höhe.
+	let freigeben = () => {};
+	const freigegeben = new Promise<void>((weiter) => (freigeben = weiter));
+	await page.route('**/api/fantasy/aufstellung/*/2', async (route) => {
+		await freigegeben;
+		await route.fallback();
+	});
+	const naechste = page.getByRole('button', { name: 'Nächste Runde' });
+	await naechste.scrollIntoViewIfNeeded();
+	hoehe = (await titel.boundingBox())!.y;
+	await naechste.click();
+	await expect(rundeText(1)).toBeVisible();
+	await expect(page).toHaveURL(/\/fantasy\/aufstellung\/\d+\/1$/);
+	freigeben();
+	await expect(page).toHaveURL(/\/fantasy\/aufstellung\/\d+\/2$/);
+	await expect(page.getByText(/^Runde 2 · /)).toBeVisible();
+	await expect(team).toHaveAttribute('open', '');
+	await expect
+		.poll(async () => Math.abs((await titel.boundingBox())!.y - hoehe))
+		.toBeLessThanOrEqual(2);
+	await page.unroute('**/api/fantasy/aufstellung/*/2');
+
+	// Fehlt das Team in Runde 1, bleibt die Rundenwahl sichtbar; zurück in Runde 2 ist es wieder offen.
+	await aendereAntwort(page, '**/api/fantasy/aufstellung/*/1', (a) => ({
+		...a,
+		plaetze: (a.plaetze as { teamId: number }[]).filter((p) => p.teamId !== zweites.teamId)
+	}));
+	await wische(page, 120, 260);
+	await expect(page.getByText(/^Runde 1 · /)).toBeVisible();
+	await expect(titel).toHaveCount(0);
+	await expect(rundeText(1)).toBeInViewport();
+	await wische(page, 260, 120);
+	await expect(page.getByText(/^Runde 2 · /)).toBeVisible();
+	await expect(team).toHaveAttribute('open', '');
+	await page.unroute('**/api/fantasy/aufstellung/*/1');
+
+	// Das Blättern hinterlässt keine Einträge im Verlauf.
+	await page.goBack();
+	await expect(page).toHaveURL(/\/fantasy\/rangliste$/);
+	await expect(page.getByRole('heading', { level: 1, name: 'Rangliste' })).toBeVisible();
+
+	// Wer die Seite verlässt, während eine Runde lädt, bleibt dort: Die späte Antwort ändert die
+	// Adresse nicht mehr.
+	await page.goForward();
+	await expect(page.getByText(/^Runde 2 · /)).toBeVisible();
+	let weiter = () => {};
+	const spaeter = new Promise<void>((los) => (weiter = los));
+	await page.route('**/api/fantasy/aufstellung/*/1', async (route) => {
+		await spaeter;
+		await route.fallback();
+	});
+	const runde1 = page.waitForResponse((r) =>
+		/^\/api\/fantasy\/aufstellung\/\d+\/1$/.test(new URL(r.url()).pathname)
+	);
+	await page.getByRole('button', { name: 'Vorherige Runde' }).click();
+	await page.getByRole('link', { name: '‹ Aufstellung', exact: true }).click();
+	await expect(page).toHaveURL(/\/fantasy$/);
+	weiter();
+	await runde1;
+	await page.evaluate(() => new Promise((fertig) => requestAnimationFrame(fertig)));
+	await expect(page).toHaveURL(/\/fantasy$/);
+	await page.unroute('**/api/fantasy/aufstellung/*/1');
+	expect(fehler).toEqual([]);
+});
+
 test('#111: Die Reiter bleiben gleich hoch, egal welcher aktiv ist (375 px)', async ({
 	page,
 	isMobile

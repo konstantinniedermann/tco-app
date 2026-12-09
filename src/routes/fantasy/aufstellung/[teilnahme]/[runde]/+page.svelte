@@ -1,22 +1,35 @@
 <script lang="ts">
+	import { replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import PlatzzeileFest from '../../../../../lib/fantasy/PlatzzeileFest.svelte';
 	import Punktestand from '../../../../../lib/fantasy/Punktestand.svelte';
 	import ResultatTabelle from '../../../../../lib/fantasy/ResultatTabelle.svelte';
+	import Rundenwahl from '../../../../../lib/fantasy/Rundenwahl.svelte';
+	import {
+		holeFantasyAufstellung,
+		type AufstellungDetail
+	} from '../../../../../lib/fantasy/api.ts';
 	import {
 		aendernBisText,
 		punkteText,
 		spieleFehlenText
 	} from '../../../../../lib/fantasy/anzeige.ts';
+	import type { Wahl } from '../../../../../lib/fantasy/rundenwahl.ts';
+	import { leiteUmNachAktion } from '../../../../../lib/login/waechter.ts';
 	import Zurueck from '../../../../../lib/ui/Zurueck.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
+	// Die gezeigte Runde: zu Beginn die der Adresse (bei neuem `data` wieder von dort); die Rundenwahl
+	// wechselt sie ohne Seitenwechsel.
+	let angezeigt = $derived({ runde: data.runde, aufstellung: data.aufstellung });
+	const runde = $derived(angezeigt.runde);
+	const aufstellung = $derived(angezeigt.aufstellung);
+
 	const rangliste = $derived(data.rangliste);
-	const aufstellung = $derived(data.aufstellung);
 	const eigene = $derived(rangliste.eigene?.teilnahme === data.teilnahme);
-	const rundeDaten = $derived(rangliste.runden.find((r) => r.nummer === data.runde));
+	const rundeDaten = $derived(rangliste.runden.find((r) => r.nummer === runde));
 	// Wer die Person ist und wo sie in der Runde steht, kommt aus der Rangliste; nach dem Jahr der
 	// Saison fehlen die Runden dort, die eigene Zeile bleibt.
 	const eintrag = $derived(
@@ -29,6 +42,8 @@
 		rundeDaten?.rangliste.find((z) => z.teilnahme === data.teilnahme)?.rang ?? null
 	);
 	const fest = $derived(aufstellung?.punkte !== null && aufstellung?.punkte !== undefined);
+	// Die Rundenwahl nur nach dem Stichtag, über die Runden mit Aufstellung dieser Teilnahme.
+	const mitRundenwahl = $derived(fest && (aufstellung?.runden.includes(runde) ?? false));
 	// Bei übernommener Aufstellung nennt der Server die Runde, aus der sie stammt.
 	const uebernommenAus = $derived(aufstellung?.herkunft === 'vorrunde' ? aufstellung.runde : null);
 	const vorlaeufig = $derived(
@@ -37,7 +52,7 @@
 	// Die leise Zeile unter dem Titel: für die eigene Aufstellung seit wann sie fest ist, sonst Rang und
 	// Punkte der Person.
 	const untertitel = $derived.by(() => {
-		const teile = [`Runde ${data.runde}`];
+		const teile = [`Runde ${runde}`];
 		if (eigene) {
 			teile.push(
 				!fest
@@ -54,10 +69,40 @@
 		}
 		return teile.join(' · ');
 	});
+
+	// Wechselt die gezeigte Runde: lädt ihre Aufstellung und ersetzt die Adresse, ohne Eintrag im
+	// Verlauf und ohne Seitenwechsel (der würde die Seite nach oben rollen). Eine ältere Antwort, die
+	// nach einer neueren eintrifft, zählt nicht; ohne Aufstellung bleibt die Runde.
+	let anfrage = 0;
+	// Neues `data` oder eine andere Seite: Eine Antwort, die noch unterwegs ist, zählt nicht mehr
+	// (sie ersetzte sonst die Adresse der Seite, die jetzt steht).
+	$effect(() => {
+		void data;
+		return () => {
+			anfrage++;
+		};
+	});
+	async function waehle(wahl: Wahl) {
+		if (wahl.art !== 'runde') return;
+		const teilnahme = data.teilnahme;
+		const nummer = ++anfrage;
+		const r = await holeFantasyAufstellung(teilnahme, wahl.nummer);
+		if (nummer !== anfrage) return;
+		if (await leiteUmNachAktion(r)) return;
+		if (r.art !== 'ok') return;
+		angezeigt = { runde: wahl.nummer, aufstellung: r.daten };
+		await replaceState(
+			resolve('/fantasy/aufstellung/[teilnahme]/[runde]', {
+				teilnahme: String(teilnahme),
+				runde: String(wahl.nummer)
+			}),
+			{}
+		);
+	}
 </script>
 
 <svelte:head>
-	<title>Aufstellung Runde {data.runde} – TCO Fantasy</title>
+	<title>Aufstellung Runde {runde} – TCO Fantasy</title>
 </svelte:head>
 
 {#if eigene}
@@ -69,13 +114,31 @@
 {#if !aufstellung}
 	<h1>Aufstellung</h1>
 	<p>Für diese Runde gibt es keine Aufstellung.</p>
-{:else if eigene}
-	<h1>Aufstellung</h1>
+{:else}
+	<h1>{eigene ? 'Aufstellung' : (eintrag?.name ?? 'Aufstellung')}</h1>
 	<p class="leise">{untertitel}</p>
-	{#if aufstellung.punkte !== null}
+	{#if mitRundenwahl}
+		<Rundenwahl
+			runden={aufstellung.runden}
+			wahl={{ art: 'runde', nummer: runde }}
+			{runde}
+			onwahl={waehle}
+			mitGesamt={false}
+		>
+			{@render karten(aufstellung)}
+		</Rundenwahl>
+	{:else}
+		{@render karten(aufstellung)}
+	{/if}
+{/if}
+
+<!-- Punktestand (nur die eigene) und Plätze der gezeigten Runde; nach dem Stichtag auf der
+     Wischfläche der Rundenwahl. -->
+{#snippet karten(a: AufstellungDetail)}
+	{#if eigene && a.punkte !== null}
 		<section class="karte" aria-label="Punktestand">
 			<Punktestand
-				punkte={aufstellung.punkte}
+				punkte={a.punkte}
 				{rang}
 				von={rundeDaten && rundeDaten.rangliste.length > 0 ? rundeDaten.rangliste.length : null}
 				{vorlaeufig}
@@ -84,31 +147,15 @@
 	{/if}
 	<section class="karte" aria-labelledby="plaetze-titel">
 		<div class="karte-kopf">
-			<h2 id="plaetze-titel">Deine Plätze</h2>
-			<span class="plakette plakette-leise">{fest ? 'fest' : 'offen'}</span>
+			<h2 id="plaetze-titel">{eigene ? 'Deine Plätze' : `Aufstellung Runde ${runde}`}</h2>
+			<span class="plakette plakette-leise">{fest || !eigene ? 'fest' : 'offen'}</span>
 		</div>
 		{#if fest}
-			<ResultatTabelle plaetze={aufstellung.plaetze} runde={data.runde} {uebernommenAus} />
+			<ResultatTabelle plaetze={a.plaetze} {runde} {uebernommenAus} />
 		{:else}
-			{#each aufstellung.plaetze as platz (platz.teamId)}
+			{#each a.plaetze as platz (platz.teamId)}
 				<PlatzzeileFest {platz} />
 			{/each}
 		{/if}
 	</section>
-{:else}
-	<h1>{eintrag?.name ?? 'Aufstellung'}</h1>
-	<p class="leise">{untertitel}</p>
-	<section class="karte" aria-labelledby="plaetze-titel">
-		<div class="karte-kopf">
-			<h2 id="plaetze-titel">Aufstellung Runde {data.runde}</h2>
-			<span class="plakette plakette-leise">fest</span>
-		</div>
-		{#if fest}
-			<ResultatTabelle plaetze={aufstellung.plaetze} runde={data.runde} {uebernommenAus} />
-		{:else}
-			{#each aufstellung.plaetze as platz (platz.teamId)}
-				<PlatzzeileFest {platz} />
-			{/each}
-		{/if}
-	</section>
-{/if}
+{/snippet}
