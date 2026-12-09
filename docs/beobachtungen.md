@@ -121,6 +121,42 @@ Letzte Auswertung: 24.11.2026
 
 ## Offen
 
+### 2026-12-09 — Fantasy-Beitritt: Thema einschalten nicht in derselben Transaktion
+
+**Thema:** Code
+
+**Fundort:** `src/lib/server/fantasy/aufstellung.ts` → `machMit`
+
+**Beobachtung:** Die Teilnahme wird angelegt und das Thema *Fantasy* am Konto danach in einem zweiten Schritt eingeschaltet. Scheitert nur der zweite, bleibt das Thema aus; ein erneuter Beitritt schaltet es absichtlich nicht mehr an. Die Person bekommt keine Fantasy-Pushes, kann das Thema aber im Profil selbst einschalten.
+
+**Ursprung:** Final-Review und `merge-reviewer` zu #108.
+
+**Einschätzung:** Selten und selbst behebbar. Beide Schritte in eine Transaktion legen, mit Test.
+
+### 2026-12-09 — Fantasy-Melden: Abfrage der Aufstellungen ohne Saison
+
+**Thema:** Code
+
+**Fundort:** `src/lib/server/fantasy/melden.ts` → `meldeErinnerung`, Abfrage auf `fantasy_aufstellung`
+
+**Beobachtung:** Wer schon eine eigene Aufstellung hat, wird nur nach Runde gesucht, nicht nach Saison. Das Ergebnis stimmt, weil die Teilnahme die Saison trägt und darüber verbunden wird, aber die Abfrage liest mehr als nötig.
+
+**Ursprung:** Final-Review #108.
+
+**Einschätzung:** Kosmetik; beim nächsten Anfassen der Datei den Saisonfilter ergänzen.
+
+### 2026-12-09 — Tests zu #108: zwei kleine Lücken
+
+**Thema:** Code
+
+**Fundort:** `src/lib/server/fantasy/melden.db.test.ts` (Test mit zwei Geräten), `tests/e2e/benachrichtigungen.test.ts` (Kommentar «alle drei Themen»)
+
+**Beobachtung:** Der Test mit zwei Geräten prüft die Pushes, aber nicht, dass genau ein Merker entsteht. Ein Kommentar im E2E spricht noch von drei Themen; seit #108 sind es vier, wobei *TCO Fantasy* nur mit eingeschaltetem Fantasy erscheint.
+
+**Ursprung:** Final-Review #108.
+
+**Einschätzung:** Kein Fehler im Verhalten; beim nächsten Anfassen mitnehmen.
+
 ### 2026-12-09 — iPhone-E2E unter Last: WebKit meldet abgebrochene Ladevorgänge als Konsolenfehler
 
 **Thema:** Code
@@ -130,6 +166,8 @@ Letzte Auswertung: 24.11.2026
 **Beobachtung:** Einmal rot in `make check` (Load um 7), wegen des Konsolenfehlers «TypeError: Importing a module script failed.»; danach allein 5 von 5 grün. Dasselbe Symptom zeigte ein neuer Test von #108, als er direkt nach dem Login `page.goto('/profil')` aufrief; mit dem Klick in der Hauptnavigation war er stabil.
 
 **Nachtrag:** Im nächsten Lauf war stattdessen `tests/e2e/fantasy.test.ts` («#107: Ist TCO Fantasy aus …», `iphone`) rot: «… /api/benachrichtigungen due to access control checks» und «… /api/interclub/folgen …», also Anfragen des Bereichs «Benachrichtigungen», die beim Verlassen des Profils abbrachen; allein 8 von 8 grün.
+
+**Nachtrag 2:** Im Lauf danach (Load über 10) war `tests/e2e/verwaltung.test.ts` («A-ROLLE-01, RR-07 …», `iphone`) rot: «Clicking the checkbox did not change its state» beim Radio «CM-Admin». Der fünfte Lauf bei Load um 7 war ganz grün.
 
 **Ursprung:** `make check` auf `feat/issue-108`.
 
@@ -228,6 +266,8 @@ soll.
 **Ursprung:** Final-Review #106.
 
 **Einschätzung:** Vor #107 angehen, weil die Seiten `/rangliste` und `/spieler` laden. Wertung in wenigen Sammelabfragen laden, die beiden Schnittstellen auf `ladeEinsaetze` beschränken.
+
+**Nachtrag 09.12. (Review #108):** Seit #108 ruft auch der stündliche Fantasy-Takt `ladeWertung` auf (`meldeResultat` in `src/lib/server/fantasy/melden.ts`), das ganze Jahr, auch wenn keine Runde in den 21 Tagen nach ihrem Stichtag liegt. Ein früher Ausstieg ohne mögliche Runde spart das.
 
 ### 2026-12-07 — Fantasy: Wiedereintritt kopiert nachträglich Runden der Abwesenheit
 
