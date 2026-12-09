@@ -132,22 +132,29 @@ describe('Beispiel-Saison über den Jahreswechsel: die Kopie steht in den Daten,
 		test(`A-FANTASY-BEISPIEL-06: ${wann}: frische Datenbank → Kopie 2027 mit wählbaren Teams in Runde 1; ein zweiter Lauf ersetzt sie`, async () => {
 			const { db } = eigene;
 			await nurDieQuelle(db);
-			const { saison } = await legeBeispielFantasyAn(db, jetzt, { mitspielende: false });
+			const { saison } = await legeBeispielFantasyAn(db, jetzt);
 			expect(saison).toBe(2027);
-			const runde1 = (await ladeRunden(db, 2027)).find((r) => r.nummer === 1)!;
+			const runden = await ladeRunden(db, 2027);
+			const runde1 = runden.find((r) => r.nummer === 1)!;
 			expect((await ladeWaehlbareTeams(db, 2027, runde1)).length).toBeGreaterThan(0);
+			expect(offeneRunde(runden, jetzt)?.nummer).toBe(3);
+			// Die erfundenen Aufstellungen gibt es nur mit Vorsaison: alle sechs haben in Runde 1 Punkte.
+			const eins = (await ladeWertung(db, 2027, jetzt)).runden.find((r) => r.nummer === 1)!;
+			expect(eins.rangliste).toHaveLength(6);
+			expect(eins.rangliste.every((z) => z.zehntel > 0)).toBe(true);
 			expect(await istBeispielKopie(db, 2027)).toBe(true);
 
-			expect((await legeBeispielFantasyAn(db, jetzt, { mitspielende: false })).saison).toBe(2027);
+			expect((await legeBeispielFantasyAn(db, jetzt)).saison).toBe(2027);
+			expect((await ladeFantasyStand(db, jetzt))?.teilnehmende).toBe(6);
 			expect(await anzahl(db, icTeam, 2028)).toBe(0);
 			expect(await anzahl(db, icTeam, 2027)).toBe(await anzahl(db, icTeam, 2026));
 		}, 60_000);
 	}
 
-	test('A-FANTASY-BEISPIEL-07: entfernen im Januar trifft die Kopie samt Vorgaben, die Quelle bleibt', async () => {
+	test('A-FANTASY-BEISPIEL-07: eine im Januar angelegte Kopie: entfernen trifft die Kopie samt Vorgaben, die Quelle bleibt', async () => {
 		const { db } = eigene;
 		await nurDieQuelle(db);
-		await legeBeispielFantasyAn(db, new Date('2026-12-28T10:00:00Z'));
+		await legeBeispielFantasyAn(db, new Date('2027-01-15T10:00:00Z'));
 		await db.insert(fantasyVorgabe).values({ saison: 2027, teamId: 1, stId: 1 });
 		const begegnungen2026 = await anzahl(db, icBegegnung, 2026);
 
