@@ -18,6 +18,7 @@ import {
 	legeBeispielClubabendAn,
 	meldeBeispielAntworten
 } from './beispiel-anlass.ts';
+import { legeBeispielFantasyAn } from './beispiel-fantasy.ts';
 import { legeBeispielInterclubAn } from './beispiel-interclub.ts';
 import { legeBeispielMitgliederAn } from './beispiel-mitglieder.ts';
 import { beispielTurnierSpieler } from './beispiel-turnier-fuellung.ts';
@@ -68,6 +69,8 @@ async function seed(): Promise<void> {
 		await legeBeispielTurnierAn(db, jetzt);
 		// Interclub-Resultate 2026 aus Dateien, ohne Netz.
 		await legeBeispielInterclubAn(db, jetzt);
+		// Beispiel-Saison für TCO Fantasy: Kopie der neuesten Saison als «Jahr + 1» mit offener Runde 3.
+		await legeBeispielFantasyAn(db, jetzt);
 		// Testbestand: rund 200 Mitglieder, ein zweiter Anlass, gemischte Antworten auf beide (auf die
 		// GV auch die 80 Spieler des Beispielturniers).
 		const bestand = await legeBeispielMitgliederAn(db, jetzt);

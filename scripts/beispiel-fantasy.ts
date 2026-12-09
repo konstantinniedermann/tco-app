@@ -1,0 +1,249 @@
+// Beispiel-Saison für TCO Fantasy (#107): kopiert die neueste Interclub-Saison der Datenbank als
+// «Jahr + 1» mit verschobenen Daten, sodass Runde 1 und 2 vorbei sind und Runde 3 offen ist, und
+// lässt sechs erfundene Mitglieder in den ersten beiden Runden mitspielen.
+//   node scripts/beispiel-fantasy.ts                       legt die Beispiel-Saison an (ersetzt eine alte Kopie)
+//   node scripts/beispiel-fantasy.ts --ohne-mitspielende   dasselbe ohne erfundene Mitglieder
+//   node scripts/beispiel-fantasy.ts --weg                 entfernt die Kopie samt Teilnahmen und Aufstellungen
+// Lokal und im E2E kopiert sie die Beispieldaten 2026, auf Test die echten öffentlichen Daten.
+// Vor dem echten Import der nächsten Saison auf Test immer `--weg` (sonst mischen sich echte und
+// erfundene Spieler); `--weg` löscht die ganze Saison, auch eine echt importierte.
+// Betrieb: betrieb/README.md. Logs enthalten nur feste Texte.
+import { desc, eq, lt } from 'drizzle-orm';
+import { parseArgs } from 'node:util';
+import { erstelleDb, type Db } from '../src/lib/server/db/index.ts';
+import {
+	fantasyAufstellung,
+	fantasyPlatz,
+	fantasyTeilnahme,
+	icBegegnung,
+	icBericht,
+	icEntscheid,
+	icPartie,
+	icRang,
+	icSpieler,
+	icStand,
+	icTeam,
+	mitglied
+} from '../src/lib/server/db/schema.ts';
+import { heuteInZuerich, jahrInZuerich, plusTage } from '../src/lib/server/datum.ts';
+import { ladeEinsaetze } from '../src/lib/server/fantasy/einsatz.ts';
+import { ladeRunden, type Runde } from '../src/lib/server/fantasy/runde.ts';
+import { MAX_PLAETZE } from '../src/lib/server/fantasy/aufstellung.ts';
+import { ladeWaehlbareTeams } from '../src/lib/server/fantasy/spieler.ts';
+import { ERFUNDENE_MITGLIEDER, legeErfundeneMitgliederAn } from './erfundene-mitglieder.ts';
+
+const STUNDE = 3_600_000;
+const BLOCK = 500;
+
+// Drei Namen aus dem Bestand von `erfundene-mitglieder.ts`, drei weitere erfundene.
+const MITSPIELENDE = [
+	...ERFUNDENE_MITGLIEDER,
+	{ vorname: 'Nora', nachname: 'Entwurf', email: 'nora.entwurf@example.org' },
+	{ vorname: 'Ben', nachname: 'Skizze', email: 'ben.skizze@example.org' },
+	{ vorname: 'Lia', nachname: 'Vorschau', email: 'lia.vorschau@example.org' }
+];
+
+const TAG_MS = 86_400_000;
+const tageSeit = (iso: string): number => Date.parse(`${iso}T00:00:00Z`) / TAG_MS;
+
+async function inBloecken<T>(
+	zeilen: T[],
+	schreibe: (teil: T[]) => Promise<unknown>
+): Promise<void> {
+	for (let i = 0; i < zeilen.length; i += BLOCK) await schreibe(zeilen.slice(i, i + BLOCK));
+}
+
+/** Entfernt die Interclub-Daten und die Teilnahmen der Saison (kaskadiert bis zu den Aufstellungen). */
+export async function entferneBeispielFantasy(db: Db, saison: number): Promise<void> {
+	await db.delete(fantasyTeilnahme).where(eq(fantasyTeilnahme.saison, saison));
+	await db.delete(icStand).where(eq(icStand.saison, saison));
+	await db.delete(icTeam).where(eq(icTeam.saison, saison));
+}
+
+async function neuesteQuelle(db: Db, ziel: number): Promise<number | null> {
+	const [z] = await db
+		.select({ saison: icTeam.saison })
+		.from(icTeam)
+		.where(lt(icTeam.saison, ziel))
+		.orderBy(desc(icTeam.saison))
+		.limit(1);
+	return z?.saison ?? null;
+}
+
+async function kopiere(db: Db, quelle: number, ziel: number, jetzt: Date, wochen: number) {
+	const verschiebe = (datum: string) => plusTage(datum, 7 * wochen);
+	const teams = await db.select().from(icTeam).where(eq(icTeam.saison, quelle));
+	await inBloecken(teams, (t) => db.insert(icTeam).values(t.map((z) => ({ ...z, saison: ziel }))));
+	const begegnungen = await db.select().from(icBegegnung).where(eq(icBegegnung.saison, quelle));
+	await inBloecken(begegnungen, (t) =>
+		db
+			.insert(icBegegnung)
+			.values(t.map((z) => ({ ...z, saison: ziel, datum: verschiebe(z.datum) })))
+	);
+	const entscheide = await db.select().from(icEntscheid).where(eq(icEntscheid.saison, quelle));
+	await inBloecken(entscheide, (t) =>
+		db
+			.insert(icEntscheid)
+			.values(t.map((z) => ({ ...z, saison: ziel, datum: verschiebe(z.datum) })))
+	);
+	const raenge = await db.select().from(icRang).where(eq(icRang.saison, quelle));
+	await inBloecken(raenge, (t) => db.insert(icRang).values(t.map((z) => ({ ...z, saison: ziel }))));
+	const staende = await db.select().from(icStand).where(eq(icStand.saison, quelle));
+	await inBloecken(staende, (t) =>
+		db.insert(icStand).values(t.map((z) => ({ ...z, saison: ziel, abgerufenAm: jetzt })))
+	);
+	const berichte = await db.select().from(icBericht).where(eq(icBericht.saison, quelle));
+	await inBloecken(berichte, (t) =>
+		db.insert(icBericht).values(t.map((z) => ({ ...z, saison: ziel })))
+	);
+	const partien = await db.select().from(icPartie).where(eq(icPartie.saison, quelle));
+	await inBloecken(partien, (t) =>
+		db.insert(icPartie).values(t.map((z) => ({ ...z, saison: ziel })))
+	);
+	const spieler = await db.select().from(icSpieler).where(eq(icSpieler.saison, quelle));
+	await inBloecken(spieler, (t) =>
+		db.insert(icSpieler).values(t.map((z) => ({ ...z, saison: ziel })))
+	);
+}
+
+async function lasseMitspielen(db: Db, ziel: number, runden: Runde[]): Promise<void> {
+	await legeErfundeneMitgliederAn(db, MITSPIELENDE);
+	const mitglieder = [];
+	for (const m of MITSPIELENDE) {
+		const [z] = await db
+			.select({ id: mitglied.id })
+			.from(mitglied)
+			.where(eq(mitglied.email, m.email));
+		mitglieder.push(z.id);
+	}
+	const einsaetze = await ladeEinsaetze(db, ziel);
+	const vorErsterRunde = new Date(runden[0].stichtag.getTime() - 24 * STUNDE);
+	for (const [i, mitgliedId] of mitglieder.entries()) {
+		const [teilnahme] = await db
+			.insert(fantasyTeilnahme)
+			.values({ mitgliedId, saison: ziel, seit: vorErsterRunde })
+			.returning({ id: fantasyTeilnahme.id });
+		for (const runde of runden.filter((r) => r.nummer <= 2)) {
+			const teams = (await ladeWaehlbareTeams(db, ziel, runde)).slice(0, MAX_PLAETZE);
+			if (teams.length === 0) continue;
+			const [aufstellung] = await db
+				.insert(fantasyAufstellung)
+				.values({
+					teilnahmeId: teilnahme.id,
+					runde: runde.nummer,
+					gespeichertAm: new Date(runde.stichtag.getTime() - 12 * STUNDE)
+				})
+				.returning({ id: fantasyAufstellung.id });
+			const plaetze = teams.map((t, k) => {
+				// Wer in dieser Runde gespielt hat, kommt zuerst; je Mitspielendem eine andere Wahl.
+				const gespielt = new Set(
+					einsaetze
+						.filter((e) => e.runde === runde.nummer && e.teamId === t.teamId)
+						.map((e) => e.stId)
+				);
+				const reihe = [
+					...t.spieler.filter((s) => gespielt.has(s.stId)),
+					...t.spieler.filter((s) => !gespielt.has(s.stId))
+				].map((s) => s.stId);
+				const n = reihe.length;
+				const erste = Math.min(i, n - 1) % n;
+				return {
+					aufstellungId: aufstellung.id,
+					teamId: t.teamId,
+					prio1: reihe[erste],
+					prio2: reihe[(erste + 1) % n],
+					captain: k === 0
+				};
+			});
+			await db.insert(fantasyPlatz).values(plaetze);
+		}
+	}
+}
+
+/**
+ * Legt die Beispiel-Saison «Jahr + 1» an; eine alte Kopie wird vorher entfernt. Quelle ist die
+ * neueste Saison vor dem Ziel. Scheitert mit festem Text, wenn keine Quelle da ist oder die Runden
+ * nach dem Verschieben nicht passen (Runde 1 und 2 vorbei, Runde 3 offen).
+ */
+export async function legeBeispielFantasyAn(
+	db: Db,
+	jetzt: Date,
+	o: { mitspielende?: boolean } = {}
+): Promise<{ saison: number }> {
+	const ziel = jahrInZuerich(jetzt) + 1;
+	await entferneBeispielFantasy(db, ziel);
+	const quelle = await neuesteQuelle(db, ziel);
+	if (quelle === null) throw new Error('Beispiel-Saison: keine Interclub-Daten als Quelle');
+	const quellRunden = await ladeRunden(db, quelle);
+	const runde2 = quellRunden.find((r) => r.nummer === 2);
+	const runde3 = quellRunden.find((r) => r.nummer === 3);
+	if (!runde2 || !runde3) throw new Error('Beispiel-Saison passt nicht');
+	// Ganze Wochen, damit die Wochentage bleiben: das früheste Spiel von Runde 3 fällt auf frühestens
+	// übermorgen. Läge dann Runde 2 noch nicht hinter uns (Runden eine Woche auseinander, Runde 3
+	// genau in acht Tagen), rückt alles eine Woche vor: Runde 3 ist bis morgen 0 Uhr offen.
+	const heute = tageSeit(heuteInZuerich(jetzt));
+	let wochen = Math.ceil((heute + 2 - tageSeit(heuteInZuerich(runde3.stichtag))) / 7);
+	if (tageSeit(heuteInZuerich(runde2.stichtag)) + 7 * wochen > heute) wochen -= 1;
+	try {
+		await kopiere(db, quelle, ziel, jetzt, wochen);
+		const runden = await ladeRunden(db, ziel);
+		const [r1, r2, r3] = [1, 2, 3].map((n) => runden.find((r) => r.nummer === n));
+		if (!r1 || !r2 || !r3 || !(r1.stichtag < jetzt && r2.stichtag < jetzt && jetzt < r3.stichtag))
+			throw new Error('Beispiel-Saison passt nicht');
+		if (o.mitspielende ?? true) await lasseMitspielen(db, ziel, runden);
+	} catch (e) {
+		await entferneBeispielFantasy(db, ziel);
+		throw e;
+	}
+	return { saison: ziel };
+}
+
+const HILFE = `beispiel-fantasy: legt die Beispiel-Saison für TCO Fantasy an.
+  (ohne Angabe)          Beispiel-Saison anlegen, eine alte Kopie ersetzen
+  --ohne-mitspielende    ohne erfundene Mitglieder anlegen
+  --weg                  Beispiel-Saison entfernen (vor dem echten Import der Saison)
+  --hilfe                diesen Text zeigen`;
+
+if (import.meta.main) {
+	let werte: { weg?: boolean; hilfe?: boolean; 'ohne-mitspielende'?: boolean };
+	try {
+		werte = parseArgs({
+			args: process.argv.slice(2),
+			options: {
+				weg: { type: 'boolean' },
+				hilfe: { type: 'boolean' },
+				'ohne-mitspielende': { type: 'boolean' }
+			},
+			strict: true
+		}).values;
+	} catch {
+		console.error(HILFE);
+		process.exit(1);
+	}
+	if (werte.hilfe) {
+		console.log(HILFE);
+		process.exit(0);
+	}
+	const url = process.env.DATABASE_URL;
+	if (!url) {
+		console.error('beispiel-fantasy: DATABASE_URL fehlt');
+		process.exit(1);
+	}
+	const db = erstelleDb(url);
+	try {
+		const jetzt = new Date();
+		if (werte.weg) {
+			await entferneBeispielFantasy(db, jahrInZuerich(jetzt) + 1);
+			console.log('beispiel-fantasy: Beispiel-Saison entfernt');
+		} else {
+			await legeBeispielFantasyAn(db, jetzt, { mitspielende: !werte['ohne-mitspielende'] });
+			console.log('beispiel-fantasy: Beispiel-Saison angelegt');
+		}
+	} catch {
+		// Fehler aus der Datenbank nennen in der Meldung Werte: nichts davon ausgeben.
+		console.error('beispiel-fantasy: abgebrochen');
+		process.exitCode = 1;
+	} finally {
+		await db.$client.end();
+	}
+}
