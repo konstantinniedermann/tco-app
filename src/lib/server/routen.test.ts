@@ -119,6 +119,7 @@ import {
 import {
 	getFantasy,
 	getFantasyAufstellung,
+	getFantasyEinstieg,
 	getFantasyRangliste,
 	getFantasySpieler,
 	postFantasyAufstellung,
@@ -296,6 +297,7 @@ const ROUTEN: Record<string, Partial<Record<Methode, Verdrahtung>> | typeof EIGE
 	'/api/fantasy': { GET: [getFantasy, 'fantasy'] },
 	'/api/fantasy/aufstellung': { POST: [postFantasyAufstellung, 'fantasy'] },
 	'/api/fantasy/aufstellung/[teilnahme]/[runde]': { GET: [getFantasyAufstellung, 'fantasy'] },
+	'/api/fantasy/einstieg': { GET: [getFantasyEinstieg, 'fantasy'] },
 	'/api/fantasy/rangliste': { GET: [getFantasyRangliste, 'fantasy'] },
 	'/api/fantasy/spieler': { GET: [getFantasySpieler, 'fantasy'] },
 	'/api/fantasy/teilnahme': { POST: [postFantasyTeilnahme, 'fantasy'] },
