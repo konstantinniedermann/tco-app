@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { jahrInZuerich } from '../../src/lib/server/datum.ts';
 import { formatiereBriefCode } from '../../src/lib/server/login/codes.ts';
 import {
 	folgeTeamDirekt,
@@ -14,9 +15,11 @@ import {
 	wartetAufVorladen
 } from './hilfen/seite.ts';
 
-// Reiter IC (#81): Übersicht und Team-Seite mit den Beispieldaten der Saison 2026, die jeder
-// E2E-Lauf einspielt (playwright.config.ts). Der E2E-Server läuft mit der echten Uhr; der Stand ist stabil,
-// weil alle Spiele 2026 ein Resultat haben (Saison abgeschlossen).
+// Reiter IC (#81): Übersicht und Team-Seite mit den Beispieldaten, die jeder E2E-Lauf einspielt
+// (playwright.config.ts). Die Seite zeigt die neueste Saison: die Beispiel-Saison für TCO Fantasy
+// (#107), eine Kopie der Beispieldaten 2026 als «Jahr + 1» mit verschobenen Daten (Runde 3 in vier
+// Tagen). Stand und Tabellen sind die der Kopie und darum stabil; die Daten hängen vom Lauftag ab.
+// Weil die Saison läuft, beginnt die Übersicht bei «Resultate».
 // Die Anmeldung geht per Brief-Code, damit kein Mail-Code das Budget pro IP verbraucht.
 
 test.afterAll(async () => {
@@ -24,6 +27,9 @@ test.afterAll(async () => {
 });
 
 const reiterleiste = (page: Page) => page.getByRole('navigation', { name: 'Hauptnavigation' });
+const SAISON = jahrInZuerich(new Date()) + 1;
+// Ein Datum der Kopie («Do 03.12.»): Wochentag und Tag wechseln mit dem Lauftag.
+const DATUM = String.raw`\p{L}{2} \d{2}\.\d{2}\.`;
 
 test('#81, A-INTERCLUB-01: Mitglied sieht den Reiter IC, die Übersicht und die Team-Seite mit Tabelle', async ({
 	page,
@@ -44,7 +50,16 @@ test('#81, A-INTERCLUB-01: Mitglied sieht den Reiter IC, die Übersicht und die 
 
 	await reiterleiste(page).getByRole('link', { name: 'IC', exact: true }).click();
 	await expect(page).toHaveURL(/\/interclub$/);
-	await expect(page.getByRole('heading', { level: 1, name: 'Interclub 2026' })).toBeVisible();
+	await expect(page.getByRole('heading', { level: 1, name: `Interclub ${SAISON}` })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Resultate', exact: true })).toHaveAttribute(
+		'aria-pressed',
+		'true'
+	);
+	// Runde 2 der Kopie liegt wenige Tage zurück: Die letzten 7 Tage haben immer Resultate.
+	await expect(page.getByRole('region', { name: 'Letzte Resultate' })).toBeVisible();
+	await pruefeBildschirm(page, info, 'interclub-resultate');
+
+	await page.getByRole('button', { name: 'Teams', exact: true }).click();
 	await expect(page.getByRole('button', { name: 'Teams', exact: true })).toHaveAttribute(
 		'aria-pressed',
 		'true'
@@ -53,19 +68,6 @@ test('#81, A-INTERCLUB-01: Mitglied sieht den Reiter IC, die Übersicht und die 
 	await expect(kachel).toContainText('Olten 1 · 2. von 4 · Aufstiegsspiele');
 	await pruefeBildschirm(page, info, 'interclub-teams');
 
-	await page.getByRole('button', { name: 'Resultate', exact: true }).click();
-	await expect(page.getByRole('button', { name: 'Resultate', exact: true })).toHaveAttribute(
-		'aria-pressed',
-		'true'
-	);
-	await expect(
-		page.getByText(
-			'Saison 2026 abgeschlossen. Die Saison 2027 steht hier, sobald Swiss Tennis den Spielplan veröffentlicht.'
-		)
-	).toBeVisible();
-	await pruefeBildschirm(page, info, 'interclub-resultate');
-
-	await page.getByRole('button', { name: 'Teams', exact: true }).click();
 	await kachel.click();
 	await expect(page.getByRole('heading', { level: 1, name: /2L Herren 1/ })).toBeVisible();
 	await expect(page.getByRole('link', { name: '‹ Interclub', exact: true })).toBeVisible();
@@ -81,7 +83,7 @@ test('#81, A-INTERCLUB-01: Mitglied sieht den Reiter IC, die Übersicht und die 
 	await pruefeBildschirm(page, info, 'interclub-team-tabelle');
 
 	await page.getByRole('link', { name: '‹ Interclub', exact: true }).click();
-	await expect(page.getByRole('heading', { level: 1, name: 'Interclub 2026' })).toBeVisible();
+	await expect(page.getByRole('heading', { level: 1, name: `Interclub ${SAISON}` })).toBeVisible();
 	expect(fehler).toEqual([]);
 });
 
@@ -100,6 +102,7 @@ test('#81: Mitglied öffnet eine Begegnung mit Einzel und Doppel, Gegner aufgekl
 	await wartetAufVorladen(page);
 
 	await reiterleiste(page).getByRole('link', { name: 'IC', exact: true }).click();
+	await page.getByRole('button', { name: 'Teams', exact: true }).click();
 	await page.getByRole('link', { name: /2L Herren 1/ }).click();
 	await expect(page.getByRole('heading', { level: 1, name: /2L Herren 1/ })).toBeVisible();
 	// Nur eigene, gespielte Begegnungen sind Links.
@@ -107,7 +110,7 @@ test('#81: Mitglied öffnet eine Begegnung mit Einzel und Doppel, Gegner aufgekl
 	await page.getByRole('link', { name: /Olten 1 – Villmergen/ }).click();
 
 	await expect(page.getByRole('heading', { level: 1, name: 'Olten 1 – Villmergen' })).toBeVisible();
-	await expect(page.getByText('Sa 02.05. · Heim · Runde 1')).toBeVisible();
+	await expect(page.getByText(new RegExp(`^${DATUM} · Heim · Runde 1$`, 'u'))).toBeVisible();
 	await expect(page.getByRole('region', { name: 'Endstand' })).toContainText('Sätze 16:3');
 	const erste = page.getByRole('region', { name: 'Einzel' }).getByRole('group').first();
 	await expect(erste).toContainText('Saitenbett Hannes');
@@ -133,7 +136,9 @@ test('#81: Mitglied öffnet eine Begegnung mit Einzel und Doppel, Gegner aufgekl
 		.getByRole('region', { name: 'Aufstiegsspiele' })
 		.getByRole('link', { name: /Schlieren – Olten 1/ })
 		.click();
-	await expect(page.getByText('So 07.06., 09:00 · Auswärts · Aufstiegsspiel')).toBeVisible();
+	await expect(
+		page.getByText(new RegExp(`^${DATUM}, 09:00 · Auswärts · Aufstiegsspiel$`, 'u'))
+	).toBeVisible();
 	// Sätze in der Reihenfolge Heim:Gast wie der Endstand 5:1.
 	await expect(page.getByRole('region', { name: 'Endstand' })).toContainText('Sätze 10:2');
 	await page.getByRole('button', { name: 'Doppel', exact: true }).click();
@@ -149,7 +154,7 @@ test('#81: «Resultat folgt», «keine Einzelpartien» und «Keine Einzel gemeld
 }) => {
 	test.setTimeout(90_000);
 	const fehler = sammleKonsolenfehler(page);
-	// Die Beispieldaten 2026 haben alle Resultate und Berichte: Die Antworten des Servers werden
+	// Die Beispieldaten (auch die Kopie) haben alle Resultate und Berichte: Die Antworten des Servers werden
 	// hier für diese Zustände abgeändert.
 	await page.route('**/api/interclub', async (route) => {
 		const echt = await route.fetch();
@@ -210,7 +215,7 @@ test('#81: «Resultat folgt», «keine Einzelpartien» und «Keine Einzel gemeld
 	expect(fehler).toEqual([]);
 });
 
-// Folgen (#81 Teil 3b): Team 7398 ist «2L Herren 1» der Beispieldaten 2026. Push echt abonniert
+// Folgen (#81 Teil 3b): Team 7398 ist «2L Herren 1» der Beispieldaten (auch in der Kopie). Push echt abonniert
 // wird im E2E nicht; `legeGeraetAn` legt ein Abo auf einem erfundenen zweiten Gerät an.
 const TEAM_ID = 7398;
 const OHNE_PUSH = 'Mit Push kannst du diesem Team folgen.';
@@ -229,6 +234,7 @@ async function meldeAn(page: Page, isMobile: boolean, vorname: string) {
 
 async function oeffneTeam(page: Page) {
 	await reiterleiste(page).getByRole('link', { name: 'IC', exact: true }).click();
+	await page.getByRole('button', { name: 'Teams', exact: true }).click();
 	await page.getByRole('link', { name: /2L Herren 1/ }).click();
 	await expect(page.getByRole('heading', { level: 1, name: /2L Herren 1/ })).toBeVisible();
 }

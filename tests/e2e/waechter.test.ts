@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { MELDUNG } from '../../src/lib/login/anmelden.ts';
 import { MAILANFRAGE_SCHLUESSEL } from '../../src/lib/login/mailanfrage.ts';
+import { jahrInZuerich } from '../../src/lib/server/datum.ts';
 import { formatiereBriefCode } from '../../src/lib/server/login/codes.ts';
 import type { KategorieWerte } from '../../src/lib/server/turnier/angaben.ts';
 import {
@@ -339,7 +340,11 @@ test.describe('mit Konto (Teil 2)', () => {
 	}) => {
 		const konto = await legeKontoMitBriefCodeAn('Wigald');
 		await meldeAn(page, konto);
-		const uebersicht = page.getByRole('heading', { level: 1, name: 'Interclub 2026' });
+		// Die neueste Saison ist die Beispiel-Saison von TCO Fantasy («Jahr + 1», läuft gerade).
+		const uebersicht = page.getByRole('heading', {
+			level: 1,
+			name: `Interclub ${jahrInZuerich(new Date()) + 1}`
+		});
 		for (const adresse of ['/interclub/abc', '/interclub/1']) {
 			await page.goto(adresse);
 			await expect(page, `von ${adresse}`).toHaveURL(/\/interclub$/);
@@ -347,6 +352,7 @@ test.describe('mit Konto (Teil 2)', () => {
 			await wartetAufVorladen(page);
 		}
 		const titelTeam = page.getByRole('heading', { level: 1, name: /2L Herren 1/ });
+		await page.getByRole('button', { name: 'Teams', exact: true }).click();
 		await page.getByRole('link', { name: /2L Herren 1/ }).click();
 		await expect(titelTeam).toBeVisible();
 		const team = new URL(page.url()).pathname;
