@@ -121,6 +121,18 @@ Letzte Auswertung: 24.11.2026
 
 ## Offen
 
+### 2026-12-09 — Test-Server ohne Interclub 2024 und 2025: Fantasy-Wahl leer ohne Vorgaben
+
+**Thema:** Daten
+
+**Fundort:** Test-Datenbank (`ic_team`: Saisons 2021–2023 und 2026); `src/lib/server/fantasy/spieler.ts` → `ladeWaehlbareTeams`
+
+**Beobachtung:** Wählbar sind Spieler der Vorsaison, früherer Runden und der Vorgaben. Auf Test fehlt die Saison 2025, darum gäbe es in Runde 1 von 2026 ohne Vorgaben kein wählbares Team. Für die Spielrunde des PL (alle Konten spielen 2026 zufällig mit) wurden darum Vorgaben für alle 10 Teams aus dem Kader 2026 eingetragen. Lokal ist 2025 da, darum fällt die Lücke dort nicht auf.
+
+**Ursprung:** Fantasy auf Test einschalten, Session vom 09.12.2026 (vor #111).
+
+**Einschätzung:** Für eine echte Fantasy-Saison auf Test die Vorsaison mit importieren (`importiereSaison` per stdin wie für 2026), sonst die Handliste nötig. Die Vorgaben 2026 stammen aus dem Spielbetrieb und sind kein echter Stand der Handliste.
+
 ### 2026-12-09 — Fantasy-Beitritt: Thema einschalten nicht in derselben Transaktion
 
 **Thema:** Code
