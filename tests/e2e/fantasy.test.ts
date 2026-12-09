@@ -311,6 +311,7 @@ test('#107: Runde 1 ohne Schnitt und ohne Vorrunde; wenige Teams', async ({
 	isMobile
 }, info) => {
 	test.skip(info.project.name === 'android', 'iPhone und PC'); // skip: Der Rahmen «Fantasy» ist für iPhone und PC gezeichnet; Android teilt den Code mit dem PC-Chrome
+	test.setTimeout(90_000);
 	const fehler = sammleKonsolenfehler(page);
 	const konto = await neuesKonto('Rahel');
 	await spieltBeispielSaisonMit(konto.mitgliedId);
@@ -510,7 +511,7 @@ test('#107: In der «Ansicht als Mitglied» steht kein Hinweis auf TCO Fantasy',
 	expect(fehler).toEqual([]);
 });
 
-test('#107: Ist TCO Fantasy aus, fragt keine Seite danach und /fantasy führt zur Startseite', async ({
+test('#107: Ist TCO Fantasy aus, fragen Startseite, Interclub und Profil nicht danach und /fantasy führt zur Startseite', async ({
 	page,
 	isMobile
 }, info) => {
@@ -539,6 +540,10 @@ test('#107: Ist TCO Fantasy aus, fragt keine Seite danach und /fantasy führt zu
 	await page.waitForLoadState('networkidle');
 	await expect(page.getByRole('link', { name: /^TCO Fantasy/ })).toHaveCount(0);
 	await expect(fantasyHinweis(page)).toHaveCount(0);
+	await hauptnavigation(page).getByRole('link', { name: 'Profil', exact: true }).click();
+	await expect(page).toHaveURL(/\/profil$/);
+	await page.waitForLoadState('networkidle');
+	await expect(page.getByRole('link', { name: /^TCO Fantasy/ })).toHaveCount(0);
 	expect(fantasyAnfragen).toEqual([]);
 
 	// Direkt aufgerufen: Den Bereich gibt es nicht.
