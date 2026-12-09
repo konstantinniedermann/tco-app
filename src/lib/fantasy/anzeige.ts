@@ -1,7 +1,7 @@
 // Anzeige-Regeln für TCO Fantasy: Tage und Daten in Zürcher Zeit und was Startseite und
 // Interclub-Seite zeigen (Leitbild, «Einstieg in der offiziellen App»). Reine Funktionen.
 import { utcZuZuerich } from '../anlass/zeit.ts';
-import type { Einstieg, Fantasy } from './api.ts';
+import type { Aufstellung, Einstieg, Fantasy } from './api.ts';
 
 const TAG_MS = 24 * 60 * 60 * 1000;
 const WOCHENTAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
@@ -108,16 +108,20 @@ export function einstiegInterclub(e: Einstieg | null, abgelehnt: boolean): Inter
 	return { art: 'zeile', text: 'Endrangliste', ziel: 'gesamt' };
 }
 
-type Benannt = { schluessel: number; name: string };
-/** Eine Aufstellung mit Namen (`AufstellungDetail`) reicht; die Plätze brauchen nur diese Felder. */
-type AufstellungMitNamen = {
-	plaetze: { teamId: number; captain: boolean; prio1: Benannt; prio2: Benannt }[];
+/** Ein Platz, wie die Seite ihn hält: Prios als Schlüssel, `null` solange nicht gewählt. */
+export type PlatzEntwurf = {
+	teamId: number;
+	prio1: number | null;
+	prio2: number | null;
+	captain: boolean;
 };
 
-export type GewaehlterSpieler = Benannt & {
+export type GewaehlterSpieler = {
+	schluessel: number;
+	name: string;
 	klassierung: string | null;
 	schnitt: number | null;
-	/** `false`: in der offenen Runde nicht mehr wählbar (Name aus der Aufstellung). */
+	/** `false`: in der offenen Runde nicht mehr wählbar (Name aus der gespeicherten Aufstellung). */
 	waehlbar: boolean;
 };
 
@@ -131,30 +135,37 @@ export type Platzzeile = {
 };
 
 /**
- * Die Platzzeilen der offenen Runde in der Reihenfolge der Teams. Eine gespeicherte Prio, die in
- * den Teams fehlt, behält ihren Namen aus der Aufstellung, ist aber nicht wählbar; Speichern
- * schickt sie trotzdem mit, und der Server antwortet dann `passt-nicht`.
+ * Die Platzzeilen der offenen Runde in der Reihenfolge der Teams, aus den Plätzen der Seite. Eine
+ * Prio, die in den Teams fehlt, nimmt ihren Namen aus der gespeicherten Aufstellung (Antwort von
+ * `holeFantasy`), ist aber nicht wählbar; Speichern schickt sie trotzdem mit, und der Server
+ * antwortet dann `passt-nicht`. Plätze für Teams, die nicht in `teams` stehen, entfallen.
  */
 export function plaetzeFuerAnzeige(
-	aufstellung: AufstellungMitNamen | null,
-	teams: Fantasy['teams']
+	plaetze: readonly PlatzEntwurf[],
+	teams: Fantasy['teams'],
+	gespeichert: Aufstellung | null
 ): Platzzeile[] {
+	const namen = new Map<number, string>();
+	for (const p of gespeichert?.plaetze ?? []) {
+		namen.set(p.prio1, p.prio1Name);
+		namen.set(p.prio2, p.prio2Name);
+	}
 	return teams.map((team) => {
-		const platz = aufstellung?.plaetze.find((p) => p.teamId === team.teamId);
-		const wahl = (b: Benannt | undefined): GewaehlterSpieler | null => {
-			if (!b) return null;
-			const s = team.spieler.find((x) => x.schluessel === b.schluessel);
+		const platz = plaetze.find((p) => p.teamId === team.teamId);
+		const wahl = (schluessel: number | null | undefined): GewaehlterSpieler | null => {
+			if (schluessel === null || schluessel === undefined) return null;
+			const s = team.spieler.find((x) => x.schluessel === schluessel);
 			return s
 				? {
-						schluessel: s.schluessel,
+						schluessel,
 						name: s.name,
 						klassierung: s.klassierung,
 						schnitt: s.schnitt,
 						waehlbar: true
 					}
 				: {
-						schluessel: b.schluessel,
-						name: b.name,
+						schluessel,
+						name: namen.get(schluessel) ?? '',
 						klassierung: null,
 						schnitt: null,
 						waehlbar: false

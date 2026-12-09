@@ -39,19 +39,22 @@ import type { FantasyDienste } from './typen.ts';
 
 export type FantasyEreignis = Ereignis & Pick<RequestEvent, 'params'>;
 
-// Die Aufstellung für die Oberfläche: Prios als Schlüssel, auch für Spieler, die in der
-// aktuellen Runde nicht mehr wählbar sind.
+// Die Aufstellung für die Oberfläche: Prios als Schlüssel mit Namen, auch für Spieler, die in der
+// aktuellen Runde nicht mehr wählbar sind (so braucht die Seite keinen zweiten Abruf).
 async function alsAntwort(
 	db: Db,
 	teilnahmeId: number,
 	runde: Runde
-): Promise<{ herkunft: string; runde: number; plaetze: Platz[] } | null> {
+): Promise<{
+	herkunft: string;
+	runde: number;
+	plaetze: (Platz & { prio1Name: string; prio2Name: string })[];
+} | null> {
 	const a = await ladeGueltigeAufstellung(db, teilnahmeId, runde);
 	if (!a) return null;
-	const schluessel = await schluesselFuer(
-		db,
-		a.plaetze.flatMap((p) => [p.prio1, p.prio2])
-	);
+	const stIds = a.plaetze.flatMap((p) => [p.prio1, p.prio2]);
+	const schluessel = await schluesselFuer(db, stIds);
+	const namen = await neuesteEintraege(db, stIds);
 	return {
 		herkunft: a.herkunft,
 		runde: a.runde,
@@ -59,7 +62,9 @@ async function alsAntwort(
 			teamId: p.teamId,
 			prio1: schluessel.get(p.prio1)!,
 			prio2: schluessel.get(p.prio2)!,
-			captain: p.captain
+			captain: p.captain,
+			prio1Name: namen.get(p.prio1)?.name ?? '',
+			prio2Name: namen.get(p.prio2)?.name ?? ''
 		}))
 	};
 }

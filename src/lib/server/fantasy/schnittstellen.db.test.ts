@@ -118,6 +118,15 @@ const sechsPlaetze = (teams: Teams) =>
 		prio2: t.spieler[1].schluessel,
 		captain: i === 0
 	}));
+// Die Antwort nennt je Platz die Namen der Prios (aus den Teams der Runde, in der gewählt wurde).
+const mitNamen = (plaetze: ReturnType<typeof sechsPlaetze>, teams: Teams) => {
+	const namen = new Map(teams.flatMap((t) => t.spieler.map((s) => [s.schluessel, s.name])));
+	return plaetze.map((p) => ({
+		...p,
+		prio1Name: namen.get(p.prio1),
+		prio2Name: namen.get(p.prio2)
+	}));
+};
 
 describe('Schnittstellen für TCO Fantasy (Mitglied)', () => {
 	test('aus: alle 404, auch mit Sitzung', async () => {
@@ -177,7 +186,11 @@ describe('Schnittstellen für TCO Fantasy (Mitglied)', () => {
 		const a = await postFantasyAufstellung(d, post(konto, { plaetze }));
 		const text = await a.text();
 		expect(a.status).toBe(200);
-		const erwartet = { herkunft: 'eigene', runde: 1, plaetze };
+		const erwartet = {
+			herkunft: 'eigene',
+			runde: 1,
+			plaetze: mitNamen(plaetze, vorher.json.teams)
+		};
 		expect(JSON.parse(text)).toEqual(erwartet);
 		expect(text).not.toMatch(/9\d{5}/);
 
@@ -267,7 +280,8 @@ describe('Schnittstellen für TCO Fantasy (Mitglied)', () => {
 	test('übernommene Aufstellung zeigt Schlüssel auch für Spieler ausserhalb der neuen Teams', async () => {
 		const konto = await einloggen();
 		await postFantasyTeilnahme(d, post(konto, {}));
-		const plaetze = sechsPlaetze((await lade(konto)).json.teams);
+		const teams1 = (await lade(konto)).json.teams;
+		const plaetze = sechsPlaetze(teams1);
 		expect((await postFantasyAufstellung(d, post(konto, { plaetze }))).status).toBe(200);
 
 		zeit = new Date(stichtag1.getTime() + 1000);
@@ -275,7 +289,13 @@ describe('Schnittstellen für TCO Fantasy (Mitglied)', () => {
 			const j = (await lade(konto)).json;
 			expect(j.runde.nummer).toBe(2);
 			expect(j.teams).toHaveLength(4);
-			expect(j.aufstellung).toEqual({ herkunft: 'vorrunde', runde: 1, plaetze });
+			// Auch für Spieler, die in Runde 2 nicht mehr wählbar sind, steht der Name da.
+			expect(j.aufstellung).toEqual({
+				herkunft: 'vorrunde',
+				runde: 1,
+				plaetze: mitNamen(plaetze, teams1)
+			});
+			expect(j.aufstellung.plaetze[5].prio1Name).toMatch(/^Gast F/);
 			const text = JSON.stringify(j);
 			expect(text).not.toMatch(/9\d{5}/);
 			// Teams 5 und 6 gibt es in Runde 2 nicht; ihre Schlüssel stehen trotzdem da.

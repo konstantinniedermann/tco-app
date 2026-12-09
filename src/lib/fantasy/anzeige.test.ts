@@ -7,7 +7,7 @@ import {
 	spieltagText,
 	tageBis
 } from './anzeige.ts';
-import type { Einstieg, Fantasy } from './api.ts';
+import type { Aufstellung, Einstieg, Fantasy } from './api.ts';
 
 // Runde 1: Spieltag So 14.03.2027, Stichtag = 0 Uhr am Spieltag (Zürich, Winterzeit).
 const STICHTAG = '2027-03-13T23:00:00.000Z';
@@ -161,58 +161,60 @@ describe('Platzzeilen der offenen Runde', () => {
 			spieler: [{ schluessel: 11, name: 'Beispiel Eva', klassierung: 'R3', schnitt: 8 }]
 		}
 	];
-	const name = (schluessel: number, n: string) => ({ schluessel, name: n });
+	const platz = (teamId: number, prio1: number | null, prio2: number | null, captain = false) => ({
+		teamId,
+		prio1,
+		prio2,
+		captain
+	});
 
 	test('Reihenfolge der Teams, leere Plätze ohne Wahl', () => {
-		const zeilen = plaetzeFuerAnzeige(null, teams);
+		const zeilen = plaetzeFuerAnzeige([], teams, null);
 		expect(zeilen.map((z) => [z.teamId, z.prio1, z.prio2, z.captain])).toEqual([
 			[2, null, null, false],
 			[1, null, null, false]
 		]);
 	});
 
-	test('gewählte Spieler mit Angaben aus dem Team', () => {
-		const zeilen = plaetzeFuerAnzeige(
-			{
-				plaetze: [
-					{
-						teamId: 1,
-						captain: true,
-						prio1: name(11, 'Beispiel Eva'),
-						prio2: name(11, 'Beispiel Eva')
-					}
-				]
-			},
-			teams
-		);
+	test('gewählte Spieler mit Angaben aus dem Team, eine Prio ohne Wahl bleibt leer', () => {
+		const zeilen = plaetzeFuerAnzeige([platz(1, 11, null, true)], teams, null);
 		expect(zeilen[1]).toMatchObject({
 			teamId: 1,
 			teamName: 'TCO Damen',
 			captain: true,
-			prio1: { schluessel: 11, name: 'Beispiel Eva', klassierung: 'R3', schnitt: 8, waehlbar: true }
+			prio1: {
+				schluessel: 11,
+				name: 'Beispiel Eva',
+				klassierung: 'R3',
+				schnitt: 8,
+				waehlbar: true
+			},
+			prio2: null
 		});
 	});
 
-	test('eine nicht mehr wählbare Prio behält ihren Namen aus der Aufstellung', () => {
-		const zeilen = plaetzeFuerAnzeige(
-			{
-				plaetze: [
-					{ teamId: 2, captain: false, prio1: name(99, 'Fort Hans'), prio2: name(21, 'Muster Max') }
-				]
-			},
-			teams
-		);
+	test('eine nicht mehr wählbare Prio nimmt ihren Namen aus der gespeicherten Aufstellung', () => {
+		const gespeichert: Aufstellung = {
+			herkunft: 'vorrunde',
+			runde: 2,
+			plaetze: [
+				{
+					teamId: 2,
+					prio1: 99,
+					prio2: 21,
+					captain: false,
+					prio1Name: 'Fort Hans',
+					prio2Name: 'Muster Max'
+				}
+			]
+		};
+		const zeilen = plaetzeFuerAnzeige([platz(2, 99, 21)], teams, gespeichert);
 		expect(zeilen[0].prio1).toMatchObject({ schluessel: 99, name: 'Fort Hans', waehlbar: false });
 		expect(zeilen[0].prio2).toMatchObject({ schluessel: 21, name: 'Muster Max', waehlbar: true });
 	});
 
 	test('ein Platz für ein Team, das nicht mehr spielt, erscheint nicht', () => {
-		const zeilen = plaetzeFuerAnzeige(
-			{
-				plaetze: [{ teamId: 7, captain: false, prio1: name(1, 'A B'), prio2: name(1, 'A B') }]
-			},
-			teams
-		);
+		const zeilen = plaetzeFuerAnzeige([platz(7, 1, 2)], teams, null);
 		expect(zeilen.map((z) => z.teamId)).toEqual([2, 1]);
 	});
 });

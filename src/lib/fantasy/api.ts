@@ -9,11 +9,14 @@ import type { FantasyPhase } from '../server/fantasy/einstieg.ts';
 /** Ein Platz der Aufstellung: Team, die zwei Prios als Spielerschlüssel und der Captain. */
 export type PlatzWahl = { teamId: number; prio1: number; prio2: number; captain: boolean };
 
+/** Ein gespeicherter Platz: dazu die Namen der Prios, auch wenn sie nicht mehr wählbar sind. */
+export type GespeicherterPlatz = PlatzWahl & { prio1Name: string; prio2Name: string };
+
 /** Die eigene Aufstellung einer Runde; `vorrunde`: gilt aus einer früheren Runde weiter. */
 export type Aufstellung = {
 	herkunft: 'eigene' | 'vorrunde';
 	runde: number;
-	plaetze: PlatzWahl[];
+	plaetze: GespeicherterPlatz[];
 };
 
 export type WaehlbarerSpieler = {
