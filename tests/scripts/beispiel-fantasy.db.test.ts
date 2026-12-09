@@ -10,6 +10,7 @@ import { legeBeispielInterclubAn } from '../../scripts/beispiel-interclub.ts';
 import { beginnDesTagesInZuerich, heuteInZuerich, plusTage } from '../../src/lib/server/datum.ts';
 import type { Db } from '../../src/lib/server/db/index.ts';
 import {
+	fantasyGemeldet,
 	fantasyTeilnahme,
 	fantasyVorgabe,
 	icBegegnung,
@@ -99,6 +100,33 @@ describe('Beispiel-Saison für TCO Fantasy', () => {
 		expect(
 			(await db.select({ n: count() }).from(icBegegnung).where(eq(icBegegnung.saison, 2027)))[0].n
 		).toBe(0);
+	});
+
+	test('A-FANTASY-BEISPIEL-11: neuer Lauf und entfernen löschen die Merker der Fantasy-Pushes der Kopie (#108)', async () => {
+		const { db } = eigene;
+		const jetzt = new Date('2026-12-09T10:00:00Z');
+		const merker = (saison: number) => ({
+			saison,
+			runde: 1,
+			art: 'resultat' as const,
+			gemeldetAm: jetzt
+		});
+		const merkerVon = async (saison: number) =>
+			(
+				await db
+					.select({ n: count() })
+					.from(fantasyGemeldet)
+					.where(eq(fantasyGemeldet.saison, saison))
+			)[0].n;
+		await legeBeispielFantasyAn(db, jetzt);
+		await db.insert(fantasyGemeldet).values([merker(2026), merker(2027)]);
+		await legeBeispielFantasyAn(db, jetzt);
+		expect(await merkerVon(2027)).toBe(0);
+		await db.insert(fantasyGemeldet).values(merker(2027));
+		expect(await entferneBeispielFantasy(db)).toBe(2027);
+		expect(await merkerVon(2027)).toBe(0);
+		expect(await merkerVon(2026)).toBe(1);
+		await db.delete(fantasyGemeldet);
 	});
 
 	test('A-FANTASY-BEISPIEL-05: Runde 3 ist offen mit Stichtag heute + 4, an 14 Tagen in Folge', async () => {

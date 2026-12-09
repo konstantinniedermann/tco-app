@@ -12,6 +12,7 @@ import { erstelleHinweis } from './admin/hinweis-mail.ts';
 import type { AdminDienste } from './admin/rechte.ts';
 import { erstelleZugangDienst } from './admin/zugang.ts';
 import type { AnlassDienste } from './anlass/typen.ts';
+import type { FantasyMeldeDienste } from './fantasy/melden.ts';
 import type { FantasyDienste } from './fantasy/typen.ts';
 import type { ImportDienste } from './interclub/import.ts';
 import type { MeldeDienste } from './interclub/melden.ts';
@@ -211,6 +212,12 @@ export function holeFantasyDienste(): FantasyDienste {
 export function holeInterclubDienste(): InterclubDienste {
 	interclubDienste ??= { db: holeDb() };
 	return interclubDienste;
+}
+
+// Fantasy-Pushes im stündlichen Fantasy-Takt (#108): Rundenresultat und Erinnerung.
+export function holeFantasyMelder(): FantasyMeldeDienste {
+	const e = leseEinstellungen();
+	return { db: holeDb(), push: holePush(e), adresse: e.adresse, jetzt: () => new Date() };
 }
 
 // Regelmässiger Interclub-Abruf (#81): nur mit `IC_ABRUF=an`, sonst null. Der Server holt bei Swiss

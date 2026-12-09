@@ -16,6 +16,7 @@ import { parseArgs } from 'node:util';
 import { erstelleDb, type Db } from '../src/lib/server/db/index.ts';
 import {
 	fantasyAufstellung,
+	fantasyGemeldet,
 	fantasyPlatz,
 	fantasyTeilnahme,
 	fantasyVorgabe,
@@ -57,9 +58,11 @@ async function inBloecken<T>(
 	for (let i = 0; i < zeilen.length; i += BLOCK) await schreibe(zeilen.slice(i, i + BLOCK));
 }
 
-// Löscht eine Saison samt Teilnahmen (kaskadiert bis zu den Aufstellungen) und Vorgaben. Nur für
-// die Kopie: beim Ersetzen, beim Zurücknehmen eines halben Laufs und nach `istBeispielKopie`.
+// Löscht eine Saison samt Teilnahmen (kaskadiert bis zu den Aufstellungen), Vorgaben und den Merkern
+// der Fantasy-Pushes (#108; sonst meldete die echte Saison mit derselben Nummer ihre Runden nie). Nur
+// für die Kopie: beim Ersetzen, beim Zurücknehmen eines halben Laufs und nach `istBeispielKopie`.
 async function loescheSaison(db: Db, saison: number): Promise<void> {
+	await db.delete(fantasyGemeldet).where(eq(fantasyGemeldet.saison, saison));
 	await db.delete(fantasyTeilnahme).where(eq(fantasyTeilnahme.saison, saison));
 	await db.delete(fantasyVorgabe).where(eq(fantasyVorgabe.saison, saison));
 	await db.delete(icStand).where(eq(icStand.saison, saison));
