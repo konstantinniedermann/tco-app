@@ -19,6 +19,7 @@ import {
 	icPartie,
 	icSpieler,
 	icTeam,
+	konto,
 	mitglied
 } from '../db/schema.ts';
 import { ladeRunden } from './runde.ts';
@@ -157,6 +158,28 @@ describe('FR-62: Teilnahme', () => {
 		expect(erste?.seit).toEqual(VOR);
 		expect(await machMit(db(), mitgliedId, new Date('2027-04-02T10:00:00Z'))).toBe('ok');
 		expect((await ladeTeilnahme(db(), mitgliedId, S))?.seit).toEqual(VOR);
+	});
+
+	test('#108: Beitritt schaltet das Thema Fantasy an', async () => {
+		const { mitgliedId, kontoId } = await legeMitgliedAn(db());
+		const thema = async () =>
+			(await db().select({ an: konto.themaFantasy }).from(konto).where(eq(konto.id, kontoId)))[0]
+				.an;
+		expect(await thema()).toBe(false);
+		expect(await machMit(db(), mitgliedId, VOR)).toBe('ok');
+		expect(await thema()).toBe(true);
+	});
+
+	test('#108: erneuter Beitritt schaltet ein abgestelltes Thema nicht wieder an', async () => {
+		const { mitgliedId, kontoId } = await legeMitgliedAn(db());
+		expect(await machMit(db(), mitgliedId, VOR)).toBe('ok');
+		await db().update(konto).set({ themaFantasy: false }).where(eq(konto.id, kontoId));
+		expect(await machMit(db(), mitgliedId, VOR)).toBe('ok');
+		const [k] = await db()
+			.select({ an: konto.themaFantasy })
+			.from(konto)
+			.where(eq(konto.id, kontoId));
+		expect(k.an).toBe(false);
 	});
 
 	test('ohne Saison keine-saison', async () => {

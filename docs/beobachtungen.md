@@ -121,6 +121,20 @@ Letzte Auswertung: 24.11.2026
 
 ## Offen
 
+### 2026-12-09 — iPhone-E2E unter Last: WebKit meldet abgebrochene Ladevorgänge als Konsolenfehler
+
+**Thema:** Code
+
+**Fundort:** `tests/e2e/neue-version.test.ts` («nach einer neuen Auslieferung: zuerst die Rückfrage, goto und Zurück bleiben in der App»), Projekt `iphone`
+
+**Beobachtung:** Einmal rot in `make check` (Load um 7), wegen des Konsolenfehlers «TypeError: Importing a module script failed.»; danach allein 5 von 5 grün. Dasselbe Symptom zeigte ein neuer Test von #108, als er direkt nach dem Login `page.goto('/profil')` aufrief; mit dem Klick in der Hauptnavigation war er stabil.
+
+**Nachtrag:** Im nächsten Lauf war stattdessen `tests/e2e/fantasy.test.ts` («#107: Ist TCO Fantasy aus …», `iphone`) rot: «… /api/benachrichtigungen due to access control checks» und «… /api/interclub/folgen …», also Anfragen des Bereichs «Benachrichtigungen», die beim Verlassen des Profils abbrachen; allein 8 von 8 grün.
+
+**Ursprung:** `make check` auf `feat/issue-108`.
+
+**Einschätzung:** Ein `goto` mitten im Laden der Startseite bricht unter WebKit das Laden eines Moduls ab. Beide Tests verlassen eine Seite, deren Anfragen noch laufen. Tritt es wieder auf: vor dem Wechsel warten, bis die Anfragen der Seite fertig sind, oder diese Meldungen in `sammleKonsolenfehler` für Seitenwechsel gezielt dulden.
+
 ### 2026-12-09 — Beispiel-Saison im E2E kippt am 1.1.2028 in den Rückblick
 
 **Thema:** Code

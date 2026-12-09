@@ -22,6 +22,16 @@ async function meldeAn(page: Page, vorname: string) {
 	await expect(page.getByRole('heading', { level: 1, name: `Hoi ${vorname}` })).toBeVisible();
 }
 
+// Über die Navigation statt `page.goto`: WebKit meldet sonst, dass das Laden der Startseite
+// abgebrochen wurde («Importing a module script failed»).
+async function zumProfil(page: Page) {
+	await page
+		.getByRole('navigation', { name: 'Hauptnavigation' })
+		.getByRole('link', { name: 'Profil' })
+		.click();
+	await expect(page).toHaveURL(/\/profil$/);
+}
+
 async function oeffneBenachrichtigungen(page: Page) {
 	await klappeAuf(page, 'Benachrichtigungen');
 	await expect(page.getByRole('checkbox', { name: 'Anlässe' })).toBeVisible();
@@ -93,6 +103,43 @@ test('FR-41: Themen im Profil ab- und wieder einschalten bleibt nach Neuladen', 
 	await page.reload();
 	await oeffneBenachrichtigungen(page);
 	await expect(page.getByRole('checkbox', { name: 'Clubmeisterschaft' })).toBeChecked();
+	expect(fehler).toEqual([]);
+});
+
+test('#108: Schalter TCO Fantasy ist für neue Konten aus und bleibt nach Neuladen an', async ({
+	page
+}) => {
+	const fehler = sammleKonsolenfehler(page);
+	await meldeAn(page, 'Fabia');
+	await zumProfil(page);
+	await oeffneBenachrichtigungen(page);
+	const fantasy = page.getByRole('checkbox', { name: 'TCO Fantasy' });
+	await expect(fantasy).not.toBeChecked();
+	await expect(page.getByText('TCO Fantasy nur als Push.')).toBeVisible();
+	await schalte(page, 'TCO Fantasy', true);
+	await page.reload();
+	await oeffneBenachrichtigungen(page);
+	await expect(page.getByRole('checkbox', { name: 'TCO Fantasy' })).toBeChecked();
+	await expect(page.getByRole('checkbox', { name: 'Anlässe' })).toBeChecked();
+	expect(fehler).toEqual([]);
+});
+
+test('#108: Ist TCO Fantasy aus, fehlt der Schalter', async ({ page }) => {
+	const fehler = sammleKonsolenfehler(page);
+	// Der E2E-Server läuft mit FANTASY an; die Sitzung meldet hier `fantasy: false` wie mit
+	// FANTASY aus (Live).
+	await page.route('**/api/sitzung', async (route) => {
+		if (route.request().method() !== 'GET') return route.fallback();
+		const echt = await route.fetch();
+		if (echt.status() !== 200) return route.fulfill({ response: echt });
+		await route.fulfill({ response: echt, json: { ...(await echt.json()), fantasy: false } });
+	});
+	await meldeAn(page, 'Gion');
+	await zumProfil(page);
+	await oeffneBenachrichtigungen(page);
+	await expect(page.getByRole('checkbox', { name: 'Verein' })).toBeVisible();
+	await expect(page.getByRole('checkbox', { name: 'TCO Fantasy' })).toHaveCount(0);
+	await expect(page.getByText('TCO Fantasy nur als Push.')).toHaveCount(0);
 	expect(fehler).toEqual([]);
 });
 

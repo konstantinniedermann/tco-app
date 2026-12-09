@@ -102,10 +102,13 @@ export const konto = pgTable('konto', {
 	// Themen, zu denen das Mitglied Mitteilungen erhält (FR-41); neue Konten haben alle an.
 	themaAnlaesse: boolean('thema_anlaesse').notNull().default(true),
 	themaCm: boolean('thema_cm').notNull().default(true),
-	themaVerein: boolean('thema_verein').notNull().default(true)
+	themaVerein: boolean('thema_verein').notNull().default(true),
+	// Thema «Fantasy» (#108): nur Push nach einer fertigen Runde und Erinnerung vor dem Stichtag;
+	// aus, bis das Mitglied TCO Fantasy beitritt.
+	themaFantasy: boolean('thema_fantasy').notNull().default(false)
 });
 
-export type Thema = 'anlaesse' | 'cm' | 'verein';
+export type Thema = 'anlaesse' | 'cm' | 'verein' | 'fantasy';
 export type Weg = 'push' | 'push-sonst-mail' | 'push-und-mail';
 // Worauf sich eine Mitteilung bezieht; 'turnier' ist die Clubmeisterschaft (#95).
 export type Bezug = 'anlass' | 'verein' | 'turnier';
@@ -790,5 +793,22 @@ export const fantasyPlatz = pgTable(
 	(t) => [
 		primaryKey({ columns: [t.aufstellungId, t.teamId] }),
 		check('fantasy_platz_prio_check', sql`${t.prio1} <> ${t.prio2}`)
+	]
+);
+
+// TCO Fantasy (#108): Ein Push wurde gemeldet, je Saison, Runde und Art. Erst eintragen, dann senden;
+// der Merker hängt an der Runde, nicht am Konto, und enthält darum keine Personendaten.
+export type GemeldetArt = 'resultat' | 'erinnerung';
+export const fantasyGemeldet = pgTable(
+	'fantasy_gemeldet',
+	{
+		saison: integer('saison').notNull(),
+		runde: integer('runde').notNull(),
+		art: text('art').$type<GemeldetArt>().notNull(),
+		gemeldetAm: timestamp('gemeldet_am', { withTimezone: true }).notNull()
+	},
+	(t) => [
+		primaryKey({ columns: [t.saison, t.runde, t.art] }),
+		check('fantasy_gemeldet_art_check', sql`${t.art} in ('resultat', 'erinnerung')`)
 	]
 );

@@ -207,7 +207,8 @@ const DATUM_ZEIT = new Intl.DateTimeFormat('de-CH', {
 export const THEMA_NAME = {
 	anlaesse: 'Anlässe',
 	cm: 'Clubmeisterschaft',
-	verein: 'Verein'
+	verein: 'Verein',
+	fantasy: 'TCO Fantasy'
 } as const;
 
 /** «7.11.2026» nach dem Kalender in Zürich. */

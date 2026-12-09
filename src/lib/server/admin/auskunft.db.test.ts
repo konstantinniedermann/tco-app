@@ -187,6 +187,13 @@ async function vollesMitglied() {
 }
 
 describe('ladeAuskunft (DS-07)', () => {
+	test('#108: nennt das Thema Fantasy am Schluss', async () => {
+		const m = await legeMitgliedAn(db);
+		await db.update(konto).set({ themaFantasy: true }).where(eq(konto.id, m.kontoId));
+		const a = await ladeAuskunft(db, m.mitgliedId, jetzt);
+		expect(a!.themen).toEqual(['anlaesse', 'cm', 'verein', 'fantasy']);
+	});
+
 	test('nennt den Rufname neben dem amtlichen Namen', async () => {
 		const m = await legeMitgliedAn(db, {
 			vorname: 'Johannes',

@@ -243,7 +243,8 @@ export async function ladeAuskunft(db: Db, id: number, jetzt: Date): Promise<Aus
 				fairgateOffenSeit: mitglied.fairgateOffenSeit,
 				themaAnlaesse: konto.themaAnlaesse,
 				themaCm: konto.themaCm,
-				themaVerein: konto.themaVerein
+				themaVerein: konto.themaVerein,
+				themaFantasy: konto.themaFantasy
 			})
 			.from(mitglied)
 			.innerJoin(konto, eq(konto.mitgliedId, mitglied.id))
@@ -337,6 +338,7 @@ export async function ladeAuskunft(db: Db, id: number, jetzt: Date): Promise<Aus
 	if (zusatz.themaAnlaesse) themen.push('anlaesse');
 	if (zusatz.themaCm) themen.push('cm');
 	if (zusatz.themaVerein) themen.push('verein');
+	if (zusatz.themaFantasy) themen.push('fantasy');
 	return {
 		erstelltAm: jetzt,
 		name,

@@ -4,7 +4,7 @@
 import { rufeAb, woerterAus, type Holen, type Vertrag } from '../abruf.ts';
 import { jsonPost } from '../json-post.ts';
 
-export type Thema = 'anlaesse' | 'cm' | 'verein';
+export type Thema = 'anlaesse' | 'cm' | 'verein' | 'fantasy';
 export type Themen = Record<Thema, boolean>;
 
 /** Themen des Kontos, ob dieses Gerät Push hat, und der öffentliche Schlüssel (null: Push aus). */

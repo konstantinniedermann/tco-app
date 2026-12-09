@@ -3,17 +3,18 @@ import type { Handle, HandleServerError, ServerInit } from '@sveltejs/kit/hooks'
 import { riegel } from './lib/server/admin/ansicht.ts';
 import { raeumeAuf } from './lib/server/admin/loeschung.ts';
 import { holeDb } from './lib/server/db/index.ts';
-import { holeInterclubAbruf, holeLoginDienst } from './lib/server/dienste.ts';
+import { holeFantasyMelder, holeInterclubAbruf, holeLoginDienst } from './lib/server/dienste.ts';
 import { leseEinstellungen } from './lib/server/einstellungen.ts';
 import { behandleFehler, ladeSitzungSicher } from './lib/server/login/schnittstellen.ts';
 import { fuehreAbrufAus } from './lib/server/interclub/abruf.ts';
 import { schreibeFest } from './lib/server/fantasy/festschreiben.ts';
+import { meldeFantasy } from './lib/server/fantasy/melden.ts';
 import { meldeEndstaende } from './lib/server/interclub/melden.ts';
 import { starteZeitgeber, STUNDE } from './lib/server/zeitgeber.ts';
 
 // Die App startet nicht ohne Schlüssel und Mail-Einstellungen. Beim Bauen läuft `init` mit
 // (z. B. für die SPA-Rückfallseite), dort gibt es die Einstellungen nicht.
-// `ZEITGEBER=aus` schaltet den täglichen Löschlauf, den Interclub-Abruf und den Fantasy-Lauf (Festschreiben) ab (E2E). Den Abruf
+// `ZEITGEBER=aus` schaltet den täglichen Löschlauf, den Interclub-Abruf und den Fantasy-Lauf (Festschreiben, Melden) ab (E2E). Den Abruf
 // gibt es nur mit `IC_ABRUF=an` (Test, Live), lokal nie (DS-08).
 export const init: ServerInit = () => {
 	if (building) return;
@@ -36,7 +37,14 @@ export const init: ServerInit = () => {
 		);
 	if (leseEinstellungen().fantasy)
 		starteZeitgeber(
-			() => schreibeFest(holeDb(), new Date()),
+			async () => {
+				// Erst festschreiben, dann melden (#108); das Melden läuft auch, wenn das Festschreiben scheitert.
+				try {
+					await schreibeFest(holeDb(), new Date());
+				} finally {
+					await meldeFantasy(holeFantasyMelder());
+				}
+			},
 			{ start: 2 * 60_000, abstand: STUNDE },
 			{ name: 'fantasy', fehler: 'Fantasy-Festschreiben fehlgeschlagen' }
 		);

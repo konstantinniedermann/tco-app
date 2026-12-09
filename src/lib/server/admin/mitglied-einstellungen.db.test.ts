@@ -95,6 +95,13 @@ describe('Einstellungen im Detail (Hilfe bei Problemen)', () => {
 		});
 	});
 
+	test('#108: Thema Fantasy steht am Schluss der Themen', async () => {
+		const m = await legeMitgliedAn(db);
+		await db.update(konto).set({ themaFantasy: true }).where(eq(konto.id, m.kontoId));
+		const d = (await ladeMitglied(db, m.mitgliedId, jetzt))!;
+		expect(d.einstellungen.themen).toEqual(['anlaesse', 'cm', 'verein', 'fantasy']);
+	});
+
 	test('Sitzung mit alter Sitzungsversion zählt nicht als Gerät', async () => {
 		const m = await legeMitgliedAn(db);
 		const kennung = await erstelleSitzung(db, m.kontoId, jetzt);

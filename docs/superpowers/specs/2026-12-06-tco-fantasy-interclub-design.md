@@ -154,6 +154,7 @@ zählt stärker als Doppel).** Festgelegt vom PL am 06.12.2026 nach der Kalibrie
 Rang 12». Er geht, sobald alle Begegnungen der Runde einen Bericht haben, spätestens am Stichtag
 der nächsten Runde mit «vorläufig». Dazu am Tag vor dem Stichtag eine Erinnerung an alle, die
 noch nichts eingetragen haben. Nur Push, als neues Thema «Fantasy», das beim Einstieg angeht.
+Umgesetzt mit #108 ohne vorläufigen Push: erst wenn die Runde fertig ist ([Entwurf Push](2026-12-09-fantasy-push-design.md)).
 
 ## Ansätze
 
