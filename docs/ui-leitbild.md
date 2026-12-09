@@ -453,6 +453,22 @@ Verlauf zurück. Gebaut in `src/lib/ui/navigation.ts`.
 | Nachrichten (Posteingang) | Turniere › <Turnier> › Nachrichten |
 | Gespräch mit einem Mitglied | Turniere › <Turnier> › Nachrichten › <Nachname, Vorname> |
 
+### Team-Reihenfolge
+
+Alle neutralen Seiten ordnen die Teams gleich, in dieser Rangfolge:
+
+1. Damen vor Herren
+2. höhere vor tieferer Liga (NLA, NLB, NLC, 1L, 2L, 3L, 4L, 5L)
+3. Aktive vor Senioren
+4. bei Senioren die jüngere Altersklasse zuerst
+5. Team 1 vor Team 2; ein Team ohne Nummer gilt als Team 1
+6. Junioren-Teams (JIC) ganz unten, untereinander in der Reihenfolge von Swiss Tennis
+
+Liga-Texte ohne erkennbare Liga oder Geschlecht stehen nach den erkennbaren. Es gilt für die
+Interclub-Seite, die Benachrichtigungen (gefolgte Teams), den Interclub-Push, die Auskunft (E4),
+Fantasy *Spieler*, *Aufstellung* vor dem Stichtag und die Vorgaben-Liste. Einzige Ausnahme: die
+*Resultat-Tabelle* (nach Punkten). Gebaut in `src/lib/interclub/reihenfolge.ts`.
+
 ### Vorgaben für Künftiges
 
 Noch nicht gebaut; gilt für den CM-Betrieb und alles, was tiefer als zwei Stufen würde.
@@ -501,6 +517,16 @@ des Browsers bringen eine Seite dorthin zurück, wo man sie verlassen hat.
 **Aufklappbereiche im Profil** (*Meine Angaben*, *Anmelden mit Passkey*, *Benachrichtigungen*)
 sind anfangs zu und merken sich, ob sie offen sind, solange die App offen ist; nach dem
 Abmelden sind sie wieder zu.
+
+**Wischen:** Wo Seitenpunkte stehen, blättert ein Wisch auf der Wischfläche (`.wischflaeche`,
+`touch-action: pan-y pinch-zoom`) unter der Rundenwahl nach links zur nächsten, nach rechts zur
+vorherigen Seite, wie die Pfeile. Nur Finger oder Stift; Mindeststrecke 50 px, waagrecht mindestens
+doppelt so weit wie senkrecht; kein Wisch, der in den äussersten 24 px des Fensters beginnt oder auf
+einem Bereich, der selbst waagrecht scrollt; am Ende der Reihe nichts; keine Bewegung. Beim Blättern
+(Wisch, Pfeil, Umschalter) bleiben dieselben Aufklappbereiche offen (Schlüssel je Seite und Team,
+ohne Runde), ein fehlender bleibt gemerkt; der zuletzt geöffnete oder angetippte Bereich bleibt an
+derselben Höhe im Bildschirm, fehlt er, bleibt die Rundenwahl sichtbar. Gilt für jede Seite mit
+Seitenpunkten.
 
 **Benachrichtigungen im Profil:** zuerst der Schalter «Push auf diesem Gerät», dann die Gruppe
 «Mitteilungen zu» mit den Themen und leise «Gilt für Push und E-Mail. …» (nur für die Themen).
@@ -639,13 +665,15 @@ auf der Seite, nur in Karten; eine Fehlermeldung beim Speichern steht in der Kar
 | Baustein | Klasse | Regel |
 |----------|--------|-------|
 | Ball | `.ball` (`.ball-flaeche`, `.ball-naht`) | gefüllter Tennisball als Zeichen des Spiels, damit er sich vom Umriss-Ball im Reiter *CM* unterscheidet: Kreis gefüllt, zwei Nähte als Strich; `1.1em` in der Kopfleiste, `--groesse-symbol` in Kachel und *Stiller Zeile*, `2.5rem` in der *Auszeichnung*; immer neben dem Wort «TCO Fantasy» oder einem Titel, rein zur Zierde (`aria-hidden`). In der Kachel *TCO Fantasy* stehen Ball und Text zusammen in `.kachel-mit-ball` (Stil in `karten.css`): nebeneinander, mittig, Abstand `--abstand-3`, die Gruppe füllt die Kachel bis vor den Pfeil (Grundbreite `10rem`) |
-| Platzzeile | `.platz-zeile` (`.platz-spieler`, `.platz-leer`, `.platz-punkte`, `.prio`) | ein Team der Aufstellung als Kartenteil: fett das Team, daneben der *Captain*; darunter je Spieler eine Zeile in `--groesse-klein` mit der Prio als Zahl (`.prio`, leise, halbfett), dem Namen «Nachname Vorname» wie bei Swiss Tennis und leise der Klassierung; ohne Wahl leise «nicht gewählt» (`.platz-leer`) auf eigener Zeile. Vor dem Stichtag ist die Zeile eine Kachel mit «›», die das *Blatt von unten* öffnet (eine Taste `button.platz-zeile`, kein Link, weil die Seite bleibt); eine Prio ohne Wahl steht leise als «nicht gewählt» hinter ihrer Zahl; nach dem Stichtag steht rechts die Summe der Punkte (`.platz-punkte`, `--groesse-gross`, fett, gleiche Ziffernbreite) und je Spieler «Einzel:» bzw. «Doppel:» mit «Prio n» und den Punkten; eine leise Zeile sagt, warum etwas fehlt («Prio 1 hat nicht gespielt», «spielt in Runde 2 nicht», «Captain: doppelt»), ein fehlendes Spiel die Plakette «Spiel fehlt» (`.plakette-offen`) |
+| Platzzeile | `.platz-zeile` (`.platz-spieler`, `.platz-leer`, `.platz-punkte`, `.prio`) | ein Team der Aufstellung als Kartenteil: fett das Team, daneben der *Captain*; darunter je Spieler eine Zeile in `--groesse-klein` mit der Prio als Zahl (`.prio`, leise, halbfett), dem Namen «Nachname Vorname» wie bei Swiss Tennis und leise der Klassierung; ohne Wahl leise «nicht gewählt» (`.platz-leer`) auf eigener Zeile. Vor dem Stichtag ist die Zeile eine Kachel mit «›», die das *Blatt von unten* öffnet (eine Taste `button.platz-zeile`, kein Link, weil die Seite bleibt); eine Prio ohne Wahl steht leise als «nicht gewählt» hinter ihrer Zahl. Nach dem Stichtag gilt die *Resultat-Tabelle*. Die Platzzeile ohne Wahl-Kachel zeigt die beiden Prios, solange die Runde nicht fest ist |
 | Captain | `.captain` | Kreis `1.5em` in `--farbe-marke` mit weissem, fettem «C» in `--groesse-klein`; das «C» ist für Screenreader verborgen (`aria-hidden`), daneben steht «Captain» als *Vorlesetext* |
 | Prio-Taste | `.taste-neben.prio-taste` (`.prio-zeile`) | im Blatt je Spieler zwei quadratische Nebentasten «1» und «2» (mindestens `--tippflaeche`), rechts neben Name, Klassierung und Schnitt in einer Zeile (`.prio-zeile`), `aria-pressed`, zugänglicher Name «Prio 1: <Name>»; gewählt gefüllt in `--farbe-marke` mit weisser Ziffer. Eine Prio gehört genau einem Spieler: Wer «1» bei einem anderen wählt, nimmt sie dem bisherigen |
 | Punktestand | `.punktestand` (`.punktestand-zahl`, `.punktestand-rang`, `.punktestand-grund`) | Punkte einer Runde gross (`--groesse-titel` × 1.6, 800, `--farbe-marke`, gleiche Ziffernbreite), rechts daneben «Rang 9» fett in `--groesse-gross` und leise «von 48»; bricht bei Platzmangel um. Darunter, solange nicht alle Spiele da sind, die Plakette «vorläufig» mit dem Grund («Ein Spiel fehlt noch.», `.punktestand-grund`) |
 | Rang-Marke | `.rang-marke` (`.rang-marke-1`) | Rang 1–3 der Fantasy-Rangliste als Kreis `1.75em`: 1 gefüllt `--farbe-marke` mit weisser Zahl, 2 und 3 `--farbe-marke-hell` mit `--farbe-marke-dunkel`; ab Rang 4 die Zahl mit Punkt («4.»). Gleicher Rang, gleiche Zahl |
 | Auszeichnung | `.auszeichnungen` > `figure.karte.auszeichnung` | «Spielerin der Runde» und «Spieler der Runde» nebeneinander als Karten (umbrechend ab `10rem`), mittig: Ball, leise der Titel, fett der Name, leise Klassierung und Team, die Punkte in `--groesse-gross`, 800, `--farbe-marke`. Bei Gleichstand eine Karte je Person. Nur unter einer Runde, nicht unter *Gesamt*; eine Liste der schlechtesten gibt es nicht |
-| Rundenwahl | `.rundenwahl` (`.rundenwahl-pfeil`), `.rundenwahl-punkte` | auf *Rangliste* und *Spieler*: der *Umschalter* «Runde n · Gesamt», links eine Pfeiltaste «‹» (zugänglicher Name «Vorherige Runde»), rechts «›» («Nächste Runde»); beide mindestens `--tippflaeche`, ohne Rand, «‹ ›» in `--groesse-gross` fett. Zu Beginn steht die neueste Runde mit Punkten; «‹» blättert eine Runde zurück, «›» erscheint erst, wenn man zurückgeblättert hat, und führt wieder vor. Eine Pfeiltaste, die nichts tun kann, ist unsichtbar und nicht erreichbar, behält aber ihren Platz, damit der Umschalter nicht springt. Darunter mittig je Runde mit Punkten ein Punkt (`0.5rem`, Umriss `--rand-duenn` in der leisen Farbe, die gezeigte Runde gefüllt in der Schriftfarbe), wie die Seitenpunkte auf dem Homescreen des iPhones; die Punkte sind Zierde (`aria-hidden`), die Runde steht im Umschalter. Unter *Gesamt* sind Pfeile und Punkte unsichtbar. Ohne Seitenwechsel-Bewegung |
+| Rundenwahl | `.rundenwahl` (`.rundenwahl-pfeil`), `.rundenwahl-punkte` | auf *Rangliste*, *Spieler* und *Aufstellung* nach dem Stichtag: der *Umschalter* «Runde n · Gesamt», links eine Pfeiltaste «‹» (zugänglicher Name «Vorherige Runde»), rechts «›» («Nächste Runde»); beide mindestens `--tippflaeche`, ohne Rand, «‹ ›» in `--groesse-gross` fett. Zu Beginn steht die neueste Runde mit Punkten; «‹» blättert eine Runde zurück, «›» erscheint erst, wenn man zurückgeblättert hat, und führt wieder vor. Eine Pfeiltaste, die nichts tun kann, ist unsichtbar und nicht erreichbar, behält aber ihren Platz, damit der Umschalter nicht springt. Darunter mittig je Runde mit Punkten ein Punkt (`0.5rem`, Umriss `--rand-duenn` in der leisen Farbe, die gezeigte Runde gefüllt in der Schriftfarbe), wie die Seitenpunkte auf dem Homescreen des iPhones; die Punkte sind Zierde (`aria-hidden`), die Runde steht im Umschalter. Unter *Gesamt* sind Pfeile und Punkte unsichtbar. Auf der Aufstellung ohne *Gesamt*: statt des Umschalters steht «Runde n» als Text (`.rundenwahl-runde`, fett, mittig), daneben die Pfeile, darunter die Punkte; nur Runden nach dem Stichtag mit Aufstellung. Darunter ist der Inhalt eine *Wischfläche* (siehe Bewegung und Bedienung). Ohne Seitenwechsel-Bewegung |
+| Resultat-Tabelle | `.resultat-kopf`, `details.klappe.resultat.karte-teil` (`summary.resultat-zeile`, `.resultat-team`, `.resultat-zahl`, `.resultat-total`, `.resultat-leer`), `.resultat-detail` (`.resultat-block`, `.resultat-wer`, `.resultat-art`, `.resultat-rechnung`, `.resultat-captain`) | Kopfzeile *Team · Einzel · Doppel · Total* in `--groesse-klein` leise, `aria-hidden`; je Team ein `details.klappe.resultat.karte-teil`, Titelzeile im Raster `minmax(0,1fr) 2.9rem 2.9rem 3.3rem 0.8rem` (letzte Spalte für den Pfeil der Klappe), Abstand `--abstand-2`; Zahlen rechtsbündig, gleiche Ziffernbreite, nie umbrechend; Total fett in `--groesse-gross`; «–» leise für eine Art ohne Punkte; *Captain* hinter dem Team, seine Werte schon verdoppelt; jede Zahl trägt einen *Vorlesetext* («Einzel», «Doppel», «Total»); die Plakette «Spiel fehlt» unter dem Team. Unter dem Kartenkopf leise «Tippe auf ein Team: wer gezählt hat und woher die Punkte kommen.». Aufgeklappt (`.resultat-detail`, `--groesse-klein`, Abstand `--abstand-3`): je Art ein Block (`.resultat-block`) mit Kopf (`.resultat-wer`: fett die Art, rechts fett die Punkte, Linie `--rand-duenn` darunter), dann kurze Zeilen: Name mit leiser Klassierung · «Prio n»; Gründe leise; beim Doppel leise «mit <Partner> <Kl.>»; leise «Einzel 1 gegen R5 · <Sätze>» (Sätze als `.partie-saetze` mit `data-ergebnis`, fett); zwei Rechnungszeilen (`.resultat-rechnung`, leise, gleiche Ziffernbreite); zuletzt beim Captain «Captain: (13.8 + 1.4) × 2 = 30.4» (`.resultat-captain`, halbfett). Null-Fälle als leise Zeilen ohne Kopf. Alle Zeilen `nowrap`; bei grosser Schrift umbrechend. Sortiert nach Total, bei Gleichstand nach der *Team-Reihenfolge*. Anfangs alle zu; offen bleibt, was man öffnet (Schlüssel je Team) |
+| Regel-Tabelle | `table.regel-tabelle` in einer Karte `.regel`; `.regel-liste`, `.regel-beispiel` | zwei Spalten, Kopfzeile leise normal, Zeilen mit Linie `--rand-duenn`, rechte Spalte fett, rechtsbündig, gleiche Ziffernbreite, nie umbrechend; `--groesse-klein`. Dazu `.regel-liste` (kurze Aufzählung) und `.regel-beispiel` (Fläche `--farbe-marke-zart`, `--radius`, Zeilen `nowrap`) |
 | Rangliste der Teilnehmenden | `table.rangliste` | Fassung des Bausteins *Rangliste* mit *Rang · Name · Punkte*: Rang als *Rang-Marke*, Name mit Rufname (Baustein *Name mit Rufname*) als Link auf die Aufstellung dieser Person in der Runde, Punkte fett mit einer Nachkommastelle; die eigene Zeile `.rangliste-eigen`. Rang und Punkte brechen nie um, der Name schon; bei grosser Schrift wie der Baustein *Rangliste*. Der Link führt unter *Runde n* zur Aufstellung dieser Runde, unter *Gesamt* zu der der neuesten Runde; ab dem 1.1. nach der Saison gibt es keinen Link |
 | Punkte der Spieler | `table.rangliste` | Fassung mit *Kl. · Spieler · Punkte*, je Team ein Aufklappbereich: Klassierung, «Nachname Vorname», Punkte fett; wer in der Runde nicht gespielt hat, leise «nicht gespielt» und «–» statt Punkten |
 
@@ -676,21 +704,23 @@ fremde Aufstellung ist eine Stufe tiefer (schieben).
   schon ein anderes Team den Captain, leise «· statt <Team>»), dann «Abbrechen · Übernehmen» und der
   Link «Team aus der Aufstellung nehmen». «Übernehmen» ändert nur die Aufstellung auf der Seite;
   gespeichert wird mit der Haupttaste.
-- **Aufstellung nach dem Stichtag:** leise «Runde n · fest seit <Wochentag> <TT.MM.>, 24 Uhr», oben
-  eine Karte mit dem *Punktestand*, darunter die Karte «Deine Plätze» mit der Plakette «fest» (`.plakette-leise`)
-  und je Team die *Platzzeile* mit Punkten.
-- **Fremde Aufstellung** (aus der Rangliste): Zurück «‹ Rangliste», Titel der Name, leise «Runde n ·
-  Rang r · <Punkte> Punkte», darunter die Karte «Aufstellung Runde n» wie nach dem Stichtag. Nur für
-  Runden nach ihrem Stichtag.
+- **Aufstellung nach dem Stichtag:** leise «Runde n · fest seit <Wochentag> <TT.MM.>, 24 Uhr» bzw.
+  bei übernommener Aufstellung «Runde n · Aufstellung aus Runde m übernommen»; *Rundenwahl* ohne
+  Gesamt; *Punktestand*; Karte «Deine Plätze» mit der Plakette «fest» (`.plakette-leise`) und der
+  *Resultat-Tabelle*. **Fremde Aufstellung** (aus der Rangliste): Zurück «‹ Rangliste», Titel der
+  Name, leise «Runde n · Rang r · <Punkte> Punkte», darunter ebenso die Karte «Aufstellung Runde n».
+  Nur für Runden nach ihrem Stichtag. Die Kachel «Deine Aufstellung in Runde n-1» führt dorthin.
 - **Rangliste:** Titel «Rangliste», leise «<N> Mitglieder spielen mit · Saison <Jahr>», die
   *Rundenwahl*, darunter eine Karte mit Kartenkopf «Runde n» bzw. «Gesamt nach n Runden» und der
   Plakette «vorläufig», solange ein Spiel fehlt (leise «Es fehlt noch ein Spiel, die Rangliste kann
   sich noch ändern.»), dann die *Rangliste der Teilnehmenden*.
 - **Spieler:** Titel «Spieler», leise «Punkte aus den echten Interclub-Resultaten», die
   *Rundenwahl*, darunter die *Auszeichnungen* der Runde und je Team ein *Aufklappbereich* mit den
-  *Punkten der Spieler* (das erste offen).
+  *Punkten der Spieler* (beim ersten Aufbau das erste offen, danach wie gemerkt).
 - **Regeln:** Titel «Regeln», leise «TCO Fantasy in Worten», je Thema ein Aufklappbereich
-  (Aufstellen, Stichtag, So gibt es Punkte, Rangliste, Wer sieht was), das erste offen.
+  (Aufstellen mit Liste und Tabelle «Wer zählt», Stichtag als Liste, So gibt es Punkte mit den
+  Tabellen «Punkte je Partie», «Aufgabe», «Faktoren», den Stufen und einem Rechenbeispiel, Rangliste,
+  Wer sieht was), das erste offen.
 - **Mitmachen** (wer noch nicht dabei ist, aus dem Hinweis «Ansehen»): Titel «TCO Fantasy <Jahr>»,
   leise «Das Spiel zur Interclub-Saison», eine Karte «So geht's» mit zwei kurzen Absätzen und dem
   Kartenteil «Gut zu wissen:» (der Name steht in der Rangliste, die alle Mitglieder sehen;
