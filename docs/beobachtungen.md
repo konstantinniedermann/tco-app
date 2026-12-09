@@ -496,3 +496,15 @@ korrigieren.
 **Ursprung:** Rückmeldung einer Testperson im Probelauf, Prüfung auf Test.
 
 **Einschätzung:** Für Test während des Probelaufs lästig, für Live wichtiger: Nach einer Auslieferung fehlt jede Spur eines Vorfalls davor, und die Bremsen beginnen bei null. Möglich: Logs des alten Containers vor dem Ersetzen ins Protokoll der Umgebung retten (nur feste Texte, DS-tauglich). Die Bremsen im Speicher sind ein bewusster Entscheid, nicht hier ändern.
+
+### 2026-12-09 — Klappen mit Kurzinfo: Zahl sitzt in der Mitte der Titelzeile
+
+**Thema:** Design
+
+**Fundort:** `src/lib/design/karten.css` → `.klappe-titel` (`display: flex; justify-content: space-between`).
+
+**Beobachtung:** In jeder `.karte.klappe` mit einer Kurzinfo in `.leise` (z. B. Rollen, Mitteilungsformular, Einstellungen, neu «Nicht mehr dabei») steht die Zahl in der Mitte der Titelzeile statt rechts, wie es das UI-Leitbild vorgibt.
+
+**Ursprung:** Review von #110.
+
+**Einschätzung:** Eine CSS-Regel (z. B. `margin-left: auto` auf `.klappe-titel .leise`), vorher alle Klappen durchsehen; das Leitbild bleibt unverändert.
