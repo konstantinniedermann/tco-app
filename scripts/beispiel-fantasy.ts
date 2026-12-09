@@ -3,7 +3,7 @@
 // und lässt sechs erfundene Mitglieder in den ersten beiden Runden mitspielen.
 //   node scripts/beispiel-fantasy.ts                       legt die Beispiel-Saison an (ersetzt eine alte Kopie)
 //   node scripts/beispiel-fantasy.ts --ohne-mitspielende   dasselbe ohne erfundene Mitglieder
-//   node scripts/beispiel-fantasy.ts --weg                 entfernt die Kopie samt Teilnahmen, Aufstellungen und Vorgaben
+//   node scripts/beispiel-fantasy.ts --weg                 entfernt die Kopie samt Teilnahmen, Aufstellungen, Vorgaben und Push-Merkern
 // Lokal und im E2E kopiert sie die Beispieldaten 2026, auf Test die echten öffentlichen Daten.
 // Welche Saison die Kopie ist, steht in den Daten, nicht im Kalender (`istBeispielKopie`): So
 // trifft ein Lauf nach Neujahr dieselbe Kopie, und `--weg` löscht nie eine echte Saison.

@@ -173,5 +173,5 @@ Was nicht belegt ist, steht als *Vermutung* da.
 |---------|-----------|----------|--------|
 | Mitteilung | Nachricht des Mitglieder-Admins an Mitglieder, zu einem Anlass oder an den Verein, per Push und/oder E-Mail; nach Vorschau und Rückfrage verschickt und im Verlauf festgehalten (ohne Empfängernamen) | Mitteilung | [FR-41–45](fachmodell.md#fachregeln) |
 | Push | Benachrichtigung aufs Handy oder in den Browser, ohne dass die App offen ist; das Mitglied schaltet sie je Gerät im Profil ein | Push | [ADR-001](adr/adr-001-web-app-zuerst.md) |
-| Thema | Schalter im Profil (*Anlässe*, *Clubmeisterschaft*, *Verein*), mit dem ein Mitglied Mitteilungen eines Themas abbestellt; gilt für Push und E-Mail, nicht für Bestätigungen und Codes | Thema | [FR-41](fachmodell.md#fachregeln) |
+| Thema | Schalter im Profil (*Anlässe*, *Clubmeisterschaft*, *Verein*), mit dem ein Mitglied Mitteilungen eines Themas abbestellt; gilt für Push und E-Mail, nicht für Bestätigungen und Codes. Dazu *TCO Fantasy* (nur Push, an ab dem Beitritt; nur sichtbar, wenn TCO Fantasy eingeschaltet ist) | Thema | [FR-41](fachmodell.md#fachregeln), [FR-64](fachmodell.md#fachregeln) |
 | Weg | Wie eine Mitteilung zugestellt wird: *nur Push*, *Push, sonst E-Mail* oder *Push und E-Mail* | Weg | [FR-44](fachmodell.md#fachregeln) |
