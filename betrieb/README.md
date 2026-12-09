@@ -247,9 +247,18 @@ ist `aus`, Live bleibt aus); danach `up -d app`. Die Beispiel-Saison kopiert die
 Datenbank (auf Test die echten öffentlichen Daten 2026) als «Jahr + 1» mit verschobenen Daten: Runde 1 und 2
 vorbei, Runde 3 offen, dazu sechs erfundene Mitspielende. Aufruf wie oben, mit
 `exec app node scripts/beispiel-fantasy.ts` (mit `--ohne-mitspielende` ohne die erfundenen Mitglieder). Ein zweiter Lauf ersetzt die Kopie;
-**neu aufsetzen** also nach der letzten Runde dieselbe Zeile noch einmal. **Vor dem echten Import der Saison 2027 auf
-Test** `exec app node scripts/beispiel-fantasy.ts --weg` (entfernt die Kopie samt Teilnahmen und Aufstellungen; sonst mischen sich echte
-und erfundene Spieler; der Befehl löscht die ganze Saison «Jahr + 1», auch eine echt importierte). Lokal legt `make seed` die Beispiel-Saison an.
+**neu aufsetzen** also nach der letzten Runde dieselbe Zeile noch einmal. Die Daten werden um ganze
+Tage verschoben: das früheste Spiel von Runde 3 liegt auf heute + 4.
+
+**Frist für `--weg`:** Ab dem 1.1. holt der stündliche Interclub-Abruf auf Test die Saison «Jahr + 1», also die der Kopie.
+Solange Swiss Tennis den Spielplan nicht freigibt, antwortet der Import «keine Teams» und schreibt nichts. Sobald er
+freigegeben ist (in der Regel im Januar), läuft der echte Import in die Kopie, und echte und erfundene Spieler
+mischen sich. Darum `exec app node scripts/beispiel-fantasy.ts --weg` bis Ende Januar, spätestens vor der Freigabe,
+oder bis dahin `IC_ABRUF` auf Test ausschalten. Der Befehl entfernt die Kopie samt Teilnahmen und Aufstellungen und löscht
+die ganze Saison «Jahr + 1», auch eine echt importierte.
+
+Läuft auf Test ein Probelauf mit `TESTDATEN=aus`, das Skript nur mit `--ohne-mitspielende` ausführen: sonst
+erscheinen sechs erfundene Mitglieder neben der echten Testgruppe. Lokal legt `make seed` die Beispiel-Saison an.
 
 ## Auslieferung ohne CI
 

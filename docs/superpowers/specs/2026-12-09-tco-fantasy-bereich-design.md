@@ -38,7 +38,7 @@ Entwurf offen lassen.
    wählbaren Spieler stammen aus der Vorsaison unter derselben Team-Nummer, darum zählt eine Kopie
    aus den Dateien auf Test nie), **mit allen Resultaten**. Die Daten werden relativ zum Lauf verschoben,
    die Abstände zwischen den Runden bleiben: Runde 1 und 2 sind gespielt, Runde 3 ist offen, ihr
-   Stichtag liegt in etwa 7 Tagen, die übrigen Runden folgen. Fantasy zählt eine Runde erst nach
+   Stichtag liegt in 4 Tagen (verschoben wird um ganze Tage), die übrigen Runden folgen. Fantasy zählt eine Runde erst nach
    ihrem Stichtag, darum erscheinen die Punkte Runde für Runde. Dazu kommen erfundene Mitspielende
    mit Aufstellungen für Runde 1 und 2. «Jahr + 1» bleibt auch über Neujahr die neueste Saison, und
    die Rangliste bleibt voll.

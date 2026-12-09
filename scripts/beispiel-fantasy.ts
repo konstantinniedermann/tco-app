@@ -6,7 +6,11 @@
 //   node scripts/beispiel-fantasy.ts --weg                 entfernt die Kopie samt Teilnahmen und Aufstellungen
 // Lokal und im E2E kopiert sie die Beispieldaten 2026, auf Test die echten öffentlichen Daten.
 // Vor dem echten Import der nächsten Saison auf Test immer `--weg` (sonst mischen sich echte und
-// erfundene Spieler); `--weg` löscht die ganze Saison, auch eine echt importierte.
+// erfundene Spieler); `--weg` löscht die ganze Saison, auch eine echt importierte. Der stündliche
+// Interclub-Abruf holt ab dem 1.1. die Saison «Jahr + 1» (der Kopie): Sobald Swiss Tennis den
+// Spielplan freigibt, läuft der echte Import in die Kopie. Darum `--weg` bis Ende Januar, spätestens
+// vor der Freigabe, oder `IC_ABRUF` auf Test bis dahin ausschalten.
+// Verschoben wird um ganze Tage: das früheste Spiel von Runde 3 liegt auf heute + 4.
 // Betrieb: betrieb/README.md. Logs enthalten nur feste Texte.
 import { desc, eq, lt } from 'drizzle-orm';
 import { parseArgs } from 'node:util';
@@ -70,8 +74,8 @@ async function neuesteQuelle(db: Db, ziel: number): Promise<number | null> {
 	return z?.saison ?? null;
 }
 
-async function kopiere(db: Db, quelle: number, ziel: number, jetzt: Date, wochen: number) {
-	const verschiebe = (datum: string) => plusTage(datum, 7 * wochen);
+async function kopiere(db: Db, quelle: number, ziel: number, jetzt: Date, tage: number) {
+	const verschiebe = (datum: string) => plusTage(datum, tage);
 	const teams = await db.select().from(icTeam).where(eq(icTeam.saison, quelle));
 	await inBloecken(teams, (t) => db.insert(icTeam).values(t.map((z) => ({ ...z, saison: ziel }))));
 	const begegnungen = await db.select().from(icBegegnung).where(eq(icBegegnung.saison, quelle));
@@ -124,7 +128,10 @@ async function lasseMitspielen(db: Db, ziel: number, runden: Runde[]): Promise<v
 			.values({ mitgliedId, saison: ziel, seit: vorErsterRunde })
 			.returning({ id: fantasyTeilnahme.id });
 		for (const runde of runden.filter((r) => r.nummer <= 2)) {
-			const teams = (await ladeWaehlbareTeams(db, ziel, runde)).slice(0, MAX_PLAETZE);
+			// Ein Team mit nur einem wählbaren Spieler lässt sich nicht besetzen (zwei verschiedene Wahlen).
+			const teams = (await ladeWaehlbareTeams(db, ziel, runde))
+				.filter((t) => t.spieler.length >= 2)
+				.slice(0, MAX_PLAETZE);
 			if (teams.length === 0) continue;
 			const [aufstellung] = await db
 				.insert(fantasyAufstellung)
@@ -175,17 +182,13 @@ export async function legeBeispielFantasyAn(
 	const quelle = await neuesteQuelle(db, ziel);
 	if (quelle === null) throw new Error('Beispiel-Saison: keine Interclub-Daten als Quelle');
 	const quellRunden = await ladeRunden(db, quelle);
-	const runde2 = quellRunden.find((r) => r.nummer === 2);
 	const runde3 = quellRunden.find((r) => r.nummer === 3);
-	if (!runde2 || !runde3) throw new Error('Beispiel-Saison passt nicht');
-	// Ganze Wochen, damit die Wochentage bleiben: das früheste Spiel von Runde 3 fällt auf frühestens
-	// übermorgen. Läge dann Runde 2 noch nicht hinter uns (Runden eine Woche auseinander, Runde 3
-	// genau in acht Tagen), rückt alles eine Woche vor: Runde 3 ist bis morgen 0 Uhr offen.
-	const heute = tageSeit(heuteInZuerich(jetzt));
-	let wochen = Math.ceil((heute + 2 - tageSeit(heuteInZuerich(runde3.stichtag))) / 7);
-	if (tageSeit(heuteInZuerich(runde2.stichtag)) + 7 * wochen > heute) wochen -= 1;
+	if (!runde3) throw new Error('Beispiel-Saison passt nicht');
+	// Um ganze Tage verschoben: das früheste eigene Spiel von Runde 3 fällt auf heute + 4 (Zürich).
+	// Runde 2 liegt dann (bei einer Woche Abstand) 3 Tage zurück, Runde 3 bleibt gut 3 Tage offen.
+	const tage = tageSeit(heuteInZuerich(jetzt)) + 4 - tageSeit(heuteInZuerich(runde3.stichtag));
 	try {
-		await kopiere(db, quelle, ziel, jetzt, wochen);
+		await kopiere(db, quelle, ziel, jetzt, tage);
 		const runden = await ladeRunden(db, ziel);
 		const [r1, r2, r3] = [1, 2, 3].map((n) => runden.find((r) => r.nummer === n));
 		if (!r1 || !r2 || !r3 || !(r1.stichtag < jetzt && r2.stichtag < jetzt && jetzt < r3.stichtag))
