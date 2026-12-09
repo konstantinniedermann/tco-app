@@ -17,7 +17,7 @@ zurück.
 
 **Nicht-Ziele**
 - Keine E-Mail, kein Rückfall auf E-Mail.
-- Kein zweiter Push «jetzt fertig» nach einem vorläufigen.
+- Kein vorläufiges Resultat: Der Push kommt erst, wenn alle Resultate der Runde da sind.
 - Kein Thema «Fantasy» im Mitteilungsformular der Verwaltung. Das Thema gilt nur für diese
   automatischen Pushes.
 
@@ -32,11 +32,10 @@ zurück.
 |---|---|
 | Bauweise | Merker in einer Tabelle, Fachfunktion im stündlichen Fantasy-Takt (wie Interclub-Push, #81) |
 | Rang im Resultat-Push | Rang der Runde: «Runde 3: 47.0 Punkte, Rang 12» |
-| Wann das Resultat | sobald alle Begegnungen der Runde einen Bericht haben; sonst am Stichtag der nächsten Runde mit «vorläufig» |
-| Letzte Runde | nur wenn fertig; fehlt ein Bericht dauerhaft, kommt kein Push |
+| Wann das Resultat | erst, wenn alle Begegnungen der Runde einen Bericht haben (PL: kein Push mit «vorläufig»); fehlt ein Bericht dauerhaft, kommt kein Push |
 | Erinnerung an wen | an alle Teilnehmenden ohne eigene gespeicherte Aufstellung für die Runde, auch an die, deren Vorrunde übernommen würde; ein Text für alle |
 | Erinnerung wann | am Vortag des Stichtags um 18 Uhr. Der Stichtag heisst in der App «Fr 13.03., 24 Uhr», die Erinnerung kommt also am Donnerstag um 18 Uhr |
-| Thema | «Fantasy», geht beim Beitritt an; für schon Teilnehmende schaltet es die Migration an |
+| Thema | «Fantasy», für alle Konten aus; an nur bei denen, die TCO Fantasy beitreten. Auf Test schaltet es Claude nach dem Einspielen für die schon Teilnehmenden von Hand an, nicht die Migration |
 
 ## Ansätze
 
@@ -68,18 +67,15 @@ Adresse und `jetzt` hineingereicht (Dienste-Form wie `MeldeDienste`), kennt kein
 und loggt nur einen festen Text. Ohne Fantasy-Saison: nichts.
 
 **Resultat für Runde R** (nur Runden, deren Stichtag vorbei ist, also aus `ladeWertung`):
-1. *Fertig* (`fehlend === 0`): melden.
-2. *Nicht fertig* und es gibt eine nächste Runde, deren Stichtag erreicht ist: melden mit
-   «vorläufig». Die nächste Runde ist die nächste in `ladeRunden` (nach Nummer).
-3. *Nicht fertig* und R ist die letzte Runde: nicht melden.
-4. **Frische (Entscheid Claude):** nur, solange der Stichtag von R höchstens 21 Tage zurückliegt.
-   Das deckt Pausen zwischen Runden (Pfingsten) ab.
-5. **Nur die neueste (Entscheid Claude, nach der Prüfung des Entwurfs):** Kommen in einem Lauf
+1. Nur *fertig* (`fehlend === 0`) wird gemeldet. Nicht fertig: nichts, ohne Frist.
+2. **Frische (Entscheid Claude):** nur, solange der Stichtag von R höchstens 21 Tage zurückliegt.
+   Ein Bericht, der später kommt, löst dann keinen Push mehr aus.
+3. **Nur die neueste (Entscheid Claude, nach der Prüfung des Entwurfs):** Kommen in einem Lauf
    mehrere Runden in Frage, wird nur die neueste gemeldet; die älteren trägt der Lauf still als
-   gemeldet ein. Im normalen Saisonlauf kommt nie mehr als eine Runde gleichzeitig in Frage. Die
-   Regel verhindert den Schwall beim ersten Lauf, nach einem Ausfall und nach einem neuen Lauf der
+   gemeldet ein. Die Regel verhindert den Schwall beim ersten Lauf, nach einem Ausfall und nach einem neuen Lauf der
    Beispiel-Saison auf Test (dort liegen Runde 1 und 2 nur wenige Tage zurück, die Frische allein
-   hilft nicht).
+   hilft nicht). Im normalen Saisonlauf können zwei Runden zusammen fertig werden, wenn ein Bericht
+   der älteren erst nach der neueren kommt; dann gilt ebenfalls nur die neueste.
 
 Empfänger: jede Zeile der Rangliste der Runde (also wer für R eine gültige Aufstellung hatte),
 deren Mitglied ein Konto hat mit Thema Fantasy an, Status `aktiv`, nicht gesperrt, mit mindestens
@@ -95,7 +91,6 @@ einem Push-Abo. Text je Konto mit den eigenen Zahlen.
 
 **Texte** (Titel «TCO Fantasy», Ziel `/fantasy`):
 - Resultat: «Runde 3: 47.0 Punkte, Rang 12»
-- Resultat vorläufig: «Runde 3 (vorläufig): 47.0 Punkte, Rang 12»
 - Erinnerung: «Runde 3: Aufstellung bis Fr 13.03., 24 Uhr» (Tag wie `aendernBisText` in der App).
   **Entscheid Claude:** kein «morgen», weil ein Lauf nach einem Neustart auch erst am Freitag
   im Fenster liegen kann; der genannte Tag stimmt immer.
@@ -107,7 +102,7 @@ einem Push-Abo. Text je Konto mit den eigenen Zahlen.
 `scripts/beispiel-fantasy.ts` baut die Beispiel-Saison mit der Nummer, die später die echte Saison
 bekommt. **Entscheid Claude:** `loescheSaison` (neuer Lauf und `--weg`) löscht auch die Merker
 dieser Saison. Sonst würden nach dem echten Import die Runden mit derselben Nummer nie gemeldet.
-Ein neuer Lauf auf Test meldet dann wieder höchstens die neueste Runde (Regel 5).
+Ein neuer Lauf auf Test meldet dann wieder höchstens die neueste Runde (Regel 3).
 
 ### Zeitgeber
 
@@ -118,10 +113,10 @@ beim Interclub-Takt). Den Push-Versender baut eine neue Funktion in `src/lib/ser
 
 ### Thema «Fantasy»
 
-- Migration: Spalte `konto.thema_fantasy`, `boolean not null default false`. Dieselbe Migration
-  setzt das Thema für jedes Konto an, dessen Mitglied schon eine Fantasy-Teilnahme hat (Entscheid
-  PL: auf Test ist Fantasy an, die Testgruppe spielt schon mit). Dank Regel 5 kommt nach dem
-  Einspielen höchstens ein Push pro Person.
+- Migration: Spalte `konto.thema_fantasy`, `boolean not null default false`, ohne Nachtragen.
+- Auf Test (Fantasy an, die Testgruppe spielt schon mit) schaltet Claude nach dem Einspielen das
+  Thema für die Konten der schon Teilnehmenden einmal von Hand an (Skript per stdin in den
+  App-Container, Entscheid PL). Dank Regel 3 kommt danach höchstens ein Push pro Person.
 - `machMit`: Wird die Teilnahme neu angelegt, setzt sie `thema_fantasy = true` am Konto des
   Mitglieds. Ein zweiter Beitritt zur selben Saison (Konflikt) schaltet ein abgestelltes Thema
   nicht wieder an.
@@ -138,9 +133,7 @@ DB-Tests gegen die echte Datenbank, Push-Versender als Attrappe:
 - genau ein Resultat-Push pro Runde und Konto, auch nach einem zweiten Lauf;
 - mehrere Runden gleichzeitig in Frage: nur die neueste wird gesendet, die älteren gelten als
   gemeldet;
-- fertig ohne «vorläufig»; nicht fertig vor dem nächsten Stichtag: nichts; ab dem nächsten
-  Stichtag: «vorläufig»; letzte Runde nicht fertig: nichts;
-- nach einem vorläufigen Push kein zweiter, wenn die Runde fertig wird;
+- nicht fertig: nichts, auch nach dem Stichtag der nächsten Runde; sobald fertig: ein Push;
 - Frische: Runde älter als 21 Tage: nichts;
 - Erinnerung nur im Fenster, nur ohne eigene Aufstellung (auch wenn die Vorrunde übernommen würde),
   höchstens einmal;
