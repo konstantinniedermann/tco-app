@@ -160,7 +160,7 @@ beforeEach(async () => {
 	await spielplan();
 });
 
-describe('#108: Rundenresultat', () => {
+describe('FR-64: Rundenresultat (#108)', () => {
 	test('fertige Runde: ein Push je Konto mit eigenen Punkten und eigenem Rang', async () => {
 		const alpha = await dabei('Alpha', 1);
 		const beta = await dabei('Beta', 2);
@@ -284,7 +284,7 @@ describe('#108: Rundenresultat', () => {
 	});
 });
 
-describe('#108: Erinnerung am Vortag des Stichtags', () => {
+describe('FR-64: Erinnerung am Vortag des Stichtags (#108)', () => {
 	// Runde 1 spielt am Samstag 2027-05-08: Stichtag Fr 07.05., 24 Uhr; Erinnerung Do 06.05., 18 Uhr
 	// Sommerzeit = 16:00 UTC.
 	test('Vortag 17:59: nichts; ab 18:00 die Erinnerung mit dem Tag des Stichtags', async () => {

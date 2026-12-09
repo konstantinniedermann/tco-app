@@ -11,6 +11,8 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 ## Unveröffentlicht
 
+- TCO Fantasy: Push nach jeder fertigen Runde mit eigenen Punkten und Rang und eine Erinnerung am
+  Vortag des Stichtags; neues Thema «TCO Fantasy» im Profil, an beim Beitritt (#108).
 - TCO Fantasy: eigener Bereich mit Aufstellung, Rangliste, Spieler und Regeln; Einstieg über
   Startseite, Interclub-Seite und Profil. Seed und E2E haben eine Beispiel-Saison mit offener
   Runde (#107).
