@@ -121,6 +121,30 @@ Letzte Auswertung: 24.11.2026
 
 ## Offen
 
+### 2026-12-09 — Beispiel-Saison im E2E kippt am 1.1.2028 in den Rückblick
+
+**Thema:** Code
+
+**Fundort:** `scripts/beispiel-interclub.ts` (Saison 2026 fest), `tests/e2e/hilfen/fantasy.ts` → `BEISPIEL_SAISON`, `src/lib/server/fantasy/einstieg.ts` (Phase), `src/lib/server/fantasy/schnittstellen.ts` → `istVoll`
+
+**Beobachtung:** Die Beispiel-Saison ist immer die Kopie der Beispieldaten 2026, also 2027. Ab dem 1.1.2028 gilt sie als vergangene Saison: Phase «rueckblick», Rangliste nur Top 10. Die Fantasy-E2E, die eine laufende Saison erwarten, werden dann rot; lokal (`make seed`) zeigt Fantasy nur den Rückblick.
+
+**Ursprung:** #107, Final-Review (Jahreswechsel der Beispiel-Saison)
+
+**Einschätzung:** Vor Ende 2027 die Beispieldaten auf eine jüngere Saison ziehen oder ihr Jahr beim Einlesen mitschieben.
+
+### 2026-12-09 — Beispiel-Saison nach dem echten Spielplan-Import ohne wählbare Teams
+
+**Thema:** Betrieb
+
+**Fundort:** `scripts/beispiel-fantasy.ts` → `legeBeispielFantasyAn`, `src/lib/server/fantasy/spieler.ts` → `ladeWaehlbareTeams`
+
+**Beobachtung:** Ist auf Test der Spielplan der neuen Saison N importiert, aber noch nichts gespielt, kopiert das Skript N als N+1. Die Vorsaison N hat keine Einsätze, Runde 1 der Kopie hat keine wählbaren Teams und keine erfundenen Aufstellungen.
+
+**Ursprung:** #107, Final-Review (Jahreswechsel der Beispiel-Saison)
+
+**Einschätzung:** Betrifft nur ein Wiederanlegen zwischen Spielplan-Freigabe und Saisonstart; dann keine Beispiel-Saison anlegen oder als Quelle die letzte gespielte Saison nehmen.
+
 ### 2026-12-09 — Screenshots kurzer Fantasy-Seiten enden hell statt dunkel
 
 **Thema:** Code
