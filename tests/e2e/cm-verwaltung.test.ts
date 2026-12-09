@@ -397,7 +397,7 @@ test('PC: Ein Fokussprung landet nicht unter dem klebenden Seitenkopf', async ({
 	expect(feldOben).toBeGreaterThanOrEqual(kopfUnten);
 });
 
-test('#110: Zu erledigen führt zum Wildcard-Antrag, Nicht mehr dabei zeigt die Abmeldung', async ({
+test('#110, FR-63: Zu erledigen führt zum Wildcard-Antrag, Nicht mehr dabei zeigt die Abmeldung', async ({
 	page
 }, info) => {
 	test.skip(info.project.name !== 'desktop', 'nur PC'); // skip: Verwaltung am Computer; die Seiten sind am Handy dieselben, der klebende Seitenkopf nur am PC

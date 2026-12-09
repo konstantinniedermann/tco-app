@@ -105,8 +105,7 @@ gilt nur für aktive Anmeldungen; Ausblenden ist kein Schutz).
   gegen `dev` prüfen (parallele Branches).
 - UI-Leitbild: Es sind nur bestehende Bausteine im Einsatz (Karte, Kachel als Kartenteil,
   Aufklappbereich, Tabelle, Plakette). Das Leitbild wird nur ergänzt, wo es ein Beispiel nennt.
-- Seiteninfo von Turnierliste, Turnierseite und Kategorie prüfen. Neue Texte zeigt der Builder dem
-  Projektleiter vor dem Merge.
+- Seiteninfo: Die CM-Seiten der Verwaltung haben keine; nichts zu prüfen.
 - `docs/rollen-und-rechte.md`: Zeile zu den Anmeldungen ergänzen, falls die Matrix die geschlossenen
   nicht abdeckt.
 - `docs/versionen.md`: Eintrag unter «Unveröffentlicht».

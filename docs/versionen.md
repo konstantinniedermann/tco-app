@@ -11,6 +11,8 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 ## Unveröffentlicht
 
+- Verwaltung: Die Turnierseite zeigt, was in der CM-Anmeldung zu erledigen ist; die Turnierliste nennt
+  die Zahl, und jede Kategorie zeigt, wer nicht mehr dabei ist (#110).
 - Verwaltung: Die Antworten zu einem Anlass lassen sich als Liste drucken oder als PDF speichern,
   getrennt nach «kommen» und «kommen nicht» (#109).
 - TCO Fantasy: Der Server rechnet Punkte, Ranglisten und Spieler/Spielerin der Runde, noch ohne
