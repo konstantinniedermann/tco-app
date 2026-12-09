@@ -3,12 +3,20 @@
 import { and, desc, eq } from 'drizzle-orm';
 import {
 	beantrageWildcard,
+	meldeAb,
 	meldeAn as meldeZurCmAnInDb
 } from '../../../src/lib/server/cm/anmeldungen.ts';
 import { stelleAnfrage } from '../../../src/lib/server/cm/doppel.ts';
 import { meldeDoppelVonHandAn } from '../../../src/lib/server/cm/verwaltung-doppel.ts';
 import { antworte, schreibeAlsMitglied } from '../../../src/lib/server/gespraech/gespraech.ts';
-import { gespraech, mitglied, nachricht, turnier } from '../../../src/lib/server/db/schema.ts';
+import {
+	anmeldung,
+	anmeldungSpieler,
+	gespraech,
+	mitglied,
+	nachricht,
+	turnier
+} from '../../../src/lib/server/db/schema.ts';
 import type { KategorieWerte } from '../../../src/lib/server/turnier/angaben.ts';
 import {
 	legeKategorieAn,
@@ -216,4 +224,18 @@ export async function beantrageWildcardDirekt(
 ): Promise<void> {
 	const r = await beantrageWildcard(hole().db, kategorieId, mitgliedId, kommentar, new Date());
 	if (r !== 'ok') throw new Error(`Wildcard-Antrag für Kategorie ${kategorieId}: ${r}`);
+}
+
+/** Meldet ein Mitglied über die Fachlogik von seiner Anmeldung in der Kategorie ab (A-ANMELDUNG-06). */
+export async function meldeAbDirekt(kategorieId: number, mitgliedId: number): Promise<void> {
+	const [zeile] = await hole()
+		.db.select({ id: anmeldung.id })
+		.from(anmeldung)
+		.innerJoin(anmeldungSpieler, eq(anmeldungSpieler.anmeldungId, anmeldung.id))
+		.where(
+			and(eq(anmeldung.kategorieId, kategorieId), eq(anmeldungSpieler.mitgliedId, mitgliedId))
+		);
+	if (!zeile) throw new Error(`Keine Anmeldung in Kategorie ${kategorieId}`);
+	const r = await meldeAb(hole().db, zeile.id, mitgliedId, new Date());
+	if (typeof r === 'string') throw new Error(`Abmeldung aus Kategorie ${kategorieId}: ${r}`);
 }

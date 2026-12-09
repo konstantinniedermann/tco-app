@@ -32,9 +32,9 @@ export const load: PageLoad = async ({ fetch, params }) => {
 			// `null`: Die Liste liess sich nicht laden; die Seite sagt es in der Karte.
 			anmeldungen: einzel?.art === 'ok' ? einzel.daten : (null as AnmeldungZeile[] | null),
 			doppel: doppel?.art === 'ok' ? doppel.daten : (null as DoppelVerwaltung | null),
-			// `null`: Das Turnier liess sich nicht laden; die Karte sagt es, statt falsch zu wirken.
 			// `null`: Die Liste liess sich nicht laden; dann fehlt die Klappe, ohne Fehlertext.
 			nichtMehrDabei: nicht.art === 'ok' ? nicht.daten : null,
+			// `null`: Das Turnier liess sich nicht laden; die Karte sagt es, statt falsch zu wirken.
 			turnier:
 				t.art === 'ok'
 					? {
