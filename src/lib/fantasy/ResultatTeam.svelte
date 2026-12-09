@@ -25,6 +25,12 @@ der Spielbericht fehlt). Die Zahlen kommen vom Server; hier wird nur formatiert.
 	let { platz, runde, uebernommenAus }: Props = $props();
 
 	const schluessel = $derived(`fantasy-resultat:${platz.teamId}`);
+	// Offen ist, was gemerkt ist, neu gelesen mit jedem `platz` (andere Runde): Svelte setzt `open`
+	// bei jedem Neuzeichnen der Titelzeile wieder und nähme sonst den Stand vom Aufbau.
+	const offen = $derived.by(() => {
+		void platz;
+		return istKlappeOffen(schluessel);
+	});
 	const ohneSpiel = $derived(platz.einzel === null && platz.doppel === null);
 	const ARTEN = [
 		{ art: 'einzel', wort: 'Einzel' },
@@ -42,7 +48,7 @@ der Spielbericht fehlt). Die Zahlen kommen vom Server; hier wird nur formatiert.
 <details
 	class="klappe resultat karte-teil"
 	data-stelle={schluessel}
-	open={istKlappeOffen(schluessel)}
+	open={offen}
 	ontoggle={(e) => merkeKlappe(schluessel, e.currentTarget.open)}
 >
 	<summary class="klappe-titel resultat-zeile">
