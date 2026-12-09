@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Aufklappbereich «Benachrichtigungen» im Profil (FR-40, FR-41): Push auf diesem Gerät, die
-	// drei Themen und die gefolgten Interclub-Teams (#81). Die Schalter gelten sofort, ohne
+	// Themen (mit TCO Fantasy, #108) und die gefolgten Interclub-Teams (#81). Die Schalter gelten sofort, ohne
 	// Speichern-Taste (UI-Leitbild, Auswahlfläche als Schalter).
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
@@ -17,13 +17,22 @@
 	import { pushMoeglich, schalteAus, schalteEin } from './geraet.ts';
 
 	// `interclub`: Es gibt Interclub-Daten (Reiter IC); sonst fehlt die Gruppe «Interclub-Teams».
-	let { nurAnsehen, interclub }: { nurAnsehen: boolean; interclub: boolean } = $props();
+	// `fantasy`: TCO Fantasy ist eingeschaltet; sonst fehlt der Schalter «TCO Fantasy». Sein Wert geht
+	// beim Speichern der anderen Themen trotzdem unverändert mit.
+	let {
+		nurAnsehen,
+		interclub,
+		fantasy
+	}: { nurAnsehen: boolean; interclub: boolean; fantasy: boolean } = $props();
 
 	const THEMEN: { thema: Thema; name: string }[] = [
 		{ thema: 'anlaesse', name: 'Anlässe' },
 		{ thema: 'cm', name: 'Clubmeisterschaft' },
 		{ thema: 'verein', name: 'Verein' }
 	];
+	const sichtbar = $derived(
+		fantasy ? [...THEMEN, { thema: 'fantasy' as const, name: 'TCO Fantasy' }] : THEMEN
+	);
 	const ABGELEHNT =
 		'Ohne deine Erlaubnis schickt MyTCO keine Push-Mitteilungen. Erlauben kannst du sie in den Einstellungen des Browsers.';
 
@@ -183,7 +192,7 @@
 			{/if}
 			<fieldset class="auswahl-gruppe" disabled={nurAnsehen || themenLaeuft}>
 				<legend>Mitteilungen zu</legend>
-				{#each THEMEN as t (t.thema)}
+				{#each sichtbar as t (t.thema)}
 					<label class="auswahl">
 						<input
 							type="checkbox"
@@ -199,6 +208,9 @@
 			<p class="leise">
 				Gilt für Push und E-Mail. Bestätigungen und Login-Codes bekommst du immer.
 			</p>
+			{#if fantasy}
+				<p class="leise">TCO Fantasy nur als Push.</p>
+			{/if}
 			{#if interclub}
 				{#if ic}
 					{@const g = ic}

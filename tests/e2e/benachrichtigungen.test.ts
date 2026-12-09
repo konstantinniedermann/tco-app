@@ -96,6 +96,43 @@ test('FR-41: Themen im Profil ab- und wieder einschalten bleibt nach Neuladen', 
 	expect(fehler).toEqual([]);
 });
 
+test('#108: Schalter TCO Fantasy ist für neue Konten aus und bleibt nach Neuladen an', async ({
+	page
+}) => {
+	const fehler = sammleKonsolenfehler(page);
+	await meldeAn(page, 'Fabia');
+	await page.goto('/profil');
+	await oeffneBenachrichtigungen(page);
+	const fantasy = page.getByRole('checkbox', { name: 'TCO Fantasy' });
+	await expect(fantasy).not.toBeChecked();
+	await expect(page.getByText('TCO Fantasy nur als Push.')).toBeVisible();
+	await schalte(page, 'TCO Fantasy', true);
+	await page.reload();
+	await oeffneBenachrichtigungen(page);
+	await expect(page.getByRole('checkbox', { name: 'TCO Fantasy' })).toBeChecked();
+	await expect(page.getByRole('checkbox', { name: 'Anlässe' })).toBeChecked();
+	expect(fehler).toEqual([]);
+});
+
+test('#108: Ist TCO Fantasy aus, fehlt der Schalter', async ({ page }) => {
+	const fehler = sammleKonsolenfehler(page);
+	// Der E2E-Server läuft mit FANTASY an; die Sitzung meldet hier `fantasy: false` wie mit
+	// FANTASY aus (Live).
+	await page.route('**/api/sitzung', async (route) => {
+		if (route.request().method() !== 'GET') return route.fallback();
+		const echt = await route.fetch();
+		if (echt.status() !== 200) return route.fulfill({ response: echt });
+		await route.fulfill({ response: echt, json: { ...(await echt.json()), fantasy: false } });
+	});
+	await meldeAn(page, 'Gion');
+	await page.goto('/profil');
+	await oeffneBenachrichtigungen(page);
+	await expect(page.getByRole('checkbox', { name: 'Verein' })).toBeVisible();
+	await expect(page.getByRole('checkbox', { name: 'TCO Fantasy' })).toHaveCount(0);
+	await expect(page.getByText('TCO Fantasy nur als Push.')).toHaveCount(0);
+	expect(fehler).toEqual([]);
+});
+
 test('FR-40: «Nein, danke» blendet den Hinweis auf der Startseite dauerhaft aus', async ({
 	page
 }, info) => {

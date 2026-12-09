@@ -3,7 +3,7 @@ import { holeBenachrichtigungen, loescheAbo, sendeAbo, speichereThemen } from '.
 import { holer, json, ungeprueft } from '../../../tests/hilfen/abruf.ts';
 
 const STAND = {
-	themen: { anlaesse: true, cm: false, verein: true },
+	themen: { anlaesse: true, cm: false, verein: true, fantasy: true },
 	pushHier: false,
 	schluessel: 'B-erfunden'
 };

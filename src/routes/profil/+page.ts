@@ -28,6 +28,8 @@ export const load: PageLoad = async ({ fetch, url }) => {
 		rufname: profil?.rufname ?? null,
 		kontakt,
 		fantasy: einstieg?.art === 'ok' ? einstieg.daten : null,
+		// Schalter «TCO Fantasy» in den Benachrichtigungen nur, wenn TCO Fantasy eingeschaltet ist (#108).
+		fantasyAn: sitzung.daten.fantasy,
 		emailGeaendert
 	};
 };

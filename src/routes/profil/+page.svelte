@@ -647,7 +647,7 @@
 	</div>
 </details>
 
-<Benachrichtigungen {nurAnsehen} interclub={data.interclub} />
+<Benachrichtigungen {nurAnsehen} interclub={data.interclub} fantasy={data.fantasyAn} />
 
 {#if fantasy}
 	<FantasyKachel titel="TCO Fantasy {fantasy.saison}" text={fantasy.text} ziel="gesamt" />
