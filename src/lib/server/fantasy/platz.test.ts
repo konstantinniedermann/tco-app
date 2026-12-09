@@ -8,16 +8,17 @@ const e = (
 	zehntel: number,
 	teamId = 1,
 	runde = 1
-): Einsatz => ({
-	runde,
-	teamId,
-	stId,
-	name: `Spieler ${stId}`,
-	klassierung: 'R5',
-	art,
-	zehntel,
-	damen: false
-});
+): Einsatz =>
+	({
+		runde,
+		teamId,
+		stId,
+		name: `Spieler ${stId}`,
+		klassierung: 'R5',
+		art,
+		zehntel,
+		damen: false
+	}) as Einsatz; // Partie-Angaben braucht die Platz-Rechnung nicht
 const platz = (prio1 = 10, prio2 = 20, captain = false, teamId = 1) => ({
 	teamId,
 	prio1,
