@@ -161,13 +161,13 @@ test('#107: Der Countdown von TCO Fantasy wartet, bis feststeht, ob der Push-Hin
 		// Die Prüfung, ob Push hier aus ist, hängt: Solange steht kein Countdown.
 		let freigeben = () => {};
 		const frei = new Promise<void>((weiter) => (freigeben = weiter));
-		const angefragt = new Promise<void>((weiter) => {
-			void page.route('**/api/benachrichtigungen', async (route) => {
-				if (route.request().method() !== 'GET') return route.continue();
-				weiter();
-				await frei;
-				await route.continue();
-			});
+		let meldeAnfrage = () => {};
+		const angefragt = new Promise<void>((weiter) => (meldeAnfrage = weiter));
+		await page.route('**/api/benachrichtigungen', async (route) => {
+			if (route.request().method() !== 'GET') return route.continue();
+			meldeAnfrage();
+			await frei;
+			await route.continue();
 		});
 		await page.reload();
 		await expect(page.getByRole('heading', { level: 1, name: 'Hoi Tamina' })).toBeVisible();
