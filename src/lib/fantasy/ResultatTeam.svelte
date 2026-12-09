@@ -68,11 +68,13 @@ der Spielbericht fehlt). Die Zahlen kommen vom Server; hier wird nur formatiert.
 		{#if ohneSpiel}
 			{@const gruende = nullGruende(platz, runde, uebernommenAus)}
 			{#if platz.spielFehlt}
-				<div class="resultat-block"><p class="leise">Der Spielbericht fehlt noch.</p></div>
+				<div class="resultat-block">
+					<p class="leise resultat-grund">Der Spielbericht fehlt noch.</p>
+				</div>
 			{:else if gruende.length > 0}
 				<div class="resultat-block">
 					{#each gruende as grund, j (j)}
-						<p class="leise">{grund}</p>
+						<p class="leise resultat-grund">{grund}</p>
 					{/each}
 				</div>
 			{/if}
@@ -91,16 +93,19 @@ der Spielbericht fehlt). Die Zahlen kommen vom Server; hier wird nur formatiert.
 						>
 					</p>
 					{#each platz.rechnung[art] as partie, i (i)}
-						<p>
+						<p class="resultat-grund">
 							{name}&nbsp;<span class="leise">{partie.klassierung}</span>&nbsp;·&nbsp;<span
 								class="prio">Prio&nbsp;{prio}</span
 							>
 						</p>
 						{#if i === 0}
-							{#each gruende as grund, j (j)}<p class="leise">{grund}</p>{/each}
+							{#each gruende as grund, j (j)}<p class="leise resultat-grund">{grund}</p>{/each}
 						{/if}
 						{#if partie.partner}
-							<p class="leise">mit {partie.partner.name} {partie.partner.klassierung}</p>
+							<p class="leise resultat-grund">
+								mit {partie.partner.name}
+								{partie.partner.klassierung}
+							</p>
 						{/if}
 						<p class="leise">
 							{partieZeile(art, partie)}&nbsp;·&nbsp;<span
@@ -111,7 +116,7 @@ der Spielbericht fehlt). Die Zahlen kommen vom Server; hier wird nur formatiert.
 						<p class="resultat-rechnung leise">{rechnungZeile(partie)}</p>
 						<p class="resultat-rechnung leise">{faktorZeile(partie)}</p>
 					{:else}
-						{#each gruende as grund, j (j)}<p class="leise">{grund}</p>{/each}
+						{#each gruende as grund, j (j)}<p class="leise resultat-grund">{grund}</p>{/each}
 					{/each}
 				</div>
 			{/each}

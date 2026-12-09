@@ -387,6 +387,44 @@ test('#111: Resultat einer Runde: Tabelle nach Punkten, aufgeklappt die Rechnung
 	await expect(teams.last().getByText('Team ohne Spiel: 0 Punkte', { exact: true })).toBeVisible();
 	await page.unroute('**/api/fantasy/aufstellung/*/*');
 
+	// Team spielte, beide Prios nicht eingesetzt: Die Zeile mit dem langen Gegner bricht auf dem
+	// schmalen iPhone (375 px) um, statt über den Kartenrand zu laufen.
+	await aendereAntwort(page, '**/api/fantasy/aufstellung/*/*', (a) => {
+		const alle = a.plaetze as Record<string, unknown>[];
+		const letzter = alle[alle.length - 1];
+		return {
+			...a,
+			plaetze: [
+				...alle.slice(0, -1),
+				{
+					...letzter,
+					einzel: null,
+					doppel: null,
+					einzelSpalte: null,
+					doppelSpalte: null,
+					punkte: 0,
+					spiel: { ...(letzter.spiel as object), gegner: 'Tennishalle Grenchen AG 2' },
+					spielFehlt: false,
+					rechnung: { einzel: [], doppel: [] }
+				}
+			]
+		};
+	});
+	const fenster = page.viewportSize()!;
+	await page.setViewportSize({ width: 375, height: 800 });
+	await page.reload();
+	await teams.last().locator('summary').click();
+	await expect(teams.last()).toHaveAttribute('open', '');
+	const gegnerZeile = teams.last().getByText(/^Team spielte: .+ gegen Tennishalle Grenchen AG 2$/);
+	await expect(gegnerZeile).toBeVisible();
+	// Die Zeile endet innerhalb der Karte (der Aufklappbereich wächst sonst mit ihr mit).
+	const zeileRand = (await gegnerZeile.boundingBox())!;
+	const karteRand = (await plaetze.boundingBox())!;
+	expect(zeileRand.x + zeileRand.width).toBeLessThanOrEqual(karteRand.x + karteRand.width);
+	expect(await plaetze.evaluate((k) => k.scrollWidth <= k.clientWidth)).toBe(true);
+	await page.unroute('**/api/fantasy/aufstellung/*/*');
+	await page.setViewportSize(fenster);
+
 	// Spiel fehlt und noch nichts gezählt: aufgeklappt steht, warum nichts da ist.
 	await aendereAntwort(page, '**/api/fantasy/aufstellung/*/*', (a) => {
 		const [erster, ...rest] = a.plaetze as Record<string, unknown>[];
