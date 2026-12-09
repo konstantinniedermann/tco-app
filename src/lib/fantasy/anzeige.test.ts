@@ -3,13 +3,16 @@ import {
 	aendernBisText,
 	einstiegInterclub,
 	einstiegStart,
+	festZeilen,
+	namensteile,
 	plaetzeFuerAnzeige,
 	punkteText,
+	ranglisteHinweis,
 	spieleFehlenText,
 	spieltagText,
 	tageBis
 } from './anzeige.ts';
-import type { Aufstellung, Einstieg, Fantasy } from './api.ts';
+import type { Aufstellung, AufstellungDetail, Einstieg, Fantasy } from './api.ts';
 
 // Runde 1: Spieltag So 14.03.2027, Stichtag = 0 Uhr am Spieltag (Zürich, Winterzeit).
 const STICHTAG = '2027-03-13T23:00:00.000Z';
@@ -232,5 +235,69 @@ describe('Punkte und fehlende Spiele', () => {
 	test('warum ein Stand vorläufig ist', () => {
 		expect(spieleFehlenText(1)).toBe('Ein Spiel fehlt noch.');
 		expect(spieleFehlenText(3)).toBe('Es fehlen noch 3 Spiele.');
+	});
+});
+
+describe('Rangliste und fremde Aufstellung', () => {
+	test('Hinweis zur vorläufigen Rangliste', () => {
+		expect(ranglisteHinweis(1)).toBe(
+			'Es fehlt noch ein Spiel, die Rangliste kann sich noch ändern.'
+		);
+		expect(ranglisteHinweis(3)).toBe(
+			'Es fehlen noch 3 Spiele, die Rangliste kann sich noch ändern.'
+		);
+	});
+
+	test('Namensteile: der amtliche Name wird aufgeteilt, der Rufname bleibt', () => {
+		expect(namensteile('Gina Probehof', 'Gigi')).toEqual({
+			rufname: 'Gigi',
+			vorname: 'Gina',
+			nachname: 'Probehof'
+		});
+		expect(namensteile('Anna Maria Muster', null)).toEqual({
+			rufname: null,
+			vorname: 'Anna',
+			nachname: 'Maria Muster'
+		});
+	});
+
+	const platz = (teil: Partial<AufstellungDetail['plaetze'][number]>) => ({
+		teamId: 1,
+		teamName: 'Olten 1',
+		liga: '2L Herren 1',
+		captain: false,
+		prio1: { schluessel: 1, name: 'Punktgewinn Remo' },
+		prio2: { schluessel: 2, name: 'Testmann Fabio' },
+		einzel: null,
+		doppel: null,
+		punkte: 0,
+		...teil
+	});
+
+	test('Einzel und Doppel mit der Prio, die gespielt hat; Captain doppelt', () => {
+		expect(festZeilen(platz({ einzel: 1, doppel: 2, captain: true, punkte: 57 }), 2)).toEqual({
+			spiele: [
+				{ art: 'Einzel', prio: 1, name: 'Punktgewinn Remo' },
+				{ art: 'Doppel', prio: 2, name: 'Testmann Fabio' }
+			],
+			hinweise: ['Captain: doppelt']
+		});
+	});
+
+	test('Prio 1 hat nicht gespielt, aber Prio 2 sprang ein', () => {
+		expect(festZeilen(platz({ einzel: 2, doppel: 2, punkte: 18.5 }), 2).hinweise).toEqual([
+			'Prio 1 hat nicht gespielt'
+		]);
+	});
+
+	test('Prio 2 muss nicht gespielt haben: kein Hinweis', () => {
+		expect(festZeilen(platz({ einzel: 1, punkte: 15.5 }), 2).hinweise).toEqual([]);
+	});
+
+	test('Kein Einsatz: der Platz spielt in dieser Runde nicht', () => {
+		expect(festZeilen(platz({ captain: true }), 2)).toEqual({
+			spiele: [],
+			hinweise: ['Kein Einsatz in Runde 2']
+		});
 	});
 });

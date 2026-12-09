@@ -317,7 +317,8 @@ export function getFantasyAufstellung(d: FantasyDienste, e: FantasyEreignis): Pr
 			punkte: gespielt ? punkte(berechnet.zehntel) : null,
 			plaetze: a.plaetze.map((p, i) => ({
 				teamId: p.teamId,
-				teamName: teamNamen.get(p.teamId) ?? '',
+				teamName: teamNamen.get(p.teamId)?.teamName ?? '',
+				liga: teamNamen.get(p.teamId)?.liga ?? '',
 				captain: p.captain,
 				prio1: spieler(p.prio1),
 				prio2: spieler(p.prio2),

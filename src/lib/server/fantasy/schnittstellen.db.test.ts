@@ -719,6 +719,7 @@ describe('Schnittstellen für TCO Fantasy: Punkte', () => {
 			{
 				teamId: 1,
 				teamName: 'TC Olten 1',
+				liga: 'NLC',
 				captain: true,
 				prio1: { schluessel: expect.any(Number), name: 'Spieler F' },
 				prio2: { schluessel: expect.any(Number), name: 'Rest Reserve' },

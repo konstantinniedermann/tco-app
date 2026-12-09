@@ -116,11 +116,15 @@ export type AufstellungDetail = {
 	plaetze: {
 		teamId: number;
 		teamName: string;
+		/** Der Titel des Teams in der Oberfläche («2L Herren 1»); `teamName` wiederholt sich. */
+		liga: string;
 		captain: boolean;
 		prio1: { schluessel: number; name: string };
 		prio2: { schluessel: number; name: string };
-		einzel: number | null;
-		doppel: number | null;
+		/** Welche Prio das Einzel (bzw. Doppel) gespielt hat; `null`: keines (oder vor dem Stichtag). */
+		einzel: 1 | 2 | null;
+		doppel: 1 | 2 | null;
+		/** Summe des Platzes mit Captain; `null` vor dem Stichtag. */
 		punkte: number | null;
 	}[];
 };

@@ -1,7 +1,8 @@
 // Anzeige-Regeln für TCO Fantasy: Tage und Daten in Zürcher Zeit und was Startseite und
 // Interclub-Seite zeigen (Leitbild, «Einstieg in der offiziellen App»). Reine Funktionen.
 import { utcZuZuerich } from '../anlass/zeit.ts';
-import type { Aufstellung, Einstieg, Fantasy } from './api.ts';
+import type { Namensteile } from '../name.ts';
+import type { Aufstellung, AufstellungDetail, Einstieg, Fantasy } from './api.ts';
 
 const TAG_MS = 24 * 60 * 60 * 1000;
 const WOCHENTAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
@@ -41,6 +42,43 @@ export function spieleFehlenText(fehlend: number): string {
 /** Bis wann man die Aufstellung ändert, z. B. «Fr 13.03., 24 Uhr» (der Vortag des Spieltags). */
 export function aendernBisText(stichtag: string): string {
 	return `${datumText(tagInZuerich(new Date(stichtag)) - TAG_MS)}, 24 Uhr`;
+}
+
+/** Hinweis unter dem Kartenkopf der Rangliste, solange Spiele fehlen. */
+export function ranglisteHinweis(fehlend: number): string {
+	const wer = fehlend === 1 ? 'Es fehlt noch ein Spiel' : `Es fehlen noch ${fehlend} Spiele`;
+	return `${wer}, die Rangliste kann sich noch ändern.`;
+}
+
+/** Der amtliche Name der Rangliste («Vorname Nachname») in Teilen für den Baustein *Name*. */
+export function namensteile(name: string, rufname: string | null): Namensteile {
+	const i = name.indexOf(' ');
+	return i < 0
+		? { rufname, vorname: name, nachname: '' }
+		: { rufname, vorname: name.slice(0, i), nachname: name.slice(i + 1) };
+}
+
+export type FestSpiel = { art: 'Einzel' | 'Doppel'; prio: 1 | 2; name: string };
+
+/**
+ * Was eine Platzzeile nach dem Stichtag sagt: wer das Einzel und das Doppel gespielt hat (die Prio,
+ * die gespielt hat) und was leise dazugehört. Prio 2 darf fehlen, sie springt nur ein.
+ */
+export function festZeilen(
+	platz: AufstellungDetail['plaetze'][number],
+	runde: number
+): { spiele: FestSpiel[]; hinweise: string[] } {
+	const name = (prio: 1 | 2) => (prio === 1 ? platz.prio1.name : platz.prio2.name);
+	const spiele: FestSpiel[] = [];
+	if (platz.einzel) spiele.push({ art: 'Einzel', prio: platz.einzel, name: name(platz.einzel) });
+	if (platz.doppel) spiele.push({ art: 'Doppel', prio: platz.doppel, name: name(platz.doppel) });
+	const hinweise: string[] = [];
+	if (spiele.length === 0) hinweise.push(`Kein Einsatz in Runde ${runde}`);
+	else {
+		if (!spiele.some((s) => s.prio === 1)) hinweise.push('Prio 1 hat nicht gespielt');
+		if (platz.captain) hinweise.push('Captain: doppelt');
+	}
+	return { spiele, hinweise };
 }
 
 export type StartEinstieg =

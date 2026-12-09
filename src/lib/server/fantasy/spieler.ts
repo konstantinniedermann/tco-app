@@ -159,13 +159,16 @@ export async function ladeWaehlbareTeams(
 	return ergebnis;
 }
 
-// Namen der Interclub-Teams (Wettbewerb `ic`) einer Saison.
-export async function ladeTeamNamen(db: Db, saison: number): Promise<Map<number, string>> {
+// Namen und Ligen der Interclub-Teams (Wettbewerb `ic`) einer Saison.
+export async function ladeTeamNamen(
+	db: Db,
+	saison: number
+): Promise<Map<number, { teamName: string; liga: string }>> {
 	const zeilen = await db
-		.select({ teamId: icTeam.teamId, teamName: icTeam.teamName })
+		.select({ teamId: icTeam.teamId, teamName: icTeam.teamName, liga: icTeam.liga })
 		.from(icTeam)
 		.where(and(eq(icTeam.saison, saison), eq(icTeam.wettbewerb, 'ic')));
-	return new Map(zeilen.map((z) => [z.teamId, z.teamName]));
+	return new Map(zeilen.map((z) => [z.teamId, { teamName: z.teamName, liga: z.liga }]));
 }
 
 // Gibt jeder Personennummer einen Schlüssel; fehlende legt die Funktion an.
