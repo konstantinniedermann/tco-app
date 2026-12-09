@@ -121,6 +121,42 @@ Letzte Auswertung: 24.11.2026
 
 ## Offen
 
+### 2026-12-09 — `replaceState` ist in SvelteKit 3.2 veraltet; der Ersatz setzt die Scrollhöhe zurück
+
+**Thema:** Code
+
+**Fundort:** `src/routes/fantasy/aufstellung/[teilnahme]/[runde]/+page.svelte` (Rundenwechsel), `src/routes/+layout.svelte` (`afterNavigate`)
+
+**Beobachtung:** Der Rundenwechsel auf der Aufstellung nutzt `replaceState` (Entscheid E5 aus #111). Kit 3.2 meldet es im Dev-Modus als veraltet; der Ersatz `goto(url, { shallow: true, replace: true })` löst `afterNavigate` aus, und das Wurzel-Layout setzt dort die Scrollhöhe auf 0 und startet den Übergang.
+
+**Ursprung:** #111, Task 10.
+
+**Einschätzung:** Erst nötig, wenn Kit `replaceState` entfernt; dann das Layout flache Navigationen auslassen lassen (`navigation.type`/Ziel gleich Route).
+
+### 2026-12-09 — Aufstellung lädt für die Rundenwahl die Aufstellung jeder vergangenen Runde
+
+**Thema:** Code
+
+**Fundort:** `src/lib/server/fantasy/schnittstellen.ts`, `getFantasyAufstellung` (Liste `runden`)
+
+**Beobachtung:** Für `runden` ruft die Schnittstelle `ladeGueltigeAufstellung` je vergangene Runde auf (eine Abfrage-Reihe pro Runde), obwohl nur «gibt es eine» gefragt ist.
+
+**Ursprung:** Schluss-Review und merge-reviewer zu #111.
+
+**Einschätzung:** Bei höchstens 7 Runden harmlos; eine Existenzprüfung genügte, falls die Seite einmal langsam wird.
+
+### 2026-12-09 — Resultat-Tabelle bei 200 % Schrift: Rechen-Zeilen mit Silbentrennung
+
+**Thema:** Design
+
+**Fundort:** `src/lib/design/fantasy.css` (`.resultat-block p` bei grosser Schrift)
+
+**Beobachtung:** Bei 200 % dürfen die Rechen-Zeilen umbrechen; der Browser trennt dabei («Sät-/ze»), und in «R8 / R6» kann der Schrägstrich allein auf einer Zeile stehen.
+
+**Ursprung:** Fix-Welle Schluss-Review #111 (Bild `fantasy-resultat-gross`).
+
+**Einschätzung:** Lesbar, aber unschön; `hyphens: manual` und ein geschütztes Leerzeichen um « / » wären die kleine Lösung.
+
 ### 2026-12-09 — Test-Server ohne Interclub 2024 und 2025: Fantasy-Wahl leer ohne Vorgaben
 
 **Thema:** Daten
