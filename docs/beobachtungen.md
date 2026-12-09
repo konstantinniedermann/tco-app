@@ -121,6 +121,52 @@ Letzte Auswertung: 24.11.2026
 
 ## Offen
 
+### 2026-12-09 — Screenshots kurzer Fantasy-Seiten enden hell statt dunkel
+
+**Thema:** Code
+
+**Fundort:** `tests/e2e/hilfen/seite.ts`, `rolleAus` in `pruefeBildschirm`
+
+**Beobachtung:** Für den Screenshot der ganzen Seite wird der Rollbereich so hoch wie sein Inhalt.
+Auf kurzen Seiten im Rahmen «Fantasy» (Saison vorbei, Mitmachen) endet der dunkle Hintergrund dann
+unter den Reitern, darunter steht der helle Grund. In der App (Bildschirm-Screenshot) ist alles
+dunkel bis unten.
+
+**Ursprung:** #107, Bildvergleich in Task 9
+
+**Einschätzung:** Nur ein Bild-Artefakt, die Prüfungen (axe) stimmen. Wer Fantasy-Screenshots
+vergleicht, sollte es wissen; ein Mindestmass auf die Fensterhöhe im Helfer würde es beheben.
+
+### 2026-12-09 — Fantasy ohne Zeitgeber: Startseite sagt «Runde 2», Aufstellung «Runde 1»
+
+**Thema:** Code
+
+**Fundort:** `einstiegStart` (`src/lib/fantasy/anzeige.ts`), `hinweisText` (`src/lib/fantasy/aufstellung.ts`)
+
+**Beobachtung:** Ohne Festschreiben am Stichtag (E2E mit `ZEITGEBER=aus`) übernimmt Runde 3 die
+Aufstellung aus Runde 1. Die Kachel der Startseite schreibt immer «sonst gilt Runde n-1», die Seite
+«gilt deine Aufstellung aus Runde 1». Mit Zeitgeber steht nach dem Stichtag eine Kopie in Runde 2,
+beide sagen dasselbe; bis zum nächsten Lauf des Zeitgebers nach Mitternacht kann es abweichen.
+
+**Ursprung:** #107, E2E in Task 9
+
+**Einschätzung:** Gering; beide Sätze stimmen in der Sache. Prüfen, wie oft der Zeitgeber nach dem
+Stichtag läuft.
+
+### 2026-12-09 — Eigene Aufstellung einer Runde: Reiter «Rangliste» aktiv, Zurück «Aufstellung»
+
+**Thema:** Design
+
+**Fundort:** `src/routes/fantasy/aufstellung/[teilnahme]/[runde]/+page.svelte`, `fantasyReiterVon`
+
+**Beobachtung:** Die Detailseite der eigenen Aufstellung führt mit «‹ Aufstellung» zurück, der
+aktive Reiter ist aber «Rangliste» (Elternseite in der festen Ordnung).
+
+**Ursprung:** #107, Bildvergleich in Task 9
+
+**Einschätzung:** Folge der Regel R2 im Plan; mit dem PL klären, ob der Reiter der Herkunft folgen
+soll.
+
 ### 2026-12-07 — Fantasy: Rollen-Doku verspricht Punkte aller Saisons
 
 **Thema:** Doku
