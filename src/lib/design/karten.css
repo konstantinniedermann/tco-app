@@ -1,4 +1,4 @@
-/* Karten und Listen: Karten, Kacheln, Plaketten, Umschalter, Interclub, Rangliste (Teil 4 von 10). */
+/* Karten und Listen: Karten, Kacheln, Plaketten, Umschalter, Interclub, Rangliste (Teil 4 von 11). */
 
 /* Karten und Kacheln */
 .karte {
@@ -504,4 +504,135 @@ details.partie[open] > .partie-titel {
 	.rangliste td:nth-child(n + 3) {
 		font-size: var(--groesse-klein);
 	}
+}
+
+/*
+ * Bausteine von TCO Fantasy, die auch ausserhalb des Bereichs stehen (Leitbild, Rahmen
+ * «Fantasy»): Ball, Stille Zeile und Blatt von unten. Die Farben des Balls setzt der Rahmen
+ * (--f-ball, --f-ball-naht); ausserhalb des Rahmens gelten die Vorgaben.
+ */
+.ball {
+	width: 1.1em;
+	height: 1.1em;
+	flex-shrink: 0;
+}
+
+.ball-flaeche {
+	fill: var(--f-ball, var(--farbe-marke-hell));
+}
+
+.ball-naht {
+	fill: none;
+	stroke: var(--f-ball-naht, var(--farbe-marke));
+	stroke-width: 1.6;
+}
+
+/* Ball neben einem Titel der Kachel oder der Stillen Zeile: so gross wie ein Symbol */
+.kachel .ball,
+.stille-zeile .ball {
+	width: var(--groesse-symbol);
+	height: var(--groesse-symbol);
+}
+
+.kachel-mit-ball {
+	display: flex;
+	align-items: center;
+	gap: var(--abstand-3);
+	flex: 1 1 10rem;
+}
+
+/* Stille Zeile: ein leiser Verweis ganz unten auf einer Seite, ohne Fläche und ohne Aufforderung */
+a.stille-zeile {
+	display: flex;
+	align-items: center;
+	gap: var(--abstand-3);
+	min-height: var(--tippflaeche);
+	margin-top: var(--abstand-5);
+	padding-top: var(--abstand-3);
+	border-top: var(--rand-duenn) solid var(--farbe-linie);
+	color: var(--farbe-text-leise);
+	font-size: var(--groesse-klein);
+	text-decoration: none;
+}
+
+a.stille-zeile > span:not(.kachel-pfeil) {
+	flex: 1;
+	min-width: 0;
+}
+
+a.stille-zeile:active {
+	background-color: var(--farbe-marke-zart);
+}
+
+/*
+ * Blatt von unten: das letzte Stück eines Ablaufs, ohne neue Stufe. Modaler <dialog> am unteren
+ * Rand, höchstens 85 % hoch, scrollt für sich. Der Schleier ist die Schriftfarbe zu 40 %
+ * (Schwarz zu 40 % im Leitbild; es gibt keinen Farbwert dafür ausserhalb der Tokens).
+ */
+dialog.blatt {
+	width: 100%;
+	max-width: var(--breite-inhalt);
+	max-height: 85%;
+	margin: auto auto 0;
+	padding: var(--abstand-4);
+	padding-bottom: calc(var(--abstand-4) + env(safe-area-inset-bottom));
+	overflow-y: auto;
+	border: 0;
+	border-radius: var(--radius) var(--radius) 0 0;
+	background: var(--farbe-flaeche);
+	box-shadow: var(--schatten-karte);
+	color: var(--farbe-text);
+	transform: translateY(100%);
+	transition:
+		transform var(--dauer-kurz) var(--kurve-standard),
+		overlay var(--dauer-kurz) allow-discrete,
+		display var(--dauer-kurz) allow-discrete;
+}
+
+dialog.blatt[open] {
+	transform: none;
+	transition-duration: var(--dauer-schieben);
+	transition-timing-function: var(--kurve-schieben);
+}
+
+dialog.blatt:not([open]) {
+	pointer-events: none;
+}
+
+dialog.blatt::backdrop {
+	background: var(--farbe-text);
+	opacity: 0;
+	transition:
+		opacity var(--dauer-kurz) linear,
+		overlay var(--dauer-kurz) allow-discrete,
+		display var(--dauer-kurz) allow-discrete;
+}
+
+dialog.blatt[open]::backdrop {
+	opacity: 0.4;
+}
+
+@starting-style {
+	dialog.blatt[open] {
+		transform: translateY(100%);
+	}
+
+	dialog.blatt[open]::backdrop {
+		opacity: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	dialog.blatt,
+	dialog.blatt::backdrop {
+		transition: none;
+	}
+}
+
+.blatt-griff {
+	width: 2.5rem;
+	height: var(--rand-akzent);
+	margin: 0 auto var(--abstand-3);
+	border-radius: var(--radius-rund);
+	background: var(--farbe-linie);
 }

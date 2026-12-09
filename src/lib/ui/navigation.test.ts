@@ -3,6 +3,8 @@ import {
 	aktiverReiter,
 	bereichVon,
 	elternVon,
+	fantasyReiterVon,
+	istFantasy,
 	reiterFuer,
 	stelltStandWiederHer,
 	uebergang,
@@ -190,5 +192,55 @@ describe('Fusszeile nur vor dem Login und auf der Startseite', () => {
 
 	it('fehlt auf der Fehlerseite', () => {
 		expect(zeigtFusszeile('/', true)).toBe(false);
+	});
+});
+
+describe('Bereich TCO Fantasy (UI-Leitbild, Rahmen «Fantasy»)', () => {
+	const aufstellung = '/fantasy/aufstellung/[teilnahme]/[runde]';
+
+	it('erkennt die Routen des Bereichs', () => {
+		expect(istFantasy('/fantasy/regeln')).toBe(true);
+		expect(istFantasy('/fantasy')).toBe(true);
+		expect(istFantasy('/fantasy/mitmachen')).toBe(true);
+		expect(istFantasy('/interclub')).toBe(false);
+		expect(istFantasy('/fantasyfreund')).toBe(false);
+		expect(istFantasy(null)).toBe(false);
+	});
+
+	it('blendet in den Bereich, hinaus und zwischen den Reitern über', () => {
+		expect(uebergang('/interclub', '/fantasy', 'link')).toBe('blende');
+		expect(uebergang('/fantasy', '/', 'link')).toBe('blende');
+		expect(uebergang('/fantasy', '/fantasy/spieler', 'link')).toBe('blende');
+		expect(uebergang('/fantasy/regeln', '/fantasy/rangliste', 'link')).toBe('blende');
+	});
+
+	it('schiebt die fremde Aufstellung und «Mitmachen» eine Stufe tiefer', () => {
+		expect(uebergang('/fantasy/rangliste', aufstellung, 'link')).toBe('tiefer');
+		expect(uebergang(aufstellung, '/fantasy/rangliste', 'link')).toBe('zurueck');
+		expect(uebergang('/fantasy', '/fantasy/mitmachen', 'link')).toBe('tiefer');
+		expect(uebergang('/fantasy/mitmachen', '/fantasy', 'link')).toBe('zurueck');
+	});
+
+	it('zeigt die Reiter der App im Bereich nicht (er hat eigene)', () => {
+		expect(zeigtReiter('/fantasy', true)).toBe(false);
+		expect(zeigtReiter(aufstellung, true)).toBe(false);
+		expect(bereichVon('/fantasy/spieler')).toBeNull();
+	});
+
+	it('führt von der fremden Aufstellung zur Rangliste, von «Mitmachen» zur Aufstellung', () => {
+		const k = { angemeldet: true, bereichsWurzel: false };
+		expect(elternVon(aufstellung, k)).toEqual({ route: '/fantasy/rangliste', text: 'Rangliste' });
+		expect(elternVon('/fantasy/mitmachen', k)).toEqual({ route: '/fantasy', text: 'Aufstellung' });
+		expect(elternVon('/fantasy/regeln', k)).toBeNull();
+	});
+
+	it('ordnet jede Seite des Bereichs einem seiner vier Reiter zu', () => {
+		expect(fantasyReiterVon('/fantasy')).toBe('/fantasy');
+		expect(fantasyReiterVon('/fantasy/mitmachen')).toBe('/fantasy');
+		expect(fantasyReiterVon(aufstellung)).toBe('/fantasy/rangliste');
+		expect(fantasyReiterVon('/fantasy/spieler')).toBe('/fantasy/spieler');
+		expect(fantasyReiterVon('/fantasy/regeln')).toBe('/fantasy/regeln');
+		expect(fantasyReiterVon('/profil')).toBeNull();
+		expect(fantasyReiterVon(null)).toBeNull();
 	});
 });

@@ -36,7 +36,8 @@ const REIHENFOLGE = [
 	'uebergaenge.css',
 	'pc-layout.css',
 	'druck.css',
-	'verlauf.css'
+	'verlauf.css',
+	'fantasy.css'
 ];
 
 const ENDUNGEN = /\.(?:svelte|ts|js|mts|cts|mjs|cjs|css)$/;

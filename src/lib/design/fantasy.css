@@ -1,0 +1,188 @@
+/*
+ * Rahmen «Fantasy» (Teil 11 von 11): TCO Fantasy ordnet die bestehenden Farben neu zu — Seite
+ * dunkelgrün, Kopfleiste und Reiter grün, Karten weiss (Leitbild, Rahmen «Fantasy»; Entwurf #104,
+ * Rahmen B). Der Rahmen hängt an der Klasse `.fantasy` auf `.app`. Ball, Blatt und Stille Zeile
+ * stehen in karten.css, weil sie auch ausserhalb des Bereichs vorkommen. Keine neuen Tokens.
+ */
+.fantasy {
+	--f-kopf: var(--farbe-marke);
+	--f-kopf-text: var(--farbe-flaeche);
+	--f-kopf-fokus: var(--farbe-marke-hell);
+	--f-ball: var(--farbe-marke-hell);
+	--f-ball-naht: var(--farbe-marke);
+	--f-reiter: var(--farbe-marke);
+	--f-reiter-text: var(--farbe-marke-hell);
+	--f-reiter-aktiv: var(--farbe-flaeche);
+	--f-seite: var(--farbe-marke-dunkel);
+	--f-seite-titel: var(--farbe-flaeche);
+	--f-seite-text: var(--farbe-flaeche);
+	--f-seite-leise: var(--farbe-marke-hell);
+	background: var(--f-seite);
+	color: var(--farbe-text);
+}
+
+/* Kopfleiste */
+.fantasy .kopf {
+	background: var(--f-kopf);
+	color: var(--f-kopf-text);
+	box-shadow: 0 var(--rand-duenn) 0 var(--farbe-marke-hell);
+}
+
+.fantasy .kopf a {
+	color: var(--f-kopf-text);
+}
+
+.fantasy .kopf :focus-visible,
+.fantasy .reiter :focus-visible {
+	outline-color: var(--f-kopf-fokus);
+}
+
+/* «‹ MyTCO» mit Wappen: der Weg zurück, links in der Kopfleiste */
+.kopf-zurueck {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: var(--abstand-2);
+	min-height: var(--tippflaeche);
+	font-size: var(--groesse-text);
+	font-weight: 400;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.kopf-zurueck .kopf-wappen {
+	height: 1.6em;
+}
+
+.kopf-trenner {
+	align-self: stretch;
+	width: var(--rand-duenn);
+	margin-block: var(--abstand-2);
+	background: currentColor;
+	opacity: 0.5;
+}
+
+.kopf-spiel {
+	display: flex;
+	align-items: center;
+	gap: var(--abstand-2);
+	white-space: nowrap;
+}
+
+/* Grosse Schrift: «MyTCO» hinter «‹» und dem Wappen nur noch für Screenreader, «TCO» vor «Fantasy» und der Trenner fallen weg */
+@container app (width < 22rem) {
+	.kopf-trenner,
+	.kopf-spiel-tco {
+		display: none;
+	}
+
+	.kopf-zurueck-text {
+		position: absolute;
+		width: 0.0625rem;
+		height: 0.0625rem;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+}
+
+/* Reiter: lange Wörter trennen nur am weichen Trennstrich (Auf|stellung, Rang|liste) */
+.fantasy .reiter a {
+	min-width: 0;
+	hyphens: manual;
+	overflow-wrap: normal;
+	color: var(--f-reiter-text);
+}
+
+.fantasy .reiter {
+	background: var(--f-reiter);
+	border-top-color: transparent;
+}
+
+.fantasy .reiter a[aria-current='page'] {
+	color: var(--f-reiter-aktiv);
+}
+
+.fantasy .reiter-balken {
+	background: var(--f-reiter-aktiv);
+}
+
+/* Gedrückt: Reiter behalten ihre Fläche */
+.fantasy .reiter a:active {
+	background: var(--f-reiter);
+	color: var(--f-reiter-aktiv);
+}
+
+@container app (width >= 60rem) {
+	/* «‹ MyTCO | TCO Fantasy» ist länger als «MyTCO»: Spalte 1 darf nicht unter ihren Inhalt
+	   schrumpfen, sonst läge die Kopfleiste unter den Reitern; sie rücken dann nach rechts */
+	.fantasy .app-rahmen {
+		grid-template-columns: minmax(max-content, 1fr) auto minmax(0, 1fr);
+	}
+
+	.fantasy .reiter {
+		background: transparent;
+	}
+
+	.fantasy .reiter a {
+		color: var(--f-kopf-text);
+	}
+
+	.fantasy .reiter a:hover:not([aria-current='page']) {
+		background-color: var(--farbe-marke-hover);
+	}
+
+	.fantasy .reiter a[aria-current='page'] {
+		background-color: var(--farbe-marke-zart);
+		color: var(--farbe-marke);
+	}
+}
+
+/* Seite: dunkler Grund, was direkt auf ihm steht, wird hell */
+.fantasy .inhalt > h1 {
+	color: var(--f-seite-titel);
+}
+
+.fantasy .inhalt > :is(h2, p) {
+	color: var(--f-seite-text);
+}
+
+.fantasy .inhalt > .leise,
+.fantasy .inhalt > p.leise {
+	color: var(--f-seite-leise);
+}
+
+.fantasy .inhalt > a:not(.karte),
+.fantasy .inhalt > .zurueck,
+.fantasy .inhalt > p a {
+	color: var(--f-seite-text);
+}
+
+/* Links und «Zurück» direkt auf der Seite bekommen gedrückt keinen Hintergrund */
+.fantasy .inhalt > p a:active,
+.fantasy .inhalt > .zurueck:active {
+	background: none;
+}
+
+/* Umschalter direkt auf der Seite */
+.fantasy .inhalt > .umschalter {
+	border-bottom-color: var(--farbe-marke);
+}
+
+.fantasy .inhalt > .umschalter > button {
+	color: var(--farbe-marke-hell);
+}
+
+.fantasy .inhalt > .umschalter > button[aria-pressed='true'] {
+	color: var(--farbe-flaeche);
+	box-shadow: inset 0 calc(-1 * var(--rand-akzent)) 0 var(--farbe-marke-hell);
+}
+
+.fantasy :focus-visible {
+	outline-color: var(--farbe-marke-hell);
+}
+
+.fantasy .karte :focus-visible,
+.fantasy dialog :focus-visible {
+	outline-color: var(--farbe-marke);
+}
