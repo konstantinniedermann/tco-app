@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import { untrack } from 'svelte';
 	import PlatzzeileFest from '../../../../../lib/fantasy/PlatzzeileFest.svelte';
 	import Punktestand from '../../../../../lib/fantasy/Punktestand.svelte';
 	import ResultatTabelle from '../../../../../lib/fantasy/ResultatTabelle.svelte';
@@ -71,8 +73,10 @@
 	});
 
 	// Wechselt die gezeigte Runde: lädt ihre Aufstellung und ersetzt die Adresse, ohne Eintrag im
-	// Verlauf und ohne Seitenwechsel (der würde die Seite nach oben rollen). Eine ältere Antwort, die
-	// nach einer neueren eintrifft, zählt nicht; ohne Aufstellung bleibt die Runde.
+	// Verlauf und ohne Seitenwechsel (der würde die Seite nach oben rollen). Die Runde steht auch im
+	// Zustand des Verlaufs: Vor und Zurück im Browser zeigen die Seite der ersten Adresse, mit diesem
+	// Zustand; die Seite lädt dann die Runde nach. Eine ältere Antwort, die nach einer neueren
+	// eintrifft, zählt nicht; ohne Aufstellung bleibt die Runde.
 	let anfrage = 0;
 	// Neues `data` oder eine andere Seite: Eine Antwort, die noch unterwegs ist, zählt nicht mehr
 	// (sie ersetzte sonst die Adresse der Seite, die jetzt steht).
@@ -82,23 +86,32 @@
 			anfrage++;
 		};
 	});
-	async function waehle(wahl: Wahl) {
-		if (wahl.art !== 'runde') return;
+	$effect(() => {
+		const gemerkt = page.state.runde;
+		untrack(() => {
+			if (gemerkt !== undefined && gemerkt !== runde) void zeige(gemerkt, false);
+		});
+	});
+
+	async function zeige(nummer: number, mitAdresse: boolean) {
 		const teilnahme = data.teilnahme;
-		const nummer = ++anfrage;
-		const r = await holeFantasyAufstellung(teilnahme, wahl.nummer);
-		if (nummer !== anfrage) return;
+		const diese = ++anfrage;
+		const r = await holeFantasyAufstellung(teilnahme, nummer);
+		if (diese !== anfrage) return;
 		if (await leiteUmNachAktion(r)) return;
 		if (r.art !== 'ok') return;
-		angezeigt = { runde: wahl.nummer, aufstellung: r.daten };
+		angezeigt = { runde: nummer, aufstellung: r.daten };
+		if (!mitAdresse) return;
 		await replaceState(
 			resolve('/fantasy/aufstellung/[teilnahme]/[runde]', {
 				teilnahme: String(teilnahme),
-				runde: String(wahl.nummer)
+				runde: String(nummer)
 			}),
-			{}
+			{ runde: nummer }
 		);
 	}
+
+	const waehle = (wahl: Wahl) => (wahl.art === 'runde' ? zeige(wahl.nummer, true) : undefined);
 </script>
 
 <svelte:head>

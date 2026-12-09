@@ -682,32 +682,36 @@ test('#111: Aufstellung: Runden wählen, Team bleibt offen und gemerkt', async (
 	await expect(team).toHaveAttribute('open', '');
 	await page.unroute('**/api/fantasy/aufstellung/*/1');
 
-	// Das Blättern hinterlässt keine Einträge im Verlauf.
+	// Das Blättern hinterlässt keine Einträge im Verlauf; zurück auf der Seite steht die zuletzt
+	// gezeigte Runde.
+	await wische(page, 120, 260);
+	await expect(page).toHaveURL(/\/fantasy\/aufstellung\/\d+\/1$/);
 	await page.goBack();
 	await expect(page).toHaveURL(/\/fantasy\/rangliste$/);
 	await expect(page.getByRole('heading', { level: 1, name: 'Rangliste' })).toBeVisible();
+	await page.goForward();
+	await expect(page).toHaveURL(/\/fantasy\/aufstellung\/\d+\/1$/);
+	await expect(page.getByText(/^Runde 1 · /)).toBeVisible();
 
 	// Wer die Seite verlässt, während eine Runde lädt, bleibt dort: Die späte Antwort ändert die
 	// Adresse nicht mehr.
-	await page.goForward();
-	await expect(page.getByText(/^Runde 2 · /)).toBeVisible();
 	let weiter = () => {};
 	const spaeter = new Promise<void>((los) => (weiter = los));
-	await page.route('**/api/fantasy/aufstellung/*/1', async (route) => {
+	await page.route('**/api/fantasy/aufstellung/*/2', async (route) => {
 		await spaeter;
 		await route.fallback();
 	});
-	const runde1 = page.waitForResponse((r) =>
-		/^\/api\/fantasy\/aufstellung\/\d+\/1$/.test(new URL(r.url()).pathname)
+	const spaeteAntwort = page.waitForResponse((r) =>
+		/^\/api\/fantasy\/aufstellung\/\d+\/2$/.test(new URL(r.url()).pathname)
 	);
-	await page.getByRole('button', { name: 'Vorherige Runde' }).click();
+	await page.getByRole('button', { name: 'Nächste Runde' }).click();
 	await page.getByRole('link', { name: '‹ Aufstellung', exact: true }).click();
 	await expect(page).toHaveURL(/\/fantasy$/);
 	weiter();
-	await runde1;
+	await spaeteAntwort;
 	await page.evaluate(() => new Promise((fertig) => requestAnimationFrame(fertig)));
 	await expect(page).toHaveURL(/\/fantasy$/);
-	await page.unroute('**/api/fantasy/aufstellung/*/1');
+	await page.unroute('**/api/fantasy/aufstellung/*/2');
 	expect(fehler).toEqual([]);
 });
 
