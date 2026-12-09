@@ -1,5 +1,4 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { jahrInZuerich } from '../../src/lib/server/datum.ts';
 import { formatiereBriefCode } from '../../src/lib/server/login/codes.ts';
 import {
 	folgeTeamDirekt,
@@ -7,6 +6,7 @@ import {
 	legeKontoMitBriefCodeAn,
 	schliesseLoginHilfen
 } from './hilfen/login.ts';
+import { BEISPIEL_SAISON } from './hilfen/fantasy.ts';
 import { startetVomSymbol } from './hilfen/geraet.ts';
 import {
 	klappeAuf,
@@ -17,7 +17,7 @@ import {
 
 // Reiter IC (#81): Übersicht und Team-Seite mit den Beispieldaten, die jeder E2E-Lauf einspielt
 // (playwright.config.ts). Die Seite zeigt die neueste Saison: die Beispiel-Saison für TCO Fantasy
-// (#107), eine Kopie der Beispieldaten 2026 als «Jahr + 1» mit verschobenen Daten (Runde 3 in vier
+// (#107), eine Kopie der Beispieldaten 2026 als 2027 mit verschobenen Daten (Runde 3 in vier
 // Tagen). Stand und Tabellen sind die der Kopie und darum stabil; die Daten hängen vom Lauftag ab.
 // Weil die Saison läuft, beginnt die Übersicht bei «Resultate».
 // Die Anmeldung geht per Brief-Code, damit kein Mail-Code das Budget pro IP verbraucht.
@@ -27,7 +27,7 @@ test.afterAll(async () => {
 });
 
 const reiterleiste = (page: Page) => page.getByRole('navigation', { name: 'Hauptnavigation' });
-const SAISON = jahrInZuerich(new Date()) + 1;
+const SAISON = BEISPIEL_SAISON;
 // Ein Datum der Kopie («Do 03.12.»): Wochentag und Tag wechseln mit dem Lauftag.
 const DATUM = String.raw`\p{L}{2} \d{2}\.\d{2}\.`;
 

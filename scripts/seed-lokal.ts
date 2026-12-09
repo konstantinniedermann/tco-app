@@ -69,7 +69,7 @@ async function seed(): Promise<void> {
 		await legeBeispielTurnierAn(db, jetzt);
 		// Interclub-Resultate 2026 aus Dateien, ohne Netz.
 		await legeBeispielInterclubAn(db, jetzt);
-		// Beispiel-Saison für TCO Fantasy: Kopie der neuesten Saison als «Jahr + 1» mit offener Runde 3.
+		// Beispiel-Saison für TCO Fantasy: Kopie der neuesten Saison als nächste, mit offener Runde 3.
 		await legeBeispielFantasyAn(db, jetzt);
 		// Testbestand: rund 200 Mitglieder, ein zweiter Anlass, gemischte Antworten auf beide (auf die
 		// GV auch die 80 Spieler des Beispielturniers).

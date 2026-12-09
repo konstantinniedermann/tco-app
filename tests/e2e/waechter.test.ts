@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { MELDUNG } from '../../src/lib/login/anmelden.ts';
 import { MAILANFRAGE_SCHLUESSEL } from '../../src/lib/login/mailanfrage.ts';
-import { jahrInZuerich } from '../../src/lib/server/datum.ts';
 import { formatiereBriefCode } from '../../src/lib/server/login/codes.ts';
 import type { KategorieWerte } from '../../src/lib/server/turnier/angaben.ts';
 import {
@@ -12,6 +11,7 @@ import {
 	legeRollenkontoMitBriefCodeAn,
 	schliesseLoginHilfen
 } from './hilfen/login.ts';
+import { BEISPIEL_SAISON } from './hilfen/fantasy.ts';
 import { legeOffenesTurnierAn, setzeKontaktperson, setzeSpielerangaben } from './hilfen/turnier.ts';
 import { legeOffenenAnlassAn } from './hilfen/anlass.ts';
 import {
@@ -340,10 +340,10 @@ test.describe('mit Konto (Teil 2)', () => {
 	}) => {
 		const konto = await legeKontoMitBriefCodeAn('Wigald');
 		await meldeAn(page, konto);
-		// Die neueste Saison ist die Beispiel-Saison von TCO Fantasy («Jahr + 1», läuft gerade).
+		// Die neueste Saison ist die Beispiel-Saison von TCO Fantasy (2027, läuft gerade).
 		const uebersicht = page.getByRole('heading', {
 			level: 1,
-			name: `Interclub ${jahrInZuerich(new Date()) + 1}`
+			name: `Interclub ${BEISPIEL_SAISON}`
 		});
 		for (const adresse of ['/interclub/abc', '/interclub/1']) {
 			await page.goto(adresse);

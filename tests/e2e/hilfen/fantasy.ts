@@ -2,7 +2,6 @@
 // `legeFantasyAn` schreibt in eine Saison ohne `ic_*`-Zeilen (die Auskunft nennt das Team nur mit
 // Nummer und die Spieler als «unbekannter Spieler»); `spieltBeispielSaisonMit` nimmt die
 // Beispiel-Saison, die jeder E2E-Lauf einspielt (scripts/beispiel-fantasy.ts).
-import { jahrInZuerich } from '../../../src/lib/server/datum.ts';
 import {
 	fantasyAufstellung,
 	fantasyPlatz,
@@ -16,13 +15,19 @@ import { hole } from './verbindung.ts';
 const STUNDE = 3_600_000;
 
 /**
- * Das Mitglied spielt in der Beispiel-Saison («Jahr + 1») seit Runde 1 mit und hat für Runde 1
+ * Saison der Beispiel-Saison im E2E: die Kopie der Beispieldaten 2026 (scripts/beispiel-interclub.ts)
+ * als nächste Saison. Sie hängt nicht am Kalender, auch nach Neujahr nicht (scripts/beispiel-fantasy.ts).
+ */
+export const BEISPIEL_SAISON = 2027;
+
+/**
+ * Das Mitglied spielt in der Beispiel-Saison (`BEISPIEL_SAISON`) seit Runde 1 mit und hat für Runde 1
  * eine eigene Aufstellung: je Team die ersten beiden wählbaren Spieler, Captain im ersten Team.
  * Runde 2 und die offene Runde 3 übernehmen sie. Gibt die Nummer der Teilnahme zurück.
  */
 export async function spieltBeispielSaisonMit(mitgliedId: number): Promise<number> {
 	const { db } = hole();
-	const saison = jahrInZuerich(new Date()) + 1;
+	const saison = BEISPIEL_SAISON;
 	const runde = (await ladeRunden(db, saison)).find((r) => r.nummer === 1);
 	if (!runde) throw new Error('Beispiel-Saison ohne Runde 1');
 	const teams = (await ladeWaehlbareTeams(db, saison, runde))

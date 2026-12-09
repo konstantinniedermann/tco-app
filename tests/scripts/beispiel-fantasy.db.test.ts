@@ -1,11 +1,25 @@
-import { count, eq } from 'drizzle-orm';
+import { spawnSync } from 'node:child_process';
+import { and, count, eq, ne } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { legeBeispielFantasyAn, entferneBeispielFantasy } from '../../scripts/beispiel-fantasy.ts';
+import {
+	entferneBeispielFantasy,
+	istBeispielKopie,
+	legeBeispielFantasyAn
+} from '../../scripts/beispiel-fantasy.ts';
 import { legeBeispielInterclubAn } from '../../scripts/beispiel-interclub.ts';
 import { beginnDesTagesInZuerich, heuteInZuerich, plusTage } from '../../src/lib/server/datum.ts';
-import { fantasyTeilnahme, icBegegnung, icTeam } from '../../src/lib/server/db/schema.ts';
+import type { Db } from '../../src/lib/server/db/index.ts';
+import {
+	fantasyTeilnahme,
+	fantasyVorgabe,
+	icBegegnung,
+	icPartie,
+	icStand,
+	icTeam
+} from '../../src/lib/server/db/schema.ts';
 import { ladeFantasyStand } from '../../src/lib/server/fantasy/einstieg.ts';
 import { ladeFantasySaison, ladeRunden, offeneRunde } from '../../src/lib/server/fantasy/runde.ts';
+import { ladeWaehlbareTeams } from '../../src/lib/server/fantasy/spieler.ts';
 import { ladeWertung } from '../../src/lib/server/fantasy/wertung.ts';
 import { legeEigeneDatenbankAn, type EigeneDatenbank } from '../hilfen/eigene-datenbank.ts';
 
@@ -75,7 +89,7 @@ describe('Beispiel-Saison für TCO Fantasy', () => {
 		const { db } = eigene;
 		const jetzt = new Date('2026-12-09T10:00:00Z');
 		await legeBeispielFantasyAn(db, jetzt);
-		await entferneBeispielFantasy(db, 2027);
+		expect(await entferneBeispielFantasy(db)).toBe(2027);
 		expect(await ladeFantasySaison(db)).toBe(2026);
 		const rest = await db
 			.select({ n: count() })
@@ -97,4 +111,109 @@ describe('Beispiel-Saison für TCO Fantasy', () => {
 			expect(runden.find((r) => r.nummer === 3)?.stichtag).toEqual(stichtagRunde3(jetzt));
 		}
 	}, 120_000);
+});
+
+// Nur die Beispieldaten 2026 bleiben stehen, wie in einer frischen Datenbank.
+async function nurDieQuelle(db: Db): Promise<void> {
+	await db.delete(fantasyTeilnahme).where(ne(fantasyTeilnahme.saison, 2026));
+	await db.delete(fantasyVorgabe).where(ne(fantasyVorgabe.saison, 2026));
+	await db.delete(icStand).where(ne(icStand.saison, 2026));
+	await db.delete(icTeam).where(ne(icTeam.saison, 2026));
+}
+
+const anzahl = async (db: Db, tabelle: typeof icTeam | typeof icBegegnung, saison: number) =>
+	(await db.select({ n: count() }).from(tabelle).where(eq(tabelle.saison, saison)))[0].n;
+
+describe('Beispiel-Saison über den Jahreswechsel: die Kopie steht in den Daten, nicht im Kalender', () => {
+	for (const [wann, jetzt] of [
+		['Ende Dezember', new Date('2026-12-28T10:00:00Z')],
+		['Mitte Januar', new Date('2027-01-15T10:00:00Z')]
+	] as const) {
+		test(`A-FANTASY-BEISPIEL-06: ${wann}: frische Datenbank → Kopie 2027 mit wählbaren Teams in Runde 1; ein zweiter Lauf ersetzt sie`, async () => {
+			const { db } = eigene;
+			await nurDieQuelle(db);
+			const { saison } = await legeBeispielFantasyAn(db, jetzt, { mitspielende: false });
+			expect(saison).toBe(2027);
+			const runde1 = (await ladeRunden(db, 2027)).find((r) => r.nummer === 1)!;
+			expect((await ladeWaehlbareTeams(db, 2027, runde1)).length).toBeGreaterThan(0);
+			expect(await istBeispielKopie(db, 2027)).toBe(true);
+
+			expect((await legeBeispielFantasyAn(db, jetzt, { mitspielende: false })).saison).toBe(2027);
+			expect(await anzahl(db, icTeam, 2028)).toBe(0);
+			expect(await anzahl(db, icTeam, 2027)).toBe(await anzahl(db, icTeam, 2026));
+		}, 60_000);
+	}
+
+	test('A-FANTASY-BEISPIEL-07: entfernen im Januar trifft die Kopie samt Vorgaben, die Quelle bleibt', async () => {
+		const { db } = eigene;
+		await nurDieQuelle(db);
+		await legeBeispielFantasyAn(db, new Date('2026-12-28T10:00:00Z'));
+		await db.insert(fantasyVorgabe).values({ saison: 2027, teamId: 1, stId: 1 });
+		const begegnungen2026 = await anzahl(db, icBegegnung, 2026);
+
+		expect(await entferneBeispielFantasy(db)).toBe(2027);
+		expect(await anzahl(db, icTeam, 2027)).toBe(0);
+		expect(await anzahl(db, icBegegnung, 2026)).toBe(begegnungen2026);
+		const vorgaben = await db
+			.select({ n: count() })
+			.from(fantasyVorgabe)
+			.where(eq(fantasyVorgabe.saison, 2027));
+		expect(vorgaben[0].n).toBe(0);
+		const teilnahmen = await db
+			.select({ n: count() })
+			.from(fantasyTeilnahme)
+			.where(eq(fantasyTeilnahme.saison, 2027));
+		expect(teilnahmen[0].n).toBe(0);
+	}, 60_000);
+
+	test('A-FANTASY-BEISPIEL-08: ohne Kopie löscht entfernen nichts', async () => {
+		const { db } = eigene;
+		await nurDieQuelle(db);
+		const vorher = await anzahl(db, icBegegnung, 2026);
+		expect(await istBeispielKopie(db, 2026)).toBe(false);
+		expect(await entferneBeispielFantasy(db)).toBeNull();
+		expect(await anzahl(db, icBegegnung, 2026)).toBe(vorher);
+	});
+
+	test('A-FANTASY-BEISPIEL-09: weicht eine Partie ab, ist die Saison echt: nicht entfernen, die Kopie kommt danach', async () => {
+		const { db } = eigene;
+		await nurDieQuelle(db);
+		await legeBeispielFantasyAn(db, new Date('2026-12-28T10:00:00Z'), { mitspielende: false });
+		const [partie] = await db.select().from(icPartie).where(eq(icPartie.saison, 2027)).limit(1);
+		await db
+			.update(icPartie)
+			.set({ saetze: [...partie.saetze, '6:0'] })
+			.where(
+				and(
+					eq(icPartie.saison, 2027),
+					eq(icPartie.teamId, partie.teamId),
+					eq(icPartie.begegnungId, partie.begegnungId),
+					eq(icPartie.art, partie.art),
+					eq(icPartie.position, partie.position)
+				)
+			);
+		const vorher = await anzahl(db, icBegegnung, 2027);
+		expect(await istBeispielKopie(db, 2027)).toBe(false);
+		expect(await entferneBeispielFantasy(db)).toBeNull();
+		expect(await anzahl(db, icBegegnung, 2027)).toBe(vorher);
+
+		const jetzt = new Date('2027-01-15T10:00:00Z');
+		expect((await legeBeispielFantasyAn(db, jetzt, { mitspielende: false })).saison).toBe(2028);
+		expect(await anzahl(db, icBegegnung, 2027)).toBe(vorher);
+		expect(await istBeispielKopie(db, 2028)).toBe(true);
+	}, 60_000);
+
+	test('A-FANTASY-BEISPIEL-10: `--weg` ohne Kopie endet mit Fehlercode und festem Text', async () => {
+		const { db, url } = eigene;
+		await nurDieQuelle(db);
+		const lauf = spawnSync(process.execPath, ['scripts/beispiel-fantasy.ts', '--weg'], {
+			encoding: 'utf8',
+			env: { ...process.env, DATABASE_URL: url }
+		});
+		expect(lauf.status).toBe(1);
+		expect(lauf.stderr.trim()).toBe(
+			'beispiel-fantasy: keine Beispiel-Saison gefunden, nichts entfernt'
+		);
+		expect(await anzahl(db, icTeam, 2026)).toBeGreaterThan(0);
+	}, 60_000);
 });

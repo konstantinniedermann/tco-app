@@ -1,9 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Locator, type Page, type Request } from '@playwright/test';
 import { MELDUNG } from '../../src/lib/fantasy/aufstellung.ts';
-import { jahrInZuerich } from '../../src/lib/server/datum.ts';
 import { formatiereBriefCode } from '../../src/lib/server/login/codes.ts';
-import { spieltBeispielSaisonMit } from './hilfen/fantasy.ts';
+import { BEISPIEL_SAISON, spieltBeispielSaisonMit } from './hilfen/fantasy.ts';
 import { startetVomSymbol } from './hilfen/geraet.ts';
 import {
 	bestaetigeVerwaltungDirekt,
@@ -15,7 +14,7 @@ import { pruefeBildschirm, sammleKonsolenfehler, wartetAufVorladen } from './hil
 
 // TCO Fantasy (#107): Bereich, Einstieg und Beispiel-Saison. Jeder E2E-Lauf spielt die
 // Beispiel-Saison ein (playwright.config.ts, FANTASY an): eine Kopie der Beispieldaten 2026 als
-// «Jahr + 1», Runde 1 und 2 vorbei, Runde 3 offen (Stichtag in vier Tagen), sechs erfundene
+// nächste Saison (2027), Runde 1 und 2 vorbei, Runde 3 offen (Stichtag in vier Tagen), sechs erfundene
 // Mitspielende. Die Projekte teilen sich diese Saison und legen eigene Teilnahmen an: Kein Test
 // zählt Mitspielende oder Ränge genau. Zustände, die die Beispiel-Saison nicht hat (Runde 1,
 // «Spiel fehlt», Saison vorbei), entstehen aus der echten Antwort des Servers, abgeändert mit
@@ -26,7 +25,7 @@ test.afterAll(async () => {
 	await schliesseLoginHilfen();
 });
 
-const SAISON = jahrInZuerich(new Date()) + 1;
+const SAISON = BEISPIEL_SAISON;
 const MITSPIELENDE = [
 	'Erika Beispiel',
 	'Kurt Erfunden',
