@@ -286,11 +286,11 @@ test('#107: Nach dem Stichtag ist die Aufstellung fest; der Stichtag läuft beim
 		(r: Request) => new URL(r.url()).pathname === '/api/fantasy' && r.method() === 'GET'
 	);
 	await page.getByRole('button', { name: 'Aufstellung speichern' }).click();
-	await expect(karte.getByRole('alert')).toHaveText(MELDUNG.fristAbgelaufen);
+	await expect(karte.getByRole('alert')).toHaveText(MELDUNG.fristAbgelaufen(3));
 	await neuGeladen;
 	await expect(zeilen.nth(ziel)).not.toContainText('Captain');
 	if (captainVorher >= 0) await expect(zeilen.nth(captainVorher)).toContainText('Captain');
-	await expect(karte.getByRole('alert')).toHaveText(MELDUNG.fristAbgelaufen);
+	await expect(karte.getByRole('alert')).toHaveText(MELDUNG.fristAbgelaufen(3));
 	await pruefeBildschirm(page, info, 'fantasy-frist-abgelaufen');
 	await page.unroute('**/api/fantasy/aufstellung');
 

@@ -156,7 +156,9 @@ export function hinweisText(stand: {
 
 /** Meldungen der Aufstellung und von «Mitmachen». */
 export const MELDUNG = {
-	fristAbgelaufen: 'Der Stichtag ist vorbei. Diese Runde lässt sich nicht mehr ändern.',
+	// Steht nach dem Neuladen meist schon über der nächsten Runde: darum mit der Nummer.
+	fristAbgelaufen: (runde: number) =>
+		`Runde ${runde} ist schon fest. Deine Änderung ist nicht gespeichert.`,
 	passtNicht: 'Ein Spieler passt nicht mehr. Wähle das Team neu.',
 	fehlt: (n: number) =>
 		n === 1

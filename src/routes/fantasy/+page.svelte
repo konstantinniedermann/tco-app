@@ -108,6 +108,7 @@
 		}
 		laeuft = true;
 		meldung = null;
+		const runde = fantasy.runde?.nummer ?? 0;
 		const r = await speichereAufstellung(wahl.plaetze);
 		laeuft = false;
 		switch (r.art) {
@@ -118,7 +119,7 @@
 				await leiteUmNachAktion(r);
 				return;
 			case 'frist-abgelaufen':
-				meldung = MELDUNG.fristAbgelaufen;
+				meldung = MELDUNG.fristAbgelaufen(runde);
 				await invalidateAll();
 				return;
 			case 'nicht-dabei':

@@ -6,6 +6,7 @@ import {
 	geaendert,
 	hinweisText,
 	MAX_TEAMS,
+	MELDUNG,
 	nimmTeamRaus,
 	setzeCaptain,
 	startPlaetze,
@@ -155,6 +156,15 @@ describe('Leise Zeile unter dem Kartenkopf', () => {
 	test('weniger als sechs Teams', () => {
 		expect(hinweisText({ ...basis, runde: 5, teams: 4, vorrunde: 4 })).toBe(
 			'In Runde 5 spielen nur noch 4 Teams. Du wählst alle 4, also 8 Spieler. Trägst du nichts ein, gilt deine Aufstellung aus Runde 4; Teams, die nicht mehr spielen, geben 0 Punkte.'
+		);
+	});
+});
+
+describe('Meldungen', () => {
+	test('nach abgelaufenem Stichtag nennt die Meldung die Runde, die fest ist', () => {
+		// Nach dem Neuladen steht die Meldung über der nächsten Runde: Sie darf nicht «diese Runde» sagen.
+		expect(MELDUNG.fristAbgelaufen(3)).toBe(
+			'Runde 3 ist schon fest. Deine Änderung ist nicht gespeichert.'
 		);
 	});
 });
