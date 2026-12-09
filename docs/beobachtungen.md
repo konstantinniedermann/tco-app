@@ -508,3 +508,39 @@ korrigieren.
 **Ursprung:** Review von #110.
 
 **Einschätzung:** Eine CSS-Regel (z. B. `margin-left: auto` auf `.klappe-titel .leise`), vorher alle Klappen durchsehen; das Leitbild bleibt unverändert.
+
+### 2026-12-09 — «Zu erledigen» bleibt bis zum 31.12. des Turnierjahres stehen
+
+**Thema:** Code
+
+**Fundort:** `src/lib/server/cm/pendenzen.ts` → `ladePendenzen` (Regel `kontaktSichtbar`: Turnierjahr ≥ laufendes Jahr).
+
+**Beobachtung:** Nach der CM im Sommer zeigen Karte und Spalte «Zu erledigen» weiter Punkte wie «Klassierung fehlt» oder «sucht Partner», bis das Jahr endet. Dann spielen sie keine Rolle mehr.
+
+**Ursprung:** Schlussreview von #110; Frage an den Projektleiter offen.
+
+**Einschätzung:** Kleine Änderung der Regel (z. B. Karte nur bis Turnierstart oder bis zum Status «abgeschlossen», sobald es ihn gibt, #75). Erst mit dem CM-Betrieb wirklich spürbar.
+
+### 2026-12-09 — Abgemeldete mit offener Partner-Anfrage stehen in zwei Listen
+
+**Thema:** Code
+
+**Fundort:** `src/lib/server/cm/nicht-mehr-dabei.ts` → `ladeNichtMehrDabei`; `stelleAnfrage` (`cm/doppel.ts`) braucht keine Anmeldung.
+
+**Beobachtung:** Wer sich in einer Doppel-Kategorie abmeldet und danach eine Partner-Anfrage stellt, steht unter «Nicht mehr dabei» und zugleich in «Zu erledigen» als «Anfrage an …».
+
+**Ursprung:** Schlussreview von #110.
+
+**Einschätzung:** Entspricht der Regel aus dem Entwurf («keine aktive Anmeldung»). Falls es den CM-Admin verwirrt: eine offene Anfrage als «noch dabei» zählen.
+
+### 2026-12-09 — Turnier laden rechnet die offenen Punkte auch, wo sie keiner braucht
+
+**Thema:** Code
+
+**Fundort:** `src/lib/server/turnier/turniere.ts` → `ladeTurnier`; Aufrufer `postKategorien` (`turnier/schnittstellen.ts`) und die Ladefunktionen der Kategorie-Seiten.
+
+**Beobachtung:** `ladeTurnier` ruft seit #110 immer `ladePendenzen` auf (zwei Abfragen), auch wenn der Aufrufer nur Jahr oder Status braucht.
+
+**Ursprung:** Task- und Merge-Review von #110.
+
+**Einschätzung:** Bei einem Turnier pro Jahr unkritisch. Falls es stört: Pendenzen nur in `getTurnier` laden oder `ladeTurnier` einen Schalter geben.
