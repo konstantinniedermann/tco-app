@@ -15,6 +15,7 @@ import {
 	sucheSpieler,
 	korrigiereKlassierung,
 	ladeDoppel,
+	ladeNichtMehrDabei,
 	meldeDoppelAn,
 	legeZusammen,
 	aenderePartner,
@@ -112,6 +113,29 @@ describe('Anfragen der Verwaltung an die Admin-Schnittstellen', () => {
 			{ benachrichtigen: false },
 			{ klassierung: 'R6', benachrichtigen: true }
 		]);
+	});
+
+	it('#110: «Nicht mehr dabei» liest die Liste der Kategorie und deutet 404', async () => {
+		const liste = [
+			{
+				mitgliedId: 12,
+				name: { rufname: null, vorname: 'Mia', nachname: 'Muster' },
+				mitgliedStatus: 'aktiv',
+				angemeldetAm: '2027-04-01T08:00:00.000Z',
+				zurueckgezogenAm: '2027-04-03T08:00:00.000Z',
+				abgelehnt: false
+			}
+		];
+		const h = holer(json(200, liste));
+		expect(await ladeNichtMehrDabei(7, h.holen)).toEqual({ art: 'ok', daten: liste });
+		expect(h.aufrufe.map((a) => [a.init.method, a.pfad])).toEqual([
+			['GET', '/api/admin/kategorien/7/nicht-mehr-dabei']
+		]);
+		expect(
+			await ladeNichtMehrDabei(7, holer(json(404, { fehler: 'nicht-gefunden' })).holen)
+		).toEqual({
+			art: 'nicht-gefunden'
+		});
 	});
 
 	it('A-ANMELDUNG-06, FR-46, FR-48: Doppel verwalten mit Pfad, Methode und Körper', async () => {

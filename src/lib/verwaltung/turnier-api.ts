@@ -4,6 +4,7 @@
 // bzw. «Spieler benachrichtigen» der Rückfrage (FR-56); es geht immer mit, auch beim Weg «Trotzdem …».
 import type { Holen, Json } from '../abruf.ts';
 import type { AnmeldungZeile, SpielerTreffer } from '../server/cm/verwaltung.ts';
+import type { NichtMehrDabeiZeile } from '../server/cm/nicht-mehr-dabei.ts';
 import type { DoppelVerwaltung as ServerDoppelVerwaltung } from '../server/cm/verwaltung-doppel.ts';
 import type { TurnierStatus } from '../server/db/schema.ts';
 import type {
@@ -21,6 +22,7 @@ export type KategorieAnsicht = Json<NonNullable<Awaited<ReturnType<typeof Server
 export type { KategorieZeile, TurnierStatus };
 export type { AnmeldungZeile, SpielerTreffer };
 export type DoppelVerwaltung = Json<ServerDoppelVerwaltung>;
+export type NichtMehrDabei = Json<NichtMehrDabeiZeile>[];
 
 const mitTrotzdem = (inhalt: object, trotzdem: boolean) =>
 	trotzdem ? { ...inhalt, trotzdem: true } : inhalt;
@@ -149,6 +151,10 @@ export const korrigiereKlassierung = (
 /** A-ANMELDUNG-06: Paare, Suchende und offene Anfragen einer Doppel-Kategorie. */
 export const ladeDoppel = (kategorieId: number, holen: Holen = fetch) =>
 	lese<DoppelVerwaltung>(`${ADMIN}/kategorien/${kategorieId}/doppel`, holen);
+
+/** #110: wer in der Kategorie nicht mehr dabei ist (zurückgezogen oder abgelehnt). */
+export const ladeNichtMehrDabei = (kategorieId: number, holen: Holen = fetch) =>
+	lese<NichtMehrDabei>(`${ADMIN}/kategorien/${kategorieId}/nicht-mehr-dabei`, holen);
 
 /** FR-46: ein Paar (zwei Mitglieder) oder einen Suchenden (eines) von Hand anmelden. */
 export const meldeDoppelAn = (

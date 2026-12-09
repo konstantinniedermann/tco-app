@@ -37,6 +37,7 @@ import {
 	type Benachrichtigung,
 	type DoppelAbgelehnt
 } from './verwaltung-doppel.ts';
+import { ladeNichtMehrDabei } from './nicht-mehr-dabei.ts';
 import { melde, meldeKlassierung } from './verwaltung-meldung.ts';
 
 /** Höchstlänge des Suchtexts für Spieler. */
@@ -198,6 +199,15 @@ export function getDoppel(d: AdminDienste, e: AdminEreignis): Promise<Response> 
 	return liest(d, e, 'cm', async () => {
 		const id = parseId(e.params.id);
 		const r = id === null ? null : await ladeDoppel(d.db, id, jetzt(d));
+		return r ? antwort(200, r) : nichtGefunden();
+	});
+}
+
+/** #110: wer in der Kategorie nicht mehr dabei ist (zurückgezogen oder abgelehnt). */
+export function getNichtMehrDabei(d: AdminDienste, e: AdminEreignis): Promise<Response> {
+	return liest(d, e, 'cm', async () => {
+		const id = parseId(e.params.id);
+		const r = id === null ? null : await ladeNichtMehrDabei(d.db, id);
 		return r ? antwort(200, r) : nichtGefunden();
 	});
 }
@@ -365,6 +375,7 @@ export const CM_ADMIN_SCHNITTSTELLEN = {
 	postVerschieben,
 	postAnmeldungLoeschen,
 	getDoppel,
+	getNichtMehrDabei,
 	postDoppelVonHand,
 	postZusammenlegen,
 	postPartnerAendern,

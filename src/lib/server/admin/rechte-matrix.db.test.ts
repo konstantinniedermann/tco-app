@@ -406,10 +406,14 @@ describe('Rechte je Bereich (Regeln 2, 3, 4, 7)', () => {
 			await CM_ADMIN_SCHNITTSTELLEN.getDoppel(
 				s.d,
 				hole(mytco.konto, { params: { id: String(dk.id) } })
+			),
+			await CM_ADMIN_SCHNITTSTELLEN.getNichtMehrDabei(
+				s.d,
+				hole(mytco.konto, { params: { id: String(kategorieId) } })
 			)
 		];
 		expect(antworten.map((r) => r.status)).toEqual(Array(antworten.length).fill(200));
-		expect(antworten).toHaveLength(13);
+		expect(antworten).toHaveLength(14);
 		const liste = (await antworten[0].json()) as { id: number }[];
 		expect(liste.map((z) => z.id)).toContain(ziel.mitgliedId);
 		expect(await antworten[3].json()).toEqual([
@@ -453,7 +457,7 @@ describe('Rechte je Bereich (Regeln 2, 3, 4, 7)', () => {
 	// Charakterisierung zu Schritt 11 (docs/refactoring-analyse.md, Anhang D.11): Die Schnittstellen
 	// von Turnier, CM, Gespräch und den Mitteilungen zum Turnier prüfen den Bereich `cm`, gleich, in
 	// welcher Liste sie stehen.
-	test('Bereich cm: an den 29 Schnittstellen von Turnier, CM, Gespräch und Mitteilungen zum Turnier bekommt der Mitglieder-Admin 403 kein-admin, der CM-Admin weder 401 noch 403', async () => {
+	test('Bereich cm: an den 30 Schnittstellen von Turnier, CM, Gespräch und Mitteilungen zum Turnier bekommt der Mitglieder-Admin 403 kein-admin, der CM-Admin weder 401 noch 403', async () => {
 		const s = baue();
 		const mitglieder = await bestaetigt(s, ['mitglieder']);
 		const cm = await bestaetigt(s, ['cm']);
@@ -472,6 +476,7 @@ describe('Rechte je Bereich (Regeln 2, 3, 4, 7)', () => {
 			'postVerschieben',
 			'postAnmeldungLoeschen',
 			'getDoppel',
+			'getNichtMehrDabei',
 			'postDoppelVonHand',
 			'postZusammenlegen',
 			'postPartnerAendern',
@@ -488,7 +493,7 @@ describe('Rechte je Bereich (Regeln 2, 3, 4, 7)', () => {
 			'postTurnierVorschau',
 			'postTurnierSenden'
 		];
-		expect(new Set(namen).size).toBe(29);
+		expect(new Set(namen).size).toBe(30);
 		const alle = alleVerwaltung();
 		const mach = (name: string, konto: AngemeldetesKonto) =>
 			ereignis({
