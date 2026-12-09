@@ -354,6 +354,25 @@ test('#111: Resultat einer Runde: Tabelle nach Punkten, aufgeklappt die Rechnung
 	).toBeVisible();
 	await pruefeBildschirm(page, info, 'fantasy-resultat-auf');
 
+	// Grosse Schrift (App-Rahmen schmaler als 22rem): Team oben, Einzel, Doppel und Total darunter
+	// je auf einer Zeile; keine Zeile ragt aus der Karte, der Vorlesename bleibt gleich.
+	const fenster = page.viewportSize()!;
+	await page.setViewportSize({ width: 390, height: 800 });
+	await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+	await expect(titel).toBeVisible();
+	// Jedes Wort genau einmal (der Pfeil der Klappe kommt aus `::after` mit).
+	await expect(titel).toHaveAccessibleName(
+		/^(?:(?!Einzel|Doppel|Total).)+ Einzel \S+ Doppel \S+ Total \S+(?: ›)?$/
+	);
+	expect(await plaetze.evaluate((k) => k.scrollWidth <= k.clientWidth)).toBe(true);
+	// Das Total (keine Rolle, darum die Klasse) endet innerhalb der Karte.
+	const totalRand = (await titel.locator('.resultat-total').boundingBox())!;
+	const kartenRand = (await plaetze.boundingBox())!;
+	expect(totalRand.x + totalRand.width).toBeLessThanOrEqual(kartenRand.x + kartenRand.width);
+	await pruefeBildschirm(page, info, 'fantasy-resultat-gross');
+	await page.evaluate(() => (document.documentElement.style.fontSize = ''));
+	await page.setViewportSize(fenster);
+
 	// Spielfrei: Die Beispiel-Saison hat für jedes Team ein Spiel, darum die Antwort abgeändert
 	// (der letzte Platz, damit die Reihenfolge nach Punkten bleibt).
 	let spielfrei = '';
@@ -410,7 +429,6 @@ test('#111: Resultat einer Runde: Tabelle nach Punkten, aufgeklappt die Rechnung
 			]
 		};
 	});
-	const fenster = page.viewportSize()!;
 	await page.setViewportSize({ width: 375, height: 800 });
 	await page.reload();
 	await teams.last().locator('summary').click();

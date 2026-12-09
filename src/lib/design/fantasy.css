@@ -425,6 +425,41 @@ details.resultat.karte-teil > summary.resultat-zeile::after {
 	.resultat-captain {
 		white-space: normal;
 	}
+
+	/* Titelzeile gestapelt: Team und Pfeil oben, darunter Einzel, Doppel und Total je auf einer
+	   Zeile; das Wort ist der sichtbar gemachte Vorlesetext der Zahl. */
+	.resultat-kopf {
+		display: none;
+	}
+
+	.resultat-zeile {
+		grid-template-columns: minmax(0, 1fr) auto;
+		row-gap: var(--abstand-1);
+	}
+
+	details.resultat.karte-teil > summary.resultat-zeile::after {
+		grid-row: 1;
+		grid-column: 2;
+	}
+
+	.resultat-zeile > .resultat-zahl {
+		grid-column: 1;
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: var(--abstand-2);
+	}
+
+	.resultat-zahl > .vorlesen {
+		position: static;
+		width: auto;
+		height: auto;
+		overflow: visible;
+		clip-path: none;
+		font-size: var(--groesse-klein);
+		font-weight: 400;
+		color: var(--farbe-text-leise);
+	}
 }
 
 /* Rang-Marke: Rang 1 bis 3 der Rangliste als Kreis statt Zahl */
