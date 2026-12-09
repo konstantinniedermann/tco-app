@@ -296,7 +296,8 @@ export function getFantasyAufstellung(d: FantasyDienste, e: FantasyEreignis): Pr
 		const teilnahmeNr = Number(e.params.teilnahme);
 		const rundeNr = Number(e.params.runde);
 		if (!ganzzahl(teilnahmeNr) || !ganzzahl(rundeNr)) return nichtGefunden();
-		const runde = (await ladeRunden(d.db, saison)).find((r) => r.nummer === rundeNr);
+		const alleRunden = await ladeRunden(d.db, saison);
+		const runde = alleRunden.find((r) => r.nummer === rundeNr);
 		const teilnahme = await ladeTeilnahmeNachId(d.db, teilnahmeNr, saison);
 		if (!runde || !teilnahme) return nichtGefunden();
 		const zeit = jetzt(d);
@@ -320,7 +321,7 @@ export function getFantasyAufstellung(d: FantasyDienste, e: FantasyEreignis): Pr
 			: new Set<number>();
 		// Runden der Rundenwahl: nach ihrem Stichtag, mit gültiger Aufstellung dieser Teilnahme.
 		const runden: number[] = [];
-		for (const r of await ladeRunden(d.db, saison)) {
+		for (const r of alleRunden) {
 			if (r.stichtag > zeit) continue;
 			if (await ladeGueltigeAufstellung(d.db, teilnahme.id, r)) runden.push(r.nummer);
 		}
@@ -328,6 +329,7 @@ export function getFantasyAufstellung(d: FantasyDienste, e: FantasyEreignis): Pr
 			schluessel: schluessel.get(stId)!,
 			name: namen.get(stId)?.name ?? ''
 		});
+		// Feld für Feld gebaut: die begegnungId der Partie bleibt im Server.
 		const partieDetail = (g: GezaehltePartie) => ({
 			position: g.position,
 			klassierung: g.klassierung,

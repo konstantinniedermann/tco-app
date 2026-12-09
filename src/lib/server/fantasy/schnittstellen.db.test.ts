@@ -1029,6 +1029,14 @@ describe('#111: Aufstellung mit Rechnung', () => {
 			punkte: 53.2
 		});
 		expect(p.rechnung.doppel[0].partner).toEqual({ name: 'Probe Max', klassierung: 'R8' });
+		expect(p.rechnung.doppel[0]).toMatchObject({
+			halb: true,
+			gegner: ['R7', 'R8'],
+			punkte: p.doppelPunkte
+		});
+		const summe = (liste: { punkte: number }[]) => liste.reduce((s, x) => s + x.punkte, 0);
+		expect(summe(p.rechnung.einzel)).toBeCloseTo(p.einzelPunkte, 5);
+		expect(summe(p.rechnung.doppel)).toBeCloseTo(p.doppelPunkte, 5);
 		expect(p.einzelSpalte).toBe(2 * p.einzelPunkte);
 		expect(p.doppelSpalte).toBe(2 * p.doppelPunkte);
 		expect(p).toMatchObject({ einzel: 1, doppel: 2, prio1Gespielt: true, prio2Gespielt: true });
