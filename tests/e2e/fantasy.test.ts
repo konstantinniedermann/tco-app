@@ -673,6 +673,10 @@ test('#111: Aufstellung: Runden wählen, Team bleibt offen und gemerkt', async (
 	);
 	await page.getByRole('link', { name, exact: true }).click();
 	await expect(page).toHaveURL(/\/fantasy\/aufstellung\/\d+\/2$/);
+	// Erst wenn die Aufstellung steht und die Rangliste weg ist (auf langsamen Geräten stehen beide
+	// kurz im Dokument), nennt nur noch die Rundenwahl «Runde 2».
+	await expect(page.getByText(/^Runde 2 · /)).toBeVisible();
+	await expect(page.getByRole('heading', { level: 2, name: 'Runde 2' })).toHaveCount(0);
 	const rundeText = (n: number) => page.getByText(`Runde ${n}`, { exact: true });
 	await expect(rundeText(2)).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Vorherige Runde' })).toBeVisible();
