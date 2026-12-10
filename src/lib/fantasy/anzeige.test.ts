@@ -363,15 +363,15 @@ describe('Rangliste und fremde Aufstellung', () => {
 		).toBe('Gegner unbekannt × 1 = 5.0');
 	});
 
-	test('#111: partieZeile nennt Art, Position und Gegner', () => {
+	test('#111: partieZeile nennt Art, Position und Gegner; « / » bricht nicht allein um', () => {
 		expect(partieZeile('einzel', partie({ position: 1, gegner: ['R5'] }))).toBe(
 			'Einzel 1 gegen R5'
 		);
 		expect(partieZeile('doppel', partie({ position: 2, gegner: ['R7', 'R8'] }))).toBe(
-			'Doppel 2 gegen R7 / R8'
+			'Doppel 2 gegen R7\u00a0/ R8'
 		);
 		expect(partieZeile('doppel', partie({ position: 2, gegner: ['', 'R8'] }))).toBe(
-			'Doppel 2 gegen ? / R8'
+			'Doppel 2 gegen ?\u00a0/ R8'
 		);
 		expect(partieZeile('einzel', partie({ position: 1, gegner: [] }))).toBe('Einzel 1');
 	});

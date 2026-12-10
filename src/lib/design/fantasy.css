@@ -426,6 +426,7 @@ details.resultat.karte-teil > summary.resultat-zeile::after {
 .resultat-block p {
 	margin: 0;
 	white-space: nowrap;
+	hyphens: manual;
 }
 
 /* Zeilen mit Namen oder Gegnern brechen immer um, nur am Leerzeichen */

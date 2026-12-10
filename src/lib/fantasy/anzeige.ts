@@ -66,12 +66,16 @@ export function faktorZahl(tausendstel: number): string {
 	return String(tausendstel / 1000);
 }
 
-/** «Einzel 1 gegen R5», «Doppel 2 gegen R7 / R8»; eine unbekannte Klassierung steht als «?». */
+/**
+ * «Einzel 1 gegen R5», «Doppel 2 gegen R7 / R8»; eine unbekannte Klassierung steht als «?».
+ * Vor « / » steht ein geschütztes Leerzeichen: Bei grosser Schrift steht der Strich nie allein
+ * auf einer Zeile.
+ */
 export function partieZeile(art: 'einzel' | 'doppel', p: PartieDetail): string {
 	const kopf = `${art === 'einzel' ? 'Einzel' : 'Doppel'} ${p.position}`;
 	return p.gegner.length === 0
 		? kopf
-		: `${kopf} gegen ${p.gegner.map((g) => g || '?').join(' / ')}`;
+		: `${kopf} gegen ${p.gegner.map((g) => g || '?').join('\u00a0/ ')}`;
 }
 
 /** «1:6 6:3 2:6», mit Aufgabe «6:0 4:3 Aufgabe», kampflos «w.o.». */
