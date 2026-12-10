@@ -153,6 +153,10 @@
 			<tr><td>Dein Spieler</td><td>seine Games und die Sätze, die er fertig gewonnen hat</td></tr>
 		</tbody>
 	</table>
+	<p>
+		Wird im dritten Satz aufgegeben, zählt er wie ein Match-Tiebreak, also ohne Games; nur in der
+		NLA zählen seine Games.
+	</p>
 
 	<h2>Faktoren</h2>
 	<p>

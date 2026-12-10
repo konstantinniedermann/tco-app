@@ -668,22 +668,9 @@ details.resultat.karte-teil > summary.resultat-zeile::after {
 	margin: var(--abstand-2) 0;
 }
 
-.regel p.leise {
-	font-size: var(--groesse-klein);
-}
-
 .regel h2 {
 	font-size: var(--groesse-text);
 	margin: var(--abstand-3) 0 0;
-}
-
-.regel-liste {
-	margin: var(--abstand-2) 0;
-	padding-left: 1.2em;
-}
-
-.regel-liste li {
-	margin-bottom: var(--abstand-1);
 }
 
 .regel-tabelle {

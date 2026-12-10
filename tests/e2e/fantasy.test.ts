@@ -971,6 +971,13 @@ test('#112: Kopfleiste sagt, was die Seite zeigt: Runde, Resultate, Rangliste, P
 	await nachUnten();
 	await expect(titel).toHaveAttribute('data-sichtbar', '');
 	await expect(titel).toHaveText('Punkte Runde 2');
+	// Der Umschalter steht oben; per Tastatur bleibt die Seite, wo sie ist: Der Titel folgt allein
+	// dem neuen data-kopftitel.
+	await page.getByRole('button', { name: 'Gesamt', exact: true }).focus();
+	await nachUnten();
+	await page.keyboard.press('Enter');
+	await geglitten(page);
+	await expect(titel).toHaveText('Punkte gesamt');
 	expect(fehler).toEqual([]);
 });
 
