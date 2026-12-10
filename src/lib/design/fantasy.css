@@ -64,10 +64,20 @@
 
 /* Ball und «TCO Fantasy», darunter der Titel der Seite (Leitbild, Rahmen «Fantasy»): enge
    Zeilenhöhe, damit beide Zeilen in die Höhe der Tippfläche des Wegs zurück passen. Der Titel
-   trägt nichts zur Breite bei und endet mit «…», wo «TCO Fantasy» endet. */
+   trägt nichts zur Breite bei; er reicht bis zum rechten Rand der Kopfleiste (am PC bis vor die
+   Reiter) und endet dort mit «…». */
+.fantasy .kopf-marke {
+	flex: 1 1 auto;
+}
+
+.kopf-marke > .kopf-spiel {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
 .kopf-spiel {
 	display: grid;
-	grid-template-columns: auto auto;
+	grid-template-columns: auto minmax(0, 1fr);
 	align-items: center;
 	column-gap: var(--abstand-2);
 	line-height: 1.15;
@@ -709,6 +719,15 @@ details.resultat.karte-teil > summary.resultat-zeile::after {
 	font-weight: 400;
 }
 
+/* Rechts Text statt Zahl («Welcher Spieler zählt»): normal, linksbündig, darf umbrechen */
+.regel-tabelle-worte td:last-child,
+.regel-tabelle-worte th:last-child {
+	width: 50%;
+	text-align: left;
+	font-weight: 400;
+	white-space: normal;
+}
+
 .regel-beispiel {
 	background: var(--farbe-marke-zart);
 	border-radius: var(--radius);
@@ -719,12 +738,16 @@ details.resultat.karte-teil > summary.resultat-zeile::after {
 
 .regel-beispiel p {
 	margin: 0;
+}
+
+/* Rechenzeilen im Beispiel bleiben einzeilig; die Sätze dazwischen brechen um */
+.regel-beispiel .regel-rechnung {
 	white-space: nowrap;
 }
 
 /* Grosse Schrift: feste Zeilen der Regeln dürfen umbrechen (nach den Grundregeln, gleiche Gewichtung) */
 @container app (width < 22rem) {
-	.regel-beispiel p,
+	.regel-beispiel .regel-rechnung,
 	.regel-tabelle td:last-child,
 	.regel-tabelle th:last-child {
 		white-space: normal;

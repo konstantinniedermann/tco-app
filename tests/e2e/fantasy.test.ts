@@ -788,7 +788,7 @@ test('#111: Aufstellung: Runden wählen, Team bleibt offen und gemerkt', async (
 	expect(fehler).toEqual([]);
 });
 
-test('#111/#112: Regeln: je Thema ein Block, Einleitung zuerst, vier Tabellen', async ({
+test('#111/#112: Regeln: je Thema ein Block, Einleitung zuerst, für Neue in ganzen Sätzen', async ({
 	page,
 	isMobile
 }, info) => {
@@ -799,64 +799,71 @@ test('#111/#112: Regeln: je Thema ein Block, Einleitung zuerst, vier Tabellen', 
 	await reiter(page, 'Regeln').click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Regeln' })).toBeVisible();
 
-	// Die Blöcke in fester Reihenfolge; einen eigenen Block «Stichtag» gibt es nicht mehr.
+	// Die Blöcke in fester Reihenfolge; «Wer zählt» und die Punkte stehen in einem Block.
 	const bloecke = page.getByRole('main').getByRole('group');
 	await expect(bloecke.locator('summary')).toHaveText([
 		'Was ist TCO Fantasy',
 		'Aufstellen',
-		'Wer zählt',
-		'So gibt es Punkte',
+		'Wofür es Punkte gibt und wie viele',
 		'Rangliste',
 		'Wer sieht was'
 	]);
 	// Nur die Einleitung ist offen.
 	await expect(bloecke.first()).toHaveAttribute('open', '');
+	await expect(bloecke.first().getByText(/am Ende der Saison am meisten Punkte/)).toBeVisible();
+	for (let i = 1; i < 5; i++) await expect(bloecke.nth(i)).not.toHaveAttribute('open');
+
+	// «Aufstellen»: 6 Spieler aus 6 Teams, je ein Ersatz; die erste Runde braucht eine eigene
+	// Aufstellung (ganzer Satz); keine Tabelle.
+	const aufstellen = bloecke.nth(1);
+	await aufstellen.locator('summary').click();
 	await expect(
-		page.getByText('Du stellst aus den Interclub-Teams des TCO deine eigene Auswahl zusammen.', {
-			exact: false
+		aufstellen.getByText(/Die 6 Spieler müssen aus 6 verschiedenen\s+Teams kommen\./)
+	).toBeVisible();
+	await expect(
+		aufstellen.getByText(/Für\s+jeden\s+Spieler\s+wählst\s+du\s+einen\s+Ersatz/)
+	).toBeVisible();
+	await expect(
+		aufstellen.getByText(/Für\s+deine\s+erste\s+Runde\s+musst\s+du\s+selbst/)
+	).toBeVisible();
+	await expect(aufstellen.getByRole('table')).toHaveCount(0);
+
+	// «Wofür es Punkte gibt und wie viele»: wer zählt, Grundpunkte, Faktoren je Stufe, Beispiel.
+	const punkte = bloecke.nth(2);
+	await punkte.locator('summary').click();
+	for (const titel of ['Welcher Spieler zählt', 'Dafür gibt es Punkte', 'Faktoren']) {
+		await expect(punkte.getByRole('heading', { level: 2, name: titel })).toBeVisible();
+	}
+	await expect(
+		punkte.getByRole('row', {
+			name: /Prio 1 spielt nur das Einzel.*Einzel von Prio 1, Doppel von Prio 2/
 		})
 	).toBeVisible();
-	for (let i = 1; i < 6; i++) await expect(bloecke.nth(i)).not.toHaveAttribute('open');
-
-	// «Aufstellen» erzählt auch vom Stichtag, aber nicht, wer zählt.
-	await page.getByText('Aufstellen', { exact: true }).click();
-	await expect(
-		page.getByText(
-			'Nichts eingetragen: Es gilt die Aufstellung der Vorrunde, auch mit Teams, die jetzt spielfrei sind.'
-		)
-	).toBeVisible();
-	await expect(bloecke.nth(1).getByRole('table')).toHaveCount(0);
-
-	// «Wer zählt» ist ein eigener Block mit seiner Tabelle.
-	await page.getByText('Wer zählt', { exact: true }).click();
-	await expect(page.getByRole('columnheader', { name: 'Wenn …' })).toBeVisible();
-	await expect(page.getByRole('columnheader', { name: 'zählt', exact: true })).toBeVisible();
-	await expect(page.getByRole('cell', { name: 'Team spielt nicht (spielfrei)' })).toBeVisible();
-
-	await page.getByText('So gibt es Punkte', { exact: true }).click();
-	await expect(page.getByRole('columnheader', { name: 'Punkte', exact: true })).toBeVisible();
-	await expect(page.getByRole('columnheader', { name: 'Wer gibt auf' })).toBeVisible();
-	await expect(page.getByRole('columnheader', { name: 'Faktor', exact: true })).toBeVisible();
-	await expect(page.getByText('Gegner schwächer × 0.85 = 23.8')).toBeVisible();
-	await expect(page.getByRole('columnheader', { name: 'Was', exact: true })).toHaveCount(2);
+	await expect(punkte.getByRole('row', { name: /2 Stufen stärker.*× 1\.32/ })).toBeVisible();
+	await expect(punkte.getByRole('row', { name: /2 Stufen schwächer.*× 0\.72/ })).toBeVisible();
+	await expect(punkte.getByText('12 Games + 2 Sätze + Sieg', { exact: true })).toBeVisible();
+	await expect(punkte.getByText('= 12 + 6 + 10 = 28', { exact: true })).toBeVisible();
+	await expect(punkte.getByText('28 × 0.85 = 23.8', { exact: true })).toBeVisible();
+	await expect(punkte.getByText('28 × 1.32 = 37.0', { exact: true })).toBeVisible();
+	// Nichts ragt aus dem Beispiel oder einer Tabelle (eine nowrap-Zeile, die hinausragt, macht
+	// scrollWidth grösser als clientWidth).
+	const ragtHeraus = () =>
+		punkte
+			.locator('.regel-beispiel, table')
+			.evaluateAll((alle) => alle.filter((e) => e.scrollWidth > e.clientWidth).length);
+	expect(await ragtHeraus()).toBe(0);
 
 	// Wer mitspielt, bleibt in der Rangliste: steht bei der Rangliste, nicht bei «Wer sieht was».
-	await bloecke.nth(4).locator('summary').click();
-	await expect(bloecke.nth(4).getByText(/bis Saisonende/)).toBeVisible();
-	await expect(bloecke.nth(5).getByText(/bis Saisonende/)).toHaveCount(0);
+	await bloecke.nth(3).locator('summary').click();
+	await expect(bloecke.nth(3).getByText(/bis zum Ende der Saison/)).toBeVisible();
+	await expect(bloecke.nth(4).getByText(/bis zum Ende der Saison/)).toHaveCount(0);
 	await pruefeBildschirm(page, info, 'fantasy-regeln-tabellen');
 
-	// Grosse Schrift (App-Rahmen schmaler als 22rem): Beispielzeile und letzte Spalte brechen um.
+	// Grosse Schrift (App-Rahmen schmaler als 22rem): Beispielzeilen und Tabellen brechen um.
 	await page.setViewportSize({ width: 390, height: 800 });
 	await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
-	const zeile = page.getByText('Gegner schwächer × 0.85 = 23.8');
-	await expect(zeile).toBeVisible();
-	// Eine nowrap-Zeile ragt über ihren Kasten hinaus: scrollWidth > clientWidth.
-	const ragtHeraus = await zeile.evaluate((p) => p.scrollWidth > p.clientWidth);
-	expect(ragtHeraus).toBe(false);
-	const zelle = page.getByRole('cell', { name: '± 0.075' });
-	const tabelle = zelle.locator('xpath=ancestor::table');
-	expect(await tabelle.evaluate((t) => t.scrollWidth > t.clientWidth)).toBe(false);
+	await expect(punkte.getByText('= 12 + 6 + 10 = 28', { exact: true })).toBeVisible();
+	expect(await ragtHeraus()).toBe(0);
 });
 
 test('#112: Kopfleiste zeigt beim Scrollen den Seitentitel unter «TCO Fantasy» und bleibt gleich hoch', async ({
@@ -881,10 +888,25 @@ test('#112: Kopfleiste zeigt beim Scrollen den Seitentitel unter «TCO Fantasy»
 	const hoehe = (await kopf.boundingBox())!.height;
 
 	await expect(titel).not.toHaveAttribute('data-sichtbar', '');
-	await scrolle('unten');
+	// Der Titel wiederholt nicht den Reiter: Auf den Regeln steht der Abschnitt, der oben an der
+	// Kopfleiste steht.
+	const punkte = page.getByRole('main').getByRole('group').nth(2);
+	await punkte.locator('summary').click();
+	// Erst ganz aufgeklappt (weiches Aufklappen), sonst reicht die Seite nicht so weit.
+	await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
+	await page.locator('.rollbereich').evaluate((e, ziel) => {
+		const oben = document.querySelectorAll('details')[ziel].getBoundingClientRect().top;
+		e.scrollTop += oben - e.getBoundingClientRect().top + 4;
+	}, 2);
 	await expect(titel).toHaveAttribute('data-sichtbar', '');
-	await expect(titel).toHaveText('Regeln');
+	await expect(titel).toHaveText('Wofür es Punkte gibt und wie viele');
 	await expect(titel).toHaveAttribute('aria-hidden', 'true');
+	// Zurück nach oben: der Abschnitt davor.
+	await page.locator('.rollbereich').evaluate((e, ziel) => {
+		const oben = document.querySelectorAll('details')[ziel].getBoundingClientRect().top;
+		e.scrollTop += oben - e.getBoundingClientRect().top + 4;
+	}, 1);
+	await expect(titel).toHaveText('Aufstellen');
 	// Unter «TCO Fantasy», einzeilig, und die Kopfleiste springt nicht.
 	await expect
 		.poll(async () => (await titel.boundingBox())!.y > (await spiel.boundingBox())!.y)
@@ -899,6 +921,57 @@ test('#112: Kopfleiste zeigt beim Scrollen den Seitentitel unter «TCO Fantasy»
 	await scrolle('oben');
 	await expect(titel).not.toHaveAttribute('data-sichtbar', '');
 	expect((await kopf.boundingBox())!.height).toBe(hoehe);
+});
+
+test('#112: Kopfleiste sagt, was die Seite zeigt: Runde, Resultate, Rangliste, Punkte', async ({
+	page,
+	isMobile
+}, info) => {
+	test.skip(info.project.name === 'android', 'iPhone und PC'); // skip: Der Rahmen «Fantasy» ist für iPhone und PC gezeichnet; Android teilt den Code mit dem PC-Chrome
+	test.setTimeout(90_000);
+	const fehler = sammleKonsolenfehler(page);
+	const konto = await neuesKonto('Titus');
+	const teilnahme = await spieltBeispielSaisonMit(konto.mitgliedId);
+	await meldeAn(page, isMobile, konto);
+	await page.setViewportSize({ width: page.viewportSize()!.width, height: 400 });
+	// Klasse: Der Titel ist für Screenreader verborgen (das <h1> steht auf der Seite).
+	const titel = page.getByRole('banner').locator('.kopf-spiel-titel');
+	const nachUnten = () =>
+		page.locator('.rollbereich').evaluate((e) => {
+			e.scrollTop = e.scrollHeight;
+		});
+
+	await page.goto('/fantasy');
+	await expect(page.getByRole('heading', { level: 1, name: 'Aufstellung' })).toBeVisible();
+	await nachUnten();
+	await expect(titel).toHaveAttribute('data-sichtbar', '');
+	await expect(titel).toHaveText(/^Runde 3 · bis .+, 24 Uhr$/);
+
+	await page.goto(`/fantasy/aufstellung/${teilnahme}/1`);
+	await expect(page.getByRole('region', { name: 'Deine Plätze' })).toBeVisible();
+	await nachUnten();
+	await expect(titel).toHaveText('Resultate Runde 1');
+	await expect(titel).toHaveAttribute('data-sichtbar', '');
+	// Der Titel reicht bis zum rechten Rand der Kopfleiste: kein «…» bei einem kurzen Titel.
+	expect(await titel.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+
+	await page.goto('/fantasy/rangliste');
+	await expect(page.getByRole('heading', { level: 2, name: 'Runde 2' })).toBeVisible();
+	await nachUnten();
+	await expect(titel).toHaveText('Rangliste Runde 2');
+	await page.getByRole('button', { name: 'Gesamt', exact: true }).click();
+	await expect(page.getByRole('heading', { level: 2, name: 'Gesamt nach 2 Runden' })).toBeVisible();
+	await geglitten(page);
+	await nachUnten();
+	await expect(titel).toHaveAttribute('data-sichtbar', '');
+	await expect(titel).toHaveText('Rangliste gesamt');
+
+	await page.goto('/fantasy/spieler');
+	await expect(page.getByRole('heading', { level: 1, name: 'Spieler' })).toBeVisible();
+	await nachUnten();
+	await expect(titel).toHaveAttribute('data-sichtbar', '');
+	await expect(titel).toHaveText('Punkte Runde 2');
+	expect(fehler).toEqual([]);
 });
 
 test('#112: Spieler der Runde: Karten untereinander, jede Angabe einzeilig (320 px)', async ({

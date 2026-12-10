@@ -72,6 +72,15 @@
 		return teile.join(' · ');
 	});
 
+	// Titel in der Kopfleiste (UI-Leitbild, Rahmen «Fantasy»): folgt der gezeigten Runde.
+	const kopftitel = $derived(
+		!aufstellung
+			? `Runde ${runde}`
+			: eigene
+				? `${fest ? 'Resultate' : 'Aufstellung'} Runde ${runde}`
+				: `${eintrag?.name ?? 'Aufstellung'} · Runde ${runde}`
+	);
+
 	// Wechselt die gezeigte Runde: lädt ihre Aufstellung und ersetzt die Adresse, ohne Eintrag im
 	// Verlauf und ohne Seitenwechsel (der würde die Seite nach oben rollen). Die Runde steht auch im
 	// Zustand des Verlaufs: Vor und Zurück im Browser zeigen die Seite der ersten Adresse, mit diesem
@@ -143,10 +152,10 @@
 {/if}
 
 {#if !aufstellung}
-	<h1>Aufstellung</h1>
+	<h1 data-kopftitel={kopftitel}>Aufstellung</h1>
 	<p>Für diese Runde gibt es keine Aufstellung.</p>
 {:else}
-	<h1>{eigene ? 'Aufstellung' : (eintrag?.name ?? 'Aufstellung')}</h1>
+	<h1 data-kopftitel={kopftitel}>{eigene ? 'Aufstellung' : (eintrag?.name ?? 'Aufstellung')}</h1>
 	<p class="leise">{untertitel}</p>
 	{#if mitRundenwahl}
 		<Rundenwahl

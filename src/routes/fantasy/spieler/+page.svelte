@@ -27,6 +27,15 @@
 		if (neu.art === 'runde') gemerkt = neu.nummer;
 	}
 
+	// Titel in der Kopfleiste (UI-Leitbild, Rahmen «Fantasy»): folgt der Rundenwahl.
+	const kopftitel = $derived(
+		runden.length === 0
+			? undefined
+			: wahl.art === 'gesamt'
+				? 'Punkte gesamt'
+				: `Punkte Runde ${wahl.nummer}`
+	);
+
 	const karten = $derived(
 		wahl.art === 'runde' ? auszeichnungenDerRunde(data.spieler, wahl.nummer) : []
 	);
@@ -43,7 +52,7 @@
 	<title>Spieler – TCO Fantasy</title>
 </svelte:head>
 
-<h1>Spieler</h1>
+<h1 data-kopftitel={kopftitel}>Spieler</h1>
 <p class="leise">Punkte aus den echten Interclub-Resultaten</p>
 
 {#if runden.length === 0}
