@@ -3,12 +3,14 @@ mit einer Pfeiltaste auf jeder Seite und je Runde mit Punkten einem Punkt darunt
 die nichts tun kann, ist unsichtbar und nicht erreichbar, behält aber ihren Platz. Die Punkte sind
 Zierde; die Runde steht im Umschalter (ohne *Gesamt* als Text). Darunter der Inhalt als Wischfläche
 (Leitbild, «Wischen»): Ein Wisch blättert wie die Pfeile; bei jedem Wechsel bleibt der zuletzt
-geöffnete oder angetippte Bereich (`data-stelle`) an derselben Höhe im Bildschirm. -->
+geöffnete oder angetippte Bereich (`data-stelle`) an derselben Höhe im Bildschirm, und die Wischfläche
+gleitet in Blätterrichtung (src/lib/ui/blaettern.ts). -->
 <script lang="ts">
 	import { tick, type Snippet } from 'svelte';
+	import { blaettereMitBewegung } from '../ui/blaettern.ts';
 	import { messeUmWechsel, neueScrollhoehe } from '../ui/stelle.ts';
 	import { wischen } from '../ui/wischen.ts';
-	import { vor, zurueck, type Wahl } from './rundenwahl.ts';
+	import { blaetterRichtung, vor, zurueck, type Wahl } from './rundenwahl.ts';
 
 	type Props = {
 		/** Die Runden mit Punkten, aufsteigend. */
@@ -21,6 +23,12 @@ geöffnete oder angetippte Bereich (`data-stelle`) an derselben Höhe im Bildsch
 		 * abgewiesen, gilt die Runde, die die Seite zeigt, und die Stelle bleibt.
 		 */
 		onwahl: (w: Wahl) => void | Promise<void>;
+		/**
+		 * Holt vor dem Wechsel, was er braucht (Aufstellung: die Runde vom Server), damit die
+		 * Wischfläche erst gleitet, wenn die neue Seite da ist: `gleiten` wechselt mit Bewegung,
+		 * `sofort` ohne (der Wechsel zeigt selbst, was schiefging), `nichts` wechselt nicht.
+		 */
+		vorbereiten?: (w: Wahl) => Promise<'gleiten' | 'sofort' | 'nichts'>;
 		/** Der zugängliche Name des Umschalters: die Seite, deren Anzeige er wählt. */
 		bezeichnung?: string;
 		/** Mit dem Umschalter «Runde n · Gesamt»; ohne steht «Runde n» als Text. */
@@ -34,6 +42,7 @@ geöffnete oder angetippte Bereich (`data-stelle`) an derselben Höhe im Bildsch
 		wahl,
 		runde,
 		onwahl,
+		vorbereiten,
 		bezeichnung = 'Rangliste',
 		mitGesamt = true,
 		children
@@ -70,6 +79,14 @@ geöffnete oder angetippte Bereich (`data-stelle`) an derselben Höhe im Bildsch
 
 	async function wechsle(neu: Wahl | null) {
 		if (!neu) return;
+		const art = vorbereiten ? await vorbereiten(neu) : 'gleiten';
+		if (art === 'nichts') return;
+		// Die Stelle wird im Wechsel gehalten: Das neue Bild der Bewegung zeigt sie schon.
+		const richtung = art === 'gleiten' ? blaetterRichtung(wahl, neu) : null;
+		await blaettereMitBewegung(richtung, () => blaettere(neu));
+	}
+
+	async function blaettere(neu: Wahl) {
 		// Gemessen wird der Anker beim Beginn, auch wenn während des Ladens etwas anderes angetippt
 		// wird. Danach zählt ein `toggle` erst nach einer neuen Eingabe: Bereiche, die mit der neuen
 		// Runde geöffnet erscheinen, melden sich nach dem Wechsel.

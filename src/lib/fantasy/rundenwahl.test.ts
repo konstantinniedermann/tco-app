@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { startWahl, vor, zurueck } from './rundenwahl.ts';
+import { blaetterRichtung, startWahl, vor, zurueck } from './rundenwahl.ts';
 
 const RUNDEN = [1, 2, 3];
 
@@ -32,5 +32,15 @@ describe('Rundenwahl', () => {
 	test('Eine Runde ausserhalb der Liste hat keine Nachbarn', () => {
 		expect(zurueck({ art: 'runde', nummer: 9 }, RUNDEN)).toBeNull();
 		expect(vor({ art: 'runde', nummer: 9 }, RUNDEN)).toBeNull();
+	});
+
+	test('blaetterRichtung: höhere Runde und Gesamt (rechts im Umschalter) vor, sonst zurück', () => {
+		const runde = (nummer: number) => ({ art: 'runde', nummer }) as const;
+		expect(blaetterRichtung(runde(1), runde(2))).toBe('vor');
+		expect(blaetterRichtung(runde(3), runde(1))).toBe('zurueck');
+		expect(blaetterRichtung(runde(3), { art: 'gesamt' })).toBe('vor');
+		expect(blaetterRichtung({ art: 'gesamt' }, runde(3))).toBe('zurueck');
+		expect(blaetterRichtung(runde(2), runde(2))).toBeNull();
+		expect(blaetterRichtung({ art: 'gesamt' }, { art: 'gesamt' })).toBeNull();
 	});
 });

@@ -22,3 +22,15 @@ export const zurueck = (w: Wahl, runden: number[]): Wahl | null => nachbar(w, ru
 
 /** Eine Runde vor; `null` bei der neuesten Runde und unter *Gesamt*. */
 export const vor = (w: Wahl, runden: number[]): Wahl | null => nachbar(w, runden, 1);
+
+/**
+ * In welche Richtung ein Wechsel von `alt` nach `neu` blättert: zu einer höheren Runde und zu
+ * *Gesamt* (rechts im Umschalter) `vor`, sonst `zurueck`; `null`, wenn sich nichts ändert.
+ */
+export function blaetterRichtung(alt: Wahl, neu: Wahl): 'vor' | 'zurueck' | null {
+	const stelle = (w: Wahl) => (w.art === 'gesamt' ? Infinity : w.nummer);
+	const a = stelle(alt);
+	const n = stelle(neu);
+	if (a === n) return null;
+	return n > a ? 'vor' : 'zurueck';
+}
