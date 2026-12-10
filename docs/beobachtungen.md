@@ -121,6 +121,18 @@ Letzte Auswertung: 24.11.2026
 
 ## Offen
 
+### 2026-12-10 — Eigene Aufstellung einer Runde: Reiter «Rangliste» aktiv, oben «‹ Aufstellung»
+
+**Thema:** UI
+
+**Fundort:** `src/lib/ui/navigation.ts` (`fantasyReiterVon`: `/fantasy/aufstellung/[teilnahme]/[runde]` → Rangliste) und `src/routes/fantasy/aufstellung/[teilnahme]/[runde]/+page.svelte` (Zurück: eigene → «Aufstellung», fremde → «Rangliste»).
+
+**Beobachtung:** Öffnet man die eigene Aufstellung einer Runde (von der Aufstellung oder vom Gesamt aus), ist unten der Reiter «Rangliste» markiert, oben steht aber «‹ Aufstellung». Bei fremden Aufstellungen passen beide zusammen.
+
+**Ursprung:** #112, Screenshots zur Kopfleiste.
+
+**Einschätzung:** Klein; der Reiter könnte wie der Zurück-Link von «eigene oder fremde» abhängen. Der Reiter kennt heute nur die Route, nicht die Teilnahme.
+
 ### 2026-12-10 — Zwei View-Transition-Verwalter, die sich nicht kennen; Tipps während der Bewegung gehen verloren
 
 **Thema:** Code
