@@ -90,7 +90,9 @@ Für jede Seite einer Partie (TCO-Spieler bzw. TCO-Paar):
     Sätze, je +3), und den Sieg (+10). Beispiel: Gegner gibt bei 6:3, 2:1 auf → TCO-Spieler 2 Sätze
     (+6), Sieg (+10), Games 6 + 2 = 8, Grundpunkte 24. Der Gegner bekäme 3 + 1 = 4.
   - **Wer aufgibt**, bekommt nur seine Games und seine fertig gewonnenen Sätze, keinen Sieg.
-- **Gewicht** f = 1 + 0,15 × (Stufe des Gegners − eigene Stufe), begrenzt auf 0,4–2,0. Stufe R9 = 1 …
+- **Gewicht** (PL am 10.12., ersetzt f = 1 + 0,15 × Unterschied): je Stufe, die der Gegner stärker ist,
+  × 1,15, je Stufe schwächer × 0,85, also f = 1,15^d bzw. 0,85^−d mit d = Stufe des Gegners − eigene
+  Stufe; auf zwei Stellen gerundet, begrenzt auf 0,4–2,0. Stufe R9 = 1 …
   R1 = 9, N4 = 10 … N1 = 13. Im Doppel der Durchschnitt jedes Paars. Fehlt eine Klassierung (auch nur
   eine der vier im Doppel) oder fehlt der Gegner (w.o. ohne Gegnerspieler), ist f = 1 (Claude).
 - **Klassierung zum Zeitpunkt des Spiels (PL):** gilt die in `ic_spieler` gespeicherte. Swiss Tennis

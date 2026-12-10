@@ -11,6 +11,8 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 ## Unveröffentlicht
 
+- TCO Fantasy: Der Faktor für die Klassierung multipliziert sich je Stufe (2 Stufen stärker × 1.32
+  statt × 1.30, 2 Stufen schwächer × 0.72 statt × 0.70); bisherige Punkte ändern sich leicht (#112).
 - TCO Fantasy: Beim Scrollen steht der Seitentitel unter «TCO Fantasy» in der Kopfleiste; beim
   Blättern zwischen den Runden gleitet der Inhalt in Wischrichtung; die Regeln beginnen mit «Was ist
   TCO Fantasy» und sind nach Themen getrennt; «Spieler der Runde» steht lesbar untereinander (#112).

@@ -132,7 +132,8 @@ zählt stärker als Doppel).** Festgelegt vom PL am 06.12.2026 nach der Kalibrie
 - **Match-Tiebreak** (eine Seite mit mindestens 10): zählt nur als gewonnener Satz (+3), ohne Games (PL, 07.12.2026).
 - **Stufe der Klassierung:** R9 = 1 … R1 = 9, N4 = 10 … N1 = 13. Im Doppel gilt der Durchschnitt des
   Paars. Fehlt eine Klassierung, ist f = 1.
-- **Gewicht:** f = 1 + 0,15 × (Stufe des Gegners − eigene Stufe), begrenzt auf 0,4–2,0; die Punkte
+- **Gewicht:** je Stufe, die der Gegner stärker ist, × 1,15, je Stufe schwächer × 0,85 (seit 10.12.,
+  vorher f = 1 + 0,15 × Unterschied), auf zwei Stellen gerundet, begrenzt auf 0,4–2,0; die Punkte
   werden mit f multipliziert. Gegen Stärkere bringt eine Partie also mehr.
 - **Doppel:** zählt halb.
 - **w.o. und Aufgabe:** Ein kampfloser Sieg gibt die halben Siegpunkte (+5) und keine Games, gewichtet und im Doppel
