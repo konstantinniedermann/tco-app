@@ -64,14 +64,33 @@ describe('FR-60: partieZehntel', () => {
 	});
 	test('Gewicht nach Stufe des Gegners, begrenzt 0,4 bis 2,0', () => {
 		const saetze = ['6:3', '6:4'];
-		expect(partieZehntel(p({ saetze, gegner: ['R4'] }))).toBe(364);
+		// R6 gegen R4: 2 Stufen stärker, 1.15 × 1.15 = 1.3225 → × 1.32: 28 × 1.32 = 36.96 → 37.0
+		expect(partieZehntel(p({ saetze, gegner: ['R4'] }))).toBe(370);
 		expect(partieZehntel(p({ saetze, tco: ['N1'], gegner: ['R9'] }))).toBe(112);
 		expect(partieZehntel(p({ saetze, tco: ['R9'], gegner: ['N1'] }))).toBe(560);
+	});
+	test('Faktor multipliziert je Stufe: stärker × 1.15, schwächer × 0.85, auf zwei Stellen', () => {
+		const faktor = (tco: string[], gegner: string[], art: 'einzel' | 'doppel' = 'einzel') =>
+			partieRechnung(p({ art, tco, gegner, saetze: ['6:3', '6:4'] })).faktor;
+		expect(faktor(['R6'], ['R5'])).toBe(1150);
+		expect(faktor(['R6'], ['R4'])).toBe(1320);
+		expect(faktor(['R6'], ['R3'])).toBe(1520);
+		expect(faktor(['R6'], ['R2'])).toBe(1750);
+		expect(faktor(['R6'], ['R1'])).toBe(2000); // 2.01 → Obergrenze
+		expect(faktor(['R6'], ['R7'])).toBe(850);
+		expect(faktor(['R6'], ['R8'])).toBe(720);
+		expect(faktor(['R6'], ['R9'])).toBe(610);
+		expect(faktor(['R1'], ['R6'])).toBe(440);
+		expect(faktor(['R1'], ['R7'])).toBe(400); // 0.38 → Untergrenze
+		// Doppel: Durchschnitt jedes Paars, eine halbe Stufe 1.15^0.5 = 1.072 → 1.07
+		expect(faktor(['R6', 'R6'], ['R5', 'R6'], 'doppel')).toBe(1070);
+		expect(faktor(['R5', 'R6'], ['R6', 'R6'], 'doppel')).toBe(920);
+		expect(faktor(['R6', 'R7'], ['R5', 'R5'], 'doppel')).toBe(1230);
 	});
 	test('Rundung auf Zehntel: 33,35 wird 334', () => {
 		expect(partieZehntel(p({ saetze: ['7:5', '6:4'], gegner: ['R5'] }))).toBe(334);
 	});
-	test('Doppel: Summe der Stufen, halbe Punkte', () => {
+	test('Doppel: Durchschnitt der Paare, halbe Punkte', () => {
 		expect(
 			partieZehntel(
 				p({ art: 'doppel', tco: ['R6', 'R7'], gegner: ['R5', 'R5'], saetze: ['6:3', '6:4'] })

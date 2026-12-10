@@ -36,17 +36,20 @@ export type Rechnung = {
 	zehntel: number; // = partieZehntel(p)
 };
 
-// Gewicht in Tausendsteln: Stärke der Gegner gegenüber der eigenen Seite, begrenzt 0,4–2,0.
+// Gewicht in Tausendsteln: je Stufe, die der Gegner stärker ist, × 1.15, je Stufe schwächer × 0.85;
+// im Doppel zählt der Durchschnitt jedes Paars (auch halbe Stufen). Auf zwei Stellen gerundet, damit
+// die Rechnung der Partie nachrechenbar bleibt, begrenzt 0,4–2,0.
 function gewicht(p: PartieDaten): { faktor: number; klassierungFehlt: boolean } {
 	const eigene = p.tco.map(stufe);
 	const fremde = p.gegner.map(stufe);
 	if (fremde.length < eigene.length || [...eigene, ...fremde].some((s) => s === 0)) {
 		return { faktor: 1000, klassierungFehlt: true };
 	}
-	const summe = (liste: number[]) => liste.reduce((x, y) => x + y, 0);
-	const schritt = p.art === 'doppel' ? 75 : 150;
-	const f = 1000 + schritt * (summe(fremde) - summe(eigene));
-	return { faktor: Math.min(2000, Math.max(400, f)), klassierungFehlt: false };
+	const schnitt = (liste: number[]) => liste.reduce((x, y) => x + y, 0) / liste.length;
+	const stufen = schnitt(fremde) - schnitt(eigene);
+	const f = stufen >= 0 ? 1.15 ** stufen : 0.85 ** -stufen;
+	const hundertstel = Math.round(f * 100);
+	return { faktor: Math.min(2000, Math.max(400, hundertstel * 10)), klassierungFehlt: false };
 }
 
 type Teile = { games: number; saetze: number; sieg: boolean };

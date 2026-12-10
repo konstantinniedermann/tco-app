@@ -90,6 +90,15 @@
 			.map((r) => r.nummer)
 	);
 
+	// Titel in der Kopfleiste (UI-Leitbild, Rahmen «Fantasy»): was die Seite zeigt, nicht der Reiter.
+	const kopftitel = $derived(
+		!fantasy.runde
+			? `Saison ${fantasy.saison} · vorbei`
+			: !fantasy.dabei
+				? `Runde ${fantasy.runde.nummer} · du spielst nicht mit`
+				: `Runde ${fantasy.runde.nummer} · bis ${aendernBisText(fantasy.runde.stichtag)}`
+	);
+
 	function oeffne(teamId: number, von: HTMLElement) {
 		meldung = null;
 		blatt?.oeffne(teamId, von);
@@ -138,7 +147,7 @@
 	<title>Aufstellung – TCO Fantasy</title>
 </svelte:head>
 
-<h1>Aufstellung</h1>
+<h1 data-kopftitel={kopftitel}>Aufstellung</h1>
 
 {#if !fantasy.runde}
 	<!-- Saison vorbei (Spec, «Zustände ohne Entwurf») -->

@@ -391,7 +391,7 @@ describe('Schnittstellen für TCO Fantasy: Schnitt je Spieler', () => {
 				datum
 			});
 		}
-		// A: Runde 1 Sieg gegen N4 (53,2), Runde 2 Sieg gegen R5 (32,2), Runde 3 Sieg gegen N4.
+		// A: Runde 1 Sieg gegen N4 (56,0), Runde 2 Sieg gegen R5 (32,2), Runde 3 Sieg gegen N4.
 		for (const [i, gegner] of ['N4', 'R5', 'N4'].entries()) {
 			await legeEinsatzAn(s.db, {
 				saison: ST,
@@ -419,7 +419,7 @@ describe('Schnittstellen für TCO Fantasy: Schnitt je Spieler', () => {
 		const j = await a.json();
 		expect(j.runde.nummer).toBe(3);
 		const spieler = j.teams[0].spieler as { name: string; schnitt: number | null }[];
-		expect(spieler.find((x) => x.name === 'Aebi Anton')!.schnitt).toBe(42.7);
+		expect(spieler.find((x) => x.name === 'Aebi Anton')!.schnitt).toBe(44.1);
 		expect(spieler.find((x) => x.name === 'Bauer Beat')!.schnitt).toBeNull();
 	});
 });
@@ -521,7 +521,7 @@ describe('Schnittstellen für TCO Fantasy: Auszeichnung im Einstieg', () => {
 				saetze: ['6:4', '6:4'],
 				gegner: art === 'doppel' ? [gegner, gegner] : [gegner]
 			});
-		// Runde 1: die Dame gewinnt Einzel (53,2) und Doppel, der Herr nur das Einzel.
+		// Runde 1: die Dame gewinnt Einzel (56,0) und Doppel, der Herr nur das Einzel.
 		await einsatz(1, 1, 940001, 'Zeller Hans', 'N4');
 		await einsatz(2, 1, 940002, 'Aebi Anna', 'N4');
 		await einsatz(2, 1, 940002, 'Aebi Anna', 'R6', 'doppel');
@@ -623,7 +623,8 @@ describe('Schnittstellen für TCO Fantasy: Punkte', () => {
 				name: `Spieler ${String.fromCharCode(64 + k)}`,
 				klassierung: 'R6',
 				position: k,
-				saetze: k === 12 ? ['4:6', '4:6'] : ['6:4', '6:4'],
+				// Spieler 1 mit einem Game mehr: N4 und R1 geben beide die Obergrenze 2,0.
+				saetze: k === 12 ? ['4:6', '4:6'] : k === 1 ? ['7:5', '6:4'] : ['6:4', '6:4'],
 				gegner: [GEGNER[k - 1]]
 			});
 		}
@@ -683,14 +684,15 @@ describe('Schnittstellen für TCO Fantasy: Punkte', () => {
 		expect(j).toMatchObject({ saison: ST, voll: true });
 		expect(j.runden).toHaveLength(1);
 		expect(j.runden[0]).toMatchObject({ nummer: 1, stichtag: st1.toISOString(), fertig: true });
-		// Spieler 1: Sieg gegen N4 (Stufe 10 gegen R6 = 4): 28 * 1,9 = 53,2; als Captain doppelt.
+		// Spieler 1: Sieg 7:5 6:4 gegen N4 (6 Stufen stärker, Obergrenze 2,0): 29 * 2 = 58; als Captain
+		// doppelt.
 		const erster = j.gesamt[0];
 		expect(erster).toMatchObject({
 			rang: 1,
 			name: 'Vreni Rang01',
 			eigene: true,
-			punkte: 106.4,
-			captainPunkte: 53.2
+			punkte: 116,
+			captainPunkte: 58
 		});
 		expect(j.eigene).toEqual(erster);
 		expect(j.runden[0].rangliste).toHaveLength(12);
@@ -857,7 +859,7 @@ describe('Schnittstellen für TCO Fantasy: Aufstellung mit Einzel, Doppel und fe
 				datum: '2027-05-08'
 			});
 		}
-		// Nur Team 1 hat einen Bericht: Einzelsieg 6:4 6:4 gegen N4 (28 * 1,9 = 53,2).
+		// Nur Team 1 hat einen Bericht: Einzelsieg 6:4 6:4 gegen N4 (Obergrenze 2,0: 28 * 2 = 56).
 		await legeEinsatzAn(q.db, {
 			saison: ST,
 			teamId: 1,
@@ -908,9 +910,9 @@ describe('Schnittstellen für TCO Fantasy: Aufstellung mit Einzel, Doppel und fe
 		const eins = j.plaetze.find((p: { teamId: number }) => p.teamId === 1);
 		const zwei = j.plaetze.find((p: { teamId: number }) => p.teamId === 2);
 		expect(eins).toMatchObject({
-			einzelPunkte: 53.2,
+			einzelPunkte: 56,
 			doppelPunkte: null,
-			punkte: 53.2,
+			punkte: 56,
 			spielFehlt: false
 		});
 		expect(zwei).toMatchObject({
@@ -1074,10 +1076,10 @@ describe('#111: Aufstellung mit Rechnung', () => {
 			sieg: true,
 			wo: false,
 			grund: 28,
-			faktor: 1900,
+			faktor: 2000,
 			klassierungFehlt: false,
 			halb: false,
-			punkte: 53.2
+			punkte: 56
 		});
 		expect(p.rechnung.doppel[0].partner).toEqual({ name: 'Probe Max', klassierung: 'R8' });
 		expect(p.rechnung.doppel[0]).toMatchObject({

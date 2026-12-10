@@ -1,5 +1,6 @@
 // Titel in der Kopfleiste (UI-Leitbild, «Titel in der Kopfleiste»): Verschwindet das <h1> der
-// Seite beim Scrollen oben aus dem Bild, zeigt die Kopfleiste seinen Text.
+// Seite beim Scrollen oben aus dem Bild, zeigt die Kopfleiste seinen Text, oder sein
+// `data-kopftitel`, wenn die Seite dort sagt, was sie gerade zeigt (Rahmen «Fantasy»).
 
 /**
  * Beobachtet das <h1> in `inhalt` (auch wenn es ausgetauscht wird) und meldet seinen Text,
@@ -90,8 +91,15 @@ export function beobachteKopftitel(o: {
 	const scrollt = o.wurzel ?? window;
 	scrollt.addEventListener('scroll', nachScrollen, { passive: true });
 
+	// Auch `data-kopftitel` kann wechseln, ohne dass sich der Text ändert (Blättern der Runde).
 	const mutationen = new MutationObserver(pruefe);
-	mutationen.observe(o.inhalt, { childList: true, subtree: true, characterData: true });
+	mutationen.observe(o.inhalt, {
+		childList: true,
+		subtree: true,
+		characterData: true,
+		attributes: true,
+		attributeFilter: ['data-kopftitel']
+	});
 	pruefe();
 
 	return () => {
@@ -105,10 +113,12 @@ export function beobachteKopftitel(o: {
 }
 
 /**
- * Text des <h1> für die Kopfleiste: ohne Plaketten (`.plakette`, z. B. «aktiv» hinter dem Namen
- * eines Mitglieds), Leerraum zusammengefasst.
+ * Text des <h1> für die Kopfleiste: sein `data-kopftitel`, sonst sein Text ohne Plaketten
+ * (`.plakette`, z. B. «aktiv» hinter dem Namen eines Mitglieds), Leerraum zusammengefasst.
  */
 function titelText(ueberschrift: HTMLElement): string {
+	const eigener = ueberschrift.dataset.kopftitel?.trim();
+	if (eigener) return eigener;
 	const kopie = ueberschrift.cloneNode(true) as HTMLElement;
 	for (const plakette of kopie.querySelectorAll('.plakette')) plakette.remove();
 	return (kopie.textContent ?? '').replace(/\s+/g, ' ').trim();

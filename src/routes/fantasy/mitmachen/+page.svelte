@@ -39,7 +39,7 @@
 </svelte:head>
 
 <Zurueck />
-<h1>TCO Fantasy {data.saison}</h1>
+<h1 data-kopftitel="Mitmachen {data.saison}">TCO Fantasy {data.saison}</h1>
 <p class="leise">Das Spiel zur Interclub-Saison</p>
 
 <section class="karte" aria-labelledby="so-gehts">

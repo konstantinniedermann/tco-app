@@ -142,7 +142,7 @@ Der PL hat Ansatz 1 bestätigt.
   - Null-Fälle (Z2): «Team spielte: So 03.05. in Zollikofen» + «<Name> (Prio 1) nicht eingesetzt» +
     «<Name> (Prio 2) nicht eingesetzt»; bzw. «Olten 2 ist in Runde 2 spielfrei.» + «Aufstellung aus
     Runde 1 galt weiter.» + «Team ohne Spiel: 0 Punkte».
-- **Faktor-Wörter:** «Gegner gleich stark × 1», «Gegner stärker × 1.15», «Gegner schwächer × 0.925»,
+- **Faktor-Wörter:** «Gegner gleich stark × 1», «Gegner stärker × 1.15», «Gegner schwächer × 0.92» (Faktor seit 10.12. auf zwei Stellen),
   bei Doppel «· halb». Unbekannte Klassierung: «Klassierung fehlt × 1». Sieg ohne Spiel: «w.o.:
   5 Punkte». Aufgabe des Gegners: Resultat mit «Aufgabe», Rechnung «… · 2 Sätze · Sieg».
 - **Regeln:** wie G1; je Thema ein Aufklappbereich, das erste offen (wie heute). Tabellen als neue

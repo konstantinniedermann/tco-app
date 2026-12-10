@@ -41,6 +41,14 @@
 			? `Saison ${rangliste.saison}`
 			: `${mitspielende} Mitglieder spielen mit · Saison ${rangliste.saison}`
 	);
+	// Titel in der Kopfleiste (UI-Leitbild, Rahmen «Fantasy»): folgt der Rundenwahl.
+	const kopftitel = $derived(
+		rangliste.runden.length === 0
+			? undefined
+			: wahl.art === 'gesamt'
+				? 'Rangliste gesamt'
+				: `Rangliste Runde ${wahl.nummer}`
+	);
 	const ersteRunde = $derived(data.einstieg?.ersteRunde.stichtag ?? null);
 
 	// Was die Karte zeigt: Titel, fehlende Spiele, Zeilen und wohin der Name führt.
@@ -75,7 +83,7 @@
 	<title>Rangliste – TCO Fantasy</title>
 </svelte:head>
 
-<h1>Rangliste</h1>
+<h1 data-kopftitel={kopftitel}>Rangliste</h1>
 <p class="leise">{untertitel}</p>
 
 {#if rangliste.runden.length === 0}
