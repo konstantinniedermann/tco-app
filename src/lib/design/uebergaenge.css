@@ -105,6 +105,76 @@ html[data-uebergang='zurueck']::view-transition-new(root) {
 	}
 }
 
+/*
+ * Blättern unter der Rundenwahl (Leitbild «Wischen», html[data-blaettern] aus
+ * src/lib/ui/blaettern.ts): Nur die Wischfläche gleitet, innerhalb ihrer Spalte; alles andere
+ * wechselt sofort. Kopfleiste, Statusleisten-Band, Band «Ansicht als …» und Reiter liegen darüber.
+ */
+html[data-blaettern] .wischflaeche {
+	view-transition-name: wischflaeche;
+}
+
+html[data-blaettern]::view-transition-old(root) {
+	display: none;
+}
+
+html[data-blaettern]::view-transition-new(root) {
+	animation: none;
+}
+
+html[data-blaettern]::view-transition-group(wischflaeche) {
+	overflow: clip;
+	animation-duration: var(--dauer-mittel);
+	animation-timing-function: var(--kurve-schieben);
+}
+
+html[data-blaettern]::view-transition-group(kopf),
+html[data-blaettern]::view-transition-group(statusleiste),
+html[data-blaettern]::view-transition-group(ansicht-band),
+html[data-blaettern]::view-transition-group(reiter) {
+	z-index: 1;
+}
+
+html[data-blaettern='vor']::view-transition-old(wischflaeche) {
+	animation: var(--dauer-mittel) var(--kurve-schieben) both blaettern-nach-links;
+}
+
+html[data-blaettern='vor']::view-transition-new(wischflaeche) {
+	animation: var(--dauer-mittel) var(--kurve-schieben) both blaettern-von-rechts;
+}
+
+html[data-blaettern='zurueck']::view-transition-old(wischflaeche) {
+	animation: var(--dauer-mittel) var(--kurve-schieben) both blaettern-nach-rechts;
+}
+
+html[data-blaettern='zurueck']::view-transition-new(wischflaeche) {
+	animation: var(--dauer-mittel) var(--kurve-schieben) both blaettern-von-links;
+}
+
+@keyframes blaettern-nach-links {
+	to {
+		transform: translateX(-100%);
+	}
+}
+
+@keyframes blaettern-von-rechts {
+	from {
+		transform: translateX(100%);
+	}
+}
+
+@keyframes blaettern-nach-rechts {
+	to {
+		transform: translateX(100%);
+	}
+}
+
+@keyframes blaettern-von-links {
+	from {
+		transform: translateX(-100%);
+	}
+}
+
 /* «Bewegung reduzieren» (UI-09): alles wechselt sofort, auch Balken, Symbol, Kachel und Pfeil */
 @media (prefers-reduced-motion: reduce) {
 	::view-transition-group(*),

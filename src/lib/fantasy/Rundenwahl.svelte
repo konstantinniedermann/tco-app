@@ -3,12 +3,14 @@ mit einer Pfeiltaste auf jeder Seite und je Runde mit Punkten einem Punkt darunt
 die nichts tun kann, ist unsichtbar und nicht erreichbar, behält aber ihren Platz. Die Punkte sind
 Zierde; die Runde steht im Umschalter (ohne *Gesamt* als Text). Darunter der Inhalt als Wischfläche
 (Leitbild, «Wischen»): Ein Wisch blättert wie die Pfeile; bei jedem Wechsel bleibt der zuletzt
-geöffnete oder angetippte Bereich (`data-stelle`) an derselben Höhe im Bildschirm. -->
+geöffnete oder angetippte Bereich (`data-stelle`) an derselben Höhe im Bildschirm, und die Wischfläche
+gleitet in Blätterrichtung (src/lib/ui/blaettern.ts). -->
 <script lang="ts">
 	import { tick, type Snippet } from 'svelte';
+	import { blaettereMitBewegung } from '../ui/blaettern.ts';
 	import { messeUmWechsel, neueScrollhoehe } from '../ui/stelle.ts';
 	import { wischen } from '../ui/wischen.ts';
-	import { vor, zurueck, type Wahl } from './rundenwahl.ts';
+	import { blaetterRichtung, vor, zurueck, type Wahl } from './rundenwahl.ts';
 
 	type Props = {
 		/** Die Runden mit Punkten, aufsteigend. */
@@ -70,6 +72,11 @@ geöffnete oder angetippte Bereich (`data-stelle`) an derselben Höhe im Bildsch
 
 	async function wechsle(neu: Wahl | null) {
 		if (!neu) return;
+		// Die Stelle wird im Wechsel gehalten: Das neue Bild der Bewegung zeigt sie schon.
+		await blaettereMitBewegung(blaetterRichtung(wahl, neu), () => blaettere(neu));
+	}
+
+	async function blaettere(neu: Wahl) {
 		// Gemessen wird der Anker beim Beginn, auch wenn während des Ladens etwas anderes angetippt
 		// wird. Danach zählt ein `toggle` erst nach einer neuen Eingabe: Bereiche, die mit der neuen
 		// Runde geöffnet erscheinen, melden sich nach dem Wechsel.

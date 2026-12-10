@@ -6,6 +6,14 @@
 <p class="leise">TCO Fantasy in Worten</p>
 
 <details class="karte klappe regel" open>
+	<summary class="klappe-titel">Was ist TCO Fantasy</summary>
+	<p>
+		Du stellst aus den Interclub-Teams des TCO deine eigene Auswahl zusammen. Deine Spieler sammeln
+		mit ihren echten Resultaten Punkte, und wer am Ende der Saison am meisten hat, gewinnt.
+	</p>
+</details>
+
+<details class="karte klappe regel">
 	<summary class="klappe-titel">Aufstellen</summary>
 	<ul class="regel-liste">
 		<li>Je Runde <strong>6 Teams</strong>, die spielen; spielen weniger, alle.</li>
@@ -16,8 +24,20 @@
 				><span aria-hidden="true">C</span><span class="vorlesen">Captain</span></span
 			>: zählt doppelt.
 		</li>
+		<li>
+			Ändern bis <strong>24 Uhr am Tag vor dem ersten Spiel</strong> der Runde (Runde ab Samstag: Freitag
+			24 Uhr).
+		</li>
+		<li>
+			Nichts eingetragen: Es gilt die Aufstellung der Vorrunde, auch mit Teams, die jetzt spielfrei
+			sind.
+		</li>
+		<li>Für deine erste Runde brauchst du eine eigene.</li>
 	</ul>
-	<h2>Wer zählt</h2>
+</details>
+
+<details class="karte klappe regel">
+	<summary class="klappe-titel">Wer zählt</summary>
 	<table class="regel-tabelle">
 		<thead>
 			<tr><th scope="col">Wenn …</th><th scope="col">zählt</th></tr>
@@ -30,21 +50,6 @@
 			<tr><td>Team spielt nicht (spielfrei)</td><td>0</td></tr>
 		</tbody>
 	</table>
-</details>
-
-<details class="karte klappe regel">
-	<summary class="klappe-titel">Stichtag</summary>
-	<ul class="regel-liste">
-		<li>
-			Ändern bis <strong>24 Uhr am Tag vor dem ersten Spiel</strong> der Runde (Runde ab Samstag: Freitag
-			24 Uhr).
-		</li>
-		<li>
-			Nichts eingetragen: Es gilt die Aufstellung der Vorrunde, auch mit Teams, die jetzt spielfrei
-			sind.
-		</li>
-		<li>Für deine erste Runde brauchst du eine eigene.</li>
-	</ul>
 </details>
 
 <details class="karte klappe regel">
@@ -100,6 +105,7 @@
 		<li>Alle Runden zählen zusammen.</li>
 		<li>Gleich viele Punkte: vorn ist, wer mehr Captain-Punkte hat; sonst gleicher Rang.</li>
 		<li>Eine Runde ist <strong>vorläufig</strong>, bis alle Spielberichte da sind.</li>
+		<li>Wer mitspielt, bleibt bis Saisonende in der Rangliste.</li>
 	</ul>
 </details>
 
@@ -112,6 +118,5 @@
 		</li>
 		<li>Ab 1.1.: nur noch die Top 10; dein Rang und deine Aufstellungen bleiben für dich.</li>
 		<li>Punkte der Interclub-Spieler und Spieler der Runde sehen alle.</li>
-		<li>Wer mitspielt, bleibt bis Saisonende dabei.</li>
 	</ul>
 </details>

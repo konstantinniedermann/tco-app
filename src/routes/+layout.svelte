@@ -212,7 +212,7 @@ späteres Neuladen abbrechen würde. `goto` und die Zurück-Geste bleiben in der
 	{:else}
 		<div class="app-rahmen">
 			{#if fantasy}
-				<FantasyKopf />
+				<FantasyKopf titel={kopftitel} sichtbar={zeigeTitel} />
 			{:else}
 				<header class="kopf">
 					<span class="kopf-marke">

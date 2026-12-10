@@ -11,6 +11,9 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 ## Unveröffentlicht
 
+- TCO Fantasy: Beim Scrollen steht der Seitentitel unter «TCO Fantasy» in der Kopfleiste; beim
+  Blättern zwischen den Runden gleitet der Inhalt in Wischrichtung; die Regeln beginnen mit «Was ist
+  TCO Fantasy» und sind nach Themen getrennt; «Spieler der Runde» steht lesbar untereinander (#112).
 - TCO Fantasy: Nach dem Stichtag zeigt die Aufstellung pro Team, wer gezählt hat und wie die Punkte
   zustande kommen; Runden wechseln per Wischen; die Regeln stehen in Tabellen. Teams erscheinen in
   Fantasy und Interclub überall in derselben Reihenfolge (#111).

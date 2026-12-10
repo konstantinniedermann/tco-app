@@ -62,11 +62,43 @@
 	opacity: 0.5;
 }
 
+/* Ball und «TCO Fantasy», darunter der Titel der Seite (Leitbild, Rahmen «Fantasy»): enge
+   Zeilenhöhe, damit beide Zeilen in die Höhe der Tippfläche des Wegs zurück passen. Der Titel
+   trägt nichts zur Breite bei und endet mit «…», wo «TCO Fantasy» endet. */
 .kopf-spiel {
-	display: flex;
+	display: grid;
+	grid-template-columns: auto auto;
 	align-items: center;
-	gap: var(--abstand-2);
+	column-gap: var(--abstand-2);
+	line-height: 1.15;
 	white-space: nowrap;
+}
+
+.kopf-spiel-titel {
+	grid-column: 2;
+	width: 0;
+	min-width: 100%;
+	max-height: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-size: var(--groesse-klein);
+	font-weight: 400;
+	color: var(--farbe-marke-hell);
+	opacity: 0;
+	transition:
+		max-height var(--dauer-mittel) var(--kurve-standard),
+		opacity var(--dauer-mittel) var(--kurve-standard);
+}
+
+.kopf-spiel-titel[data-sichtbar] {
+	max-height: 1.15em;
+	opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.kopf-spiel-titel {
+		transition: none;
+	}
 }
 
 /* Grosse Schrift: «MyTCO» hinter «‹» und dem Wappen nur noch für Screenreader, «TCO» vor «Fantasy» und der Trenner fallen weg */
@@ -568,36 +600,49 @@ details.resultat.karte-teil > summary.resultat-zeile::after {
 }
 
 /* Auszeichnungen der Runde: Spielerin und Spieler nebeneinander, bei Platzmangel untereinander */
+/* Auszeichnungen untereinander, nebeneinander erst ab 18rem je Karte (PC); jede Karte eine Zeile:
+   Ball · Titel, Name, «Klassierung · Team» · Punkte */
 .auszeichnungen {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
 	gap: var(--abstand-3);
 	margin-bottom: var(--abstand-4);
 }
 
 .auszeichnung {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	column-gap: var(--abstand-3);
 	margin: 0;
-	text-align: center;
 }
 
 .auszeichnung .ball {
-	width: 2.5rem;
-	height: 2.5rem;
+	width: 2rem;
+	height: 2rem;
 	--f-ball: var(--farbe-marke-hell);
 	--f-ball-naht: var(--farbe-marke);
 }
 
-.auszeichnung-titel {
-	display: block;
+.auszeichnung-text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	hyphens: manual;
+}
+
+.auszeichnung-titel,
+.auszeichnung-team {
 	color: var(--farbe-text-leise);
 	font-size: var(--groesse-klein);
 }
 
 .auszeichnung-punkte {
-	display: block;
 	font-size: var(--groesse-gross);
 	font-weight: 800;
+	font-variant-numeric: tabular-nums;
 	color: var(--farbe-marke);
+	white-space: nowrap;
 }
 
 /* Absätze in einem Aufklappbereich (Regeln): der letzte ohne Abstand nach unten */
