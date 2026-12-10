@@ -94,6 +94,11 @@ dialog.karte[open]::backdrop {
 	list-style: none;
 }
 
+/* Kurzinfo am Ende der Titelzeile steht rechts beim Pfeil, nicht in der Mitte */
+.klappe-titel > .leise:last-child {
+	margin-left: auto;
+}
+
 .klappe-titel::-webkit-details-marker {
 	display: none;
 }
