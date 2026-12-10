@@ -120,3 +120,31 @@ Letzte Auswertung: 10.12.2026
 ---
 
 ## Offen
+
+### 2026-12-10 — Probelauf: Sepps Anfrage im Doppel Plausch war vor der Absage schon weg, darum keine Meldung in Akt 5
+
+**Thema:** Probelauf
+
+**Fundort:** `docs/testgruppe.md` (Einsätze 2.5, 3.3, 3.4, 4.2, 5.1; Prüftabelle Zeile S),
+`src/lib/server/cm/doppel.ts` → `loescheAnfragenDerBeiden`, `src/lib/server/turnier/schnittstellen.ts` →
+`postKategorieAbsagen`
+
+**Beobachtung:** Der Spätzünder bekam in Akt 5 keine Push zur Absage des Doppel Plausch. Auf Test
+steht im Doppel Plausch eine Anmeldung Spätzünder + Doppel-Sucher, bestätigt am 08.12. um 19:23:55
+und 8 Sekunden später zurückgezogen. Beim Annehmen löscht `loescheAnfragenDerBeiden` alle offenen
+Anfragen der beiden in der Kategorie, also auch die Anfrage des Spätzünders. Als die CM-Leitung am
+09.12. absagte, gab es keine offene Anfrage mehr; die Absage meldet nur offene Anfragen (FR-46), es
+gab also niemanden zu benachrichtigen. Das Drehbuch nahm an, die Anfrage an die
+Mitgliederverwaltung bleibe bis zur Absage liegen. Vermutlich hat der Doppel-Sucher in 3.4 im
+Doppel Plausch statt im Doppel offen gehandelt (annehmen statt anfragen, abmelden statt
+zurückziehen). Der Anfragen-Zähler auf Test steht bei 5, das Drehbuch sieht 4 vor. Nicht mehr
+belegbar: Zeitpunkt der Absage und Häkchen «Spieler benachrichtigen» (kein Verlauf, Logs seit
+dem Neustart am 10.12. weg). Das Beenden der Sitzungen (5.4) meldet bewusst nichts, und das
+Push-Abo endet mit der Sitzung (FR-40).
+
+**Ursprung:** Rückmeldung der CM-Leitung als Spätzünder, Probelauf Akt 5 (10.12.2026)
+
+**Einschätzung:** Kein Fehler im Code, die App hat richtig gehandelt. Für den nächsten Lauf: Im
+Drehbuch die beiden Doppel-Einsätze mit dem Spätzünder klarer trennen (andere Kategorie oder
+deutlicher Hinweis «nur Doppel offen»), oder die Meldung zur Absage nicht von einer Anfrage
+abhängig machen, die ein anderer Einsatz verbrauchen kann.
