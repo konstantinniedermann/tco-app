@@ -161,7 +161,7 @@ iPhone nachempfunden und am Muster abgenommen (#54). Wo Bewegung vorkommt, steht
 | Token | Wert | Verwendung |
 |-------|------|------------|
 | `--dauer-kurz` | `150ms` | Überblenden beim Reiterwechsel, Gedrückt-Zustand, Schliessen der Rückfrage |
-| `--dauer-mittel` | `250ms` | Markierung des Reiters, Aufklappbereich, Öffnen der Rückfrage |
+| `--dauer-mittel` | `250ms` | Markierung des Reiters, Aufklappbereich, Öffnen der Rückfrage, Blättern unter der Rundenwahl |
 | `--dauer-schieben` | `350ms` | Unterseite hinein und zurück |
 | `--kurve-standard` | `cubic-bezier(0.2, 0, 0, 1)` | alles ausser Schieben und Überblenden (dieses linear) |
 | `--kurve-schieben` | `cubic-bezier(0.32, 0.72, 0, 1)` | Schieben, ähnlich der Feder-Bewegung von iOS |
@@ -528,7 +528,9 @@ Umschalter) zeigt, was passiert ist: Der Inhalt unter der Rundenwahl gleitet in 
 hinaus, der neue kommt von der anderen Seite herein (vor: nach links, zurück: nach rechts;
 `--dauer-mittel`, `--kurve-schieben`; View Transition nur für die Wischfläche, Kopfleiste, Reiter
 und Rundenwahl stehen still; der Inhalt gleitet nur innerhalb der Spalte der App). Bei „Bewegung
-reduzieren" oder ohne View Transitions wechselt er sofort. Beim Blättern
+reduzieren" oder ohne View Transitions wechselt er sofort. Braucht die neue Seite Daten vom Server
+(Aufstellung), bleibt die alte stehen und bedienbar, bis sie da sind; erst dann gleitet sie; scheitert
+das Laden, gleitet nichts. Beim Blättern
 (Wisch, Pfeil, Umschalter) bleiben dieselben Aufklappbereiche offen (Schlüssel je Seite und Team,
 ohne Runde), ein fehlender bleibt gemerkt; der zuletzt geöffnete oder angetippte Bereich bleibt an
 derselben Höhe im Bildschirm, fehlt er, bleibt die Rundenwahl sichtbar. Gilt für jede Seite mit
@@ -860,7 +862,7 @@ Seiten der Verwaltung, die für den Druck oder als PDF gedacht sind. Quelle des 
 | UI-05 | Bedeutung nie nur über Farbe: Status als Plakette mit Text, Symbole immer mit Text. |
 | UI-06 | Fehlermeldungen stehen beim Feld, in Worten, mit Lösungsweg. |
 | UI-07 | Codes werden unabhängig von Gross-/Kleinschreibung, Leerzeichen und Bindestrich angenommen. |
-| UI-09 | Bewegung gibt es nur, wo sie Orientierung gibt: beim Seitenwechsel, an der Markierung des Reiters, beim Auf- und Zuklappen, bei der Rückfrage, beim *Blatt von unten*, beim Einblenden des Titels in der Kopfleiste ([Bewegung und Bedienung](#bewegung-und-bedienung), Dauern unter [Bewegung](#bewegung)) und im Baustein Anleitung. Bei „Bewegung reduzieren" wechselt alles sofort. Die Anleitung: weiche Überblendung, 3,5 s pro Schritt, 6 s für „Fertig", höchstens 3 Durchläufe, danach steht sie bei „Fertig". Eine Taste hält an (Anhalten · Abspielen · Nochmals abspielen). Bei „Bewegung reduzieren" keine Bewegung und keine Taste; die Bilder stehen nummeriert still nebeneinander. |
+| UI-09 | Bewegung gibt es nur, wo sie Orientierung gibt: beim Seitenwechsel, an der Markierung des Reiters, beim Auf- und Zuklappen, bei der Rückfrage, beim *Blatt von unten*, beim Einblenden des Titels in der Kopfleiste, beim Blättern unter der Rundenwahl ([Bewegung und Bedienung](#bewegung-und-bedienung), Dauern unter [Bewegung](#bewegung)) und im Baustein Anleitung. Bei „Bewegung reduzieren" wechselt alles sofort. Die Anleitung: weiche Überblendung, 3,5 s pro Schritt, 6 s für „Fertig", höchstens 3 Durchläufe, danach steht sie bei „Fertig". Eine Taste hält an (Anhalten · Abspielen · Nochmals abspielen). Bei „Bewegung reduzieren" keine Bewegung und keine Taste; die Bilder stehen nummeriert still nebeneinander. |
 
 Lange Wörter („Clubmeisterschaft") werden getrennt statt abgeschnitten (`hyphens: auto`
 auf `body`, Sprache `de-CH` in `src/app.html`). Ausnahme sind Tabellenköpfe (`.tabelle th`):

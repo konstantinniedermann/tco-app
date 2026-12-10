@@ -597,6 +597,11 @@ async function wische(page: Page, vonX: number, bisX: number, art = 'touch') {
 	await flaeche.dispatchEvent('pointermove', { ...zeiger, clientX: (vonX + bisX) / 2 });
 	await flaeche.dispatchEvent('pointerup', { ...zeiger, clientX: bisX });
 	await page.evaluate(() => new Promise((fertig) => requestAnimationFrame(fertig)));
+	await geglitten(page);
+}
+
+/** Wartet, bis die Wischfläche nicht mehr gleitet (#112): Solange fängt die Bewegung Tipps ab. */
+async function geglitten(page: Page) {
 	await expect
 		.poll(() => page.evaluate(() => document.documentElement.dataset.blaettern ?? null))
 		.toBeNull();
@@ -718,11 +723,15 @@ test('#111: Aufstellung: Runden wählen, Team bleibt offen und gemerkt', async (
 		await route.fallback();
 	});
 	const naechste = page.getByRole('button', { name: 'Nächste Runde' });
+	// Auf der Aufstellung gleitet die Fläche erst, wenn die Runde geladen ist: nach dem Wisch.
+	await geglitten(page);
 	await naechste.scrollIntoViewIfNeeded();
 	hoehe = (await titel.boundingBox())!.y;
 	await naechste.click();
 	await expect(rundeText(1)).toBeVisible();
 	await expect(page).toHaveURL(/\/fantasy\/aufstellung\/\d+\/1$/);
+	// Gleiten erst, wenn die neue Runde da ist (#112): Bis dahin steht die Seite nicht still.
+	expect(await page.evaluate(() => document.documentElement.dataset.blaettern ?? null)).toBeNull();
 	freigeben();
 	await expect(page).toHaveURL(/\/fantasy\/aufstellung\/\d+\/2$/);
 	await expect(page.getByText(/^Runde 2 · /)).toBeVisible();

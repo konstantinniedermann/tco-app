@@ -93,10 +93,28 @@
 		});
 	});
 
+	// Die Antwort, die `vorbereiten` für die Rundenwahl schon geholt hat: Die Wischfläche gleitet
+	// erst, wenn die neue Runde da ist, und `zeige` fragt nicht noch einmal.
+	let vorrat: {
+		nummer: number;
+		antwort: Awaited<ReturnType<typeof holeFantasyAufstellung>>;
+	} | null = null;
+
+	async function vorbereiten(wahl: Wahl): Promise<'gleiten' | 'sofort' | 'nichts'> {
+		if (wahl.art !== 'runde') return 'nichts';
+		const diese = anfrage;
+		const antwort = await holeFantasyAufstellung(data.teilnahme, wahl.nummer);
+		if (diese !== anfrage) return 'nichts';
+		vorrat = { nummer: wahl.nummer, antwort };
+		return antwort.art === 'ok' ? 'gleiten' : 'sofort';
+	}
+
 	async function zeige(nummer: number, mitAdresse: boolean) {
 		const teilnahme = data.teilnahme;
 		const diese = ++anfrage;
-		const r = await holeFantasyAufstellung(teilnahme, nummer);
+		const geholt = vorrat?.nummer === nummer ? vorrat.antwort : null;
+		vorrat = null;
+		const r = geholt ?? (await holeFantasyAufstellung(teilnahme, nummer));
 		if (diese !== anfrage) return;
 		if (await leiteUmNachAktion(r)) return;
 		if (r.art !== 'ok') return;
@@ -136,6 +154,7 @@
 			wahl={{ art: 'runde', nummer: runde }}
 			{runde}
 			onwahl={waehle}
+			{vorbereiten}
 			mitGesamt={false}
 		>
 			{@render karten(aufstellung)}

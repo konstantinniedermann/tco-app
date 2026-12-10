@@ -23,6 +23,12 @@ gleitet in Blätterrichtung (src/lib/ui/blaettern.ts). -->
 		 * abgewiesen, gilt die Runde, die die Seite zeigt, und die Stelle bleibt.
 		 */
 		onwahl: (w: Wahl) => void | Promise<void>;
+		/**
+		 * Holt vor dem Wechsel, was er braucht (Aufstellung: die Runde vom Server), damit die
+		 * Wischfläche erst gleitet, wenn die neue Seite da ist: `gleiten` wechselt mit Bewegung,
+		 * `sofort` ohne (der Wechsel zeigt selbst, was schiefging), `nichts` wechselt nicht.
+		 */
+		vorbereiten?: (w: Wahl) => Promise<'gleiten' | 'sofort' | 'nichts'>;
 		/** Der zugängliche Name des Umschalters: die Seite, deren Anzeige er wählt. */
 		bezeichnung?: string;
 		/** Mit dem Umschalter «Runde n · Gesamt»; ohne steht «Runde n» als Text. */
@@ -36,6 +42,7 @@ gleitet in Blätterrichtung (src/lib/ui/blaettern.ts). -->
 		wahl,
 		runde,
 		onwahl,
+		vorbereiten,
 		bezeichnung = 'Rangliste',
 		mitGesamt = true,
 		children
@@ -72,8 +79,11 @@ gleitet in Blätterrichtung (src/lib/ui/blaettern.ts). -->
 
 	async function wechsle(neu: Wahl | null) {
 		if (!neu) return;
+		const art = vorbereiten ? await vorbereiten(neu) : 'gleiten';
+		if (art === 'nichts') return;
 		// Die Stelle wird im Wechsel gehalten: Das neue Bild der Bewegung zeigt sie schon.
-		await blaettereMitBewegung(blaetterRichtung(wahl, neu), () => blaettere(neu));
+		const richtung = art === 'gleiten' ? blaetterRichtung(wahl, neu) : null;
+		await blaettereMitBewegung(richtung, () => blaettere(neu));
 	}
 
 	async function blaettere(neu: Wahl) {

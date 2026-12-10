@@ -25,9 +25,10 @@
 		>
 		<span class="kopf-trenner" aria-hidden="true"></span>
 		<span class="kopf-spiel"
-			><Ball /><span class="kopf-spiel-name"><span class="kopf-spiel-tco">TCO</span> Fantasy</span
-			><span class="kopf-spiel-titel" aria-hidden="true" data-sichtbar={sichtbar ? '' : undefined}
-				>{titel}</span
+			><Ball /><span><span class="kopf-spiel-tco">TCO</span> Fantasy</span><span
+				class="kopf-spiel-titel"
+				aria-hidden="true"
+				data-sichtbar={sichtbar ? '' : undefined}>{titel}</span
 			></span
 		>
 	</span>

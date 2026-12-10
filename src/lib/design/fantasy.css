@@ -599,7 +599,6 @@ details.resultat.karte-teil > summary.resultat-zeile::after {
 	touch-action: pan-y pinch-zoom;
 }
 
-/* Auszeichnungen der Runde: Spielerin und Spieler nebeneinander, bei Platzmangel untereinander */
 /* Auszeichnungen untereinander, nebeneinander erst ab 18rem je Karte (PC); jede Karte eine Zeile:
    Ball · Titel, Name, «Klassierung · Team» · Punkte */
 .auszeichnungen {
