@@ -123,7 +123,7 @@ Letzte Auswertung: 24.11.2026
 
 ### 2026-12-10 — Eigene Aufstellung einer Runde: Reiter «Rangliste» aktiv, oben «‹ Aufstellung»
 
-**Thema:** UI
+**Thema:** Design
 
 **Fundort:** `src/lib/ui/navigation.ts` (`fantasyReiterVon`: `/fantasy/aufstellung/[teilnahme]/[runde]` → Rangliste) und `src/routes/fantasy/aufstellung/[teilnahme]/[runde]/+page.svelte` (Zurück: eigene → «Aufstellung», fremde → «Rangliste»).
 
