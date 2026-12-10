@@ -121,6 +121,18 @@ Letzte Auswertung: 24.11.2026
 
 ## Offen
 
+### 2026-12-10 — Zwei View-Transition-Verwalter, die sich nicht kennen; Tipps während der Bewegung gehen verloren
+
+**Thema:** Code
+
+**Fundort:** `src/routes/+layout.svelte` (`onNavigate`, eigenes `laufend`) und `src/lib/ui/blaettern.ts` (eigenes `laufend`, `html[data-blaettern]`).
+
+**Beobachtung:** Seitenwechsel und Blättern unter der Rundenwahl starten je ihre eigene View Transition und führen getrennt Buch. Startet das eine, während das andere läuft, bricht der Browser das alte ab; ein noch gesetztes `data-blaettern` könnte dann einen Seitenwechsel einmal springen statt schieben lassen (nur optisch). Ausserdem fängt jede laufende View Transition (~250 ms) alle Tipps ab; `pointer-events: none` auf `::view-transition` hilft in Chrome nicht.
+
+**Ursprung:** #112, Review (merge-reviewer) und E2E-Fehlersuche.
+
+**Einschätzung:** Heute harmlos: Blättern lädt vorher und gleitet nur kurz. Ein gemeinsamer kleiner Verwalter für View Transitions wäre sauberer, sobald eine dritte Stelle Bewegung bekommt.
+
 ### 2026-12-09 — Der Pfeil «›» gehört zum zugänglichen Namen jeder Klappe
 
 **Thema:** Design
