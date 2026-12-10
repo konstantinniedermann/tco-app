@@ -125,9 +125,9 @@ das Zusammenlegen durch die CM-Leitung ginge auch danach (FR-46).
 
 Ein Akt pro Tag, sechs Tage am Stück. Akt 0 braucht zwei Tage und endet am Tag von Akt 1: Am
 ersten Tag legt die Regie die Mitgliederverwaltung an, am zweiten legt diese die übrigen Konten an,
-und die Testpersonen bekommen ihre Briefe. Die Regie gibt jeden Akt am Morgen im Chat frei («Akt N freigegeben»). Das Formular
-füllt jede Person einmal am Schluss aus, nach Akt 6 (die CM-Leitung zweimal, auch als Sepp Spät);
-was während der Woche nicht geht oder unklar ist, kommt sofort in den Chat. Am Tag von Akt 1 gibt die Regie den Akt erst frei nach
+und die Testpersonen bekommen ihre Briefe. Die Regie gibt jeden Akt am Morgen im Chat frei («Akt N freigegeben»). Rückmeldung
+läuft über den Chat: Was während der Woche nicht geht oder unklar ist, kommt sofort dorthin. Das
+Formular nach Akt 6 ist freiwillig (die CM-Leitung zweimal, auch als Sepp Spät). Am Tag von Akt 1 gibt die Regie den Akt erst frei nach
 0.3, wenn alle ihren Brief haben.
 
 Daten des Laufs: Akt 0 Sa 5.–So 6.12.2026 · Akt 1 So 6.12. · Akt 2 Mo 7.12. · Akt 3 Di 8.12. · Akt 4 Mi 9.12. · Akt 5 Do 10.12. · Akt 6 Fr 11.12. · Reserve Sa 12.–So 13.12.
@@ -260,7 +260,7 @@ der Mitgliederliste lesen.
 | 6.2 | MV | Akt-Beginn | PC | Im Verlauf die Änderungen der Woche ansehen → testen der Funktion |
 | 6.3 | alle | Akt-Beginn | Handy | Deine Anmeldungen ansehen → testen der Funktion · unten auf «IC» tippen, dann «2L Herren 1», unter «Runde 1» das Spiel antippen, bei «Einzel» die Nr. 3 aufklappen und das solide Ergebnis bestaunen · die Datenschutzerklärung finden → testen der Funktion · den Passkey entfernen → Aufräumen; einloggen geht weiter mit Code |
 | 6.4 | CM | ab 18 Uhr | PC | Die Anmeldung schliessen · die Anmeldeliste je Kategorie ansehen → testen der Funktion |
-| 6.5 | alle | ab 18 Uhr | Handy oder PC | Das Formular für die ganze Woche ausfüllen (Link von der Regie) |
+| 6.5 | alle | ab 18 Uhr | Handy oder PC | Freiwillig: das Formular für die ganze Woche ausfüllen (Link von der Regie) |
 
 Zusatz MV (freiwillig, als MyTCO-Admin): «Ansicht als …» Mitglied öffnen und wieder beenden ·
 Auskunft für Otto Ohnehandy drucken.
@@ -352,7 +352,7 @@ Deine Daten sind wie im echten Betrieb sichtbar: alles für die Admins, Name und
 für alle in der Partnersuche und den Anmeldelisten, Handy oder Mail für deinen Doppelpartner
 und für die, die du anfragst. Nach dem Lauf wird Test neu aufgesetzt, dann ist alles gelöscht.
 Läuft etwas nicht oder ist unklar: gleich hier melden, mit Tag und Schritt aus dem Rollenbuch.
-Am Schluss gibt es ein Formular ohne Namen; ich sehe aber, welche Rolle geantwortet hat.
+Am Schluss gibt es freiwillig ein Formular ohne Namen; ich sehe aber, welche Rolle geantwortet hat.
 ```
 
 **Akt freigegeben**
@@ -370,7 +370,7 @@ Am Schluss gibt es ein Formular ohne Namen; ich sehe aber, welche Rolle geantwor
 **Formular (nach Akt 6)**
 
 ```text
-Kurze Erinnerung: Bitte das Formular für die ganze Woche ausfüllen: [Link]. Merci!
+Wer mag, kann noch das Formular für die ganze Woche ausfüllen: [Link]. Freiwillig, euer Feedback im Chat reicht. Merci!
 ```
 
 **Dank**
@@ -382,8 +382,8 @@ Mit dem Neuaufsetzen von Test sind eure Daten dort gelöscht.
 
 ## Formular
 
-Ein Google Formular für den ganzen Probelauf, ohne Namen und ohne E-Mail-Adresse, einmal am
-Schluss auszufüllen (nach Akt 6). Es fragt Geräte und Rolle und führt dann durch die Akte dieser
+Ein Google Formular für den ganzen Probelauf, ohne Namen und ohne E-Mail-Adresse, freiwillig am
+Schluss auszufüllen (nach Akt 6); der Hauptweg für Rückmeldungen ist der Chat. Es fragt Geräte und Rolle und führt dann durch die Akte dieser
 Rolle, je ein Abschnitt «Rolle – Akt N»: pro Schritt ein Raster «Hat es funktioniert?» (ging /
 ging mit Mühe / ging nicht / nicht gemacht) und eines «Wie gut gelöst?» (gut gelöst / geht so /
 umständlich), dazu «Kam die Mail an?» und ein Freitext. Danach folgt «Gesamt». Die Erklärungen

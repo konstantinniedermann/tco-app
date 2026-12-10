@@ -154,7 +154,7 @@ Du spielst dich selbst als **Mitgliederverwaltung**.
 
 **Ab 18 Uhr**
 
-1. Das Formular für die ganze Woche ausfüllen (Link von der Projektleitung)
+1. Freiwillig: das Formular für die ganze Woche ausfüllen (Link von der Projektleitung)
 
 ✔ *Akt 6 erledigt. Schreibe im WhatsApp-Chat «Akt 6 erledigt». Danke fürs Mitmachen!*
 
@@ -322,7 +322,7 @@ Für «Die sechs Kategorien aus der Liste anlegen» in Akt 1. Jahrgang nur bei H
 
 **Ab 18 Uhr**
 
-1. Das Formular für die ganze Woche ausfüllen (Link von der Projektleitung)  
+1. Freiwillig: das Formular für die ganze Woche ausfüllen (Link von der Projektleitung)  
    *→ Zweimal: einmal als CM-Leitung, einmal als Sepp*
 
 ✔ *Akt 6 erledigt. Schreibe im WhatsApp-Chat «Akt 6 erledigt». Danke fürs Mitmachen!*
@@ -405,7 +405,7 @@ Du spielst dich selbst als **Doppel-Sucher**.
 
 **Ab 18 Uhr**
 
-1. Das Formular für die ganze Woche ausfüllen (Link von der Projektleitung)
+1. Freiwillig: das Formular für die ganze Woche ausfüllen (Link von der Projektleitung)
 
 ✔ *Akt 6 erledigt. Schreibe im WhatsApp-Chat «Akt 6 erledigt». Danke fürs Mitmachen!*
 
@@ -482,6 +482,6 @@ Du spielst dich selbst als **Partner**.
 
 **Ab 18 Uhr**
 
-1. Das Formular für die ganze Woche ausfüllen (Link von der Projektleitung)
+1. Freiwillig: das Formular für die ganze Woche ausfüllen (Link von der Projektleitung)
 
 ✔ *Akt 6 erledigt. Schreibe im WhatsApp-Chat «Akt 6 erledigt». Danke fürs Mitmachen!*
