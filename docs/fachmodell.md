@@ -3,7 +3,7 @@
 # Fachmodell
 
 Welche fachlichen Objekte MyTCO kennt, wie sie zusammenhängen und welche Regeln gelten —
-für die Etappen *Mitglieder-Login* bis *Lizenzanträge*. Technikneutral; Grundlage für
+für die Etappen *Mitglieder-Login* bis *TCO Fantasy*. Technikneutral; Grundlage für
 Datenbank und Code ([Backend und Hosting](https://github.com/konstantinniedermann/tco-app/issues/8)).
 Begriffe stehen im [Glossar](glossar.md), Anforderungs-IDs in den
 [Anforderungen](anforderungen/anforderungen.md).
