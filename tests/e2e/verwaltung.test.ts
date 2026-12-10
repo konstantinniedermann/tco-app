@@ -69,6 +69,8 @@ const seitenleiste = (page: Page) => page.getByRole('navigation', { name: 'Verwa
 test('SI-08, A-MITGLIED-01, A-MITGLIED-02, A-ROLLE-01, A-MITGLIED-06: Admin bestätigt, legt an, bearbeitet, vergibt Rolle, sieht den Verlauf', async ({
 	page
 }, info) => {
+	// Langer Ablauf: auf der iPhone-CI reichen die üblichen 30 s nicht immer.
+	test.setTimeout(90_000);
 	const fehler = sammleKonsolenfehler(page);
 	const admin = await legeAdminMitBriefCodeAn('Ada');
 	await meldeAn(page, admin);

@@ -11,6 +11,10 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 ## Unveröffentlicht
 
+- Kleinigkeiten aus der Beobachtungs-Auswertung: Die Kurzinfo einer Klappe (z. B. «Nicht mehr
+  dabei 1», Rollen, Einlesen) steht rechts beim Pfeil statt in der Mitte; in den Resultaten von
+  TCO Fantasy trennt grosse Schrift keine Wörter mehr, und « / » zwischen zwei Gegnern steht nie
+  allein auf einer Zeile.
 - TCO Fantasy: Die Kopfleiste sagt beim Scrollen, was die Seite gerade zeigt («Resultate Runde 2»,
   «Rangliste gesamt», auf den Regeln den Abschnitt); die Regeln erklären das Spiel für Neue in
   ganzen Sätzen, «Wer zählt» und die Punkte stehen in einem Block, der Faktor mit Tabelle (#112).
