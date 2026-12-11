@@ -117,6 +117,11 @@ export async function meldeResultat(
 	saison: number
 ): Promise<number | null> {
 	const jetzt = d.jetzt();
+	// Ohne frische Runde gibt es nichts zu melden: die Wertung bleibt ungelesen.
+	const frisch = (await ladeRunden(d.db, saison)).some(
+		(r) => r.stichtag <= jetzt && jetzt.getTime() - r.stichtag.getTime() <= FRISCH_TAGE * TAG_MS
+	);
+	if (!frisch) return null;
 	const wertung = await ladeWertung(d.db, saison, jetzt);
 	const kandidaten = wertung.runden.filter(
 		(r) => r.fertig && jetzt.getTime() - r.stichtag.getTime() <= FRISCH_TAGE * TAG_MS
@@ -180,7 +185,8 @@ export async function meldeErinnerung(
 			await d.db
 				.select({ teilnahmeId: fantasyAufstellung.teilnahmeId })
 				.from(fantasyAufstellung)
-				.where(eq(fantasyAufstellung.runde, runde.nummer))
+				.innerJoin(fantasyTeilnahme, eq(fantasyTeilnahme.id, fantasyAufstellung.teilnahmeId))
+				.where(and(eq(fantasyTeilnahme.saison, saison), eq(fantasyAufstellung.runde, runde.nummer)))
 		).map((a) => a.teilnahmeId)
 	);
 	const text = `Runde ${runde.nummer}: Aufstellung bis ${stichtagText(spieltag)}, 24 Uhr`;

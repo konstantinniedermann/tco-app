@@ -13,12 +13,14 @@ import {
 } from '../http.ts';
 import { jahrInZuerich } from '../datum.ts';
 import {
+	ladeAufstellungenDerSaison,
 	ladeGueltigeAufstellung,
 	MAX_PLAETZE,
 	ladeTeilnahme,
 	ladeTeilnahmeNachId,
 	machMit,
-	speichereAufstellung
+	speichereAufstellung,
+	waehleGueltige
 } from './aufstellung.ts';
 import type { Platz } from './aufstellung.ts';
 import { aufstellungPunkte } from './platz.ts';
@@ -33,7 +35,7 @@ import {
 	schluesselFuer,
 	stIdsFuer
 } from './spieler.ts';
-import { ladeWertung } from './wertung.ts';
+import { ladeRundenUndEinsaetze, ladeWertung } from './wertung.ts';
 import type { Wertung, Zeile } from './wertung.ts';
 import { ladeSpieleDerRunde, ladeTeamsOhneBericht, type Einsatz } from './einsatz.ts';
 import type { FantasyDienste } from './typen.ts';
@@ -100,7 +102,9 @@ export function getFantasy(d: FantasyDienste, e: FantasyEreignis): Promise<Respo
 			});
 		}
 		const teams = await ladeWaehlbareTeams(d.db, saison, runde);
-		const schnitte = schnittJeSpieler((await ladeWertung(d.db, saison, jetzt(d))).einsaetze);
+		const schnitte = schnittJeSpieler(
+			(await ladeRundenUndEinsaetze(d.db, saison, jetzt(d))).einsaetze
+		);
 		return antwort(200, {
 			saison,
 			runde: { nummer: runde.nummer, stichtag: runde.stichtag.toISOString() },
@@ -232,7 +236,7 @@ export function getFantasySpieler(d: FantasyDienste, e: FantasyEreignis): Promis
 		if (!d.an) return nichtGefunden();
 		const saison = await ladeFantasySaison(d.db);
 		if (saison === null) return nichtGefunden();
-		const w = await ladeWertung(d.db, saison, jetzt(d));
+		const w = await ladeRundenUndEinsaetze(d.db, saison, jetzt(d));
 		const schluessel = await schluesselFuer(d.db, [
 			...w.einsaetze.map((x) => x.stId),
 			...w.runden.flatMap((r) => [...r.spielerDerRunde, ...r.spielerinDerRunde])
@@ -310,11 +314,15 @@ export function getFantasyAufstellung(d: FantasyDienste, e: FantasyEreignis): Pr
 		const gespielt = runde.stichtag <= zeit;
 		const eigene = teilnahme.mitgliedId === konto.mitgliedId;
 		if (!eigene && !(gespielt && istVoll(d, saison))) return nichtGefunden();
-		const a = await ladeGueltigeAufstellung(d.db, teilnahme.id, runde);
-		if (!a) return nichtGefunden();
+		// Alle Aufstellungen der Teilnahme in einem Zug: für diese Runde und für die Rundenwahl.
+		const [daten] = await ladeAufstellungenDerSaison(d.db, saison, teilnahme.id);
+		const a = daten ? waehleGueltige(daten.zeilen, daten.stand, runde) : null;
+		if (!daten || !a) return nichtGefunden();
 
 		const einsaetze = gespielt
-			? (await ladeWertung(d.db, saison, zeit)).einsaetze.filter((x) => x.runde === runde.nummer)
+			? (await ladeRundenUndEinsaetze(d.db, saison, zeit)).einsaetze.filter(
+					(x) => x.runde === runde.nummer
+				)
 			: [];
 		const berechnet = aufstellungPunkte(a.plaetze, einsaetze);
 		const stIds = a.plaetze.flatMap((p) => [p.prio1, p.prio2]);
@@ -326,11 +334,9 @@ export function getFantasyAufstellung(d: FantasyDienste, e: FantasyEreignis): Pr
 			? ((await ladeTeamsOhneBericht(d.db, saison)).get(runde.nummer) ?? new Set<number>())
 			: new Set<number>();
 		// Runden der Rundenwahl: nach ihrem Stichtag, mit gültiger Aufstellung dieser Teilnahme.
-		const runden: number[] = [];
-		for (const r of alleRunden) {
-			if (r.stichtag > zeit) continue;
-			if (await ladeGueltigeAufstellung(d.db, teilnahme.id, r)) runden.push(r.nummer);
-		}
+		const runden = alleRunden
+			.filter((r) => r.stichtag <= zeit && waehleGueltige(daten.zeilen, daten.stand, r))
+			.map((r) => r.nummer);
 		const spieler = (stId: number) => ({
 			schluessel: schluessel.get(stId)!,
 			name: namen.get(stId)?.name ?? ''

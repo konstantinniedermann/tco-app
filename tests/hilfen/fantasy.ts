@@ -1,12 +1,16 @@
 // Testhilfe für TCO Fantasy (#105): legt Interclub-Daten knapp per direktem Insert an.
 import type { Db } from '../../src/lib/server/db/index.ts';
 import {
+	fantasyAufstellung,
+	fantasyPlatz,
+	fantasyTeilnahme,
 	icBegegnung,
 	icBericht,
 	icEntscheid,
 	icPartie,
 	icSpieler,
-	icTeam
+	icTeam,
+	mitglied
 } from '../../src/lib/server/db/schema.ts';
 
 const teamNameVon = (teamId: number) => `TC Olten ${teamId}`;
@@ -159,4 +163,57 @@ export async function legeEinsatzAn(
 			})
 			.onConflictDoNothing();
 	}
+}
+
+// Teilnahmen `von` bis `bis` (ohne `bis`) mit erfundenen Mitgliedern und je eigener Aufstellung in
+// Runde 1 und 4 (Teams 1 und 2, Captain im Team 1); die übrigen Runden fallen zurück. Für Tests,
+// die Abfragen zählen. Gibt die Teilnahme-Nummern zurück.
+export async function legeZaehlTeilnahmenAn(
+	db: Db,
+	o: {
+		saison: number;
+		von: number;
+		bis: number;
+		seit: Date;
+		spieler: (team: number, k: number) => number;
+	}
+): Promise<number[]> {
+	const { saison, von, bis, seit, spieler } = o;
+	const mitglieder = await db
+		.insert(mitglied)
+		.values(
+			Array.from({ length: bis - von }, (_, i) => ({
+				vorname: 'Vera',
+				nachname: `Zaehl${von + i}`,
+				strasse: 'Erfundenweg 1',
+				plz: '4600',
+				ort: 'Olten',
+				email: `zaehl-${von + i}@example.org`
+			}))
+		)
+		.returning({ id: mitglied.id });
+	const teilnahmen = await db
+		.insert(fantasyTeilnahme)
+		.values(mitglieder.map((m) => ({ mitgliedId: m.id, saison, seit })))
+		.returning({ id: fantasyTeilnahme.id });
+	const aufstellungen = await db
+		.insert(fantasyAufstellung)
+		.values(
+			teilnahmen.flatMap((t) =>
+				[1, 4].map((runde) => ({ teilnahmeId: t.id, runde, gespeichertAm: seit }))
+			)
+		)
+		.returning({ id: fantasyAufstellung.id });
+	await db.insert(fantasyPlatz).values(
+		aufstellungen.flatMap((a) =>
+			[1, 2].map((t) => ({
+				aufstellungId: a.id,
+				teamId: t,
+				prio1: spieler(t, 1),
+				prio2: spieler(t, 2),
+				captain: t === 1
+			}))
+		)
+	);
+	return teilnahmen.map((t) => t.id);
 }

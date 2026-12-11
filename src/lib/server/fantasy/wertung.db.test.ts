@@ -9,13 +9,13 @@ import {
 	legeBegegnungAn,
 	legeEinsatzAn,
 	legeEntscheidAn,
-	legeTeamAn
+	legeTeamAn,
+	legeZaehlTeilnahmenAn
 } from '../../../../tests/hilfen/fantasy.ts';
 import { legeMitgliedAn } from '../../../../tests/hilfen/mitglieder.ts';
 import { zaehlendeDb } from '../../../../tests/hilfen/zaehlen.ts';
 import {
 	fantasyAufstellung,
-	fantasyPlatz,
 	fantasySpieler,
 	fantasyTeilnahme,
 	fantasyVorgabe,
@@ -418,47 +418,8 @@ describe('Lücke nach Austritt oder Vormerkung (Entscheid 1)', () => {
 });
 
 describe('Abfragen der Wertung', () => {
-	// Fügt Teilnahmen mit je eigener Aufstellung in R1 und R4 hinzu; die übrigen Runden fallen zurück.
-	async function fuegeTeilnahmenHinzu(von: number, bis: number) {
-		const mitglieder = await db()
-			.insert(mitglied)
-			.values(
-				Array.from({ length: bis - von }, (_, i) => ({
-					vorname: 'Vera',
-					nachname: `Zaehl${von + i}`,
-					strasse: 'Erfundenweg 1',
-					plz: '4600',
-					ort: 'Olten',
-					email: `zaehl-${von + i}@example.org`
-				}))
-			)
-			.returning({ id: mitglied.id });
-		const teilnahmen = await db()
-			.insert(fantasyTeilnahme)
-			.values(mitglieder.map((m) => ({ mitgliedId: m.id, saison: S, seit: VOR })))
-			.returning({ id: fantasyTeilnahme.id });
-		const aufstellungen = await db()
-			.insert(fantasyAufstellung)
-			.values(
-				teilnahmen.flatMap((t) =>
-					[1, 4].map((runde) => ({ teilnahmeId: t.id, runde, gespeichertAm: VOR }))
-				)
-			)
-			.returning({ id: fantasyAufstellung.id });
-		await db()
-			.insert(fantasyPlatz)
-			.values(
-				aufstellungen.flatMap((a) =>
-					[1, 2].map((t) => ({
-						aufstellungId: a.id,
-						teamId: t,
-						prio1: sp(t, 1),
-						prio2: sp(t, 2),
-						captain: t === 1
-					}))
-				)
-			);
-	}
+	const fuegeTeilnahmenHinzu = (von: number, bis: number) =>
+		legeZaehlTeilnahmenAn(db(), { saison: S, von, bis, seit: VOR, spieler: sp });
 
 	async function zaehleWertung(): Promise<{ anzahl: number; ms: number }> {
 		const z = zaehlendeDb(db());

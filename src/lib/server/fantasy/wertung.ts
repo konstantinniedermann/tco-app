@@ -73,12 +73,38 @@ const person = ({ teilnahmeId, mitgliedId, vorname, nachname, rufname }: Teilnah
 	rufname
 });
 
-export async function ladeWertung(db: Db, saison: number, jetzt: Date): Promise<Wertung> {
+// Runden mit erreichtem Stichtag samt Stand und Spielerin/Spieler der Runde, dazu die Einsätze:
+// alles, was nicht von den Teilnahmen abhängt (Schnittstellen ohne Rangliste laden nur das).
+export async function ladeRundenUndEinsaetze(
+	db: Db,
+	saison: number,
+	jetzt: Date
+): Promise<Pick<Wertung, 'saison' | 'einsaetze'> & { runden: Omit<RundeWertung, 'rangliste'>[] }> {
 	const runden = (await ladeRunden(db, saison)).filter((r) => r.stichtag <= jetzt);
 	const nummern = new Set(runden.map((r) => r.nummer));
 	const eigene = await ladeEigene(db, saison);
 	const einsaetze = (await ladeEinsaetze(db, saison, eigene)).filter((e) => nummern.has(e.runde));
 	const stand = await ladeRundenStand(db, saison, eigene);
+	return {
+		saison,
+		einsaetze,
+		runden: runden.map((runde) => {
+			const derRunde = einsaetze.filter((e) => e.runde === runde.nummer);
+			const fehlend = stand.get(runde.nummer)?.fehlend ?? 0;
+			return {
+				nummer: runde.nummer,
+				stichtag: runde.stichtag,
+				fertig: fehlend === 0,
+				fehlend,
+				spielerDerRunde: besteDerRunde(derRunde, false),
+				spielerinDerRunde: besteDerRunde(derRunde, true)
+			};
+		})
+	};
+}
+
+export async function ladeWertung(db: Db, saison: number, jetzt: Date): Promise<Wertung> {
+	const { runden, einsaetze } = await ladeRundenUndEinsaetze(db, saison, jetzt);
 	const teilnahmen = await ladeAufstellungenDerSaison(db, saison);
 
 	const summe = new Map<number, { zehntel: number; captainZehntel: number }>();
@@ -97,16 +123,7 @@ export async function ladeWertung(db: Db, saison: number, jetzt: Date): Promise<
 			s.zehntel += p.zehntel;
 			s.captainZehntel += p.captainZehntel;
 		}
-		const fehlend = stand.get(runde.nummer)?.fehlend ?? 0;
-		ergebnis.push({
-			nummer: runde.nummer,
-			stichtag: runde.stichtag,
-			fertig: fehlend === 0,
-			fehlend,
-			rangliste: rangiere(zeilen),
-			spielerDerRunde: besteDerRunde(derRunde, false),
-			spielerinDerRunde: besteDerRunde(derRunde, true)
-		});
+		ergebnis.push({ ...runde, rangliste: rangiere(zeilen) });
 	}
 
 	const gesamt = rangiere(teilnahmen.map((t) => ({ ...person(t), ...summe.get(t.teilnahmeId)! })));

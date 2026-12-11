@@ -6,8 +6,14 @@ import {
 	ZEIT_EIGENE_DB,
 	type EigeneDatenbank
 } from '../../../../tests/hilfen/eigene-datenbank.ts';
-import { legeBegegnungAn, legeEinsatzAn, legeTeamAn } from '../../../../tests/hilfen/fantasy.ts';
+import {
+	legeBegegnungAn,
+	legeEinsatzAn,
+	legeTeamAn,
+	legeZaehlTeilnahmenAn
+} from '../../../../tests/hilfen/fantasy.ts';
 import { legeMitgliedAn } from '../../../../tests/hilfen/mitglieder.ts';
+import { zaehlendeDb } from '../../../../tests/hilfen/zaehlen.ts';
 import { fantasyAufstellung, fantasyPlatz, fantasyTeilnahme } from '../db/schema.ts';
 import { erstelleSitzung, pruefeSitzung, type AngemeldetesKonto } from '../login/sitzung.ts';
 import { ladeRunden } from './runde.ts';
@@ -1158,5 +1164,71 @@ describe('#111: Aufstellung mit Rechnung', () => {
 			}
 		};
 		gang(JSON.parse(a.text));
+	});
+});
+
+describe('Abfragen der Schnittstellen (#116)', () => {
+	// Sechs Runden; mitten in der Saison, Runde 5 ist die offene.
+	const MITTE = new Date('2027-07-20T10:00:00Z');
+	let konto: AngemeldetesKonto;
+	let teilnahmeId: number;
+
+	beforeAll(async () => {
+		for (let t = 1; t <= 2; t++) {
+			for (let runde = 3; runde <= 6; runde++) {
+				await legeBegegnungAn(e.db, {
+					saison: S,
+					teamId: t,
+					begegnungId: 30 + runde,
+					runde,
+					datum: `2027-0${runde + 3}-12`
+				});
+			}
+		}
+		konto = await einloggen();
+		[teilnahmeId] = await legeZaehlTeilnahmenAn(e.db, {
+			saison: S,
+			von: 1000,
+			bis: 1001,
+			seit: VOR,
+			spieler: sp
+		});
+	});
+
+	const schnittstellen = {
+		getFantasy: (db: FantasyDienste['db']) =>
+			getFantasy({ ...d, db, jetzt: () => MITTE }, get(konto)),
+		getFantasySpieler: (db: FantasyDienste['db']) =>
+			getFantasySpieler({ ...d, db, jetzt: () => MITTE }, get(konto)),
+		getFantasyAufstellung: (db: FantasyDienste['db']) =>
+			getFantasyAufstellung(
+				{ ...d, db, jetzt: () => MITTE },
+				ereignis({
+					method: 'GET',
+					konto,
+					params: { teilnahme: String(teilnahmeId), runde: '4' }
+				})
+			)
+	};
+
+	async function zaehleAlle(): Promise<Record<string, number>> {
+		const anzahl: Record<string, number> = {};
+		for (const [name, ruf] of Object.entries(schnittstellen)) {
+			const z = zaehlendeDb(e.db);
+			expect((await ruf(z.db)).status).toBe(200);
+			anzahl[name] = z.anzahl();
+		}
+		return anzahl;
+	}
+
+	test('Abfragen hängen nicht von der Zahl der Teilnahmen ab', async () => {
+		await legeZaehlTeilnahmenAn(e.db, { saison: S, von: 1001, bis: 1010, seit: VOR, spieler: sp });
+		const bei10 = await zaehleAlle();
+		await legeZaehlTeilnahmenAn(e.db, { saison: S, von: 1010, bis: 1100, seit: VOR, spieler: sp });
+		const bei100 = await zaehleAlle();
+		console.info(
+			`Abfragen bei 10 Teilnahmen ${JSON.stringify(bei10)}; bei 100 ${JSON.stringify(bei100)}`
+		);
+		expect(bei100).toEqual(bei10);
 	});
 });
