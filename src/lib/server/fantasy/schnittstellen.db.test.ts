@@ -1291,9 +1291,6 @@ describe('Abfragen der Schnittstellen (#116)', () => {
 		const bei10 = await zaehleAlle();
 		await legeZaehlTeilnahmenAn(e.db, { saison: S, von: 1010, bis: 1100, seit: VOR, spieler: sp });
 		const bei100 = await zaehleAlle();
-		console.info(
-			`Abfragen bei 10 Teilnahmen ${JSON.stringify(bei10)}; bei 100 ${JSON.stringify(bei100)}`
-		);
 		expect(bei100).toEqual(bei10);
 	});
 });

@@ -449,10 +449,6 @@ describe('Abfragen der Wertung', () => {
 		const bei10 = await zaehleWertung();
 		await fuegeTeilnahmenHinzu(10, 100);
 		const bei100 = await zaehleWertung();
-		console.info(
-			`Wertung, 6 Runden: 10 Teilnahmen ${bei10.anzahl} Abfragen in ${bei10.ms} ms; ` +
-				`100 Teilnahmen ${bei100.anzahl} Abfragen in ${bei100.ms} ms`
-		);
 		expect(bei100.anzahl).toBe(bei10.anzahl);
 		expect(bei100.anzahl).toBeLessThanOrEqual(12);
 	});

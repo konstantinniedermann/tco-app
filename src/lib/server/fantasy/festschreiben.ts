@@ -1,5 +1,5 @@
 // TCO Fantasy: Am Stichtag einer Runde wird die geltende Aufstellung als eigene Zeile der Runde
-// festgeschrieben (FR-59). Wer danach austritt oder gelöscht wird, behält so seine Punkte.
+// festgeschrieben (FR-58). Wer danach austritt oder gelöscht wird, behält so seine Punkte.
 // War die Person am Stichtag nicht Mitglied, hält der Lauf «keine Aufstellung» als leere Zeile
 // fest: Nach einem Wiedereintritt bleibt die Lücke so ohne Punkte.
 // Keine HTTP-Kenntnis; Datenbank und Zeit kommen hinein.
