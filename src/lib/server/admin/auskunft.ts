@@ -7,7 +7,6 @@ import {
 	anmeldung,
 	anmeldungSpieler,
 	fantasyAufstellung,
-	fantasyPlatz,
 	fantasyTeilnahme,
 	icTeam,
 	kategorie,
@@ -23,6 +22,7 @@ import {
 } from '../db/schema.ts';
 import type { Angaben } from './angaben.ts';
 import { neuesteEintraege } from '../fantasy/spieler.ts';
+import { ladeAufstellungenDerSaison, waehleGueltige } from '../fantasy/aufstellung.ts';
 import { ladeWertung } from '../fantasy/wertung.ts';
 import { ladeAlleGefolgtenTeams, type GefolgtesTeamSeit } from '../interclub/folgen.ts';
 import { ladeMitglied, type Detail, type MitgliedStatus } from './mitglieder.ts';
@@ -137,25 +137,33 @@ async function ladeFantasy(db: Db, id: number, jetzt: Date): Promise<Auskunft['f
 		.where(eq(fantasyTeilnahme.mitgliedId, id))
 		.orderBy(desc(fantasyTeilnahme.saison));
 	if (teilnahmen.length === 0) return [];
-	const zeilen = await db
+	// Je Saison die Zeilen wie die Wertung sie liest; nur das Speicherdatum kommt aus der Tabelle.
+	const daten = new Map(
+		await Promise.all(
+			teilnahmen.map(
+				async (t) =>
+					[t.id, (await ladeAufstellungenDerSaison(db, t.saison, t.id))[0] ?? null] as const
+			)
+		)
+	);
+	const gespeichert = await db
 		.select({
 			teilnahmeId: fantasyAufstellung.teilnahmeId,
 			runde: fantasyAufstellung.runde,
-			uebernommenAus: fantasyAufstellung.uebernommenAus,
-			gespeichertAm: fantasyAufstellung.gespeichertAm,
-			teamId: fantasyPlatz.teamId,
-			prio1: fantasyPlatz.prio1,
-			prio2: fantasyPlatz.prio2,
-			captain: fantasyPlatz.captain
+			gespeichertAm: fantasyAufstellung.gespeichertAm
 		})
 		.from(fantasyAufstellung)
-		.innerJoin(fantasyTeilnahme, eq(fantasyTeilnahme.id, fantasyAufstellung.teilnahmeId))
-		.leftJoin(fantasyPlatz, eq(fantasyPlatz.aufstellungId, fantasyAufstellung.id))
-		.where(eq(fantasyTeilnahme.mitgliedId, id))
-		.orderBy(asc(fantasyAufstellung.runde), asc(fantasyPlatz.teamId));
+		.where(
+			inArray(
+				fantasyAufstellung.teilnahmeId,
+				teilnahmen.map((t) => t.id)
+			)
+		);
 	const namen = await neuesteEintraege(db, [
 		...new Set(
-			zeilen.flatMap((z) => (z.prio1 === null || z.prio2 === null ? [] : [z.prio1, z.prio2]))
+			[...daten.values()].flatMap((d) =>
+				(d?.zeilen ?? []).flatMap((z) => z.plaetze.flatMap((p) => [p.prio1, p.prio2]))
+			)
 		)
 	]);
 	const name = (stId: number) => namen.get(stId)?.name ?? 'unbekannter Spieler';
@@ -193,28 +201,52 @@ async function ladeFantasy(db: Db, id: number, jetzt: Date): Promise<Auskunft['f
 				: null;
 		};
 		const gesamt = wertung.runden.length > 0 ? punkteVon(wertung.gesamt) : null;
-		const proRunde = new Map<number, Auskunft['fantasy'][number]['aufstellungen'][number]>();
-		for (const z of zeilen.filter((x) => x.teilnahmeId === t.id)) {
-			const w = punkteVon(wertung.runden.find((r) => r.nummer === z.runde)?.rangliste ?? []);
-			const a = proRunde.get(z.runde) ?? {
-				runde: z.runde,
-				uebernommenAus: z.uebernommenAus,
-				punkte: w?.punkte ?? null,
-				captainPunkte: w?.captainPunkte ?? null,
-				rang: w?.rang ?? null,
-				gespeichertAm: z.gespeichertAm,
-				plaetze: []
-			};
-			proRunde.set(z.runde, a);
-			if (z.teamId === null || z.prio1 === null || z.prio2 === null || z.captain === null) continue;
-			a.plaetze.push({
-				team: teamText(t.saison, z.teamId),
-				prio1: name(z.prio1),
-				prio2: name(z.prio2),
-				captain: z.captain
-			});
+		const d = daten.get(t.id);
+		const am = (runde: number) =>
+			gespeichert.find((g) => g.teilnahmeId === t.id && g.runde === runde)?.gespeichertAm ?? t.seit;
+		const ausgewertet = new Set(wertung.runden.map((r) => r.nummer));
+		const aufstellungen: Auskunft['fantasy'][number]['aufstellungen'] = [];
+		if (d) {
+			// Ausgewertete Runden rechnet die Wertung (auch übernommene ohne festgeschriebene Zeile);
+			// danach zählen nur gespeicherte Aufstellungen mit Plätzen, leere Zeilen nie.
+			const runden = [
+				...new Set([
+					...wertung.runden.map((r) => r.nummer),
+					...d.zeilen.filter((z) => z.plaetze.length > 0).map((z) => z.runde)
+				])
+			].sort((x, y) => x - y);
+			for (const nummer of runden) {
+				const gueltig = ausgewertet.has(nummer)
+					? waehleGueltige(
+							d.zeilen,
+							d.stand,
+							wertung.runden.find((r) => r.nummer === nummer)!
+						)
+					: waehleGueltige(
+							d.zeilen.filter((z) => z.runde === nummer),
+							d.stand,
+							{ nummer, stichtag: jetzt }
+						);
+				if (!gueltig) continue;
+				const eigeneZeile = d.zeilen.find((z) => z.runde === nummer);
+				const w = punkteVon(wertung.runden.find((r) => r.nummer === nummer)?.rangliste ?? []);
+				aufstellungen.push({
+					runde: nummer,
+					uebernommenAus: gueltig.herkunft === 'vorrunde' ? gueltig.runde : null,
+					punkte: w?.punkte ?? null,
+					captainPunkte: w?.captainPunkte ?? null,
+					rang: w?.rang ?? null,
+					gespeichertAm: am(eigeneZeile ? nummer : gueltig.runde),
+					plaetze: gueltig.plaetze.map((p) => ({
+						team: teamText(t.saison, p.teamId),
+						prio1: name(p.prio1),
+						prio2: name(p.prio2),
+						captain: p.captain
+					}))
+				});
+			}
 		}
-		return { saison: t.saison, seit: t.seit, gesamt, aufstellungen: [...proRunde.values()] };
+		return { saison: t.saison, seit: t.seit, gesamt, aufstellungen };
 	});
 }
 

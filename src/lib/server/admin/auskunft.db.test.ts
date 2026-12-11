@@ -427,6 +427,88 @@ describe('ladeAuskunft (DS-07)', () => {
 		expect(fb.gesamt!.rang).toBe(2);
 	});
 
+	test('Fantasy: Runde ohne Festschreiben erscheint als übernommen, Total passt zu den Zeilen', async () => {
+		const S = 2099;
+		const sp = (t: number, k: number) => 910000 + t * 100 + k;
+		for (let t = 1; t <= 2; t++) {
+			await legeTeamAn(db, { saison: S - 1, teamId: 9800 + t });
+			await legeTeamAn(db, { saison: S, teamId: 9800 + t });
+			await legeBegegnungAn(db, {
+				saison: S - 1,
+				teamId: 9800 + t,
+				begegnungId: 1,
+				runde: 1,
+				datum: `${S - 1}-05-02`
+			});
+			for (let k = 1; k <= 3; k++) {
+				await legeEinsatzAn(db, {
+					saison: S - 1,
+					teamId: 9800 + t,
+					begegnungId: 1,
+					stId: sp(t, k),
+					position: k
+				});
+			}
+			for (const [runde, datum] of [
+				[1, `${S}-05-08`],
+				[2, `${S}-05-15`]
+			] as const) {
+				await legeBegegnungAn(db, {
+					saison: S,
+					teamId: 9800 + t,
+					begegnungId: 10 + runde,
+					runde,
+					datum
+				});
+				await legeEinsatzAn(db, {
+					saison: S,
+					teamId: 9800 + t,
+					begegnungId: 10 + runde,
+					stId: sp(t, 1),
+					saetze: ['6:0', '6:0']
+				});
+			}
+		}
+		const vor = new Date(`${S}-04-01T10:00:00Z`);
+		const ich = await legeMitgliedAn(db, {});
+		expect(await machMit(db, ich.mitgliedId, vor)).toBe('ok');
+		expect(
+			await speichereAufstellung(
+				db,
+				ich.mitgliedId,
+				[1, 2].map((t) => ({
+					teamId: 9800 + t,
+					prio1: sp(t, 1),
+					prio2: sp(t, 3),
+					captain: t === 1
+				})),
+				vor
+			)
+		).toBe('ok');
+		const runden = await ladeRunden(db, S);
+		// Beide Stichtage vorbei, aber kein Festschreiben-Lauf.
+		const nach = new Date(runden[1].stichtag.getTime() + 1000);
+		// Eine leere Zeile (Lauf: nicht Mitglied) ist keine Runde.
+		const [t] = await db
+			.select({ id: fantasyTeilnahme.id })
+			.from(fantasyTeilnahme)
+			.where(eq(fantasyTeilnahme.mitgliedId, ich.mitgliedId));
+		await db
+			.insert(fantasyAufstellung)
+			.values({ teilnahmeId: t.id, runde: 3, gespeichertAm: nach });
+
+		const a = await ladeAuskunft(db, ich.mitgliedId, nach);
+		const f = a!.fantasy.find((x) => x.saison === S)!;
+		expect(f.aufstellungen.map((r) => [r.runde, r.uebernommenAus])).toEqual([
+			[1, null],
+			[2, 1]
+		]);
+		expect(f.aufstellungen[1].plaetze).toHaveLength(2);
+		expect(f.aufstellungen[1].punkte).toBe(f.aufstellungen[0].punkte);
+		expect(f.aufstellungen[0].punkte).toBeGreaterThan(0);
+		expect(f.gesamt!.punkte).toBe(f.aufstellungen.reduce((s, r) => s + r.punkte!, 0));
+	});
+
 	test('enthält Angaben, Rollen, Login, Anlass, bestätigte CM-Anmeldung ohne Wildcard und den ganzen Verlauf', async () => {
 		const m = await vollesMitglied();
 		const a = await ladeAuskunft(db, m.mitgliedId, jetzt);
