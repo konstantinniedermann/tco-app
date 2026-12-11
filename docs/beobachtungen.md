@@ -148,3 +148,39 @@ Push-Abo endet mit der Sitzung (FR-40).
 Drehbuch die beiden Doppel-Einsätze mit dem Spätzünder klarer trennen (andere Kategorie oder
 deutlicher Hinweis «nur Doppel offen»), oder die Meldung zur Absage nicht von einer Anfrage
 abhängig machen, die ein anderer Einsatz verbrauchen kann.
+
+### 2026-12-11 — Eigene Teilnahme ohne Aufstellung der Runde: Seite zeigt «‹ Rangliste» statt der eigenen Reiter
+
+**Thema:** TCO Fantasy
+
+**Fundort:** `getFantasyAufstellung`, `src/routes/fantasy/aufstellung/[teilnahme]/[runde]/+page.ts`, `src/routes/fantasy/+page.svelte` (~87-91, `eigeneRunden`), `src/routes/fantasy/rangliste/+page.svelte` (~77).
+
+**Beobachtung:** Hat die eigene Teilnahme in einer Runde keine Aufstellung, antwortet `getFantasyAufstellung` «nicht gefunden». Die Seite kennt dann `eigene` nicht und zeigt «‹ Rangliste» und den Reiter *Rangliste*. Erreichbar per Tippen: Nach dem 31.12. verlinkt die Startseite alle Runden (`eigeneRunden`), und unter Gesamt führt die eigene Zeile der Rangliste zur neuesten Runde. Mit den leeren Zeilen (Lücke) kommt das häufiger vor.
+
+**Ursprung:** #116 Gesamtprüfung
+
+**Einschätzung:** Klein. Lösung z. B. `eigene` auch bei «keine Aufstellung» mitliefern (Sichtbarkeit beachten).
+
+### 2026-12-11 — Handliste: neue Spieler erst nach dem nächsten stündlichen Lauf wählbar
+
+**Thema:** TCO Fantasy
+
+**Fundort:** `scripts/fantasy-spieler.ts` (`make fantasy-spieler`), `legeSchluesselAn`.
+
+**Beobachtung:** Das Skript legt keine Spieler-Schlüssel an, das tut nur der stündliche Lauf (`legeSchluesselAn`). Neue Spieler der Handliste sind darum erst nach dem nächsten Lauf wählbar.
+
+**Ursprung:** #116 Gesamtprüfung
+
+**Einschätzung:** Klein: Aufruf von `legeSchluesselAn` am Ende des Skripts, mit Test.
+
+### 2026-12-11 — Erinnerung vor dem Stichtag zählt auch eine leere Zeile der offenen Runde
+
+**Thema:** TCO Fantasy
+
+**Fundort:** `src/lib/server/fantasy/melden.ts` (~183-190).
+
+**Beobachtung:** Die Erinnerung zählt jede Zeile der offenen Runde, auch eine leere. Erreichbar nur, wenn eine Runde nach dem Festschreiben wieder aufgeht (Stichtag wandert nach hinten). Folge: höchstens eine fehlende Erinnerung.
+
+**Ursprung:** #116 Gesamtprüfung
+
+**Einschätzung:** Klein: `exists` auf `fantasy_platz` statt Zeile zählen.

@@ -11,7 +11,7 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 ## Unveröffentlicht
 
-- TCO Fantasy: Wer austritt und wieder eintritt, bekommt für die Runden dazwischen keine Punkte; die Kachel der Startseite nennt die richtige Runde; Ranglisten laden schneller (#116).
+- TCO Fantasy: Wer austritt und wieder eintritt, bekommt für die Runden dazwischen keine Punkte; die Kachel der Startseite nennt die richtige Runde; Ranglisten laden schneller; eine Löschvormerkung zählt wie ein Austritt (die Aufstellung gilt bis zum Datum der Vormerkung); die eigene Aufstellung einer Runde öffnet sich unter dem Reiter «Aufstellung» mit Zurück «‹ Aufstellung»; die Auskunft zeigt dieselben Punkte wie das Total (#116).
 - Kleinigkeiten aus der Beobachtungs-Auswertung: Die Kurzinfo einer Klappe (z. B. «Nicht mehr
   dabei 1», Rollen, Einlesen) steht rechts beim Pfeil statt in der Mitte; in den Resultaten von
   TCO Fantasy trennt grosse Schrift keine Wörter mehr, und « / » zwischen zwei Gegnern steht nie
