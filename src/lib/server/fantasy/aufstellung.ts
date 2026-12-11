@@ -1,6 +1,6 @@
 // TCO Fantasy: Teilnahme, Aufstellung der offenen Runde speichern und die für eine Runde
 // gültige Aufstellung bestimmen (FR-59, FR-62). Keine HTTP-Kenntnis; Zeit kommt hinein.
-import { and, asc, desc, eq, lt } from 'drizzle-orm';
+import { and, asc, eq, lte } from 'drizzle-orm';
 import type { Db } from '../db/index.ts';
 import {
 	fantasyAufstellung,
@@ -137,45 +137,75 @@ async function plaetzeVon(db: Db, aufstellungId: number): Promise<Platz[]> {
 		.orderBy(asc(fantasyPlatz.teamId));
 }
 
-// Die Zeile der Runde gilt immer (eigene oder am Stichtag festgeschriebene Kopie). Sonst die
-// jüngste eigene einer früheren Runde, solange das Mitglied aktiv ist und nicht vor dem Stichtag
-// der Runde ausgetreten war; ein ausgetretenes Mitglied gilt nur für Stichtage bis zum Austritt.
+export type PersonStand = {
+	status: string;
+	austrittAm: Date | null;
+	vorgemerktAm: Date | null;
+};
+
+// Eine Zeile ohne Plätze ist die Feststellung «keine Aufstellung» (ein Lauf hat sie geschrieben).
+export type AufstellungsZeile = {
+	runde: number;
+	uebernommenAus: number | null;
+	plaetze: Platz[];
+};
+
+// War die Person am Stichtag Mitglied? Austritt und Löschvormerkung vor dem Stichtag beenden die
+// Übernahme; am Stichtag selbst gilt die Runde noch. Ein Ausgetretener braucht ein Austrittsdatum.
+export function mitgliedAmStichtag(p: PersonStand, stichtag: Date): boolean {
+	if (p.austrittAm !== null && p.austrittAm < stichtag) return false;
+	if (p.vorgemerktAm !== null && p.vorgemerktAm < stichtag) return false;
+	if (p.status === 'aktiv') return true;
+	if (p.status === 'ausgetreten') return p.austrittAm !== null;
+	if (p.status === 'vorgemerkt') return p.vorgemerktAm !== null;
+	return false;
+}
+
+// Die Zeile der Runde gilt immer (eigene oder am Stichtag festgeschriebene Kopie); ist sie leer,
+// gibt es keine Aufstellung. Sonst die jüngste Zeile mit Plätzen einer früheren Runde, solange die
+// Person am Stichtag Mitglied war.
+export function waehleGueltige(
+	zeilen: AufstellungsZeile[],
+	p: PersonStand,
+	runde: Pick<Runde, 'nummer' | 'stichtag'>
+): GueltigeAufstellung | null {
+	const eigene = zeilen.find((z) => z.runde === runde.nummer);
+	if (eigene) {
+		if (eigene.plaetze.length === 0) return null;
+		// Eine am Stichtag festgeschriebene Kopie gilt als Aufstellung der Vorrunde.
+		return eigene.uebernommenAus === null
+			? { herkunft: 'eigene', runde: runde.nummer, plaetze: eigene.plaetze }
+			: { herkunft: 'vorrunde', runde: eigene.uebernommenAus, plaetze: eigene.plaetze };
+	}
+	if (!mitgliedAmStichtag(p, runde.stichtag)) return null;
+	const frueher = zeilen
+		.filter((z) => z.runde < runde.nummer && z.plaetze.length > 0)
+		.sort((a, b) => b.runde - a.runde)[0];
+	if (!frueher) return null;
+	return {
+		herkunft: 'vorrunde',
+		runde: frueher.uebernommenAus ?? frueher.runde,
+		plaetze: frueher.plaetze
+	};
+}
+
 export async function ladeGueltigeAufstellung(
 	db: Db,
 	teilnahmeId: number,
 	runde: Runde
 ): Promise<GueltigeAufstellung | null> {
-	const [eigene] = await db
-		.select({ id: fantasyAufstellung.id, uebernommenAus: fantasyAufstellung.uebernommenAus })
-		.from(fantasyAufstellung)
-		.where(
-			and(
-				eq(fantasyAufstellung.teilnahmeId, teilnahmeId),
-				eq(fantasyAufstellung.runde, runde.nummer)
-			)
-		);
-	if (eigene) {
-		// Eine am Stichtag festgeschriebene Kopie gilt als Aufstellung der Vorrunde.
-		return eigene.uebernommenAus === null
-			? { herkunft: 'eigene', runde: runde.nummer, plaetze: await plaetzeVon(db, eigene.id) }
-			: {
-					herkunft: 'vorrunde',
-					runde: eigene.uebernommenAus,
-					plaetze: await plaetzeVon(db, eigene.id)
-				};
-	}
-
 	const [m] = await db
-		.select({ status: mitglied.status, austrittAm: mitglied.austrittAm })
+		.select({
+			status: mitglied.status,
+			austrittAm: mitglied.austrittAm,
+			vorgemerktAm: mitglied.vorgemerktAm
+		})
 		.from(fantasyTeilnahme)
 		.innerJoin(mitglied, eq(mitglied.id, fantasyTeilnahme.mitgliedId))
 		.where(eq(fantasyTeilnahme.id, teilnahmeId));
 	if (!m) return null;
-	// Wer vor dem Stichtag austrat, zählt nicht mehr; ein Ausgetretener braucht ein Austrittsdatum.
-	if (m.austrittAm !== null && m.austrittAm < runde.stichtag) return null;
-	if (m.status === 'ausgetreten' ? m.austrittAm === null : m.status !== 'aktiv') return null;
 
-	const [frueher] = await db
+	const kopfzeilen = await db
 		.select({
 			id: fantasyAufstellung.id,
 			runde: fantasyAufstellung.runde,
@@ -185,15 +215,15 @@ export async function ladeGueltigeAufstellung(
 		.where(
 			and(
 				eq(fantasyAufstellung.teilnahmeId, teilnahmeId),
-				lt(fantasyAufstellung.runde, runde.nummer)
+				lte(fantasyAufstellung.runde, runde.nummer)
 			)
-		)
-		.orderBy(desc(fantasyAufstellung.runde))
-		.limit(1);
-	if (!frueher) return null;
-	return {
-		herkunft: 'vorrunde',
-		runde: frueher.uebernommenAus ?? frueher.runde,
-		plaetze: await plaetzeVon(db, frueher.id)
-	};
+		);
+	const zeilen: AufstellungsZeile[] = [];
+	for (const k of kopfzeilen)
+		zeilen.push({
+			runde: k.runde,
+			uebernommenAus: k.uebernommenAus,
+			plaetze: await plaetzeVon(db, k.id)
+		});
+	return waehleGueltige(zeilen, m, runde);
 }

@@ -370,6 +370,22 @@ describe('ladeGueltigeAufstellung', () => {
 		expect((await ladeGueltigeAufstellung(db(), t.id, r1))?.herkunft).toBe('eigene');
 	});
 
+	test('Vormerkung nach dem Stichtag: Übernahme bleibt für diese Runde', async () => {
+		const mitgliedId = await dabei();
+		const t = (await ladeTeilnahme(db(), mitgliedId, S))!;
+		await speichereAufstellung(db(), mitgliedId, sechs(), VOR);
+		await db()
+			.update(mitglied)
+			.set({
+				status: 'vorgemerkt',
+				vorgemerktAm: new Date(r2.stichtag.getTime() + 3600_000),
+				statusVorher: 'aktiv',
+				austrittAm: null
+			})
+			.where(eq(mitglied.id, mitgliedId));
+		expect((await ladeGueltigeAufstellung(db(), t.id, r2))?.herkunft).toBe('vorrunde');
+	});
+
 	test('Status gelöscht ohne Austrittsdatum: keine Übernahme', async () => {
 		const mitgliedId = await dabei();
 		const t = (await ladeTeilnahme(db(), mitgliedId, S))!;
