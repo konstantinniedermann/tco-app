@@ -11,6 +11,7 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 ## Unveröffentlicht
 
+- TCO Fantasy: Wer austritt und wieder eintritt, bekommt für die Runden dazwischen keine Punkte; die Kachel der Startseite nennt die richtige Runde; Ranglisten laden schneller (#116).
 - Kleinigkeiten aus der Beobachtungs-Auswertung: Die Kurzinfo einer Klappe (z. B. «Nicht mehr
   dabei 1», Rollen, Einlesen) steht rechts beim Pfeil statt in der Mitte; in den Resultaten von
   TCO Fantasy trennt grosse Schrift keine Wörter mehr, und « / » zwischen zwei Gegnern steht nie
