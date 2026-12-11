@@ -1,6 +1,6 @@
 // TCO Fantasy: Teilnahme, Aufstellung der offenen Runde speichern und die für eine Runde
 // gültige Aufstellung bestimmen (FR-59, FR-62). Keine HTTP-Kenntnis; Zeit kommt hinein.
-import { and, asc, desc, eq, lt } from 'drizzle-orm';
+import { and, asc, eq, inArray } from 'drizzle-orm';
 import type { Db } from '../db/index.ts';
 import {
 	fantasyAufstellung,
@@ -61,14 +61,17 @@ export async function machMit(
 ): Promise<'ok' | 'keine-saison' | 'geschlossen'> {
 	const o = await offen(db, jetzt);
 	if (typeof o === 'string') return o;
-	const neu = await db
-		.insert(fantasyTeilnahme)
-		.values({ mitgliedId, saison: o.saison, seit: jetzt })
-		.onConflictDoNothing()
-		.returning({ id: fantasyTeilnahme.id });
-	// Das Thema «Fantasy» geht nur beim ersten Beitritt an (#108); ein abgestelltes bleibt aus.
-	if (neu.length > 0)
-		await db.update(konto).set({ themaFantasy: true }).where(eq(konto.mitgliedId, mitgliedId));
+	// Teilnahme und Thema in einem Schritt: scheitert eines, bleibt keines.
+	await db.transaction(async (tx) => {
+		const neu = await tx
+			.insert(fantasyTeilnahme)
+			.values({ mitgliedId, saison: o.saison, seit: jetzt })
+			.onConflictDoNothing()
+			.returning({ id: fantasyTeilnahme.id });
+		// Das Thema «Fantasy» geht nur beim ersten Beitritt an (#108); ein abgestelltes bleibt aus.
+		if (neu.length > 0)
+			await tx.update(konto).set({ themaFantasy: true }).where(eq(konto.mitgliedId, mitgliedId));
+	});
 	return 'ok';
 }
 
@@ -124,76 +127,154 @@ export type GueltigeAufstellung = {
 	plaetze: Platz[];
 };
 
-async function plaetzeVon(db: Db, aufstellungId: number): Promise<Platz[]> {
-	return db
-		.select({
-			teamId: fantasyPlatz.teamId,
-			prio1: fantasyPlatz.prio1,
-			prio2: fantasyPlatz.prio2,
-			captain: fantasyPlatz.captain
-		})
-		.from(fantasyPlatz)
-		.where(eq(fantasyPlatz.aufstellungId, aufstellungId))
-		.orderBy(asc(fantasyPlatz.teamId));
+export type PersonStand = {
+	status: string;
+	austrittAm: Date | null;
+	vorgemerktAm: Date | null;
+};
+
+// Eine Zeile ohne Plätze ist die Feststellung «keine Aufstellung» (ein Lauf hat sie geschrieben).
+export type AufstellungsZeile = {
+	runde: number;
+	uebernommenAus: number | null;
+	plaetze: Platz[];
+};
+
+// War die Person am Stichtag Mitglied? Austritt und Löschvormerkung vor dem Stichtag beenden die
+// Übernahme; am Stichtag selbst gilt die Runde noch. Ein Ausgetretener braucht ein Austrittsdatum.
+export function mitgliedAmStichtag(p: PersonStand, stichtag: Date): boolean {
+	if (p.austrittAm !== null && p.austrittAm < stichtag) return false;
+	if (p.vorgemerktAm !== null && p.vorgemerktAm < stichtag) return false;
+	if (p.status === 'aktiv') return true;
+	if (p.status === 'ausgetreten') return p.austrittAm !== null;
+	if (p.status === 'vorgemerkt') return p.vorgemerktAm !== null;
+	return false;
 }
 
-// Die Zeile der Runde gilt immer (eigene oder am Stichtag festgeschriebene Kopie). Sonst die
-// jüngste eigene einer früheren Runde, solange das Mitglied aktiv ist und nicht vor dem Stichtag
-// der Runde ausgetreten war; ein ausgetretenes Mitglied gilt nur für Stichtage bis zum Austritt.
+// Die Zeile der Runde gilt immer (eigene oder am Stichtag festgeschriebene Kopie); ist sie leer,
+// gibt es keine Aufstellung. Sonst die jüngste Zeile mit Plätzen einer früheren Runde, solange die
+// Person am Stichtag Mitglied war.
+export function waehleGueltige(
+	zeilen: AufstellungsZeile[],
+	p: PersonStand,
+	runde: Pick<Runde, 'nummer' | 'stichtag'>
+): GueltigeAufstellung | null {
+	const eigene = zeilen.find((z) => z.runde === runde.nummer);
+	if (eigene) {
+		if (eigene.plaetze.length === 0) return null;
+		// Eine am Stichtag festgeschriebene Kopie gilt als Aufstellung der Vorrunde.
+		return eigene.uebernommenAus === null
+			? { herkunft: 'eigene', runde: runde.nummer, plaetze: eigene.plaetze }
+			: { herkunft: 'vorrunde', runde: eigene.uebernommenAus, plaetze: eigene.plaetze };
+	}
+	if (!mitgliedAmStichtag(p, runde.stichtag)) return null;
+	const frueher = zeilen
+		.filter((z) => z.runde < runde.nummer && z.plaetze.length > 0)
+		.sort((a, b) => b.runde - a.runde)[0];
+	if (!frueher) return null;
+	return {
+		herkunft: 'vorrunde',
+		runde: frueher.uebernommenAus ?? frueher.runde,
+		plaetze: frueher.plaetze
+	};
+}
+
 export async function ladeGueltigeAufstellung(
 	db: Db,
 	teilnahmeId: number,
 	runde: Runde
 ): Promise<GueltigeAufstellung | null> {
-	const [eigene] = await db
-		.select({ id: fantasyAufstellung.id, uebernommenAus: fantasyAufstellung.uebernommenAus })
-		.from(fantasyAufstellung)
-		.where(
-			and(
-				eq(fantasyAufstellung.teilnahmeId, teilnahmeId),
-				eq(fantasyAufstellung.runde, runde.nummer)
-			)
-		);
-	if (eigene) {
-		// Eine am Stichtag festgeschriebene Kopie gilt als Aufstellung der Vorrunde.
-		return eigene.uebernommenAus === null
-			? { herkunft: 'eigene', runde: runde.nummer, plaetze: await plaetzeVon(db, eigene.id) }
-			: {
-					herkunft: 'vorrunde',
-					runde: eigene.uebernommenAus,
-					plaetze: await plaetzeVon(db, eigene.id)
-				};
-	}
+	const [saisonZeile] = await db
+		.select({ saison: fantasyTeilnahme.saison })
+		.from(fantasyTeilnahme)
+		.where(eq(fantasyTeilnahme.id, teilnahmeId));
+	if (!saisonZeile) return null;
+	// Feste Zahl Abfragen, auch bei vielen Runden; spätere Runden ignoriert `waehleGueltige`.
+	const [t] = await ladeAufstellungenDerSaison(db, saisonZeile.saison, teilnahmeId);
+	return t ? waehleGueltige(t.zeilen, t.stand, runde) : null;
+}
 
-	const [m] = await db
-		.select({ status: mitglied.status, austrittAm: mitglied.austrittAm })
+export type TeilnahmeDaten = {
+	teilnahmeId: number;
+	mitgliedId: number;
+	vorname: string;
+	nachname: string;
+	rufname: string | null;
+	stand: PersonStand;
+	zeilen: AufstellungsZeile[];
+};
+
+// Alle Teilnahmen einer Saison (oder nur eine) mit Person, Stand und allen Aufstellungen, in
+// höchstens drei Abfragen, unabhängig von der Zahl der Teilnahmen.
+export async function ladeAufstellungenDerSaison(
+	db: Db,
+	saison: number,
+	teilnahmeId?: number
+): Promise<TeilnahmeDaten[]> {
+	const bedingung =
+		teilnahmeId === undefined
+			? eq(fantasyTeilnahme.saison, saison)
+			: and(eq(fantasyTeilnahme.saison, saison), eq(fantasyTeilnahme.id, teilnahmeId));
+	const teilnahmen = await db
+		.select({
+			teilnahmeId: fantasyTeilnahme.id,
+			mitgliedId: fantasyTeilnahme.mitgliedId,
+			vorname: mitglied.vorname,
+			nachname: mitglied.nachname,
+			rufname: mitglied.rufname,
+			status: mitglied.status,
+			austrittAm: mitglied.austrittAm,
+			vorgemerktAm: mitglied.vorgemerktAm
+		})
 		.from(fantasyTeilnahme)
 		.innerJoin(mitglied, eq(mitglied.id, fantasyTeilnahme.mitgliedId))
-		.where(eq(fantasyTeilnahme.id, teilnahmeId));
-	if (!m) return null;
-	// Wer vor dem Stichtag austrat, zählt nicht mehr; ein Ausgetretener braucht ein Austrittsdatum.
-	if (m.austrittAm !== null && m.austrittAm < runde.stichtag) return null;
-	if (m.status === 'ausgetreten' ? m.austrittAm === null : m.status !== 'aktiv') return null;
+		.where(bedingung);
+	if (teilnahmen.length === 0) return [];
 
-	const [frueher] = await db
+	const kopfzeilen = await db
 		.select({
 			id: fantasyAufstellung.id,
+			teilnahmeId: fantasyAufstellung.teilnahmeId,
 			runde: fantasyAufstellung.runde,
 			uebernommenAus: fantasyAufstellung.uebernommenAus
 		})
 		.from(fantasyAufstellung)
-		.where(
-			and(
-				eq(fantasyAufstellung.teilnahmeId, teilnahmeId),
-				lt(fantasyAufstellung.runde, runde.nummer)
-			)
-		)
-		.orderBy(desc(fantasyAufstellung.runde))
-		.limit(1);
-	if (!frueher) return null;
-	return {
-		herkunft: 'vorrunde',
-		runde: frueher.uebernommenAus ?? frueher.runde,
-		plaetze: await plaetzeVon(db, frueher.id)
-	};
+		.innerJoin(fantasyTeilnahme, eq(fantasyTeilnahme.id, fantasyAufstellung.teilnahmeId))
+		.where(bedingung)
+		.orderBy(asc(fantasyAufstellung.runde));
+	const plaetze =
+		kopfzeilen.length === 0
+			? []
+			: await db
+					.select({
+						aufstellungId: fantasyPlatz.aufstellungId,
+						teamId: fantasyPlatz.teamId,
+						prio1: fantasyPlatz.prio1,
+						prio2: fantasyPlatz.prio2,
+						captain: fantasyPlatz.captain
+					})
+					.from(fantasyPlatz)
+					.where(
+						inArray(
+							fantasyPlatz.aufstellungId,
+							kopfzeilen.map((k) => k.id)
+						)
+					)
+					.orderBy(asc(fantasyPlatz.teamId));
+
+	const plaetzeJe = new Map<number, Platz[]>();
+	for (const { aufstellungId, ...platz } of plaetze)
+		plaetzeJe.set(aufstellungId, [...(plaetzeJe.get(aufstellungId) ?? []), platz]);
+	const zeilenJe = new Map<number, AufstellungsZeile[]>();
+	for (const k of kopfzeilen)
+		zeilenJe.set(k.teilnahmeId, [
+			...(zeilenJe.get(k.teilnahmeId) ?? []),
+			{ runde: k.runde, uebernommenAus: k.uebernommenAus, plaetze: plaetzeJe.get(k.id) ?? [] }
+		]);
+
+	return teilnahmen.map(({ status, austrittAm, vorgemerktAm, ...person }) => ({
+		...person,
+		stand: { status, austrittAm, vorgemerktAm },
+		zeilen: zeilenJe.get(person.teilnahmeId) ?? []
+	}));
 }

@@ -9,13 +9,15 @@ import { behandleFehler, ladeSitzungSicher } from './lib/server/login/schnittste
 import { fuehreAbrufAus } from './lib/server/interclub/abruf.ts';
 import { schreibeFest } from './lib/server/fantasy/festschreiben.ts';
 import { meldeFantasy } from './lib/server/fantasy/melden.ts';
+import { legeSchluesselAn } from './lib/server/fantasy/spieler.ts';
 import { meldeEndstaende } from './lib/server/interclub/melden.ts';
 import { starteZeitgeber, STUNDE } from './lib/server/zeitgeber.ts';
 
 // Die App startet nicht ohne Schlüssel und Mail-Einstellungen. Beim Bauen läuft `init` mit
 // (z. B. für die SPA-Rückfallseite), dort gibt es die Einstellungen nicht.
-// `ZEITGEBER=aus` schaltet den täglichen Löschlauf, den Interclub-Abruf und den Fantasy-Lauf (Festschreiben, Melden) ab (E2E). Den Abruf
-// gibt es nur mit `IC_ABRUF=an` (Test, Live), lokal nie (DS-08).
+// `ZEITGEBER=aus` schaltet den täglichen Löschlauf, den Interclub-Abruf und den Fantasy-Lauf
+// (Schlüssel anlegen `legeSchluesselAn`, Festschreiben samt leerer Zeilen, Melden) ab (E2E). Den
+// Abruf gibt es nur mit `IC_ABRUF=an` (Test, Live), lokal nie (DS-08).
 export const init: ServerInit = () => {
 	if (building) return;
 	leseEinstellungen();
@@ -38,7 +40,13 @@ export const init: ServerInit = () => {
 	if (leseEinstellungen().fantasy)
 		starteZeitgeber(
 			async () => {
-				// Erst festschreiben, dann melden (#108); das Melden läuft auch, wenn das Festschreiben scheitert.
+				// Erst Schlüssel, dann festschreiben, dann melden (#108); jeder Schritt läuft auch, wenn der
+				// vorige scheitert. Die Schlüssel legt nur dieser Lauf an, nie das Lesen einer Seite.
+				try {
+					await legeSchluesselAn(holeDb());
+				} catch {
+					console.error('Fantasy-Schlüssel fehlgeschlagen');
+				}
 				try {
 					await schreibeFest(holeDb(), new Date());
 				} finally {

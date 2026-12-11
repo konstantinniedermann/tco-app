@@ -190,9 +190,9 @@ export function einstiegStart(
 	return {
 		art: 'kachel',
 		text:
-			n === 1
-				? `Runde 1: noch nicht aufgestellt · bis ${bis}`
-				: `Runde ${n}: noch nicht angepasst, sonst gilt Runde ${n - 1} · bis ${bis}`
+			e.gilt === null
+				? `Runde ${n}: noch nicht aufgestellt · bis ${bis}`
+				: `Runde ${n}: noch nicht angepasst, sonst gilt Runde ${e.gilt} · bis ${bis}`
 	};
 }
 

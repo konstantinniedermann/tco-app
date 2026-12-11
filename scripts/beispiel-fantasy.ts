@@ -34,7 +34,7 @@ import { heuteInZuerich, plusTage } from '../src/lib/server/datum.ts';
 import { ladeEinsaetze } from '../src/lib/server/fantasy/einsatz.ts';
 import { ladeRunden, type Runde } from '../src/lib/server/fantasy/runde.ts';
 import { MAX_PLAETZE } from '../src/lib/server/fantasy/aufstellung.ts';
-import { ladeWaehlbareTeams } from '../src/lib/server/fantasy/spieler.ts';
+import { ladeWaehlbareTeams, legeSchluesselAn } from '../src/lib/server/fantasy/spieler.ts';
 import { ERFUNDENE_MITGLIEDER, legeErfundeneMitgliederAn } from './erfundene-mitglieder.ts';
 
 const STUNDE = 3_600_000;
@@ -240,6 +240,8 @@ export async function legeBeispielFantasyAn(
 		const [r1, r2, r3] = [1, 2, 3].map((n) => runden.find((r) => r.nummer === n));
 		if (!r1 || !r2 || !r3 || !(r1.stichtag < jetzt && r2.stichtag < jetzt && jetzt < r3.stichtag))
 			throw new Error('Beispiel-Saison passt nicht');
+		// Die Schlüssel legt sonst der stündliche Lauf an; die Wahl der Mitspielenden braucht sie.
+		await legeSchluesselAn(db);
 		if (o.mitspielende ?? true) await lasseMitspielen(db, ziel, runden);
 	} catch (e) {
 		await loescheSaison(db, ziel);

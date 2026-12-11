@@ -30,6 +30,7 @@ import {
 import type { Platz } from './aufstellung.ts';
 import { schreibeFest } from './festschreiben.ts';
 import { ladeRunden } from './runde.ts';
+import { legeSchluesselAn } from './spieler.ts';
 import type { Runde } from './runde.ts';
 
 let eigene: EigeneDatenbank;
@@ -93,6 +94,8 @@ async function spielplan() {
 			});
 		}
 	}
+	// Schlüssel legt sonst der stündliche Lauf an.
+	await legeSchluesselAn(db());
 	const runden = await ladeRunden(db(), S);
 	r1 = runden.find((r) => r.nummer === 1)!;
 	r2 = runden.find((r) => r.nummer === 2)!;
@@ -212,8 +215,13 @@ describe('Aufstellung am Stichtag festschreiben', () => {
 			.update(mitglied)
 			.set({ status: 'ausgetreten', austrittAm: new Date(r1.stichtag.getTime() + 1000) })
 			.where(eq(mitglied.id, mitgliedId));
-		expect(await schreibeFest(db(), nach(r2))).toBe(0);
-		expect(await zeilen(teilnahmeId)).toHaveLength(1);
+		// Entscheid 1: keine Kopie, aber der Lauf hält «keine Aufstellung» als leere Zeile fest.
+		expect(await schreibeFest(db(), nach(r2))).toBe(1);
+		const z = await zeilen(teilnahmeId);
+		expect(z.map((x) => [x.runde, x.uebernommenAus])).toEqual([
+			[1, null],
+			[2, null]
+		]);
 	});
 
 	test('Austritt nach dem Stichtag, vor dem Lauf: die Kopie entsteht trotzdem', async () => {
@@ -235,5 +243,82 @@ describe('Aufstellung am Stichtag festschreiben', () => {
 		await db().delete(fantasyPlatz);
 		expect(await schreibeFest(db(), nach(r2))).toBe(0);
 		expect(await zeilen(teilnahmeId)).toHaveLength(1);
+	});
+});
+
+const plaetzeZahl = async (aufstellungId: number) =>
+	(await db().select().from(fantasyPlatz).where(eq(fantasyPlatz.aufstellungId, aufstellungId)))
+		.length;
+
+describe('leere Zeilen für Stichtage ohne Mitgliedschaft', () => {
+	test('ausgetreten vor dem Stichtag: der Lauf schreibt eine leere Zeile', async () => {
+		const { mitgliedId, teilnahmeId } = await mitEigenerRunde1();
+		await db()
+			.update(mitglied)
+			.set({ status: 'ausgetreten', austrittAm: new Date(r1.stichtag.getTime() + 1000) })
+			.where(eq(mitglied.id, mitgliedId));
+		expect(await schreibeFest(db(), nach(r2))).toBe(1);
+		const z = await zeilen(teilnahmeId);
+		expect(z.map((x) => [x.runde, x.uebernommenAus])).toEqual([
+			[1, null],
+			[2, null]
+		]);
+		expect(await plaetzeZahl(z[1].id)).toBe(0);
+		expect(await schreibeFest(db(), nach(r2))).toBe(0);
+		expect(await zeilen(teilnahmeId)).toHaveLength(2);
+	});
+
+	test('vorgemerkt vor dem Stichtag: leere Zeile; vorgemerkt danach: Kopie', async () => {
+		const davor = await mitEigenerRunde1();
+		const danach = await mitEigenerRunde1();
+		await db()
+			.update(mitglied)
+			.set({
+				status: 'vorgemerkt',
+				statusVorher: 'aktiv',
+				vorgemerktAm: new Date(r1.stichtag.getTime() + 1000)
+			})
+			.where(eq(mitglied.id, davor.mitgliedId));
+		await db()
+			.update(mitglied)
+			.set({ status: 'vorgemerkt', statusVorher: 'aktiv', vorgemerktAm: nach(r2) })
+			.where(eq(mitglied.id, danach.mitgliedId));
+		expect(await schreibeFest(db(), nach(r2))).toBe(2);
+		const zd = await zeilen(davor.teilnahmeId);
+		expect(zd.map((x) => [x.runde, x.uebernommenAus])).toEqual([
+			[1, null],
+			[2, null]
+		]);
+		expect(await plaetzeZahl(zd[1].id)).toBe(0);
+		const zn = await zeilen(danach.teilnahmeId);
+		expect(zn.map((x) => [x.runde, x.uebernommenAus])).toEqual([
+			[1, null],
+			[2, 1]
+		]);
+		expect(await plaetzeZahl(zn[1].id)).toBe(2);
+	});
+
+	test('nie aufgestellt und aktiv: keine Zeile', async () => {
+		const { mitgliedId } = await legeMitgliedAn(db());
+		expect(await machMit(db(), mitgliedId, VOR)).toBe('ok');
+		const t = (await ladeTeilnahme(db(), mitgliedId, S))!;
+		expect(await schreibeFest(db(), nach(r2))).toBe(0);
+		expect(await zeilen(t.id)).toHaveLength(0);
+	});
+
+	test('bestehende Zeile bleibt, auch nach rückwirkendem Austritt', async () => {
+		const { mitgliedId, teilnahmeId } = await mitEigenerRunde1();
+		expect(await schreibeFest(db(), nach(r2))).toBe(1);
+		await db()
+			.update(mitglied)
+			.set({ status: 'ausgetreten', austrittAm: new Date(r1.stichtag.getTime() + 1000) })
+			.where(eq(mitglied.id, mitgliedId));
+		expect(await schreibeFest(db(), nach(r2))).toBe(0);
+		const z = await zeilen(teilnahmeId);
+		expect(z.map((x) => [x.runde, x.uebernommenAus])).toEqual([
+			[1, null],
+			[2, 1]
+		]);
+		expect(await plaetzeZahl(z[1].id)).toBe(2);
 	});
 });

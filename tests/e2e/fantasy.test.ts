@@ -211,7 +211,7 @@ test('#107: Nach dem Stichtag ist die Aufstellung fest; der Stichtag läuft beim
 
 	// Für Runde 3 ist nichts eigenes gespeichert: Die Startseite zeigt die Kachel.
 	const kachel = page.getByRole('link', { name: /^TCO Fantasy/ });
-	await expect(kachel).toContainText('Runde 3: noch nicht angepasst, sonst gilt Runde 2');
+	await expect(kachel).toContainText('Runde 3: noch nicht angepasst, sonst gilt Runde 1');
 	await kachel.click();
 	await expect(page).toHaveURL(/\/fantasy$/);
 	await expect(
@@ -236,6 +236,9 @@ test('#107: Nach dem Stichtag ist die Aufstellung fest; der Stichtag läuft beim
 		'href',
 		'/fantasy'
 	);
+	// Der Reiter folgt dem Zurück-Link: die eigene Aufstellung steht unter «Aufstellung».
+	await expect(reiter(page, 'Aufstellung')).toHaveAttribute('aria-current', 'page');
+	await expect(reiter(page, 'Rangliste')).not.toHaveAttribute('aria-current', 'page');
 	await pruefeBildschirm(page, info, 'fantasy-eigene-runde');
 
 	// «Spiel fehlt»: Die Beispiel-Saison hat alle Berichte, darum die Antwort abgeändert.
@@ -260,6 +263,8 @@ test('#107: Nach dem Stichtag ist die Aufstellung fest; der Stichtag läuft beim
 		'href',
 		'/fantasy/rangliste'
 	);
+	await expect(reiter(page, 'Rangliste')).toHaveAttribute('aria-current', 'page');
+	await expect(reiter(page, 'Aufstellung')).not.toHaveAttribute('aria-current', 'page');
 	await pruefeBildschirm(page, info, 'fantasy-fremde-aufstellung');
 
 	// Der Stichtag läuft ab, während die Aufstellung offen ist (Review Focus 2): Meldung in der

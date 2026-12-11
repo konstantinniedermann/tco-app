@@ -12,7 +12,7 @@ import {
 } from '../db/schema.ts';
 import { BEREICH } from '../../turnier/klassierung.ts';
 import { ordneTeams } from '../../interclub/reihenfolge.ts';
-import type { Runde } from './runde.ts';
+import { ladeFantasySaison, type Runde } from './runde.ts';
 
 // Stärke einer Klassierung: N1 = 13 … R9 = 1; unbekannt oder «keine» = 0.
 export function stufe(klassierung: string | null): number {
@@ -142,18 +142,20 @@ export async function ladeWaehlbareTeams(
 
 	const neuester = await neuesteEintraege(db, alleStIds);
 
-	// Wer nie im Interclub gespielt hat (nur in einer Vorgabe), hat keinen Namen und fällt weg.
-	const schluessel = await schluesselFuer(db, [...neuester.keys()]);
+	// Wer nie im Interclub gespielt hat (nur in einer Vorgabe), hat keinen Namen und fällt weg; wer
+	// noch keinen Schlüssel hat, ebenfalls.
+	const schluessel = await ladeSchluessel(db, [...neuester.keys()]);
 
 	const ergebnis: WaehlbaresTeam[] = [];
 	for (const t of teams) {
 		const spieler: WaehlbarerSpieler[] = [];
 		for (const stId of proTeam.get(t.teamId) ?? []) {
 			const n = neuester.get(stId);
-			if (!n) continue;
+			const key = schluessel.get(stId);
+			if (!n || key === undefined) continue;
 			spieler.push({
 				stId,
-				schluessel: schluessel.get(stId)!,
+				schluessel: key,
 				name: n.name,
 				klassierung: n.klassierung
 			});
@@ -198,19 +200,34 @@ export async function ladeTeamNamen(
 	);
 }
 
-// Gibt jeder Personennummer einen Schlüssel; fehlende legt die Funktion an.
-export async function schluesselFuer(db: Db, stIds: number[]): Promise<Map<number, number>> {
+// Schlüssel der Personennummern, nur lesen: Wer keinen hat, fehlt in der Antwort. Angelegt werden
+// Schlüssel nur im stündlichen Lauf (`legeSchluesselAn`), nie beim Lesen einer Seite.
+export async function ladeSchluessel(db: Db, stIds: number[]): Promise<Map<number, number>> {
 	const eindeutig = [...new Set(stIds)];
 	if (eindeutig.length === 0) return new Map();
-	await db
-		.insert(fantasySpieler)
-		.values(eindeutig.map((stId) => ({ stId })))
-		.onConflictDoNothing();
 	const zeilen = await db
 		.select({ id: fantasySpieler.id, stId: fantasySpieler.stId })
 		.from(fantasySpieler)
 		.where(inArray(fantasySpieler.stId, eindeutig));
 	return new Map(zeilen.map((z) => [z.stId, z.id]));
+}
+
+// Legt den Schlüssel für alle an, die für TCO Fantasy wählbar sein oder zählen können: Spieler des
+// Vereins in der Fantasy-Saison und der Vorsaison, dazu die Vorgaben der Saison. Ein Statement;
+// ein zweiter Lauf ändert nichts.
+export async function legeSchluesselAn(db: Db): Promise<void> {
+	const saison = await ladeFantasySaison(db);
+	if (saison === null) return;
+	await db.execute(sql`
+		insert into ${fantasySpieler} (st_id)
+		select ${icSpieler.stId} from ${icSpieler}
+			where ${icSpieler.seite} = 'tco' and ${icSpieler.stId} is not null
+				and ${icSpieler.saison} in (${saison}, ${saison - 1})
+		union
+		select ${fantasyVorgabe.stId} from ${fantasyVorgabe} where ${fantasyVorgabe.saison} = ${saison}
+		order by 1
+		on conflict do nothing
+	`);
 }
 
 export async function stIdsFuer(db: Db, schluessel: number[]): Promise<Map<number, number>> {

@@ -1,10 +1,9 @@
 // TCO Fantasy: Ranglisten je Runde und gesamt, Stand der Runden, Spielerin und Spieler der Runde
 // (FR-59, FR-60). Keine HTTP-Kenntnis; Datenbank und Zeit kommen hinein.
-import { eq } from 'drizzle-orm';
 import type { Db } from '../db/index.ts';
-import { fantasyTeilnahme, mitglied } from '../db/schema.ts';
-import { ladeGueltigeAufstellung } from './aufstellung.ts';
-import { ladeEinsaetze, ladeRundenStand } from './einsatz.ts';
+import { ladeAufstellungenDerSaison, waehleGueltige } from './aufstellung.ts';
+import type { TeilnahmeDaten } from './aufstellung.ts';
+import { ladeEigene, ladeEinsaetze, ladeRundenStand } from './einsatz.ts';
 import type { Einsatz } from './einsatz.ts';
 import { aufstellungPunkte } from './platz.ts';
 import { ladeRunden } from './runde.ts';
@@ -66,22 +65,47 @@ function besteDerRunde(einsaetze: Einsatz[], damen: boolean): number[] {
 	return [...summe].filter(([, z]) => z === hoechst).map(([stId]) => stId);
 }
 
-export async function ladeWertung(db: Db, saison: number, jetzt: Date): Promise<Wertung> {
+const person = ({ teilnahmeId, mitgliedId, vorname, nachname, rufname }: TeilnahmeDaten) => ({
+	teilnahmeId,
+	mitgliedId,
+	vorname,
+	nachname,
+	rufname
+});
+
+// Runden mit erreichtem Stichtag samt Stand und Spielerin/Spieler der Runde, dazu die Einsätze:
+// alles, was nicht von den Teilnahmen abhängt (Schnittstellen ohne Rangliste laden nur das).
+export async function ladeRundenUndEinsaetze(
+	db: Db,
+	saison: number,
+	jetzt: Date
+): Promise<Pick<Wertung, 'saison' | 'einsaetze'> & { runden: Omit<RundeWertung, 'rangliste'>[] }> {
 	const runden = (await ladeRunden(db, saison)).filter((r) => r.stichtag <= jetzt);
 	const nummern = new Set(runden.map((r) => r.nummer));
-	const einsaetze = (await ladeEinsaetze(db, saison)).filter((e) => nummern.has(e.runde));
-	const stand = await ladeRundenStand(db, saison);
-	const teilnahmen = await db
-		.select({
-			teilnahmeId: fantasyTeilnahme.id,
-			mitgliedId: fantasyTeilnahme.mitgliedId,
-			vorname: mitglied.vorname,
-			nachname: mitglied.nachname,
-			rufname: mitglied.rufname
+	const eigene = await ladeEigene(db, saison);
+	const einsaetze = (await ladeEinsaetze(db, saison, eigene)).filter((e) => nummern.has(e.runde));
+	const stand = await ladeRundenStand(db, saison, eigene);
+	return {
+		saison,
+		einsaetze,
+		runden: runden.map((runde) => {
+			const derRunde = einsaetze.filter((e) => e.runde === runde.nummer);
+			const fehlend = stand.get(runde.nummer)?.fehlend ?? 0;
+			return {
+				nummer: runde.nummer,
+				stichtag: runde.stichtag,
+				fertig: fehlend === 0,
+				fehlend,
+				spielerDerRunde: besteDerRunde(derRunde, false),
+				spielerinDerRunde: besteDerRunde(derRunde, true)
+			};
 		})
-		.from(fantasyTeilnahme)
-		.innerJoin(mitglied, eq(mitglied.id, fantasyTeilnahme.mitgliedId))
-		.where(eq(fantasyTeilnahme.saison, saison));
+	};
+}
+
+export async function ladeWertung(db: Db, saison: number, jetzt: Date): Promise<Wertung> {
+	const { runden, einsaetze } = await ladeRundenUndEinsaetze(db, saison, jetzt);
+	const teilnahmen = await ladeAufstellungenDerSaison(db, saison);
 
 	const summe = new Map<number, { zehntel: number; captainZehntel: number }>();
 	for (const t of teilnahmen) summe.set(t.teilnahmeId, { zehntel: 0, captainZehntel: 0 });
@@ -91,26 +115,17 @@ export async function ladeWertung(db: Db, saison: number, jetzt: Date): Promise<
 		const derRunde = einsaetze.filter((e) => e.runde === runde.nummer);
 		const zeilen: Omit<Zeile, 'rang'>[] = [];
 		for (const t of teilnahmen) {
-			const gueltig = await ladeGueltigeAufstellung(db, t.teilnahmeId, runde);
+			const gueltig = waehleGueltige(t.zeilen, t.stand, runde);
 			if (!gueltig) continue;
 			const p = aufstellungPunkte(gueltig.plaetze, derRunde);
-			zeilen.push({ ...t, zehntel: p.zehntel, captainZehntel: p.captainZehntel });
+			zeilen.push({ ...person(t), zehntel: p.zehntel, captainZehntel: p.captainZehntel });
 			const s = summe.get(t.teilnahmeId)!;
 			s.zehntel += p.zehntel;
 			s.captainZehntel += p.captainZehntel;
 		}
-		const fehlend = stand.get(runde.nummer)?.fehlend ?? 0;
-		ergebnis.push({
-			nummer: runde.nummer,
-			stichtag: runde.stichtag,
-			fertig: fehlend === 0,
-			fehlend,
-			rangliste: rangiere(zeilen),
-			spielerDerRunde: besteDerRunde(derRunde, false),
-			spielerinDerRunde: besteDerRunde(derRunde, true)
-		});
+		ergebnis.push({ ...runde, rangliste: rangiere(zeilen) });
 	}
 
-	const gesamt = rangiere(teilnahmen.map((t) => ({ ...t, ...summe.get(t.teilnahmeId)! })));
+	const gesamt = rangiere(teilnahmen.map((t) => ({ ...person(t), ...summe.get(t.teilnahmeId)! })));
 	return { saison, runden: ergebnis, gesamt, einsaetze };
 }

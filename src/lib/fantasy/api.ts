@@ -58,6 +58,8 @@ export type Einstieg = {
 	ersteRunde: { stichtag: string };
 	/** Für die offene Runde ist eine eigene Aufstellung gespeichert. */
 	angepasst: boolean;
+	/** Runde, aus der die geltende Aufstellung der offenen Runde stammt; `null`, wenn keine gilt. */
+	gilt: number | null;
 	auszeichnung: Auszeichnung | null;
 	rang: number | null;
 	teilnehmende: number;
@@ -141,6 +143,10 @@ export type AufstellungDetail = {
 	punkte: number | null;
 	/** Runden nach ihrem Stichtag mit gültiger Aufstellung dieser Teilnahme, aufsteigend. */
 	runden: number[];
+	/** Wer die Person ist und wo sie in dieser Runde steht; `rang` nur, wo die Rangliste ihn zeigt. */
+	person: { eigene: boolean; name: string; rang: number | null; von: number | null };
+	/** Stand der Runde; `null` vor ihrem Stichtag. */
+	rundeStand: { stichtag: string; fertig: boolean; fehlend: number } | null;
 	plaetze: {
 		teamId: number;
 		teamName: string;

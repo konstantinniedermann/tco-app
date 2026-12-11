@@ -35,6 +35,7 @@ const einstieg = (teil: Partial<Einstieg>): Einstieg => ({
 	runde: { nummer: 1, stichtag: STICHTAG },
 	ersteRunde: { stichtag: STICHTAG },
 	angepasst: false,
+	gilt: null,
 	auszeichnung: null,
 	rang: null,
 	teilnehmende: 3,
@@ -76,7 +77,8 @@ describe('Einstieg auf der Startseite', () => {
 		const laeuft = einstieg({
 			phase: 'laeuft',
 			dabei: true,
-			runde: { nummer: 2, stichtag: STICHTAG_2 }
+			runde: { nummer: 2, stichtag: STICHTAG_2 },
+			gilt: 1
 		});
 		expect(einstiegStart(laeuft, false, JETZT)).toEqual({
 			art: 'kachel',
@@ -88,6 +90,23 @@ describe('Einstieg auf der Startseite', () => {
 		expect(einstiegStart(einstieg({ dabei: true }), false, JETZT)).toEqual({
 			art: 'kachel',
 			text: 'Runde 1: noch nicht aufgestellt · bis Sa 13.03., 24 Uhr'
+		});
+	});
+
+	test('Kachel nennt die Runde, aus der die Aufstellung stammt, nicht die davor', () => {
+		const r3 = einstieg({
+			phase: 'laeuft',
+			dabei: true,
+			runde: { nummer: 3, stichtag: STICHTAG_2 },
+			gilt: 1
+		});
+		expect(einstiegStart(r3, false, JETZT)).toEqual({
+			art: 'kachel',
+			text: 'Runde 3: noch nicht angepasst, sonst gilt Runde 1 · bis Sa 20.03., 24 Uhr'
+		});
+		expect(einstiegStart({ ...r3, gilt: null }, false, JETZT)).toEqual({
+			art: 'kachel',
+			text: 'Runde 3: noch nicht aufgestellt · bis Sa 20.03., 24 Uhr'
 		});
 	});
 

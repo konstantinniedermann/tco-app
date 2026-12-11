@@ -13,12 +13,14 @@ import {
 } from '../http.ts';
 import { jahrInZuerich } from '../datum.ts';
 import {
+	ladeAufstellungenDerSaison,
 	ladeGueltigeAufstellung,
 	MAX_PLAETZE,
 	ladeTeilnahme,
 	ladeTeilnahmeNachId,
 	machMit,
-	speichereAufstellung
+	speichereAufstellung,
+	waehleGueltige
 } from './aufstellung.ts';
 import type { Platz } from './aufstellung.ts';
 import { aufstellungPunkte } from './platz.ts';
@@ -30,10 +32,10 @@ import {
 	ladeTeamNamen,
 	ladeWaehlbareTeams,
 	neuesteEintraege,
-	schluesselFuer,
+	ladeSchluessel,
 	stIdsFuer
 } from './spieler.ts';
-import { ladeWertung } from './wertung.ts';
+import { ladeRundenUndEinsaetze, ladeWertung } from './wertung.ts';
 import type { Wertung, Zeile } from './wertung.ts';
 import { ladeSpieleDerRunde, ladeTeamsOhneBericht, type Einsatz } from './einsatz.ts';
 import type { FantasyDienste } from './typen.ts';
@@ -54,19 +56,27 @@ async function alsAntwort(
 	const a = await ladeGueltigeAufstellung(db, teilnahmeId, runde);
 	if (!a) return null;
 	const stIds = a.plaetze.flatMap((p) => [p.prio1, p.prio2]);
-	const schluessel = await schluesselFuer(db, stIds);
+	const schluessel = await ladeSchluessel(db, stIds);
 	const namen = await neuesteEintraege(db, stIds);
 	return {
 		herkunft: a.herkunft,
 		runde: a.runde,
-		plaetze: a.plaetze.map((p) => ({
-			teamId: p.teamId,
-			prio1: schluessel.get(p.prio1)!,
-			prio2: schluessel.get(p.prio2)!,
-			captain: p.captain,
-			prio1Name: namen.get(p.prio1)?.name ?? '',
-			prio2Name: namen.get(p.prio2)?.name ?? ''
-		}))
+		// Ein Platz, dessen Spieler noch keinen Schlüssel hat, fehlt in der Antwort.
+		plaetze: a.plaetze.flatMap((p) => {
+			const prio1 = schluessel.get(p.prio1);
+			const prio2 = schluessel.get(p.prio2);
+			if (prio1 === undefined || prio2 === undefined) return [];
+			return [
+				{
+					teamId: p.teamId,
+					prio1,
+					prio2,
+					captain: p.captain,
+					prio1Name: namen.get(p.prio1)?.name ?? '',
+					prio2Name: namen.get(p.prio2)?.name ?? ''
+				}
+			];
+		})
 	};
 }
 
@@ -100,7 +110,9 @@ export function getFantasy(d: FantasyDienste, e: FantasyEreignis): Promise<Respo
 			});
 		}
 		const teams = await ladeWaehlbareTeams(d.db, saison, runde);
-		const schnitte = schnittJeSpieler((await ladeWertung(d.db, saison, jetzt(d))).einsaetze);
+		const schnitte = schnittJeSpieler(
+			(await ladeRundenUndEinsaetze(d.db, saison, jetzt(d))).einsaetze
+		);
 		return antwort(200, {
 			saison,
 			runde: { nummer: runde.nummer, stichtag: runde.stichtag.toISOString() },
@@ -232,8 +244,8 @@ export function getFantasySpieler(d: FantasyDienste, e: FantasyEreignis): Promis
 		if (!d.an) return nichtGefunden();
 		const saison = await ladeFantasySaison(d.db);
 		if (saison === null) return nichtGefunden();
-		const w = await ladeWertung(d.db, saison, jetzt(d));
-		const schluessel = await schluesselFuer(d.db, [
+		const w = await ladeRundenUndEinsaetze(d.db, saison, jetzt(d));
+		const schluessel = await ladeSchluessel(d.db, [
 			...w.einsaetze.map((x) => x.stId),
 			...w.runden.flatMap((r) => [...r.spielerDerRunde, ...r.spielerinDerRunde])
 		]);
@@ -243,7 +255,10 @@ export function getFantasySpieler(d: FantasyDienste, e: FantasyEreignis): Promis
 		const imTeamOrdnung = (a: number, b: number) =>
 			(stelle.get(a) ?? stelle.size) - (stelle.get(b) ?? stelle.size) || a - b;
 		const stIds = [...new Set(w.einsaetze.map((x) => x.stId))];
-		const spieler = stIds.map((stId) => {
+		// Wer noch keinen Schlüssel hat, fehlt in der Antwort (der stündliche Lauf legt ihn an).
+		const spieler = stIds.flatMap((stId) => {
+			const key = schluessel.get(stId);
+			if (key === undefined) return [];
 			const seine = w.einsaetze.filter((x) => x.stId === stId);
 			const neueste = seine.reduce((a, b) => (b.runde > a.runde ? b : a));
 			const runden = [...new Set(seine.map((x) => x.runde))]
@@ -264,16 +279,19 @@ export function getFantasySpieler(d: FantasyDienste, e: FantasyEreignis): Promis
 						punkte: punkte(inRunde.reduce((s, x) => s + x.zehntel, 0))
 					};
 				});
-			return {
-				schluessel: schluessel.get(stId)!,
-				name: neueste.name,
-				teams: [...new Set(seine.map((x) => x.teamId))].sort(imTeamOrdnung),
-				runden,
-				total: punkte(seine.reduce((s, x) => s + x.zehntel, 0))
-			};
+			return [
+				{
+					schluessel: key,
+					name: neueste.name,
+					teams: [...new Set(seine.map((x) => x.teamId))].sort(imTeamOrdnung),
+					runden,
+					total: punkte(seine.reduce((s, x) => s + x.zehntel, 0))
+				}
+			];
 		});
 		spieler.sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, 'de'));
-		const keys = (liste: number[]) => liste.map((s) => schluessel.get(s)!);
+		const keys = (liste: number[]) =>
+			liste.flatMap((s) => (schluessel.has(s) ? [schluessel.get(s)!] : []));
 		return antwort(200, {
 			saison,
 			teams: [...teamNamen].map(([teamId, t]) => ({
@@ -310,15 +328,39 @@ export function getFantasyAufstellung(d: FantasyDienste, e: FantasyEreignis): Pr
 		const gespielt = runde.stichtag <= zeit;
 		const eigene = teilnahme.mitgliedId === konto.mitgliedId;
 		if (!eigene && !(gespielt && istVoll(d, saison))) return nichtGefunden();
-		const a = await ladeGueltigeAufstellung(d.db, teilnahme.id, runde);
-		if (!a) return nichtGefunden();
+		// Alle Aufstellungen der Teilnahme in einem Zug: für diese Runde und für die Rundenwahl.
+		const [daten] = await ladeAufstellungenDerSaison(d.db, saison, teilnahme.id);
+		const a = daten ? waehleGueltige(daten.zeilen, daten.stand, runde) : null;
+		if (!daten || !a) return nichtGefunden();
 
-		const einsaetze = gespielt
-			? (await ladeWertung(d.db, saison, zeit)).einsaetze.filter((x) => x.runde === runde.nummer)
-			: [];
+		// Die Wertung rechnet einmal für Einsätze, Rang und Stand der Runde; die Seite braucht die
+		// Rangliste nicht mehr dazu (FR-62: Rang und Name nur, wo die Rangliste sie zeigt).
+		const w = await ladeWertung(d.db, saison, zeit);
+		const einsaetze = gespielt ? w.einsaetze.filter((x) => x.runde === runde.nummer) : [];
+		const voll = istVoll(d, saison);
+		const rundeW = w.runden.find((r) => r.nummer === runde.nummer);
+		const imRang = (z: { teilnahmeId: number }) => z.teilnahmeId === teilnahme.id;
+		const inRunde = voll ? rundeW?.rangliste.find(imRang) : undefined;
+		const gesamtZeile =
+			w.runden.length === 0
+				? undefined
+				: eigene
+					? w.gesamt.find(imRang)
+					: w.gesamt.find((z) => imRang(z) && (voll || z.rang <= 10));
+		const zeile = inRunde ?? gesamtZeile;
+		const person = {
+			eigene,
+			name: zeile ? `${zeile.vorname} ${zeile.nachname}` : '',
+			rang: inRunde?.rang ?? null,
+			// Wie viele die Rangliste der Runde zählt (wo sie sichtbar ist).
+			von: voll && rundeW && rundeW.rangliste.length > 0 ? rundeW.rangliste.length : null
+		};
+		const rundeStand = rundeW
+			? { stichtag: rundeW.stichtag.toISOString(), fertig: rundeW.fertig, fehlend: rundeW.fehlend }
+			: null;
 		const berechnet = aufstellungPunkte(a.plaetze, einsaetze);
 		const stIds = a.plaetze.flatMap((p) => [p.prio1, p.prio2]);
-		const schluessel = await schluesselFuer(d.db, stIds);
+		const schluessel = await ladeSchluessel(d.db, stIds);
 		const namen = await neuesteEintraege(d.db, stIds);
 		const teamNamen = await ladeTeamNamen(d.db, saison);
 		const spiele = await ladeSpieleDerRunde(d.db, saison, runde.nummer);
@@ -326,15 +368,15 @@ export function getFantasyAufstellung(d: FantasyDienste, e: FantasyEreignis): Pr
 			? ((await ladeTeamsOhneBericht(d.db, saison)).get(runde.nummer) ?? new Set<number>())
 			: new Set<number>();
 		// Runden der Rundenwahl: nach ihrem Stichtag, mit gültiger Aufstellung dieser Teilnahme.
-		const runden: number[] = [];
-		for (const r of alleRunden) {
-			if (r.stichtag > zeit) continue;
-			if (await ladeGueltigeAufstellung(d.db, teilnahme.id, r)) runden.push(r.nummer);
-		}
+		const runden = alleRunden
+			.filter((r) => r.stichtag <= zeit && waehleGueltige(daten.zeilen, daten.stand, r))
+			.map((r) => r.nummer);
 		const spieler = (stId: number) => ({
 			schluessel: schluessel.get(stId)!,
 			name: namen.get(stId)?.name ?? ''
 		});
+		// Ein Platz, dessen Spieler noch keinen Schlüssel hat, fehlt in der Antwort.
+		const hatSchluessel = (p: Platz) => schluessel.has(p.prio1) && schluessel.has(p.prio2);
 		// Feld für Feld gebaut: die begegnungId der Partie bleibt im Server.
 		const partieDetail = (g: GezaehltePartie) => ({
 			position: g.position,
@@ -361,6 +403,7 @@ export function getFantasyAufstellung(d: FantasyDienste, e: FantasyEreignis): Pr
 		};
 		const geordnet = a.plaetze
 			.map((p, i) => ({ p, b: berechnet.plaetze[i] }))
+			.filter(({ p }) => hatSchluessel(p))
 			.sort((x, y) => rang(x.p.teamId) - rang(y.p.teamId));
 		if (gespielt) geordnet.sort((x, y) => y.b.zehntel - x.b.zehntel);
 		return antwort(200, {
@@ -368,6 +411,8 @@ export function getFantasyAufstellung(d: FantasyDienste, e: FantasyEreignis): Pr
 			runde: a.runde,
 			punkte: gespielt ? punkte(berechnet.zehntel) : null,
 			runden,
+			person,
+			rundeStand,
 			plaetze: geordnet.map(({ p, b }) => {
 				const spiel = spiele.get(p.teamId);
 				const captainVerdoppelt = (zehntel: number) => punkte(p.captain ? zehntel * 2 : zehntel);
@@ -446,6 +491,7 @@ export function getFantasyEinstieg(d: FantasyDienste, e: FantasyEreignis): Promi
 			runde: offene ? { nummer: offene.nummer, stichtag: offene.stichtag.toISOString() } : null,
 			ersteRunde: { stichtag: stand.runden[0].stichtag.toISOString() },
 			angepasst: eigene?.herkunft === 'eigene',
+			gilt: eigene?.herkunft === 'vorrunde' ? eigene.runde : null,
 			auszeichnung: auszeichnungDerLetzten(w),
 			rang: w.runden.length > 0 && meine ? meine.rang : null,
 			teilnehmende: stand.teilnehmende

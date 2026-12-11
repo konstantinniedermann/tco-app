@@ -6,9 +6,16 @@
 	// Reiter des Bereichs (UI-Leitbild, Rahmen «Fantasy»): immer alle vier, Verhalten wie die
 	// Reiter der App. Der angetippte ist sofort aktiv; nochmals antippen auf der obersten Seite
 	// des Reiters scrollt nach oben, auf einer Unterseite führt der Link eine Stufe höher.
-	const aktiv = $derived(
-		fantasyReiterVon(navigating.to?.route.id ?? null) ?? fantasyReiterVon(page.route.id)
-	);
+	// Die Aufstellungsseite gehört zum Reiter ihres Zurück-Links: die eigene zu *Aufstellung*, die
+	// fremde zu *Rangliste*. Wessen sie ist, weiss erst ihre geladene Seite (`eigene`); beim Wechsel
+	// dorthin bleibt der gerade aktive Reiter.
+	const AUFSTELLUNG = '/fantasy/aufstellung/[teilnahme]/[runde]';
+	const hier = $derived(fantasyReiterVon(page.route.id, page.data.eigene === true));
+	const aktiv = $derived.by(() => {
+		const ziel = navigating.to?.route.id ?? null;
+		if (ziel === AUFSTELLUNG) return hier ?? fantasyReiterVon(ziel);
+		return fantasyReiterVon(ziel) ?? hier;
+	});
 	const index = $derived(
 		(['/fantasy', '/fantasy/rangliste', '/fantasy/spieler', '/fantasy/regeln'] as const).findIndex(
 			(pfad) => pfad === aktiv

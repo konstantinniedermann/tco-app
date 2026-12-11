@@ -8,6 +8,7 @@ import {
 } from '../../../../tests/hilfen/eigene-datenbank.ts';
 import { legeBegegnungAn, legeEinsatzAn, legeTeamAn } from '../../../../tests/hilfen/fantasy.ts';
 import { legeMitgliedAn } from '../../../../tests/hilfen/mitglieder.ts';
+import { zaehlendeDb } from '../../../../tests/hilfen/zaehlen.ts';
 import {
 	fantasyAufstellung,
 	fantasyGemeldet,
@@ -26,8 +27,9 @@ import {
 } from '../db/schema.ts';
 import { erstelleSitzung, pruefeSitzung } from '../login/sitzung.ts';
 import { machMit, speichereAufstellung, type Platz } from './aufstellung.ts';
-import { meldeFantasy, type FantasyMeldeDienste } from './melden.ts';
+import { meldeFantasy, meldeResultat, type FantasyMeldeDienste } from './melden.ts';
 import { ladeRunden, type Runde } from './runde.ts';
+import { legeSchluesselAn } from './spieler.ts';
 
 let eigene: EigeneDatenbank;
 beforeAll(async () => {
@@ -104,6 +106,8 @@ async function spielplan() {
 			await legeBegegnungAn(db(), { saison: S, teamId: t, begegnungId: 10 + runde, runde, datum });
 		}
 	}
+	// Schlüssel legt sonst der stündliche Lauf an.
+	await legeSchluesselAn(db());
 	const runden = await ladeRunden(db(), S);
 	[r1, r2, r3] = [1, 2, 3].map((n) => runden.find((r) => r.nummer === n)!);
 }
@@ -299,6 +303,20 @@ describe('FR-64: Rundenresultat (#108)', () => {
 	});
 });
 
+describe('Abfragen des Resultats (#116)', () => {
+	test('ohne Runde in den letzten 21 Tagen liest meldeResultat die Wertung nicht', async () => {
+		await dabei('Alpha', 1);
+		await bericht(1, 1);
+		await bericht(2, 1);
+		const z = zaehlendeDb(db());
+		// 22 Tage nach dem Stichtag der letzten Runde (r3).
+		const spaet = new Date(r3.stichtag.getTime() + 22 * TAG);
+		expect(await meldeResultat({ ...dienste(spaet), db: z.db }, S)).toBeNull();
+		expect(z.anzahl()).toBeLessThanOrEqual(3);
+		expect(gesendet).toEqual([]);
+	});
+});
+
 describe('FR-64: Erinnerung am Vortag des Stichtags (#108)', () => {
 	// Runde 1 spielt am Samstag 2027-05-08: Stichtag Fr 07.05., 24 Uhr; Erinnerung Do 06.05., 18 Uhr
 	// Sommerzeit = 16:00 UTC.
@@ -356,6 +374,24 @@ describe('FR-64: Erinnerung am Vortag des Stichtags (#108)', () => {
 			'Runde 2: Aufstellung bis Fr 14.05., 24 Uhr',
 			'Runde 2: Aufstellung bis Fr 14.05., 24 Uhr'
 		]);
+	});
+
+	test('Erinnerung zählt nur Aufstellungen der Saison', async () => {
+		const ohne = await dabei('Ohne', 1, { aufstellung: false });
+		// Dieselbe Rundennummer in der Vorsaison darf niemanden von der Erinnerung ausnehmen.
+		const vorsaison = await dabei('Vorsaison', 1, { aufstellung: false });
+		const [alt] = await db()
+			.insert(fantasyTeilnahme)
+			.values({ mitgliedId: vorsaison.mitgliedId, saison: S - 1, seit: VOR })
+			.returning({ id: fantasyTeilnahme.id });
+		await db()
+			.insert(fantasyAufstellung)
+			.values({ teilnahmeId: alt.id, runde: 2, gespeichertAm: VOR });
+
+		await meldeFantasy(dienste(new Date('2027-05-13T16:00:00Z')));
+		expect(gesendet.map((g) => g.endpunkt).sort()).toEqual(
+			[ohne.endpunkt, vorsaison.endpunkt].sort()
+		);
 	});
 
 	test('höchstens eine Erinnerung je Runde', async () => {

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import {
 	legeEigeneDatenbankAn,
 	ZEIT_EIGENE_DB
@@ -23,8 +23,10 @@ import {
 	mitglied
 } from '../db/schema.ts';
 import { ladeRunden } from './runde.ts';
+import { legeSchluesselAn } from './spieler.ts';
 import type { Runde } from './runde.ts';
 import {
+	ladeAufstellungenDerSaison,
 	ladeGueltigeAufstellung,
 	ladeTeilnahme,
 	machMit,
@@ -118,6 +120,8 @@ async function spielplan() {
 		runde: 1,
 		datum: '2027-05-08'
 	});
+	// Schlüssel legt sonst der stündliche Lauf an.
+	await legeSchluesselAn(db());
 	const runden = await ladeRunden(db(), S);
 	r1 = runden.find((r) => r.nummer === 1)!;
 	r2 = runden.find((r) => r.nummer === 2)!;
@@ -180,6 +184,29 @@ describe('FR-62: Teilnahme', () => {
 			.from(konto)
 			.where(eq(konto.id, kontoId));
 		expect(k.an).toBe(false);
+	});
+
+	test('Beitritt: scheitert das Thema, entsteht keine Teilnahme', async () => {
+		const { mitgliedId } = await legeMitgliedAn(db());
+		await db().execute(
+			sql.raw(`create function pruef_konto_sperre() returns trigger language plpgsql as $$
+				begin
+					if new.mitglied_id = ${mitgliedId} then raise exception 'Konto gesperrt'; end if;
+					return new;
+				end $$`)
+		);
+		await db().execute(
+			sql.raw(
+				'create trigger pruef_konto_sperre before update on konto for each row execute function pruef_konto_sperre()'
+			)
+		);
+		try {
+			await expect(machMit(db(), mitgliedId, VOR)).rejects.toThrow();
+			expect(await ladeTeilnahme(db(), mitgliedId, S)).toBeNull();
+		} finally {
+			await db().execute(sql.raw('drop trigger pruef_konto_sperre on konto'));
+			await db().execute(sql.raw('drop function pruef_konto_sperre()'));
+		}
 	});
 
 	test('ohne Saison keine-saison', async () => {
@@ -370,6 +397,22 @@ describe('ladeGueltigeAufstellung', () => {
 		expect((await ladeGueltigeAufstellung(db(), t.id, r1))?.herkunft).toBe('eigene');
 	});
 
+	test('Vormerkung nach dem Stichtag: Übernahme bleibt für diese Runde', async () => {
+		const mitgliedId = await dabei();
+		const t = (await ladeTeilnahme(db(), mitgliedId, S))!;
+		await speichereAufstellung(db(), mitgliedId, sechs(), VOR);
+		await db()
+			.update(mitglied)
+			.set({
+				status: 'vorgemerkt',
+				vorgemerktAm: new Date(r2.stichtag.getTime() + 3600_000),
+				statusVorher: 'aktiv',
+				austrittAm: null
+			})
+			.where(eq(mitglied.id, mitgliedId));
+		expect((await ladeGueltigeAufstellung(db(), t.id, r2))?.herkunft).toBe('vorrunde');
+	});
+
 	test('Status gelöscht ohne Austrittsdatum: keine Übernahme', async () => {
 		const mitgliedId = await dabei();
 		const t = (await ladeTeilnahme(db(), mitgliedId, S))!;
@@ -410,5 +453,44 @@ describe('Festgeschriebene Kopie und erneutes Speichern', () => {
 			.where(and(eq(fantasyAufstellung.teilnahmeId, t.id), eq(fantasyAufstellung.runde, 2)));
 		expect(z.u).toBeNull();
 		expect((await ladeGueltigeAufstellung(db(), t.id, r2))?.herkunft).toBe('eigene');
+	});
+});
+
+describe('ladeAufstellungenDerSaison', () => {
+	test('lädt nur die Zeilen der Saison; mit Teilnahme nur diese', async () => {
+		const mitgliedId = await dabei();
+		const [alt] = await db()
+			.insert(fantasyTeilnahme)
+			.values({ mitgliedId, saison: S - 1, seit: VOR })
+			.returning({ id: fantasyTeilnahme.id });
+		const [auf] = await db()
+			.insert(fantasyAufstellung)
+			.values({ teilnahmeId: alt.id, runde: 3, gespeichertAm: VOR })
+			.returning({ id: fantasyAufstellung.id });
+		await db()
+			.insert(fantasyPlatz)
+			.values({
+				aufstellungId: auf.id,
+				teamId: 1,
+				prio1: sp(1, 1),
+				prio2: sp(1, 2),
+				captain: true
+			});
+		await speichereAufstellung(db(), mitgliedId, sechs(), VOR);
+		const neu = (await ladeTeilnahme(db(), mitgliedId, S))!;
+
+		const heuer = await ladeAufstellungenDerSaison(db(), S);
+		expect(heuer.map((t) => t.teilnahmeId)).toEqual([neu.id]);
+		expect(heuer[0].zeilen.map((z) => z.runde)).toEqual([1]);
+		expect(heuer[0].zeilen[0].plaetze).toHaveLength(6);
+
+		const vorjahr = await ladeAufstellungenDerSaison(db(), S - 1);
+		expect(vorjahr.map((t) => [t.teilnahmeId, t.zeilen.map((z) => z.runde)])).toEqual([
+			[alt.id, [3]]
+		]);
+
+		const eine = await ladeAufstellungenDerSaison(db(), S, neu.id);
+		expect(eine.map((t) => t.teilnahmeId)).toEqual([neu.id]);
+		expect(await ladeAufstellungenDerSaison(db(), S, alt.id)).toEqual([]);
 	});
 });

@@ -440,6 +440,7 @@ Verlauf zurück. Gebaut in `src/lib/ui/navigation.ts`.
 | Profil | Profil | — |
 | E-Mail ändern | Profil | „‹ Profil" |
 | TCO Fantasy: Aufstellung (auch *Mitmachen* und *Zuschauen*), Rangliste, Spieler, Regeln | eigener Reiter im [Rahmen «Fantasy»](#rahmen-fantasy) | — (in der Kopfleiste immer „‹ MyTCO" zu Start) |
+| Eigene Aufstellung (TCO Fantasy) | Aufstellung | „‹ Aufstellung" |
 | Fremde Aufstellung (TCO Fantasy) | Rangliste | „‹ Rangliste" |
 
 | Seite der Verwaltung | Pfad |
