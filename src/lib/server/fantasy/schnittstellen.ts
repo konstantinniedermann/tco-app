@@ -469,6 +469,7 @@ export function getFantasyEinstieg(d: FantasyDienste, e: FantasyEreignis): Promi
 			runde: offene ? { nummer: offene.nummer, stichtag: offene.stichtag.toISOString() } : null,
 			ersteRunde: { stichtag: stand.runden[0].stichtag.toISOString() },
 			angepasst: eigene?.herkunft === 'eigene',
+			gilt: eigene?.herkunft === 'vorrunde' ? eigene.runde : null,
 			auszeichnung: auszeichnungDerLetzten(w),
 			rang: w.runden.length > 0 && meine ? meine.rang : null,
 			teilnehmende: stand.teilnehmende

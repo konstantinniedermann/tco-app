@@ -211,7 +211,7 @@ test('#107: Nach dem Stichtag ist die Aufstellung fest; der Stichtag läuft beim
 
 	// Für Runde 3 ist nichts eigenes gespeichert: Die Startseite zeigt die Kachel.
 	const kachel = page.getByRole('link', { name: /^TCO Fantasy/ });
-	await expect(kachel).toContainText('Runde 3: noch nicht angepasst, sonst gilt Runde 2');
+	await expect(kachel).toContainText('Runde 3: noch nicht angepasst, sonst gilt Runde 1');
 	await kachel.click();
 	await expect(page).toHaveURL(/\/fantasy$/);
 	await expect(

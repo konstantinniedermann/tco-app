@@ -228,6 +228,7 @@ describe('Schnittstellen für TCO Fantasy (Mitglied)', () => {
 			runde: { nummer: 1, stichtag: stichtag1.toISOString() },
 			ersteRunde: { stichtag: stichtag1.toISOString() },
 			angepasst: false,
+			gilt: null,
 			auszeichnung: null,
 			rang: null,
 			teilnehmende: erst.json.teilnehmende
@@ -244,7 +245,7 @@ describe('Schnittstellen für TCO Fantasy (Mitglied)', () => {
 		zeit = new Date(stichtag1.getTime() + 1000);
 		try {
 			const r2 = (await einstieg()).json;
-			expect(r2).toMatchObject({ phase: 'laeuft', dabei: true, angepasst: false });
+			expect(r2).toMatchObject({ phase: 'laeuft', dabei: true, angepasst: false, gilt: 1 });
 			expect(r2.runde.nummer).toBe(2);
 			expect(r2.ersteRunde.stichtag).toBe(stichtag1.toISOString());
 		} finally {

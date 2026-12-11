@@ -58,6 +58,8 @@ export type Einstieg = {
 	ersteRunde: { stichtag: string };
 	/** Für die offene Runde ist eine eigene Aufstellung gespeichert. */
 	angepasst: boolean;
+	/** Runde, aus der die geltende Aufstellung der offenen Runde stammt; `null`, wenn keine gilt. */
+	gilt: number | null;
 	auszeichnung: Auszeichnung | null;
 	rang: number | null;
 	teilnehmende: number;
