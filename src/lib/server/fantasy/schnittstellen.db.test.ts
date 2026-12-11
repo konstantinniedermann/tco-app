@@ -14,9 +14,15 @@ import {
 } from '../../../../tests/hilfen/fantasy.ts';
 import { legeMitgliedAn } from '../../../../tests/hilfen/mitglieder.ts';
 import { zaehlendeDb } from '../../../../tests/hilfen/zaehlen.ts';
-import { fantasyAufstellung, fantasyPlatz, fantasyTeilnahme } from '../db/schema.ts';
+import {
+	fantasyAufstellung,
+	fantasyPlatz,
+	fantasySpieler,
+	fantasyTeilnahme
+} from '../db/schema.ts';
 import { erstelleSitzung, pruefeSitzung, type AngemeldetesKonto } from '../login/sitzung.ts';
 import { ladeRunden } from './runde.ts';
+import { legeSchluesselAn } from './spieler.ts';
 import {
 	FANTASY_SCHNITTSTELLEN,
 	getFantasy,
@@ -93,6 +99,8 @@ beforeAll(async () => {
 		}
 	}
 	stichtag1 = (await ladeRunden(e.db, S)).find((r) => r.nummer === 1)!.stichtag;
+	// Schlüssel legt sonst der stündliche Lauf an.
+	await legeSchluesselAn(e.db);
 }, ZEIT_EIGENE_DB.timeout);
 afterAll(async () => {
 	await e.abbauen();
@@ -412,6 +420,8 @@ describe('Schnittstellen für TCO Fantasy: Schnitt je Spieler', () => {
 		}
 		stichtage = (await ladeRunden(s.db, ST)).map((r) => r.stichtag);
 		ds = { db: s.db, jetzt: () => new Date(stichtage[1].getTime() + 1000), an: true };
+		// Schlüssel legt sonst der stündliche Lauf an.
+		await legeSchluesselAn(s.db);
 	}, ZEIT_EIGENE_DB.timeout);
 	afterAll(async () => {
 		await s.abbauen();
@@ -466,6 +476,8 @@ describe('#111: Spieler-Seite in der Team-Reihenfolge', () => {
 			});
 		}
 		ds = { db: s.db, jetzt: () => new Date('2027-08-01T10:00:00Z'), an: true };
+		// Schlüssel legt sonst der stündliche Lauf an.
+		await legeSchluesselAn(s.db);
 	}, ZEIT_EIGENE_DB.timeout);
 	afterAll(async () => {
 		await s.abbauen();
@@ -657,6 +669,8 @@ describe('Schnittstellen für TCO Fantasy: Punkte', () => {
 				teilnahmeId: t.id
 			});
 		}
+		// Schlüssel legt sonst der stündliche Lauf an.
+		await legeSchluesselAn(p.db);
 	}, ZEIT_EIGENE_DB.timeout);
 	afterAll(async () => {
 		await p.abbauen();
@@ -894,6 +908,13 @@ describe('Schnittstellen für TCO Fantasy: Aufstellung mit Einzel, Doppel und fe
 		expect(st1.getTime()).toBeLessThan(NACH.getTime());
 		const kennung = await erstelleSitzung(q.db, m.kontoId, VORHER);
 		konto = (await pruefeSitzung(q.db, kennung, VORHER))!.konto;
+		// Schlüssel legt sonst der stündliche Lauf an.
+		await legeSchluesselAn(q.db);
+		// Prios ohne Einsatz haben ihren Schlüssel aus einer früheren Wahl.
+		await q.db
+			.insert(fantasySpieler)
+			.values([0, 1, 2, 3].map((k) => ({ stId: SPIELER + k })))
+			.onConflictDoNothing();
 	}, ZEIT_EIGENE_DB.timeout);
 	afterAll(async () => {
 		await q.abbauen();
@@ -1043,6 +1064,12 @@ describe('#111: Aufstellung mit Rechnung', () => {
 		});
 		frueh = await neueTeilnahme('Frueh', 1);
 		spaet = await neueTeilnahme('Spaet', 2);
+		// Schlüssel legt sonst der stündliche Lauf an.
+		await legeSchluesselAn(q.db);
+		await q.db
+			.insert(fantasySpieler)
+			.values([1, 2, 3, 4, 5, 6, 7, 8].map((k) => ({ stId: 921000 + k })))
+			.onConflictDoNothing();
 	}, ZEIT_EIGENE_DB.timeout);
 	afterAll(async () => {
 		await q.abbauen();
@@ -1230,5 +1257,43 @@ describe('Abfragen der Schnittstellen (#116)', () => {
 			`Abfragen bei 10 Teilnahmen ${JSON.stringify(bei10)}; bei 100 ${JSON.stringify(bei100)}`
 		);
 		expect(bei100).toEqual(bei10);
+	});
+});
+
+describe('#116: Lesen legt keine Spieler-Schlüssel an', () => {
+	const MITTE = new Date('2027-07-20T10:00:00Z');
+	const zaehle = async () => (await e.db.select().from(fantasySpieler)).length;
+
+	test('GET legt keine Spieler-Schlüssel an; fehlende Schlüssel lassen Spieler weg', async () => {
+		const konto = await einloggen();
+		const [teilnahmeId] = await legeZaehlTeilnahmenAn(e.db, {
+			saison: S,
+			von: 2000,
+			bis: 2001,
+			seit: VOR,
+			spieler: sp
+		});
+		await e.db.delete(fantasySpieler);
+		try {
+			const dm = { ...d, jetzt: () => MITTE };
+			const a = await getFantasy(dm, get(konto));
+			const b = await getFantasySpieler(dm, get(konto));
+			const c = await getFantasyAufstellung(
+				dm,
+				ereignis({
+					method: 'GET',
+					konto,
+					params: { teilnahme: String(teilnahmeId), runde: '4' }
+				})
+			);
+			expect([a.status, b.status, c.status]).toEqual([200, 200, 200]);
+			expect((await a.json()).teams).toEqual([]);
+			expect((await b.json()).spieler).toEqual([]);
+			expect((await c.json()).plaetze).toEqual([]);
+			expect(await zaehle()).toBe(0);
+		} finally {
+			await legeSchluesselAn(e.db);
+		}
+		expect(await zaehle()).toBeGreaterThan(0);
 	});
 });

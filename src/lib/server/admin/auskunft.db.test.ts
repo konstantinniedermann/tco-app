@@ -10,6 +10,7 @@ import { legeBegegnungAn, legeEinsatzAn, legeTeamAn } from '../../../../tests/hi
 import { machMit, speichereAufstellung } from '../fantasy/aufstellung.ts';
 import { schreibeFest } from '../fantasy/festschreiben.ts';
 import { ladeRunden } from '../fantasy/runde.ts';
+import { legeSchluesselAn } from '../fantasy/spieler.ts';
 import { legeMitgliedAn } from '../../../../tests/hilfen/mitglieder.ts';
 import type { Db } from '../db/index.ts';
 import {
@@ -375,6 +376,8 @@ describe('ladeAuskunft (DS-07)', () => {
 			}
 		}
 		const vor = new Date(`${S}-04-01T10:00:00Z`);
+		// Schlüssel legt sonst der stündliche Lauf an.
+		await legeSchluesselAn(db);
 		const platz = (k1: number) =>
 			[1, 2].map((t) => ({
 				teamId: 9700 + t,
@@ -470,6 +473,8 @@ describe('ladeAuskunft (DS-07)', () => {
 			}
 		}
 		const vor = new Date(`${S}-04-01T10:00:00Z`);
+		// Schlüssel legt sonst der stündliche Lauf an.
+		await legeSchluesselAn(db);
 		const ich = await legeMitgliedAn(db, {});
 		expect(await machMit(db, ich.mitgliedId, vor)).toBe('ok');
 		expect(

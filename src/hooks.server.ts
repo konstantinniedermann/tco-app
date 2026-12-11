@@ -9,6 +9,7 @@ import { behandleFehler, ladeSitzungSicher } from './lib/server/login/schnittste
 import { fuehreAbrufAus } from './lib/server/interclub/abruf.ts';
 import { schreibeFest } from './lib/server/fantasy/festschreiben.ts';
 import { meldeFantasy } from './lib/server/fantasy/melden.ts';
+import { legeSchluesselAn } from './lib/server/fantasy/spieler.ts';
 import { meldeEndstaende } from './lib/server/interclub/melden.ts';
 import { starteZeitgeber, STUNDE } from './lib/server/zeitgeber.ts';
 
@@ -38,7 +39,13 @@ export const init: ServerInit = () => {
 	if (leseEinstellungen().fantasy)
 		starteZeitgeber(
 			async () => {
-				// Erst festschreiben, dann melden (#108); das Melden läuft auch, wenn das Festschreiben scheitert.
+				// Erst Schlüssel, dann festschreiben, dann melden (#108); jeder Schritt läuft auch, wenn der
+				// vorige scheitert. Die Schlüssel legt nur dieser Lauf an, nie das Lesen einer Seite.
+				try {
+					await legeSchluesselAn(holeDb());
+				} catch {
+					console.error('Fantasy-Schlüssel fehlgeschlagen');
+				}
 				try {
 					await schreibeFest(holeDb(), new Date());
 				} finally {

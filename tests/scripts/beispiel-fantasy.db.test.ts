@@ -11,6 +11,7 @@ import { beginnDesTagesInZuerich, heuteInZuerich, plusTage } from '../../src/lib
 import type { Db } from '../../src/lib/server/db/index.ts';
 import {
 	fantasyGemeldet,
+	fantasySpieler,
 	fantasyTeilnahme,
 	fantasyVorgabe,
 	icBegegnung,
@@ -44,6 +45,8 @@ describe('Beispiel-Saison für TCO Fantasy', () => {
 		const { saison } = await legeBeispielFantasyAn(db, jetzt);
 		expect(saison).toBe(2027);
 		expect(await ladeFantasySaison(db)).toBe(2027);
+		// Die Spieler-Schlüssel legt das Skript an, nicht erst das Lesen einer Seite.
+		expect((await db.select().from(fantasySpieler)).length).toBeGreaterThan(0);
 
 		const runden = await ladeRunden(db, 2027);
 		expect(offeneRunde(runden, jetzt)?.nummer).toBe(3);

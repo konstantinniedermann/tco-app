@@ -30,6 +30,7 @@ import {
 import type { Platz } from './aufstellung.ts';
 import { schreibeFest } from './festschreiben.ts';
 import { ladeRunden } from './runde.ts';
+import { legeSchluesselAn } from './spieler.ts';
 import type { Runde } from './runde.ts';
 
 let eigene: EigeneDatenbank;
@@ -93,6 +94,8 @@ async function spielplan() {
 			});
 		}
 	}
+	// Schlüssel legt sonst der stündliche Lauf an.
+	await legeSchluesselAn(db());
 	const runden = await ladeRunden(db(), S);
 	r1 = runden.find((r) => r.nummer === 1)!;
 	r2 = runden.find((r) => r.nummer === 2)!;

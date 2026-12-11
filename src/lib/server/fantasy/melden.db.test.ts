@@ -29,6 +29,7 @@ import { erstelleSitzung, pruefeSitzung } from '../login/sitzung.ts';
 import { machMit, speichereAufstellung, type Platz } from './aufstellung.ts';
 import { meldeFantasy, meldeResultat, type FantasyMeldeDienste } from './melden.ts';
 import { ladeRunden, type Runde } from './runde.ts';
+import { legeSchluesselAn } from './spieler.ts';
 
 let eigene: EigeneDatenbank;
 beforeAll(async () => {
@@ -105,6 +106,8 @@ async function spielplan() {
 			await legeBegegnungAn(db(), { saison: S, teamId: t, begegnungId: 10 + runde, runde, datum });
 		}
 	}
+	// Schlüssel legt sonst der stündliche Lauf an.
+	await legeSchluesselAn(db());
 	const runden = await ladeRunden(db(), S);
 	[r1, r2, r3] = [1, 2, 3].map((n) => runden.find((r) => r.nummer === n)!);
 }
