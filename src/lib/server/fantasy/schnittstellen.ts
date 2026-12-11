@@ -333,11 +333,31 @@ export function getFantasyAufstellung(d: FantasyDienste, e: FantasyEreignis): Pr
 		const a = daten ? waehleGueltige(daten.zeilen, daten.stand, runde) : null;
 		if (!daten || !a) return nichtGefunden();
 
-		const einsaetze = gespielt
-			? (await ladeRundenUndEinsaetze(d.db, saison, zeit)).einsaetze.filter(
-					(x) => x.runde === runde.nummer
-				)
-			: [];
+		// Die Wertung rechnet einmal für Einsätze, Rang und Stand der Runde; die Seite braucht die
+		// Rangliste nicht mehr dazu (FR-62: Rang und Name nur, wo die Rangliste sie zeigt).
+		const w = await ladeWertung(d.db, saison, zeit);
+		const einsaetze = gespielt ? w.einsaetze.filter((x) => x.runde === runde.nummer) : [];
+		const voll = istVoll(d, saison);
+		const rundeW = w.runden.find((r) => r.nummer === runde.nummer);
+		const imRang = (z: { teilnahmeId: number }) => z.teilnahmeId === teilnahme.id;
+		const inRunde = voll ? rundeW?.rangliste.find(imRang) : undefined;
+		const gesamtZeile =
+			w.runden.length === 0
+				? undefined
+				: eigene
+					? w.gesamt.find(imRang)
+					: w.gesamt.find((z) => imRang(z) && (voll || z.rang <= 10));
+		const zeile = inRunde ?? gesamtZeile;
+		const person = {
+			eigene,
+			name: zeile ? `${zeile.vorname} ${zeile.nachname}` : '',
+			rang: inRunde?.rang ?? null,
+			// Wie viele die Rangliste der Runde zählt (wo sie sichtbar ist).
+			von: voll && rundeW && rundeW.rangliste.length > 0 ? rundeW.rangliste.length : null
+		};
+		const rundeStand = rundeW
+			? { stichtag: rundeW.stichtag.toISOString(), fertig: rundeW.fertig, fehlend: rundeW.fehlend }
+			: null;
 		const berechnet = aufstellungPunkte(a.plaetze, einsaetze);
 		const stIds = a.plaetze.flatMap((p) => [p.prio1, p.prio2]);
 		const schluessel = await ladeSchluessel(d.db, stIds);
@@ -391,6 +411,8 @@ export function getFantasyAufstellung(d: FantasyDienste, e: FantasyEreignis): Pr
 			runde: a.runde,
 			punkte: gespielt ? punkte(berechnet.zehntel) : null,
 			runden,
+			person,
+			rundeStand,
 			plaetze: geordnet.map(({ p, b }) => {
 				const spiel = spiele.get(p.teamId);
 				const captainVerdoppelt = (zehntel: number) => punkte(p.captain ? zehntel * 2 : zehntel);

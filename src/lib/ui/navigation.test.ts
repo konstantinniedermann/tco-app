@@ -238,6 +238,8 @@ describe('Bereich TCO Fantasy (UI-Leitbild, Rahmen «Fantasy»)', () => {
 		expect(fantasyReiterVon('/fantasy')).toBe('/fantasy');
 		expect(fantasyReiterVon('/fantasy/mitmachen')).toBe('/fantasy');
 		expect(fantasyReiterVon(aufstellung)).toBe('/fantasy/rangliste');
+		expect(fantasyReiterVon(aufstellung, false)).toBe('/fantasy/rangliste');
+		expect(fantasyReiterVon(aufstellung, true)).toBe('/fantasy');
 		expect(fantasyReiterVon('/fantasy/spieler')).toBe('/fantasy/spieler');
 		expect(fantasyReiterVon('/fantasy/regeln')).toBe('/fantasy/regeln');
 		expect(fantasyReiterVon('/profil')).toBeNull();

@@ -143,6 +143,10 @@ export type AufstellungDetail = {
 	punkte: number | null;
 	/** Runden nach ihrem Stichtag mit gültiger Aufstellung dieser Teilnahme, aufsteigend. */
 	runden: number[];
+	/** Wer die Person ist und wo sie in dieser Runde steht; `rang` nur, wo die Rangliste ihn zeigt. */
+	person: { eigene: boolean; name: string; rang: number | null; von: number | null };
+	/** Stand der Runde; `null` vor ihrem Stichtag. */
+	rundeStand: { stichtag: string; fertig: boolean; fehlend: number } | null;
 	plaetze: {
 		teamId: number;
 		teamName: string;

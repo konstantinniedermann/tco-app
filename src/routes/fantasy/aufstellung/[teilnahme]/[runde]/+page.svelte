@@ -29,20 +29,12 @@
 	const runde = $derived(angezeigt.runde);
 	const aufstellung = $derived(angezeigt.aufstellung);
 
-	const rangliste = $derived(data.rangliste);
-	const eigene = $derived(rangliste.eigene?.teilnahme === data.teilnahme);
-	const rundeDaten = $derived(rangliste.runden.find((r) => r.nummer === runde));
-	// Wer die Person ist und wo sie in der Runde steht, kommt aus der Rangliste; nach dem Jahr der
-	// Saison fehlen die Runden dort, die eigene Zeile bleibt.
-	const eintrag = $derived(
-		rundeDaten?.rangliste.find((z) => z.teilnahme === data.teilnahme) ??
-			(eigene
-				? rangliste.eigene
-				: (rangliste.gesamt.find((z) => z.teilnahme === data.teilnahme) ?? null))
-	);
-	const rang = $derived(
-		rundeDaten?.rangliste.find((z) => z.teilnahme === data.teilnahme)?.rang ?? null
-	);
+	const eigene = $derived(data.eigene);
+	// Wer die Person ist und wo sie in der Runde steht, nennt die Aufstellung der gezeigten Runde.
+	const person = $derived(aufstellung?.person ?? null);
+	const rundeDaten = $derived(aufstellung?.rundeStand ?? null);
+	const rang = $derived(person?.rang ?? null);
+	const von = $derived(person?.von ?? null);
 	const fest = $derived(aufstellung?.punkte !== null && aufstellung?.punkte !== undefined);
 	// Die Rundenwahl nur nach dem Stichtag, über die Runden mit Aufstellung dieser Teilnahme.
 	const mitRundenwahl = $derived(fest && (aufstellung?.runden.includes(runde) ?? false));
@@ -78,7 +70,7 @@
 			? `Runde ${runde}`
 			: eigene
 				? `${fest ? 'Resultate' : 'Aufstellung'} Runde ${runde}`
-				: `${eintrag?.name ?? 'Aufstellung'} · Runde ${runde}`
+				: `${person?.name || 'Aufstellung'} · Runde ${runde}`
 	);
 
 	// Wechselt die gezeigte Runde: lädt ihre Aufstellung und ersetzt die Adresse, ohne Eintrag im
@@ -155,7 +147,7 @@
 	<h1 data-kopftitel={kopftitel}>Aufstellung</h1>
 	<p>Für diese Runde gibt es keine Aufstellung.</p>
 {:else}
-	<h1 data-kopftitel={kopftitel}>{eigene ? 'Aufstellung' : (eintrag?.name ?? 'Aufstellung')}</h1>
+	<h1 data-kopftitel={kopftitel}>{eigene ? 'Aufstellung' : person?.name || 'Aufstellung'}</h1>
 	<p class="leise">{untertitel}</p>
 	{#if mitRundenwahl}
 		<Rundenwahl
@@ -178,12 +170,7 @@
 {#snippet karten(a: AufstellungDetail)}
 	{#if eigene && a.punkte !== null}
 		<section class="karte" aria-label="Punktestand">
-			<Punktestand
-				punkte={a.punkte}
-				{rang}
-				von={rundeDaten && rundeDaten.rangliste.length > 0 ? rundeDaten.rangliste.length : null}
-				{vorlaeufig}
-			/>
+			<Punktestand punkte={a.punkte} {rang} {von} {vorlaeufig} />
 		</section>
 	{/if}
 	<section class="karte" aria-labelledby="plaetze-titel">

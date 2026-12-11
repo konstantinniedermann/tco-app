@@ -79,8 +79,14 @@ export function istFantasy(routeId: string | null): boolean {
 	return routeId !== null && (routeId === '/fantasy' || routeId.startsWith('/fantasy/'));
 }
 
-/** Reiter, unter dem eine Seite des Bereichs steht (die fremde Aufstellung unter *Rangliste*). */
-export function fantasyReiterVon(routeId: string | null): FantasyReiter | null {
+/**
+ * Reiter, unter dem eine Seite des Bereichs steht: die fremde Aufstellung unter *Rangliste*, die
+ * eigene (`eigene`) unter *Aufstellung*; ohne Angabe gilt sie als fremde.
+ */
+export function fantasyReiterVon(
+	routeId: string | null,
+	eigene: boolean = false
+): FantasyReiter | null {
 	if (!istFantasy(routeId)) return null;
 	switch (routeId) {
 		case '/fantasy/rangliste':
@@ -88,7 +94,7 @@ export function fantasyReiterVon(routeId: string | null): FantasyReiter | null {
 		case '/fantasy/regeln':
 			return routeId;
 		case '/fantasy/aufstellung/[teilnahme]/[runde]':
-			return '/fantasy/rangliste';
+			return eigene ? '/fantasy' : '/fantasy/rangliste';
 		default:
 			return '/fantasy';
 	}

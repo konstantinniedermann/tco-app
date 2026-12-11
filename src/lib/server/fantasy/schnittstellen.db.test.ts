@@ -819,6 +819,43 @@ describe('Schnittstellen für TCO Fantasy: Punkte', () => {
 		expect(nach.text).not.toMatch(/9\d{5}/);
 	});
 
+	test('Aufstellung: person und rundeStand gleich den Angaben der Rangliste (eigene, fremde, voll, nicht voll)', async () => {
+		const danach: FantasyDienste = { ...dp, jetzt: () => SILVESTER_DANACH };
+		for (const dienste of [dp, danach]) {
+			const voll = dienste === dp;
+			const konto = mitglieder[11].konto;
+			const r = JSON.parse((await rangliste(konto, dienste)).text);
+			const lauf = voll ? [0, 5, 11] : [11];
+			for (const i of lauf) {
+				const a = JSON.parse(
+					(await aufstellung(konto, mitglieder[i].teilnahmeId, 1, dienste)).text
+				);
+				const runde = r.runden[0];
+				const z =
+					runde.rangliste.find(
+						(x: { teilnahme: number }) => x.teilnahme === mitglieder[i].teilnahmeId
+					) ?? null;
+				expect(a.person).toEqual({
+					eigene: i === 11,
+					name: z?.name ?? r.eigene.name,
+					rang: z?.rang ?? null,
+					von: voll ? runde.rangliste.length : null
+				});
+				expect(a.rundeStand).toEqual({
+					stichtag: runde.stichtag,
+					fertig: runde.fertig,
+					fehlend: runde.fehlend
+				});
+			}
+		}
+		const vor: FantasyDienste = { ...dp, jetzt: () => new Date(st1.getTime() - 1000) };
+		const e = JSON.parse(
+			(await aufstellung(mitglieder[2].konto, mitglieder[2].teilnahmeId, 1, vor)).text
+		);
+		expect(e.person).toMatchObject({ eigene: true, rang: null });
+		expect(e.rundeStand).toBeNull();
+	});
+
 	test('Aufstellung: eigene vor dem Stichtag sichtbar mit punkte null', async () => {
 		const vor: FantasyDienste = { ...dp, jetzt: () => new Date(st1.getTime() - 1000) };
 		const r = await aufstellung(mitglieder[2].konto, mitglieder[2].teilnahmeId, 1, vor);
