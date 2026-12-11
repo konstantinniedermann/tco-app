@@ -1,6 +1,6 @@
 // TCO Fantasy: Teilnahme, Aufstellung der offenen Runde speichern und die für eine Runde
 // gültige Aufstellung bestimmen (FR-59, FR-62). Keine HTTP-Kenntnis; Zeit kommt hinein.
-import { and, asc, eq, lte } from 'drizzle-orm';
+import { and, asc, eq, inArray, lte } from 'drizzle-orm';
 import type { Db } from '../db/index.ts';
 import {
 	fantasyAufstellung,
@@ -226,4 +226,89 @@ export async function ladeGueltigeAufstellung(
 			plaetze: await plaetzeVon(db, k.id)
 		});
 	return waehleGueltige(zeilen, m, runde);
+}
+
+export type TeilnahmeDaten = {
+	teilnahmeId: number;
+	mitgliedId: number;
+	vorname: string;
+	nachname: string;
+	rufname: string | null;
+	stand: PersonStand;
+	zeilen: AufstellungsZeile[];
+};
+
+// Alle Teilnahmen einer Saison (oder nur eine) mit Person, Stand und allen Aufstellungen, in
+// höchstens drei Abfragen, unabhängig von der Zahl der Teilnahmen.
+export async function ladeAufstellungenDerSaison(
+	db: Db,
+	saison: number,
+	teilnahmeId?: number
+): Promise<TeilnahmeDaten[]> {
+	const bedingung =
+		teilnahmeId === undefined
+			? eq(fantasyTeilnahme.saison, saison)
+			: and(eq(fantasyTeilnahme.saison, saison), eq(fantasyTeilnahme.id, teilnahmeId));
+	const teilnahmen = await db
+		.select({
+			teilnahmeId: fantasyTeilnahme.id,
+			mitgliedId: fantasyTeilnahme.mitgliedId,
+			vorname: mitglied.vorname,
+			nachname: mitglied.nachname,
+			rufname: mitglied.rufname,
+			status: mitglied.status,
+			austrittAm: mitglied.austrittAm,
+			vorgemerktAm: mitglied.vorgemerktAm
+		})
+		.from(fantasyTeilnahme)
+		.innerJoin(mitglied, eq(mitglied.id, fantasyTeilnahme.mitgliedId))
+		.where(bedingung);
+	if (teilnahmen.length === 0) return [];
+
+	const kopfzeilen = await db
+		.select({
+			id: fantasyAufstellung.id,
+			teilnahmeId: fantasyAufstellung.teilnahmeId,
+			runde: fantasyAufstellung.runde,
+			uebernommenAus: fantasyAufstellung.uebernommenAus
+		})
+		.from(fantasyAufstellung)
+		.innerJoin(fantasyTeilnahme, eq(fantasyTeilnahme.id, fantasyAufstellung.teilnahmeId))
+		.where(bedingung)
+		.orderBy(asc(fantasyAufstellung.runde));
+	const plaetze =
+		kopfzeilen.length === 0
+			? []
+			: await db
+					.select({
+						aufstellungId: fantasyPlatz.aufstellungId,
+						teamId: fantasyPlatz.teamId,
+						prio1: fantasyPlatz.prio1,
+						prio2: fantasyPlatz.prio2,
+						captain: fantasyPlatz.captain
+					})
+					.from(fantasyPlatz)
+					.where(
+						inArray(
+							fantasyPlatz.aufstellungId,
+							kopfzeilen.map((k) => k.id)
+						)
+					)
+					.orderBy(asc(fantasyPlatz.teamId));
+
+	const plaetzeJe = new Map<number, Platz[]>();
+	for (const { aufstellungId, ...platz } of plaetze)
+		plaetzeJe.set(aufstellungId, [...(plaetzeJe.get(aufstellungId) ?? []), platz]);
+	const zeilenJe = new Map<number, AufstellungsZeile[]>();
+	for (const k of kopfzeilen)
+		zeilenJe.set(k.teilnahmeId, [
+			...(zeilenJe.get(k.teilnahmeId) ?? []),
+			{ runde: k.runde, uebernommenAus: k.uebernommenAus, plaetze: plaetzeJe.get(k.id) ?? [] }
+		]);
+
+	return teilnahmen.map(({ status, austrittAm, vorgemerktAm, ...person }) => ({
+		...person,
+		stand: { status, austrittAm, vorgemerktAm },
+		zeilen: zeilenJe.get(person.teilnahmeId) ?? []
+	}));
 }

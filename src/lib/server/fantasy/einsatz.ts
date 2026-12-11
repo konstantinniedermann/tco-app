@@ -28,7 +28,7 @@ export type Einsatz = {
 	partie: Partie;
 };
 
-type Eigene = {
+export type Eigene = {
 	teamId: number;
 	runde: number;
 	liga: string;
@@ -40,7 +40,7 @@ type Eigene = {
 const schluessel = (teamId: number, begegnungId: number) => `${teamId}:${begegnungId}`;
 
 // Eigene Begegnungen einer Saison (Gruppe und Auf-/Abstieg) mit Runde und Liga; nur Teams `ic`.
-async function ladeEigene(db: Db, saison: number): Promise<Map<string, Eigene>> {
+export async function ladeEigene(db: Db, saison: number): Promise<Map<string, Eigene>> {
 	const gruppe = await db
 		.select({
 			teamId: icBegegnung.teamId,
@@ -111,8 +111,13 @@ async function ladeEigene(db: Db, saison: number): Promise<Map<string, Eigene>> 
 	return eigene;
 }
 
-export async function ladeEinsaetze(db: Db, saison: number): Promise<Einsatz[]> {
-	const eigene = await ladeEigene(db, saison);
+// `eigene`: schon geladene Begegnungen der Saison, damit ein Aufrufer sie nur einmal lädt.
+export async function ladeEinsaetze(
+	db: Db,
+	saison: number,
+	eigene?: Map<string, Eigene>
+): Promise<Einsatz[]> {
+	eigene ??= await ladeEigene(db, saison);
 	const partien = await db
 		.select({
 			teamId: icPartie.teamId,
@@ -215,9 +220,10 @@ export async function ladeSpieleDerRunde(
 // Eigene Begegnungen einer Saison mit Runde, Team und ob schon ein Bericht gespeichert ist.
 async function ladeBegegnungenMitBericht(
 	db: Db,
-	saison: number
+	saison: number,
+	eigene?: Map<string, Eigene>
 ): Promise<{ teamId: number; runde: number; hatBericht: boolean }[]> {
-	const eigene = await ladeEigene(db, saison);
+	eigene ??= await ladeEigene(db, saison);
 	const berichte = await db
 		.select({ teamId: icBericht.teamId, begegnungId: icBericht.begegnungId })
 		.from(icBericht)
@@ -233,10 +239,11 @@ async function ladeBegegnungenMitBericht(
 // Je Runde: eigene Begegnungen und wie viele davon noch keinen Bericht haben.
 export async function ladeRundenStand(
 	db: Db,
-	saison: number
+	saison: number,
+	eigene?: Map<string, Eigene>
 ): Promise<Map<number, { begegnungen: number; fehlend: number }>> {
 	const stand = new Map<number, { begegnungen: number; fehlend: number }>();
-	for (const b of await ladeBegegnungenMitBericht(db, saison)) {
+	for (const b of await ladeBegegnungenMitBericht(db, saison, eigene)) {
 		const z = stand.get(b.runde) ?? { begegnungen: 0, fehlend: 0 };
 		z.begegnungen += 1;
 		if (!b.hatBericht) z.fehlend += 1;

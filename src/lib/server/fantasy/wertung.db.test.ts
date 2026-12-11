@@ -12,8 +12,10 @@ import {
 	legeTeamAn
 } from '../../../../tests/hilfen/fantasy.ts';
 import { legeMitgliedAn } from '../../../../tests/hilfen/mitglieder.ts';
+import { zaehlendeDb } from '../../../../tests/hilfen/zaehlen.ts';
 import {
 	fantasyAufstellung,
+	fantasyPlatz,
 	fantasySpieler,
 	fantasyTeilnahme,
 	fantasyVorgabe,
@@ -289,5 +291,82 @@ describe('ladeWertung', () => {
 		expect(w.runden.find((r) => r.nummer === 2)!.rangliste.map((x) => x.nachname)).toEqual([
 			'Beta'
 		]);
+	});
+});
+
+describe('Abfragen der Wertung', () => {
+	// Fügt Teilnahmen mit je eigener Aufstellung in R1 und R4 hinzu; die übrigen Runden fallen zurück.
+	async function fuegeTeilnahmenHinzu(von: number, bis: number) {
+		const mitglieder = await db()
+			.insert(mitglied)
+			.values(
+				Array.from({ length: bis - von }, (_, i) => ({
+					vorname: 'Vera',
+					nachname: `Zaehl${von + i}`,
+					strasse: 'Erfundenweg 1',
+					plz: '4600',
+					ort: 'Olten',
+					email: `zaehl-${von + i}@example.org`
+				}))
+			)
+			.returning({ id: mitglied.id });
+		const teilnahmen = await db()
+			.insert(fantasyTeilnahme)
+			.values(mitglieder.map((m) => ({ mitgliedId: m.id, saison: S, seit: VOR })))
+			.returning({ id: fantasyTeilnahme.id });
+		const aufstellungen = await db()
+			.insert(fantasyAufstellung)
+			.values(
+				teilnahmen.flatMap((t) =>
+					[1, 4].map((runde) => ({ teilnahmeId: t.id, runde, gespeichertAm: VOR }))
+				)
+			)
+			.returning({ id: fantasyAufstellung.id });
+		await db()
+			.insert(fantasyPlatz)
+			.values(
+				aufstellungen.flatMap((a) =>
+					[1, 2].map((t) => ({
+						aufstellungId: a.id,
+						teamId: t,
+						prio1: sp(t, 1),
+						prio2: sp(t, 2),
+						captain: t === 1
+					}))
+				)
+			);
+	}
+
+	async function zaehleWertung(): Promise<{ anzahl: number; ms: number }> {
+		const z = zaehlendeDb(db());
+		const start = performance.now();
+		const w = await ladeWertung(z.db, S, new Date('2099-01-01T00:00:00Z'));
+		const ms = Math.round(performance.now() - start);
+		expect(w.runden).toHaveLength(6);
+		return { anzahl: z.anzahl(), ms };
+	}
+
+	test('Abfragen der Wertung hängen nicht von Teilnehmenden ab', async () => {
+		for (let t = 1; t <= 2; t++) {
+			for (let runde = 3; runde <= 6; runde++) {
+				await legeBegegnungAn(db(), {
+					saison: S,
+					teamId: t,
+					begegnungId: 10 + runde,
+					runde,
+					datum: `2027-0${runde + 3}-15`
+				});
+			}
+		}
+		await fuegeTeilnahmenHinzu(0, 10);
+		const bei10 = await zaehleWertung();
+		await fuegeTeilnahmenHinzu(10, 100);
+		const bei100 = await zaehleWertung();
+		console.info(
+			`Wertung, 6 Runden: 10 Teilnahmen ${bei10.anzahl} Abfragen in ${bei10.ms} ms; ` +
+				`100 Teilnahmen ${bei100.anzahl} Abfragen in ${bei100.ms} ms`
+		);
+		expect(bei100.anzahl).toBe(bei10.anzahl);
+		expect(bei100.anzahl).toBeLessThanOrEqual(12);
 	});
 });
