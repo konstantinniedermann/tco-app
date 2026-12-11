@@ -21,6 +21,7 @@ import {
 	fantasyTeilnahme
 } from '../db/schema.ts';
 import { erstelleSitzung, pruefeSitzung, type AngemeldetesKonto } from '../login/sitzung.ts';
+import { ladeGueltigeAufstellung } from './aufstellung.ts';
 import { ladeRunden } from './runde.ts';
 import { legeSchluesselAn } from './spieler.ts';
 import {
@@ -1265,6 +1266,10 @@ describe('Abfragen der Schnittstellen (#116)', () => {
 			getFantasy({ ...d, db, jetzt: () => MITTE }, get(konto)),
 		getFantasySpieler: (db: FantasyDienste['db']) =>
 			getFantasySpieler({ ...d, db, jetzt: () => MITTE }, get(konto)),
+		getFantasyRangliste: (db: FantasyDienste['db']) =>
+			getFantasyRangliste({ ...d, db, jetzt: () => MITTE }, get(konto)),
+		getFantasyEinstieg: (db: FantasyDienste['db']) =>
+			getFantasyEinstieg({ ...d, db, jetzt: () => MITTE }, get(konto)),
 		getFantasyAufstellung: (db: FantasyDienste['db']) =>
 			getFantasyAufstellung(
 				{ ...d, db, jetzt: () => MITTE },
@@ -1275,6 +1280,44 @@ describe('Abfragen der Schnittstellen (#116)', () => {
 				})
 			)
 	};
+
+	test('Aufstellung der eigenen Teilnahme: Abfragen hängen nicht von den Runden ab', async () => {
+		const eigenes = await einloggen();
+		const [t] = await e.db
+			.insert(fantasyTeilnahme)
+			.values({ mitgliedId: eigenes.mitgliedId, saison: S, seit: VOR })
+			.returning({ id: fantasyTeilnahme.id });
+		const legeRundeAn = async (runde: number) => {
+			const [a] = await e.db
+				.insert(fantasyAufstellung)
+				.values({ teilnahmeId: t.id, runde, gespeichertAm: VOR })
+				.returning({ id: fantasyAufstellung.id });
+			await e.db.insert(fantasyPlatz).values(
+				[1, 2].map((team) => ({
+					aufstellungId: a.id,
+					teamId: team,
+					prio1: sp(team, 1),
+					prio2: sp(team, 2),
+					captain: team === 1
+				}))
+			);
+		};
+		const offene = (await ladeRunden(e.db, S)).find((r) => r.nummer === 5)!;
+		const messe = async () => {
+			const z = zaehlendeDb(e.db);
+			const a = await getFantasyEinstieg({ ...d, db: z.db, jetzt: () => MITTE }, get(eigenes));
+			expect(a.status).toBe(200);
+			const einstieg = z.anzahl();
+			z.zuruecksetzen();
+			expect(await ladeGueltigeAufstellung(z.db, t.id, offene)).not.toBeNull();
+			return { einstieg, gueltige: z.anzahl() };
+		};
+		await legeRundeAn(1);
+		const eine = await messe();
+		for (let runde = 2; runde <= 6; runde++) await legeRundeAn(runde);
+		const sechs = await messe();
+		expect(sechs).toEqual(eine);
+	});
 
 	async function zaehleAlle(): Promise<Record<string, number>> {
 		const anzahl: Record<string, number> = {};

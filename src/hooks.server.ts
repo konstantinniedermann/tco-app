@@ -15,8 +15,9 @@ import { starteZeitgeber, STUNDE } from './lib/server/zeitgeber.ts';
 
 // Die App startet nicht ohne Schlüssel und Mail-Einstellungen. Beim Bauen läuft `init` mit
 // (z. B. für die SPA-Rückfallseite), dort gibt es die Einstellungen nicht.
-// `ZEITGEBER=aus` schaltet den täglichen Löschlauf, den Interclub-Abruf und den Fantasy-Lauf (Schlüssel anlegen `legeSchluesselAn`, Festschreiben samt leerer Zeilen, Melden) ab (E2E). Den Abruf
-// gibt es nur mit `IC_ABRUF=an` (Test, Live), lokal nie (DS-08).
+// `ZEITGEBER=aus` schaltet den täglichen Löschlauf, den Interclub-Abruf und den Fantasy-Lauf
+// (Schlüssel anlegen `legeSchluesselAn`, Festschreiben samt leerer Zeilen, Melden) ab (E2E). Den
+// Abruf gibt es nur mit `IC_ABRUF=an` (Test, Live), lokal nie (DS-08).
 export const init: ServerInit = () => {
 	if (building) return;
 	leseEinstellungen();

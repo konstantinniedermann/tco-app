@@ -23,7 +23,6 @@ export async function schreibeFest(db: Db, jetzt: Date): Promise<number> {
 			const gueltig = waehleGueltige(t.zeilen, t.stand, runde);
 			let zeile;
 			if (gueltig) {
-				if (gueltig.plaetze.length === 0) continue;
 				zeile = { uebernommenAus: gueltig.runde, plaetze: gueltig.plaetze };
 			} else if (!mitgliedAmStichtag(t.stand, runde.stichtag)) {
 				zeile = { uebernommenAus: null, plaetze: [] };

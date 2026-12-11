@@ -1,6 +1,6 @@
 // TCO Fantasy: Teilnahme, Aufstellung der offenen Runde speichern und die für eine Runde
 // gültige Aufstellung bestimmen (FR-59, FR-62). Keine HTTP-Kenntnis; Zeit kommt hinein.
-import { and, asc, eq, inArray, lte } from 'drizzle-orm';
+import { and, asc, eq, inArray } from 'drizzle-orm';
 import type { Db } from '../db/index.ts';
 import {
 	fantasyAufstellung,
@@ -127,19 +127,6 @@ export type GueltigeAufstellung = {
 	plaetze: Platz[];
 };
 
-async function plaetzeVon(db: Db, aufstellungId: number): Promise<Platz[]> {
-	return db
-		.select({
-			teamId: fantasyPlatz.teamId,
-			prio1: fantasyPlatz.prio1,
-			prio2: fantasyPlatz.prio2,
-			captain: fantasyPlatz.captain
-		})
-		.from(fantasyPlatz)
-		.where(eq(fantasyPlatz.aufstellungId, aufstellungId))
-		.orderBy(asc(fantasyPlatz.teamId));
-}
-
 export type PersonStand = {
 	status: string;
 	austrittAm: Date | null;
@@ -197,38 +184,14 @@ export async function ladeGueltigeAufstellung(
 	teilnahmeId: number,
 	runde: Runde
 ): Promise<GueltigeAufstellung | null> {
-	const [m] = await db
-		.select({
-			status: mitglied.status,
-			austrittAm: mitglied.austrittAm,
-			vorgemerktAm: mitglied.vorgemerktAm
-		})
+	const [saisonZeile] = await db
+		.select({ saison: fantasyTeilnahme.saison })
 		.from(fantasyTeilnahme)
-		.innerJoin(mitglied, eq(mitglied.id, fantasyTeilnahme.mitgliedId))
 		.where(eq(fantasyTeilnahme.id, teilnahmeId));
-	if (!m) return null;
-
-	const kopfzeilen = await db
-		.select({
-			id: fantasyAufstellung.id,
-			runde: fantasyAufstellung.runde,
-			uebernommenAus: fantasyAufstellung.uebernommenAus
-		})
-		.from(fantasyAufstellung)
-		.where(
-			and(
-				eq(fantasyAufstellung.teilnahmeId, teilnahmeId),
-				lte(fantasyAufstellung.runde, runde.nummer)
-			)
-		);
-	const zeilen: AufstellungsZeile[] = [];
-	for (const k of kopfzeilen)
-		zeilen.push({
-			runde: k.runde,
-			uebernommenAus: k.uebernommenAus,
-			plaetze: await plaetzeVon(db, k.id)
-		});
-	return waehleGueltige(zeilen, m, runde);
+	if (!saisonZeile) return null;
+	// Feste Zahl Abfragen, auch bei vielen Runden; spätere Runden ignoriert `waehleGueltige`.
+	const [t] = await ladeAufstellungenDerSaison(db, saisonZeile.saison, teilnahmeId);
+	return t ? waehleGueltige(t.zeilen, t.stand, runde) : null;
 }
 
 export type TeilnahmeDaten = {

@@ -4,8 +4,9 @@ import { leiteUmBeimLaden } from '../../../../../lib/login/waechter.ts';
 import type { PageLoad } from './$types';
 
 // Eine Aufstellung einer Runde, die eigene oder die einer anderen Person. Name, Rang, Stand der
-// Runde und Plätze kommen aus der Aufstellung selbst. `eigene` liest auch der Reiter. Gibt es die Aufstellung nicht oder darf
-// das Konto sie nicht sehen (`nicht-gefunden`), zeigt die Seite das als Text, keine Fehlerseite.
+// Runde und Plätze kommen aus der Aufstellung selbst. `eigene` liest auch der Reiter. Gibt es die
+// Aufstellung nicht oder darf das Konto sie nicht sehen (`nicht-gefunden`), zeigt die Seite das
+// als Text, keine Fehlerseite.
 export const load: PageLoad = async ({ fetch, params }) => {
 	const teilnahme = Number(params.teilnahme);
 	const runde = Number(params.runde);
