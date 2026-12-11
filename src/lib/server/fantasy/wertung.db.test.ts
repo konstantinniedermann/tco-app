@@ -27,6 +27,11 @@ import {
 	icTeam,
 	mitglied
 } from '../db/schema.ts';
+import {
+	erfasseWiedereintritt,
+	merkeZumLoeschenVor,
+	nimmLoeschungZurueck
+} from '../admin/mitgliedschaft.ts';
 import { machMit, speichereAufstellung } from './aufstellung.ts';
 import type { Platz } from './aufstellung.ts';
 import { schreibeFest } from './festschreiben.ts';
@@ -290,6 +295,124 @@ describe('ladeWertung', () => {
 		const w = await ladeWertung(db(), S, nach(r2));
 		expect(w.runden.find((r) => r.nummer === 2)!.rangliste.map((x) => x.nachname)).toEqual([
 			'Beta'
+		]);
+	});
+});
+
+describe('Lücke nach Austritt oder Vormerkung (Entscheid 1)', () => {
+	let r3: Runde;
+	let r5: Runde;
+	let urheber: { art: 'admin'; mitgliedId: number };
+
+	beforeEach(async () => {
+		for (let t = 1; t <= 2; t++) {
+			for (const [runde, datum] of [
+				[3, '2027-05-22'],
+				[4, '2027-05-29'],
+				[5, '2027-06-05']
+			] as const) {
+				await legeBegegnungAn(db(), {
+					saison: S,
+					teamId: t,
+					begegnungId: 10 + runde,
+					runde,
+					datum
+				});
+			}
+		}
+		const runden = await ladeRunden(db(), S);
+		r3 = runden.find((r) => r.nummer === 3)!;
+		r5 = runden.find((r) => r.nummer === 5)!;
+		const { mitgliedId } = await legeMitgliedAn(db(), { vorname: 'Ada', nachname: 'Admin' });
+		urheber = { art: 'admin', mitgliedId };
+		for (const runde of [1, 2, 3]) {
+			await einsatz(1, 1, runde, SIEG);
+			await einsatz(2, 1, runde, SIEG);
+		}
+	});
+
+	const namen = (w: Awaited<ReturnType<typeof ladeWertung>>, runde: number) =>
+		w.runden.find((r) => r.nummer === runde)!.rangliste.map((x) => x.nachname);
+
+	test('Wiedereintritt: die Lücke bleibt ohne Punkte, Runden vor dem Austritt behalten ihre', async () => {
+		const alpha = await dabei('Alpha', 1);
+		await dabei('Beta', 1);
+		await schreibeFest(db(), nach(r1));
+		await db()
+			.update(mitglied)
+			.set({ status: 'ausgetreten', austrittAm: new Date(r1.stichtag.getTime() + 1000) })
+			.where(eq(mitglied.id, alpha));
+		await schreibeFest(db(), nach(r2));
+		await schreibeFest(db(), nach(r3));
+		expect(await erfasseWiedereintritt(db(), urheber, alpha, nach(r3))).toBe('ok');
+
+		const w = await ladeWertung(db(), S, nach(r3));
+		expect(namen(w, 1).sort()).toEqual(['Alpha', 'Beta']);
+		expect(namen(w, 2)).toEqual(['Beta']);
+		expect(namen(w, 3)).toEqual(['Beta']);
+		const punkteR1 = w.runden
+			.find((r) => r.nummer === 1)!
+			.rangliste.find((x) => x.nachname === 'Alpha')!;
+		const gesamt = w.gesamt.find((x) => x.nachname === 'Alpha')!;
+		expect(punkteR1.zehntel).toBeGreaterThan(0);
+		expect(gesamt.zehntel).toBe(punkteR1.zehntel);
+	});
+
+	test('Vormerkung und Zurücknahme: dieselbe Lücke', async () => {
+		const alpha = await dabei('Alpha', 1);
+		await dabei('Beta', 1);
+		await schreibeFest(db(), nach(r1));
+		const vormerkung = new Date(r1.stichtag.getTime() + 1000);
+		expect(await merkeZumLoeschenVor(db(), urheber, alpha, vormerkung)).toMatchObject({
+			ergebnis: 'ok'
+		});
+		await schreibeFest(db(), nach(r2));
+		await schreibeFest(db(), nach(r3));
+		expect(await nimmLoeschungZurueck(db(), urheber, alpha, nach(r3))).toBe('ok');
+
+		const w = await ladeWertung(db(), S, nach(r3));
+		expect(namen(w, 1).sort()).toEqual(['Alpha', 'Beta']);
+		expect(namen(w, 2)).toEqual(['Beta']);
+		expect(namen(w, 3)).toEqual(['Beta']);
+		const punkteR1 = w.runden
+			.find((r) => r.nummer === 1)!
+			.rangliste.find((x) => x.nachname === 'Alpha')!;
+		expect(w.gesamt.find((x) => x.nachname === 'Alpha')!.zehntel).toBe(punkteR1.zehntel);
+	});
+
+	test('nach dem Wiedereintritt zählt die neue eigene Aufstellung wieder, die Folgerunde übernimmt sie', async () => {
+		const alpha = await dabei('Alpha', 1);
+		await schreibeFest(db(), nach(r1));
+		await db()
+			.update(mitglied)
+			.set({ status: 'ausgetreten', austrittAm: new Date(r1.stichtag.getTime() + 1000) })
+			.where(eq(mitglied.id, alpha));
+		await schreibeFest(db(), nach(r3));
+		expect(await erfasseWiedereintritt(db(), urheber, alpha, nach(r3))).toBe('ok');
+		const neu: Platz[] = [1, 2].map((t) => ({
+			teamId: t,
+			prio1: sp(t, 2),
+			prio2: sp(t, 3),
+			captain: t === 1
+		}));
+		expect(await speichereAufstellung(db(), alpha, neu, nach(r3))).toBe('ok');
+		await schreibeFest(db(), nach(r5));
+
+		const zeilen = await db()
+			.select({
+				runde: fantasyAufstellung.runde,
+				uebernommenAus: fantasyAufstellung.uebernommenAus
+			})
+			.from(fantasyAufstellung)
+			.innerJoin(fantasyTeilnahme, eq(fantasyTeilnahme.id, fantasyAufstellung.teilnahmeId))
+			.where(eq(fantasyTeilnahme.mitgliedId, alpha))
+			.orderBy(fantasyAufstellung.runde);
+		expect(zeilen).toEqual([
+			{ runde: 1, uebernommenAus: null },
+			{ runde: 2, uebernommenAus: null },
+			{ runde: 3, uebernommenAus: null },
+			{ runde: 4, uebernommenAus: null },
+			{ runde: 5, uebernommenAus: 4 }
 		]);
 	});
 });

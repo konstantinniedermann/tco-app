@@ -25,6 +25,7 @@ import {
 import { ladeRunden } from './runde.ts';
 import type { Runde } from './runde.ts';
 import {
+	ladeAufstellungenDerSaison,
 	ladeGueltigeAufstellung,
 	ladeTeilnahme,
 	machMit,
@@ -426,5 +427,44 @@ describe('Festgeschriebene Kopie und erneutes Speichern', () => {
 			.where(and(eq(fantasyAufstellung.teilnahmeId, t.id), eq(fantasyAufstellung.runde, 2)));
 		expect(z.u).toBeNull();
 		expect((await ladeGueltigeAufstellung(db(), t.id, r2))?.herkunft).toBe('eigene');
+	});
+});
+
+describe('ladeAufstellungenDerSaison', () => {
+	test('lädt nur die Zeilen der Saison; mit Teilnahme nur diese', async () => {
+		const mitgliedId = await dabei();
+		const [alt] = await db()
+			.insert(fantasyTeilnahme)
+			.values({ mitgliedId, saison: S - 1, seit: VOR })
+			.returning({ id: fantasyTeilnahme.id });
+		const [auf] = await db()
+			.insert(fantasyAufstellung)
+			.values({ teilnahmeId: alt.id, runde: 3, gespeichertAm: VOR })
+			.returning({ id: fantasyAufstellung.id });
+		await db()
+			.insert(fantasyPlatz)
+			.values({
+				aufstellungId: auf.id,
+				teamId: 1,
+				prio1: sp(1, 1),
+				prio2: sp(1, 2),
+				captain: true
+			});
+		await speichereAufstellung(db(), mitgliedId, sechs(), VOR);
+		const neu = (await ladeTeilnahme(db(), mitgliedId, S))!;
+
+		const heuer = await ladeAufstellungenDerSaison(db(), S);
+		expect(heuer.map((t) => t.teilnahmeId)).toEqual([neu.id]);
+		expect(heuer[0].zeilen.map((z) => z.runde)).toEqual([1]);
+		expect(heuer[0].zeilen[0].plaetze).toHaveLength(6);
+
+		const vorjahr = await ladeAufstellungenDerSaison(db(), S - 1);
+		expect(vorjahr.map((t) => [t.teilnahmeId, t.zeilen.map((z) => z.runde)])).toEqual([
+			[alt.id, [3]]
+		]);
+
+		const eine = await ladeAufstellungenDerSaison(db(), S, neu.id);
+		expect(eine.map((t) => t.teilnahmeId)).toEqual([neu.id]);
+		expect(await ladeAufstellungenDerSaison(db(), S, alt.id)).toEqual([]);
 	});
 });
