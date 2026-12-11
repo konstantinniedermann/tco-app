@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import {
 	legeEigeneDatenbankAn,
 	ZEIT_EIGENE_DB
@@ -184,6 +184,29 @@ describe('FR-62: Teilnahme', () => {
 			.from(konto)
 			.where(eq(konto.id, kontoId));
 		expect(k.an).toBe(false);
+	});
+
+	test('Beitritt: scheitert das Thema, entsteht keine Teilnahme', async () => {
+		const { mitgliedId } = await legeMitgliedAn(db());
+		await db().execute(
+			sql.raw(`create function pruef_konto_sperre() returns trigger language plpgsql as $$
+				begin
+					if new.mitglied_id = ${mitgliedId} then raise exception 'Konto gesperrt'; end if;
+					return new;
+				end $$`)
+		);
+		await db().execute(
+			sql.raw(
+				'create trigger pruef_konto_sperre before update on konto for each row execute function pruef_konto_sperre()'
+			)
+		);
+		try {
+			await expect(machMit(db(), mitgliedId, VOR)).rejects.toThrow();
+			expect(await ladeTeilnahme(db(), mitgliedId, S)).toBeNull();
+		} finally {
+			await db().execute(sql.raw('drop trigger pruef_konto_sperre on konto'));
+			await db().execute(sql.raw('drop function pruef_konto_sperre()'));
+		}
 	});
 
 	test('ohne Saison keine-saison', async () => {

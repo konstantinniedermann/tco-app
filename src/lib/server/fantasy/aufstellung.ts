@@ -61,14 +61,17 @@ export async function machMit(
 ): Promise<'ok' | 'keine-saison' | 'geschlossen'> {
 	const o = await offen(db, jetzt);
 	if (typeof o === 'string') return o;
-	const neu = await db
-		.insert(fantasyTeilnahme)
-		.values({ mitgliedId, saison: o.saison, seit: jetzt })
-		.onConflictDoNothing()
-		.returning({ id: fantasyTeilnahme.id });
-	// Das Thema «Fantasy» geht nur beim ersten Beitritt an (#108); ein abgestelltes bleibt aus.
-	if (neu.length > 0)
-		await db.update(konto).set({ themaFantasy: true }).where(eq(konto.mitgliedId, mitgliedId));
+	// Teilnahme und Thema in einem Schritt: scheitert eines, bleibt keines.
+	await db.transaction(async (tx) => {
+		const neu = await tx
+			.insert(fantasyTeilnahme)
+			.values({ mitgliedId, saison: o.saison, seit: jetzt })
+			.onConflictDoNothing()
+			.returning({ id: fantasyTeilnahme.id });
+		// Das Thema «Fantasy» geht nur beim ersten Beitritt an (#108); ein abgestelltes bleibt aus.
+		if (neu.length > 0)
+			await tx.update(konto).set({ themaFantasy: true }).where(eq(konto.mitgliedId, mitgliedId));
+	});
 	return 'ok';
 }
 

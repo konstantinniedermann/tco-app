@@ -10,7 +10,9 @@ import {
 	legeEntscheidAn,
 	legeTeamAn
 } from '../../../../tests/hilfen/fantasy.ts';
-import { icBegegnung, icBericht, icEntscheid, icTeam } from '../db/schema.ts';
+import { eq } from 'drizzle-orm';
+import { icBegegnung, icBericht, icEntscheid, icSpieler, icTeam } from '../db/schema.ts';
+import { mitBegegnung } from './spieler.ts';
 import { ladeEinsaetze, ladeRundenStand, ladeSpieleDerRunde } from './einsatz.ts';
 
 let eigene: EigeneDatenbank;
@@ -22,6 +24,7 @@ afterAll(async () => {
 });
 
 async function leere() {
+	await eigene.db.delete(icSpieler);
 	await eigene.db.delete(icBericht);
 	await eigene.db.delete(icEntscheid);
 	await eigene.db.delete(icBegegnung);
@@ -128,6 +131,30 @@ describe('FR-60: ladeEinsaetze', () => {
 		await legeEinsatzAn(eigene.db, { saison: S, teamId: 1, begegnungId: 20, stId: 501 });
 		const e = await ladeEinsaetze(eigene.db, S);
 		expect(e.map((x) => x.runde)).toEqual([9]);
+	});
+
+	test('gleiche Begegnungsnummer in Gruppe und Auf-/Abstieg: Runde der Spielerliste = Runde des Einsatzes', async () => {
+		await leere();
+		await legeTeamAn(eigene.db, { saison: S, teamId: 1 });
+		await legeBegegnungAn(eigene.db, {
+			saison: S,
+			teamId: 1,
+			begegnungId: 30,
+			runde: 2,
+			datum: '2027-05-15'
+		});
+		await legeEntscheidAn(eigene.db, {
+			saison: S,
+			teamId: 1,
+			begegnungId: 30,
+			runde: 9,
+			datum: '2027-06-20'
+		});
+		await legeEinsatzAn(eigene.db, { saison: S, teamId: 1, begegnungId: 30, stId: 501 });
+		const einsaetze = await ladeEinsaetze(eigene.db, S);
+		const liste = await mitBegegnung(eigene.db).where(eq(icSpieler.stId, 501));
+		expect(einsaetze.map((x) => x.runde)).toEqual([2]);
+		expect(liste.map((x) => x.runde)).toEqual([2]);
 	});
 
 	test('Juniorinnen-Team jic und fremde Begegnungen liefern nichts', async () => {

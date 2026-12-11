@@ -99,6 +99,8 @@ export async function ladeEigene(db: Db, saison: number): Promise<Map<string, Ei
 		});
 	}
 	for (const z of entscheide) {
+		// Bei gleicher Nummer gilt die Gruppe, wie `coalesce(Gruppe, Entscheid)` in der Spielerliste.
+		if (eigene.has(schluessel(z.teamId, z.begegnungId))) continue;
 		eigene.set(schluessel(z.teamId, z.begegnungId), {
 			teamId: z.teamId,
 			runde: z.runde,
