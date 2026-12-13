@@ -346,6 +346,9 @@ describe('A-ANMELDUNG-06, FR-46: Doppel in der Verwaltung', () => {
 		expect(danach).not.toMatch(/000 \d{3} \d{2} \d{2}/);
 		expect(danach).not.toContain('@example.org');
 		expect(danach).toContain('Aebi');
+		// FR-19: Die offene Anfrage zeigt die Liste dann auch nicht mehr, noch vor dem Löschlauf.
+		expect(JSON.parse(imJahr).anfragen).toHaveLength(1);
+		expect(JSON.parse(danach).anfragen).toEqual([]);
 
 		expect(await ladeDoppel(db, t.einzel[0], t.jetzt)).toBeNull();
 		expect(await ladeDoppel(db, -1, t.jetzt)).toBeNull();

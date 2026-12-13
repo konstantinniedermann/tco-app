@@ -116,6 +116,12 @@
 	const klassierungSpieler = $derived(
 		gewaehlt?.spieler.find((s) => s.mitgliedId === spielerId) ?? null
 	);
+	// FR-48: Mit der Anmeldung verfallen die offenen Anfragen ihrer Spieler; der Dialog sagt es vorher.
+	const mitAnfragen = $derived(
+		(liste?.anfragen ?? []).some((a) =>
+			gewaehlt?.spieler.some((s) => [a.von.mitgliedId, a.an.mitgliedId].includes(s.mitgliedId))
+		)
+	);
 	// Ist ein Spieler nicht mehr aktiv, lehnt der Server das Verschieben ab; der Dialog sagt es vorher.
 	const verschiebenSperre = $derived(gewaehlt ? verschiebenGesperrt(gewaehlt.spieler) : null);
 
@@ -714,6 +720,9 @@
 	>
 		{#if gewaehlt}
 			<p>{paarText(gewaehlt)}</p>
+		{/if}
+		{#if mitAnfragen}
+			<p>Offene Anfragen dazu sind dann hinfällig.</p>
 		{/if}
 	</Aktionsdialog>
 

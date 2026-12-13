@@ -186,6 +186,8 @@ export async function ladeDoppel(
 		}
 	}
 
+	// FR-19: nach dem Turnierjahr keine offenen Anfragen mehr, auch bevor der Löschlauf sie entfernt.
+	if (!kontakt) return liste;
 	const anfragen = await db
 		.select({
 			anfrageId: partnerAnfrage.id,

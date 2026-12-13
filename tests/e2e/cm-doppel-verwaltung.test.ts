@@ -472,6 +472,7 @@ test('PC: Anfrage mit zwei Tasten bleibt ohne «Ändern»', async ({ page }, inf
 	const cm = await legeCmMitBriefCodeAn('Chiara');
 	await meldePaarDirektAn(kategorieId, [sandro.mitgliedId, timo.mitgliedId], cm.mitgliedId);
 	await gibLogin(vito.kontoId);
+	await meldeZurCmAn(kategorieId, urs.mitgliedId);
 	await stelleAnfrageDirekt(kategorieId, urs.mitgliedId, vito.mitgliedId);
 	// K-42: mit Telefon und E-Mail aller Beteiligten, der breiteste Fall der Spalte «Kontakt».
 	for (const s of [sandro, timo, urs, vito])
@@ -506,5 +507,19 @@ test('PC: Anfrage mit zwei Tasten bleibt ohne «Ändern»', async ({ page }, inf
 	await pruefeBildschirm(page, info, 'cm-doppel-aendern');
 	await aendern.getByRole('button', { name: 'Abbrechen' }).click();
 	await expect(aendern).toBeHidden();
+
+	// FR-46, FR-48: Wer den Suchenden löscht, liest vorher, dass seine Anfrage verfällt.
+	const HINFAELLIG = 'Offene Anfragen dazu sind dann hinfällig.';
+	const loeschen = page.getByRole('dialog', { name: 'Anmeldung löschen?' });
+	await waehleAktion(page, paar, 'Löschen');
+	await expect(loeschen).toContainText(sandro.name);
+	await expect(loeschen).not.toContainText(HINFAELLIG);
+	await loeschen.getByRole('button', { name: 'Abbrechen' }).click();
+	await waehleAktion(page, zeile(teil(page, 'Sucht Partner'), urs.nachname), 'Löschen');
+	await expect(loeschen).toContainText(HINFAELLIG);
+	await pruefeBildschirm(page, info, 'cm-doppel-loeschen-anfrage');
+	await loeschen.getByRole('button', { name: 'Löschen', exact: true }).click();
+	await meldetErfolg(page, 'Gelöscht.');
+	await expect(page.getByText(vito.nachname)).toHaveCount(0);
 	expect(fehler).toEqual([]);
 });

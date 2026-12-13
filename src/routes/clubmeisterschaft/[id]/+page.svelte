@@ -842,6 +842,12 @@
 					onclick={() => abmelden(k)}>Abmelden</button
 				>
 			</div>
+			<!-- FR-48: gestellte und erhaltene Anfragen verfallen mit der Anmeldung. -->
+			{#if k.meineAnfragen.length > 0 || cm.anfragen.some((a) => a.kategorieId === k.id)}
+				<p class="leise">
+					Meldest du dich ab, sind auch die offenen Anfragen für diese Kategorie hinfällig.
+				</p>
+			{/if}
 		{/if}
 		{@render alleAnmeldungen(k)}
 	</section>
