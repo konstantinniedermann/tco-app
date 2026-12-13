@@ -126,12 +126,12 @@ Letzte Auswertung: 10.12.2026
 **Thema:** Probelauf
 
 **Fundort:** `docs/testgruppe.md` (Einsätze 2.5, 3.3, 3.4, 4.2, 5.1; Prüftabelle Zeile S),
-`src/lib/server/cm/doppel.ts` → `loescheAnfragenDerBeiden`, `src/lib/server/turnier/schnittstellen.ts` →
+`src/lib/server/cm/anfragen.ts` → `loescheAnfragenDer`, `src/lib/server/turnier/schnittstellen.ts` →
 `postKategorieAbsagen`
 
 **Beobachtung:** Der Spätzünder bekam in Akt 5 keine Push zur Absage des Doppel Plausch. Auf Test
 steht im Doppel Plausch eine Anmeldung Spätzünder + Doppel-Sucher, bestätigt am 08.12. um 19:23:55
-und 8 Sekunden später zurückgezogen. Beim Annehmen löscht `loescheAnfragenDerBeiden` alle offenen
+und 8 Sekunden später zurückgezogen. Beim Annehmen löscht `loescheAnfragenDer` alle offenen
 Anfragen der beiden in der Kategorie, also auch die Anfrage des Spätzünders. Als die CM-Leitung am
 09.12. absagte, gab es keine offene Anfrage mehr; die Absage meldet nur offene Anfragen (FR-46), es
 gab also niemanden zu benachrichtigen. Das Drehbuch nahm an, die Anfrage an die

@@ -854,6 +854,44 @@ describe('Doppel verwalten (#59 Etappe 2)', () => {
 		expect(fremd.status).toBe(404);
 	});
 
+	test('FR-46, FR-48, FR-56: Suchenden löschen: die andere Seite einer Anfrage bekommt die Meldung nur mit Häkchen', async () => {
+		const t = await cmTurnier([
+			['Doppel A', DOPPEL_K],
+			['Doppel B', DOPPEL_K]
+		]);
+		const [ka, kb] = t.kategorien;
+		const s = baue(t.jetzt);
+		const cm = await bestaetigt(s, ['cm']);
+		const a = await doppelSpieler('Anna');
+		const b = await doppelSpieler('Berta');
+		const loescheMitAnfrage = async (k: number, koerper: object) => {
+			await postDoppelVonHand(
+				s.d,
+				post(cm, { mitgliedIds: [a.mitgliedId], benachrichtigen: false }, { id: String(k) })
+			);
+			await db
+				.insert(partnerAnfrage)
+				.values({ kategorieId: k, vonId: b.mitgliedId, anId: a.mitgliedId, gestelltAm: t.jetzt });
+			const id = { id: String(await anmeldungIn(k, a.mitgliedId)) };
+			expect(await antwortVon(await postAnmeldungLoeschen(s.d, post(cm, koerper, id)))).toEqual([
+				200,
+				{}
+			]);
+			expect(
+				await db.select().from(partnerAnfrage).where(eq(partnerAnfrage.kategorieId, k))
+			).toEqual([]);
+		};
+
+		await loescheMitAnfrage(ka, { benachrichtigen: false });
+		await loescheMitAnfrage(kb, {});
+		// Nur der zweite Lauf meldet: an Anna und an Berta.
+		await vi.waitFor(() => expect(s.mails).toHaveLength(2));
+		expect(s.mails.map((m) => m.an).sort()).toEqual([a.email, b.email].sort());
+		expect(mailsAn(s).map((m) => m[1])).toContainEqual(
+			expect.stringMatching(/^Die Anfrage mit Anna .* für «Doppel B» ist hinfällig\.$/)
+		);
+	});
+
 	test('FR-35, FR-36: offene Anfragen mit Meldung gelöscht, beim Absagen und beim Wechsel der Art', async () => {
 		const t = await cmTurnier([
 			['Doppel A', DOPPEL_K],

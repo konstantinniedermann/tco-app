@@ -66,7 +66,14 @@ afterEach(() => {
 const TAG = 24 * 60 * 60 * 1000;
 const hash = (kennung: string) => createHash('sha256').update(kennung).digest('hex');
 const NACHNAME = 'Loeschkandidat';
-const UEBERSPRUNGEN = { lief: false, konten: [], verlauf: 0, antworten: 0, gespraeche: 0 };
+const UEBERSPRUNGEN = {
+	lief: false,
+	konten: [],
+	verlauf: 0,
+	antworten: 0,
+	gespraeche: 0,
+	anfragen: 0
+};
 
 /** Ausgetretenes Mitglied mit allen Angaben, Login, Rollen, Passkey und Push-Abo. */
 async function ausgetreten(austrittAm: Date) {
@@ -231,7 +238,8 @@ describe('Konto löschen', () => {
 			konten: [m.mitgliedId],
 			verlauf: 1,
 			antworten: 1,
-			gespraeche: 0
+			gespraeche: 0,
+			anfragen: 0
 		});
 		const z = await zeile(m.mitgliedId);
 		expect(z).toEqual(nurName(z, m.mitgliedId));
@@ -323,6 +331,7 @@ describe('Konto löschen', () => {
 		const ergebnis = await raeumeAuf(db, await frist(m.mitgliedId));
 
 		expect(ergebnis.konten).toEqual([m.mitgliedId]);
+		expect(ergebnis.anfragen).toBe(2);
 		const [bleibt] = await db.select().from(anmeldung).where(eq(anmeldung.id, sucht.id));
 		expect(bleibt).toMatchObject({ status: 'bestaetigt', suchtext: null, kommentar: null });
 		expect(await db.select().from(partnerAnfrage)).toEqual([]);
@@ -419,7 +428,8 @@ describe('Konto löschen', () => {
 			konten: [],
 			verlauf: 0,
 			antworten: 0,
-			gespraeche: 0
+			gespraeche: 0,
+			anfragen: 0
 		});
 
 		expect(await zeile(aktiv.mitgliedId)).toEqual(vorher.aktiv);
@@ -503,7 +513,8 @@ describe('Fristen für Verlauf und Anlass-Antworten', () => {
 			konten: [],
 			verlauf: 1,
 			antworten: 0,
-			gespraeche: 0
+			gespraeche: 0,
+			anfragen: 0
 		});
 
 		const bleibt = await db
@@ -549,7 +560,8 @@ describe('Fristen für Verlauf und Anlass-Antworten', () => {
 			konten: [],
 			verlauf: 0,
 			antworten: 1,
-			gespraeche: 0
+			gespraeche: 0,
+			anfragen: 0
 		});
 
 		const bleibt = await db
@@ -622,7 +634,8 @@ describe('Review-Fokus 2: zwei Läufe', () => {
 			konten: [a.mitgliedId, b.mitgliedId],
 			verlauf: 0,
 			antworten: 0,
-			gespraeche: 0
+			gespraeche: 0,
+			anfragen: 0
 		});
 		for (const m of [a, b]) {
 			const z = await zeile(m.mitgliedId);
@@ -633,7 +646,8 @@ describe('Review-Fokus 2: zwei Läufe', () => {
 			konten: [],
 			verlauf: 0,
 			antworten: 0,
-			gespraeche: 0
+			gespraeche: 0,
+			anfragen: 0
 		});
 	});
 
@@ -657,7 +671,8 @@ describe('Review-Fokus 2: zwei Läufe', () => {
 				konten: [],
 				verlauf: 0,
 				antworten: 0,
-				gespraeche: 0
+				gespraeche: 0,
+				anfragen: 0
 			});
 		});
 		const z = await zeile(m.mitgliedId);
@@ -685,7 +700,8 @@ describe('Log (SI-05)', () => {
 			konten: [m.mitgliedId],
 			verlauf: 1,
 			antworten: 0,
-			gespraeche: 0
+			gespraeche: 0,
+			anfragen: 0
 		});
 		const text = JSON.stringify(vi.mocked(console.info).mock.calls);
 		expect(text).not.toContain(NACHNAME);
@@ -735,7 +751,8 @@ describe('Gespräche löschen (FR-54)', () => {
 			konten: [],
 			verlauf: 0,
 			antworten: 0,
-			gespraeche: 1
+			gespraeche: 1,
+			anfragen: 0
 		});
 	});
 
@@ -766,5 +783,52 @@ describe('Gespräche löschen (FR-54)', () => {
 		expect(antwort?.adminMitgliedId).toBeNull();
 		const geladen = await ladeGespraech(db, id, new Date('2040-06-01T00:00:00Z'));
 		expect(geladen?.nachrichten.find((n) => n.von === 'leitung')?.admin).toBeNull();
+	});
+});
+
+describe('Partner-Anfragen löschen (FR-19, FR-48)', () => {
+	test('FR-48: offene Anfragen nach dem Turnierjahr (Zürich) weg, davor nicht; spätere Turniere bleiben', async () => {
+		const von = (await legeMitgliedAn(db, { nachname: 'Fragerin', vorname: 'Vera' })).mitgliedId;
+		const an = (await legeMitgliedAn(db, { nachname: 'Gefragter', vorname: 'Gian' })).mitgliedId;
+		const anfrageIn = async (jahr: number) => {
+			const [t] = await db
+				.insert(turnier)
+				.values({ jahr, name: `Turnier ${jahr}`, anmeldeschluss: `${jahr}-05-31`, status: 'offen' })
+				.returning({ id: turnier.id });
+			const [k] = await db
+				.insert(kategorie)
+				.values({
+					turnierId: t.id,
+					name: 'Mixed',
+					geschlecht: 'mixed',
+					art: 'doppel',
+					mindestsumme: 9
+				})
+				.returning({ id: kategorie.id });
+			const [a] = await db
+				.insert(partnerAnfrage)
+				.values({ kategorieId: k.id, vonId: von, anId: an, gestelltAm: new Date() })
+				.returning({ id: partnerAnfrage.id });
+			return a.id;
+		};
+		const alt = await anfrageIn(2027);
+		const neu = await anfrageIn(2028);
+		const offene = async () =>
+			(await db.select({ id: partnerAnfrage.id }).from(partnerAnfrage))
+				.map((a) => a.id)
+				.sort((a, b) => a - b);
+
+		expect((await raeumeAuf(db, new Date('2027-12-31T22:30:00Z'))).anfragen).toBe(0);
+		expect(await offene()).toEqual([alt, neu]);
+
+		expect((await raeumeAuf(db, new Date('2027-12-31T23:30:00Z'))).anfragen).toBe(1);
+		expect(await offene()).toEqual([neu]);
+		expect(console.info).toHaveBeenLastCalledWith('Löschlauf', {
+			konten: [],
+			verlauf: 0,
+			antworten: 0,
+			gespraeche: 0,
+			anfragen: 1
+		});
 	});
 });

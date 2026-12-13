@@ -41,7 +41,7 @@ const TELEFON_LEA = '000 000 00 01';
 const TELEFON_MARCO = '000 000 00 02';
 const KOMMENTAR = 'Suche jemanden auf R5–R7-Niveau, eher abends.';
 const GEGNER_HINWEIS =
-	'Dann sehen deine Gegner und dein Doppelpartner während der Clubmeisterschaft deine ' +
+	'Dann sehen deine Gegner und dein Doppelpartner bis Ende des Turnierjahres deine ' +
 	'E-Mail-Adresse und Telefonnummer.';
 
 type Konto = Awaited<ReturnType<typeof legeKontoMitBriefCodeAn>> & { nachname: string };
@@ -270,6 +270,8 @@ test('FR-49, FR-10: allein mit Kommentar, Kommentar sichtbar, Abmelden zieht Paa
 	await expect(eigene).toContainText(`Dein Kommentar: «${KOMMENTAR}»`);
 	await expect(eigene.getByRole('link', { name: 'Partner anfragen' })).toBeVisible();
 	await expect(eigene.getByRole('button', { name: 'Kommentar ändern' })).toBeVisible();
+	// Ohne offene Anfrage kein Hinweis zum Abmelden.
+	await expect(eigene).not.toContainText('Meldest du dich ab');
 	await pruefeBildschirm(page, info, 'cm-doppel-sucht');
 
 	// Ein drittes Mitglied sieht bei der Kategorie, dass Lea sucht, mit ihrem Kommentar: zugeklappt,
@@ -310,6 +312,10 @@ test('FR-49, FR-10: allein mit Kommentar, Kommentar sichtbar, Abmelden zieht Paa
 
 	// Lea nimmt an; der Kommentar ist danach weg (FR-49).
 	await page.reload();
+	// FR-48: Mit offener Anfrage sagt die Karte vor dem Abmelden, was mit ihr geschieht.
+	await expect(eigene).toContainText(
+		'Meldest du dich ab, sind auch die offenen Anfragen für diese Kategorie hinfällig.'
+	);
 	await anfrageKarte(page).getByRole('button', { name: 'Annehmen' }).click();
 	await expect(page.getByRole('status')).toHaveText(
 		`Angemeldet mit ${marcoName} für Mixed Doppel. Die Bestätigung kommt per Mail.`

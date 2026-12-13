@@ -833,17 +833,47 @@ describe('A-ANMELDUNG-04, FR-48, FR-49: Doppel', () => {
 		const [paar] = await aktiveIn(t.mixed);
 		expect(await meldeAb(db, paar.id, marcoId, t.jetzt)).toEqual({
 			ergebnis: 'ok',
-			partnerId: ich
+			partnerId: ich,
+			hinfaellig: []
 		});
 		expect(await anmeldungenIn(t.mixed)).toEqual([{ ...paar, status: 'zurueckgezogen' }]);
 		expect(await eigeneAnmeldungen(db, t.id, ich)).toEqual([]);
 
 		expect(await meldeAn(db, t.damen, ich, t.jetzt, 'Suche R5')).toBe('ok');
 		const [allein] = await aktiveIn(t.damen);
-		expect(await meldeAb(db, allein.id, ich, t.jetzt)).toEqual({ ergebnis: 'ok', partnerId: null });
+		expect(await meldeAb(db, allein.id, ich, t.jetzt)).toEqual({
+			ergebnis: 'ok',
+			partnerId: null,
+			hinfaellig: []
+		});
 		expect(await anmeldungenIn(t.damen)).toEqual([
 			{ id: allein.id, status: 'zurueckgezogen', suchtext: null, spieler: [ich] }
 		]);
+	});
+
+	test('FR-10, FR-48: meldet sich ein Suchender ab, verfallen seine Anfragen in dieser Kategorie in beide Richtungen', async () => {
+		const t = await offenesDoppel();
+		const ich = await marco({ rufname: 'Mäc' });
+		const gefragt = await spieler('Beat', 'Beispiel');
+		const fragt = await spieler('Carlo', 'Beispiel');
+		const id = await anmeldungMit(t.herren, [ich], t.jetzt, 'Suche R5');
+		await anfrage(t.herren, ich, gefragt, t.jetzt);
+		const anMich = await anfrage(t.herren, fragt, ich, t.jetzt);
+		const fremde = await anfrage(t.herren, gefragt, fragt, t.jetzt);
+		const woanders = await anfrage(t.mixed, ich, await lea(), t.jetzt);
+
+		expect(await meldeAb(db, id, ich, t.jetzt)).toEqual({
+			ergebnis: 'ok',
+			partnerId: null,
+			hinfaellig: [
+				{ anIds: [gefragt, fragt].sort((a, b) => a - b), mitName: 'Mäc (Marco Beispiel)' }
+			]
+		});
+		expect((await anfragenIn(t.herren)).map((a) => a.id)).toEqual([fremde]);
+		expect((await anfragenIn(t.mixed)).map((a) => a.id)).toEqual([woanders]);
+		// Wer ihn gefragt hatte, kann ihn durch Annehmen nicht mehr zurückholen.
+		expect(await nimmAnfrageAn(db, anMich, ich, t.jetzt)).toBe('nicht-gefunden');
+		expect(await aktiveIn(t.herren)).toEqual([]);
 	});
 
 	test('FR-10: kommt beim Abmelden gerade ein Partner dazu, ist das ganze Paar zurückgezogen', async () => {
@@ -860,7 +890,7 @@ describe('A-ANMELDUNG-04, FR-48, FR-49: Doppel', () => {
 			await tx.insert(anmeldungSpieler).values({ anmeldungId: id, mitgliedId: marcoId });
 			return { laufend };
 		});
-		expect(await ab.laufend).toEqual({ ergebnis: 'ok', partnerId: marcoId });
+		expect(await ab.laufend).toEqual({ ergebnis: 'ok', partnerId: marcoId, hinfaellig: [] });
 		expect(await anmeldungenIn(t.mixed)).toEqual([
 			{
 				id,
@@ -910,8 +940,8 @@ describe('A-ANMELDUNG-04, FR-48, FR-49: Doppel', () => {
 			meldeAb(db, id, marcoId, t.jetzt)
 		]);
 		expect([
-			[{ ergebnis: 'ok', partnerId: marcoId }, 'nicht-gefunden'],
-			['nicht-gefunden', { ergebnis: 'ok', partnerId: ich }]
+			[{ ergebnis: 'ok', partnerId: marcoId, hinfaellig: [] }, 'nicht-gefunden'],
+			['nicht-gefunden', { ergebnis: 'ok', partnerId: ich, hinfaellig: [] }]
 		]).toContainEqual(ergebnisse);
 		expect(await anmeldungenIn(t.mixed)).toEqual([
 			{
@@ -1038,5 +1068,63 @@ describe('FR-48, FR-19: Nachträge Etappe 2', () => {
 		const json = JSON.stringify(ansicht);
 		expect(json).not.toContain('000 555 01 99');
 		expect(json).not.toContain(marcoMail);
+	});
+
+	test('FR-19, K-31: ab dem 1.1. nach dem Turnierjahr (Zürich) bleibt vom Partner nur der Name', async () => {
+		const t = await offenesDoppel();
+		const ich = await lea();
+		const marcoId = await marco();
+		const marcoMail = `marco${marcoId}@example.org`;
+		await db
+			.update(mitglied)
+			.set({ telefon: '000 555 01 98', email: marcoMail })
+			.where(eq(mitglied.id, marcoId));
+		await anmeldungMit(t.mixed, [ich, marcoId], t.jetzt);
+		const ansichtAm = (zeit: string) => ladeCmAnsicht(db, t.id, ich, new Date(zeit));
+		const eigen = (a: Awaited<ReturnType<typeof ansichtAm>>) =>
+			a?.kategorien.find((k) => k.id === t.mixed)?.eigen;
+
+		// 31.12. um 23:30 in Zürich: noch das Turnierjahr.
+		expect(eigen(await ansichtAm(`${t.jahr}-12-31T22:30:00Z`))).toMatchObject({
+			partner: { telefon: '000 555 01 98', email: marcoMail }
+		});
+		// Eine Stunde später ist in Zürich Neujahr: Paar und Name bleiben, der Kontakt ist weg.
+		const danach = await ansichtAm(`${t.jahr}-12-31T23:30:00Z`);
+		expect(eigen(danach)).toMatchObject({
+			art: 'paar',
+			partner: { name: { vorname: 'Marco', nachname: 'Beispiel' }, telefon: null, email: null }
+		});
+		const json = JSON.stringify(danach);
+		expect(json).not.toContain('000 555 01 98');
+		expect(json).not.toContain(marcoMail);
+	});
+
+	test('FR-19, FR-48: ab dem 1.1. nach dem Turnierjahr zeigt die CM-Seite keine Anfragen mehr', async () => {
+		const t = await offenesDoppel();
+		const ich = await lea();
+		const marcoId = await marco();
+		const leaMail = `lea${ich}@example.org`;
+		await db
+			.update(mitglied)
+			.set({ telefon: '000 555 01 97', email: leaMail })
+			.where(eq(mitglied.id, ich));
+		await anfrage(t.mixed, ich, marcoId, t.jetzt);
+		const meine = async (zeit: string) =>
+			(await ladeCmAnsicht(db, t.id, ich, new Date(zeit)))?.kategorien.flatMap(
+				(k) => k.meineAnfragen
+			);
+		const vorher = `${t.jahr}-12-31T22:30:00Z`;
+		const danach = `${t.jahr}-12-31T23:30:00Z`;
+
+		expect((await ladeCmAnsicht(db, t.id, marcoId, new Date(vorher)))?.anfragen).toMatchObject([
+			{ kontakt: { art: 'telefon', wert: '000 555 01 97' } }
+		]);
+		expect(await meine(vorher)).toHaveLength(1);
+
+		const ansicht = await ladeCmAnsicht(db, t.id, marcoId, new Date(danach));
+		expect(ansicht?.anfragen).toEqual([]);
+		expect(ansicht?.turnier.anfragen).toBe(0);
+		expect(JSON.stringify(ansicht)).not.toContain('000 555 01 97');
+		expect(await meine(danach)).toEqual([]);
 	});
 });

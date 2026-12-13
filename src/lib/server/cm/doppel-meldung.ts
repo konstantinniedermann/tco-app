@@ -40,6 +40,10 @@ export const hinfaelligMeldung = (mitName: string, kategorie: string, turnierId:
 		turnierId
 	);
 
+/** FR-48: an die andere Seite einer Anfrage, wenn sich `mit` selbst abmeldet. */
+export const anfrageHinfaelligMeldung = (mit: string, kategorie: string, turnierId: number) =>
+	meldung(anfrageHinfaelligText(mit, kategorie), turnierId);
+
 /** FR-10: an den Partner, wenn sich einer des Paars abmeldet. */
 export const abgemeldetMeldung = (wer: string, kategorie: string, turnierId: number) =>
 	meldung(
@@ -83,8 +87,9 @@ export const geloeschtDoppelText = (kategorie: string, allein: boolean) =>
 	`Der CM-Admin hat ${allein ? 'deine' : 'eure'} Anmeldung für «${kategorie}» gelöscht.`;
 
 /**
- * FR-46: an den anderen einer Anfrage, die beim Verschieben in der alten Kategorie verfällt;
- * `mit` ist der Verschobene. Er hat nicht unbedingt einen Partner, darum ohne Grund.
+ * FR-46, FR-48: an den anderen einer Anfrage, die verfällt, weil `mit` dort nicht mehr angemeldet
+ * ist (verschoben, vom CM-Admin gelöscht oder selbst abgemeldet). Er hat nicht unbedingt einen
+ * Partner, darum ohne Grund.
  */
 export const anfrageHinfaelligText = (mit: string, kategorie: string) =>
 	`Die Anfrage mit ${mit} für «${kategorie}» ist hinfällig.`;

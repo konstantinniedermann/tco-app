@@ -69,6 +69,7 @@ Jede Anforderung aus beiden Quellen steht mit fester ID in
 | 24.11.2026 | N-APP-02 erweitert: Der CM-Admin schickt Mitteilungen am Turnier an Gruppen (Angemeldete, Spielberechtigte, Partnersuchende), wahlweise je Kategorie; Vereinsmitteilungen gehen auch an alle mit einer Rolle (#97, #95, [Design](../superpowers/specs/2026-11-24-mitteilungen-gruppen-design.md)) | Projektleiter |
 | 06.12.2026 | A-ANLASS-01 vom Vorstand bestätigt (K-50.2), ergänzt um Essen ja/nein pro Anlass (FR-61, [Design](../superpowers/specs/2026-12-06-anlass-essen-design.md)); der Präsident führt die Liste und wird Mitglieder-Admin (K-50.1) | Vorstand, Projektleiter |
 | 07.12.2026 | A-KONTO-02 erweitert nach dem Probelauf: Ändert die Verwaltung E-Mail, Telefon oder Adresse, kann sie die Änderung mit «Für Fairgate vormerken» ebenfalls auf die Liste *Für Fairgate* setzen | Projektleiter |
+| 13.12.2026 | N-DATENSCHUTZ-02: Gegner und Doppelpartner sehen Kontaktdaten bis zum 1.1. nach dem Turnierjahr, wie der CM-Admin (bisher «bis zum Ende der CM»; FR-19, #39) | Projektleiter |
 
 ## Offene Fragen an den Verein
 

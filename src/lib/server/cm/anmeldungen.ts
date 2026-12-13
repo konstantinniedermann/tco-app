@@ -31,7 +31,9 @@ import { jahrInZuerich } from '../datum.ts';
 import { gespraechStand } from '../gespraech/gespraech.ts';
 import { namensSpalten } from '../namen.ts';
 import { kontaktGueltig } from '../turnier/kontakt.ts';
+import { loescheAnfragenDer, type Hinfaellig } from './anfragen.ts';
 import { spielerAus } from './angaben.ts';
+import { kontaktSichtbar } from './kontaktfrist.ts';
 
 export type CmStand = {
 	id: number;
@@ -215,7 +217,9 @@ async function kontaktperson(db: Db, mitgliedId: number | null): Promise<Namenst
  * Kategorie steht nur in einer der beiden Listen. Doppel stehen in `kategorien`, wenn man allein
  * passt (`passtDoppelAllein`) oder dort angemeldet ist; ein Wildcard gibt es nur im Einzel.
  * Kontakt und Klassierung eines anderen Mitglieds stehen nur beim eigenen Partner und beim
- * Anfragenden (FR-19).
+ * Anfragenden (FR-19), und nur bis zum 1.1. nach dem Turnierjahr (`kontaktSichtbar`): Danach
+ * bleibt vom Partner der Name, und offene Anfragen zeigt die Seite nicht mehr, auch bevor der
+ * Löschlauf sie entfernt.
  */
 export async function ladeCmAnsicht(
 	db: Db,
@@ -230,7 +234,8 @@ export async function ladeCmAnsicht(
 	const spieler = spielerAus(m);
 	const fehlt = fehlendeAngaben(spieler);
 	const eigene = await eigeneAnmeldungen(db, turnierId, mitgliedId);
-	const anfragen = await offeneAnfragenAn(db, turnierId, mitgliedId);
+	const imTurnierjahr = kontaktSichtbar(t.jahr, jetzt);
+	const anfragen = imTurnierjahr ? await offeneAnfragenAn(db, turnierId, mitgliedId) : [];
 
 	const kategorien: CmKategorie[] = [];
 	const wildcard: CmKategorie[] = [];
@@ -271,7 +276,8 @@ export async function ladeCmAnsicht(
 		await fuelleDoppel(
 			db,
 			kategorien.filter((k) => k.art === 'doppel'),
-			mitgliedId
+			mitgliedId,
+			imTurnierjahr
 		);
 	}
 
@@ -363,9 +369,15 @@ async function offeneAnfragenAn(db: Db, turnierId: number, mitgliedId: number) {
 /**
  * Paare, Suchende, den eigenen Stand und die eigenen Anfragen der Doppel-Kategorien. Paare sind
  * bestätigte Anmeldungen mit zwei Spielern, Suchende aktive mit einem; beide nach Nachname des
- * ersten Spielers (die Spieler eines Paars stehen selbst nach Nachname, dann Vorname).
+ * ersten Spielers (die Spieler eines Paars stehen selbst nach Nachname, dann Vorname). Nach dem
+ * Turnierjahr (`imTurnierjahr` falsch) ohne Kontakt des Partners und ohne Anfragen (FR-19).
  */
-async function fuelleDoppel(db: Db, doppel: CmKategorie[], mitgliedId: number): Promise<void> {
+async function fuelleDoppel(
+	db: Db,
+	doppel: CmKategorie[],
+	mitgliedId: number,
+	imTurnierjahr: boolean
+): Promise<void> {
 	if (doppel.length === 0) return;
 	const ids = doppel.map((k) => k.id);
 	const zeilen = await db
@@ -414,13 +426,14 @@ async function fuelleDoppel(db: Db, doppel: CmKategorie[], mitgliedId: number): 
 			if (a.status === 'bestaetigt') k.paare.push(a.spieler.map(namensteile));
 			const partner = a.spieler.find((s) => s.mitgliedId !== mitgliedId);
 			if (ich && partner) {
+				// Wer nicht mehr aktiv ist, gibt keinen Kontakt mehr heraus; der Name bleibt.
+				const mitKontakt = imTurnierjahr && partner.mitgliedStatus === 'aktiv';
 				k.eigen = {
 					art: 'paar',
-					// Wer nicht mehr aktiv ist, gibt keinen Kontakt mehr heraus; der Name bleibt.
 					partner: {
 						name: namensteile(partner),
-						telefon: partner.mitgliedStatus === 'aktiv' ? partner.telefon : null,
-						email: partner.mitgliedStatus === 'aktiv' ? partner.email : null
+						telefon: mitKontakt ? partner.telefon : null,
+						email: mitKontakt ? partner.email : null
 					}
 				};
 			}
@@ -431,6 +444,7 @@ async function fuelleDoppel(db: Db, doppel: CmKategorie[], mitgliedId: number): 
 		}
 	}
 
+	if (!imTurnierjahr) return;
 	const eigene = await db
 		.select({
 			anfrageId: partnerAnfrage.id,
@@ -622,14 +636,18 @@ export function beantrageWildcard(
 	);
 }
 
-/** Ergebnis einer Abmeldung; `partnerId` ist der andere Spieler eines Paars. */
-export type Abgemeldet = { ergebnis: 'ok'; partnerId: number | null };
+/**
+ * Ergebnis einer Abmeldung; `partnerId` ist der andere Spieler eines Paars, `hinfaellig` nennt die
+ * anderen Seiten der verfallenen Partner-Anfragen.
+ */
+export type Abgemeldet = { ergebnis: 'ok'; partnerId: number | null; hinfaellig: Hinfaellig[] };
 
 const NOCHMALS = Symbol('nochmals');
 
 /**
  * FR-10: eine eigene aktive Anmeldung zurückziehen, nur solange das Turnier offen ist. Im Doppel
- * ist die ganze Anmeldung *zurückgezogen*, auch für den Partner, und der Suchtext ist weg (FR-49).
+ * ist die ganze Anmeldung *zurückgezogen*, auch für den Partner, und der Suchtext ist weg (FR-49);
+ * die offenen Anfragen ihrer Spieler in der Kategorie verfallen (FR-48).
  * Gesperrt werden zuerst alle Spieler der Anmeldung (`sperreMitglieder`), dann Kategorie,
  * Turnier und Anmeldung.
  */
@@ -643,7 +661,8 @@ export async function meldeAb(
 		const r = await db.transaction(async (tx) => {
 			const vorher = await spielerDer(tx, anmeldungId);
 			if (!vorher.includes(mitgliedId)) return 'nicht-gefunden' as const;
-			if (!(await sperreMitglieder(tx, vorher)).has(mitgliedId)) return 'nicht-gefunden' as const;
+			const gesperrt = await sperreMitglieder(tx, vorher);
+			if (!gesperrt.has(mitgliedId)) return 'nicht-gefunden' as const;
 			const spieler = await spielerDer(tx, anmeldungId);
 			// Kam vor dem Sperren ein Partner dazu, ist er nicht gesperrt: von vorn, in Reihenfolge.
 			if (spieler.join() !== vorher.join()) return NOCHMALS;
@@ -667,7 +686,8 @@ export async function meldeAb(
 				.where(eq(anmeldung.id, anmeldungId));
 			return {
 				ergebnis: 'ok' as const,
-				partnerId: spieler.find((id) => id !== mitgliedId) ?? null
+				partnerId: spieler.find((id) => id !== mitgliedId) ?? null,
+				hinfaellig: await loescheAnfragenDer(tx, kategorieId, [...gesperrt.values()])
 			};
 		});
 		if (r !== NOCHMALS) return r;

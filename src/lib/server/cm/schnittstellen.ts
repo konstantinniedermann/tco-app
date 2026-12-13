@@ -25,6 +25,7 @@ import {
 import {
 	abgelehntMeldung,
 	abgemeldetMeldung,
+	anfrageHinfaelligMeldung,
 	anfrageMeldung,
 	angenommenMeldung,
 	hinfaelligMeldung
@@ -168,6 +169,13 @@ export function postCmAbmeldung(d: CmDienste, e: CmEreignis): Promise<Response> 
 				d,
 				[r.partnerId],
 				abgemeldetMeldung(wer ?? 'Dein Partner', bezug.kategorie, bezug.turnierId)
+			);
+		}
+		for (const h of r.hinfaellig) {
+			void meldeMitgliedern(
+				d,
+				h.anIds,
+				anfrageHinfaelligMeldung(h.mitName, bezug.kategorie, bezug.turnierId)
 			);
 		}
 		return a;

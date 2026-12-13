@@ -1,6 +1,6 @@
 // Doppel der Mitglieder zur Clubmeisterschaft: Partnersuche, Anfragen und Suchtext
 // (A-ANMELDUNG-04, FR-48, FR-49). Allein anmelden und abmelden laufen über `anmeldungen.ts`.
-import { and, asc, count, eq, inArray, ne, or } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, ne } from 'drizzle-orm';
 import type { Namensteile } from '../../name.ts';
 import type { Klassierung } from '../../turnier/klassierung.ts';
 import { fehlendeAngaben, passtAlsPaar, vermerk, type Vermerk } from '../../turnier/passung.ts';
@@ -17,13 +17,13 @@ import {
 	turnier
 } from '../db/schema.ts';
 import { namensSpalten, nameEnthaelt } from '../namen.ts';
+import { loescheAnfragenDer, type Hinfaellig } from './anfragen.ts';
 import { spielerAus } from './angaben.ts';
 import {
 	eigeneAnmeldungen,
 	GRENZE,
 	hatLogin,
 	istAktiv,
-	nameFuerText,
 	namensteile,
 	regelAus,
 	sperreKategorieUndTurnier,
@@ -32,12 +32,6 @@ import {
 	spielerSpalten,
 	suchtextAus
 } from './anmeldungen.ts';
-
-/**
- * Verfallene Anfragen eines Spielers: an wen die Meldung «… hat inzwischen einen Partner» geht;
- * `mitName` in der kurzen Textform.
- */
-export type Hinfaellig = { anIds: number[]; mitName: string };
 
 export type PartnerTreffer = {
 	mitgliedId: number;
@@ -341,39 +335,6 @@ export async function lehneAnfrageAb(
 	return { vonId: r.vonId, kategorie: r.kategorie, turnierId: r.turnierId };
 }
 
-/**
- * Löscht alle offenen Anfragen der beiden in der Kategorie. Dritte, die eine davon gestellt oder
- * bekommen haben, stehen in `hinfaellig` beim Namen des Spielers, der nun einen Partner hat.
- */
-export async function loescheAnfragenDerBeiden(
-	tx: DbOderTx,
-	kategorieId: number,
-	beide: (Namensteile & { id: number })[]
-): Promise<Hinfaellig[]> {
-	const ids = beide.map((b) => b.id);
-	const weg = await tx
-		.delete(partnerAnfrage)
-		.where(
-			and(
-				eq(partnerAnfrage.kategorieId, kategorieId),
-				or(inArray(partnerAnfrage.vonId, ids), inArray(partnerAnfrage.anId, ids))
-			)
-		)
-		.returning({ vonId: partnerAnfrage.vonId, anId: partnerAnfrage.anId });
-	const hinfaellig: Hinfaellig[] = [];
-	for (const b of beide) {
-		const andere = new Set<number>();
-		for (const a of weg) {
-			const gegenueber = a.vonId === b.id ? a.anId : a.anId === b.id ? a.vonId : null;
-			if (gegenueber !== null && !ids.includes(gegenueber)) andere.add(gegenueber);
-		}
-		if (andere.size > 0) {
-			hinfaellig.push({ anIds: [...andere].sort((x, y) => x - y), mitName: nameFuerText(b) });
-		}
-	}
-	return hinfaellig;
-}
-
 type Paarspieler = [Namensteile & { id: number }, Stand];
 
 /**
@@ -381,7 +342,7 @@ type Paarspieler = [Namensteile & { id: number }, Stand];
  * weitere Prüfung: Wer schon allein sucht, nimmt den anderen in seine Anmeldung (zuerst
  * `erster`; suchen beide, ist die von `zweiter` *zurückgezogen*), sonst entsteht eine neue,
  * bestätigte. Die Suchtexte sind weg (FR-49). Keiner darf dort schon zu zweit stehen; die
- * Anfragen beider löscht danach `loescheAnfragenDerBeiden`.
+ * Anfragen beider löscht danach `loescheAnfragenDer`.
  */
 export async function bildePaar(
 	tx: DbOderTx,
@@ -485,7 +446,7 @@ export async function nimmAnfrageAn(
 		if (!hatPlatz(standVon) || !hatPlatz(standAn)) return 'voll';
 
 		await bildePaar(tx, z.k.id, [an, standAn], [von, standVon], jetzt);
-		const hinfaellig = await loescheAnfragenDerBeiden(tx, z.k.id, [von, an]);
+		const hinfaellig = await loescheAnfragenDer(tx, z.k.id, [von, an]);
 		return {
 			ergebnis: 'ok' as const,
 			vonId: von.id,

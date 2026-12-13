@@ -64,9 +64,10 @@ du selbst einschaltest. Für nichts anderes.
   wird gelöscht, sobald du einen Partner hast oder dich abmeldest.
 - Fragst du jemanden als Doppelpartner an, sieht er deinen Namen, deine Klassierung und deine Telefonnummer
   (ohne Telefon deine E-Mail), damit er dich anrufen kann. Seine Kontaktdaten siehst du erst, wenn er annimmt.
-  Anfragen, die abgelehnt, zurückgezogen oder hinfällig sind, löschen wir.
+  Anfragen, die abgelehnt, zurückgezogen oder hinfällig sind, löschen wir, offene spätestens am 1. Januar nach
+  dem Turnierjahr.
   Deine Anfragen an Partner sieht auch die Turnierleitung (CM-Admin), die MyTCO-Admins nur zum Lesen.
-- Deine Gegner und dein Doppelpartner sehen während der Clubmeisterschaft deine E-Mail und
+- Deine Gegner und dein Doppelpartner sehen bis Ende des Turnierjahres deine E-Mail und
   Telefonnummer, damit ihr die Spiele absprechen könnt. Trittst du aus, sieht dein Doppelpartner deine E-Mail und Telefonnummer nicht mehr.
 - Den Spielplan des Finalwochenendes sehen alle, auch ohne Login [**Vorschlag K-39**].
 - Die Kalenderdatei eines Anlasses (Titel, Zeit, Ort, Einladung) ist über ihren Link auch ohne
