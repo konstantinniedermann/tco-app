@@ -745,6 +745,34 @@ describe('Schnittstellen der CM zum Doppel (Mitglied)', () => {
 		]);
 	});
 
+	test('FR-48, FR-47: Suchender meldet sich ab: wer mit ihm eine offene Anfrage hatte, bekommt eine Meldung', async () => {
+		const t = await doppelTurnier();
+		const { d, mails, meldungen } = baue(t.jetzt);
+		const lea = await spielerMitLogin('Lea', 'Marbach');
+		const marco = await spielerMitLogin('Marco', 'Beispiel');
+		const an = await postCmAnmeldung(d, mit(lea, { id: String(t.doppel) }));
+		const anmeldungId = (await an.json()).eigene[0].anmeldungId;
+		await anfragen(d, marco, t.doppel, { anId: lea.mitgliedId });
+		mails.length = 0;
+		meldungen.length = 0;
+
+		const ab = await postCmAbmeldung(d, mit(lea, { id: String(anmeldungId) }));
+		expect(ab.status).toBe(200);
+		expect((await ab.json()).anfragen).toEqual([]);
+		expect(mails.map((m) => [m.an, m.i.aktion])).toEqual([[lea.email, 'ab']]);
+		expect(meldungen).toEqual([
+			{
+				ids: [marco.mitgliedId],
+				m: {
+					titel: 'Clubmeisterschaft',
+					text: 'Die Anfrage mit Lea Marbach für «Offenes Doppel» ist hinfällig.',
+					pfad: `/clubmeisterschaft/${t.id}`
+				}
+			}
+		]);
+		expect(await anfrageId(marco.mitgliedId, lea.mitgliedId)).toBeUndefined();
+	});
+
 	test('Review Focus 4: beide melden gleichzeitig ab, höchstens eine Meldung', async () => {
 		const t = await doppelTurnier();
 		const { d, meldungen } = baue(t.jetzt);

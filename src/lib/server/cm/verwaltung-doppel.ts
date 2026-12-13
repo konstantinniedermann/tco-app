@@ -22,6 +22,7 @@ import {
 	turnier
 } from '../db/schema.ts';
 import { namensSpalten } from '../namen.ts';
+import { loescheAnfragenDer, type Hinfaellig } from './anfragen.ts';
 import { spielerAus } from './angaben.ts';
 import {
 	istAktiv,
@@ -32,15 +33,7 @@ import {
 	sperreMitglieder,
 	spielerDer
 } from './anmeldungen.ts';
-import {
-	bildePaar,
-	hatPlatz,
-	loescheAnfragenDerBeiden,
-	standIm,
-	zuZweit,
-	type Hinfaellig,
-	type Stand
-} from './doppel.ts';
+import { bildePaar, hatPlatz, standIm, zuZweit, type Stand } from './doppel.ts';
 import {
 	anfrageGeloeschtText,
 	anfrageHinfaelligText,
@@ -262,8 +255,8 @@ type HinfaelligText = (mitName: string, kategorie: string, turnierId: number) =>
 const hatPartner: HinfaelligText = (mitName, kategorie, turnierId) =>
 	hinfaelligMeldung(mitName, kategorie, turnierId).text;
 
-/** Verschoben aus der alten Kategorie: ohne Grund, auch ein Suchender hat keinen Partner. */
-const verschoben: HinfaelligText = (mitName, kategorie) =>
+/** Verschoben oder gelöscht: ohne Grund, auch ein Suchender hat keinen Partner. */
+const nichtMehrHier: HinfaelligText = (mitName, kategorie) =>
 	anfrageHinfaelligText(mitName, kategorie);
 
 /** Wer Anfragen an oder von einem der beiden hatte, erfährt, dass sie hinfällig sind. */
@@ -280,7 +273,7 @@ const hinfaelligFuer = (
 /**
  * Löscht die offenen Anfragen von und an die `spieler` in der Kategorie; die Dritten erfahren mit
  * `text`, dass sie hinfällig sind. Regel für alle Paarbildungen (`hatPartner`), dazu beim
- * Verschieben aus der alten Kategorie (`verschoben`).
+ * Verschieben aus der alten Kategorie und beim Löschen der Anmeldung (`nichtMehrHier`).
  */
 async function anfragenVerfallen(
 	tx: DbOderTx,
@@ -289,7 +282,7 @@ async function anfragenVerfallen(
 	spieler: Gesperrt[],
 	text: HinfaelligText = hatPartner
 ): Promise<Benachrichtigung[]> {
-	const hinfaellig = await loescheAnfragenDerBeiden(tx, k.id, spieler);
+	const hinfaellig = await loescheAnfragenDer(tx, k.id, spieler);
 	return hinfaelligFuer(hinfaellig, k.name, turnierId, text);
 }
 
@@ -701,7 +694,9 @@ export async function verschiebeDoppel(
 			mitgliedId: m.id,
 			text: verschobenDoppelText(quelle.k.name, ziel.k.name, allein)
 		}));
-		meldungen.push(...(await anfragenVerfallen(tx, quelle.k, quelle.t.id, g.spieler, verschoben)));
+		meldungen.push(
+			...(await anfragenVerfallen(tx, quelle.k, quelle.t.id, g.spieler, nichtMehrHier))
+		);
 		if (!allein) {
 			meldungen.push(...(await anfragenVerfallen(tx, ziel.k, ziel.t.id, g.spieler)));
 		}
@@ -718,7 +713,8 @@ export async function verschiebeDoppel(
 
 /**
  * FR-46: eine aktive Doppel-Anmeldung löschen: Sie ist *zurückgezogen*, der Kommentar weg, auch
- * nach dem Anmeldeschluss; Meldung an jeden Spieler. Die Anfragen bleiben. Abgemeldet, Einzel,
+ * nach dem Anmeldeschluss; Meldung an jeden Spieler. Ihre offenen
+ * Anfragen in der Kategorie verfallen, die anderen erfahren es (FR-48). Abgemeldet, Einzel,
  * unbekannt oder in Vorbereitung: `nicht-gefunden`. Sperren: die Spieler, Kategorie und Turnier,
  * dann die Anmeldung.
  */
@@ -735,16 +731,18 @@ export async function loescheDoppel(
 		if (!(await sperreAktive(tx, anmeldungId)) || z.k.art !== 'doppel') return 'nicht-gefunden';
 		if (z.t.status === 'vorbereitung') return 'nicht-gefunden';
 		await zurueckgezogen(tx, anmeldungId, jetzt);
+		const verfallen = await anfragenVerfallen(tx, z.k, z.t.id, g.spieler, nichtMehrHier);
 		for (const m of g.spieler) await schreibeGeaendert(tx, m, urheber, jetzt);
 		return {
 			ergebnis: 'ok' as const,
 			turnierId: z.t.id,
-			meldungen: geordnet(
-				g.spieler.map((m) => ({
+			meldungen: geordnet([
+				...g.spieler.map((m) => ({
 					mitgliedId: m.id,
 					text: geloeschtDoppelText(z.k.name, g.spieler.length === 1)
-				}))
-			)
+				})),
+				...verfallen
+			])
 		};
 	});
 }

@@ -466,7 +466,8 @@ describe('Kategorien', () => {
 			.where(eq(anmeldungSpieler.mitgliedId, t.mitgliedId));
 		expect(await meldeAb(db, a.id, t.mitgliedId, jetztVor(t.w))).toEqual({
 			ergebnis: 'ok',
-			partnerId: null
+			partnerId: null,
+			hinfaellig: []
 		});
 		expect(await sageKategorieAb(db, t.kid)).toEqual({ ergebnis: 'ok', hinfaellig: [] });
 		expect((await ladeKategorie(db, t.kid))?.status).toBe('abgesagt');

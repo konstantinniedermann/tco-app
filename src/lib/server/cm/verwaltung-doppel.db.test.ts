@@ -828,7 +828,11 @@ describe('A-ANMELDUNG-06, FR-46: Doppel in der Verwaltung', () => {
 		const nico = await spieler('Nico', 'Neuhaus');
 		const paar = await anmeldungMit(t.mixed, [lena, max], t.jetzt);
 		// Die Liste des CM-Admins zeigt noch das Paar; Max meldet es vorher ab.
-		expect(await meldeAb(db, paar, max, t.jetzt)).toEqual({ ergebnis: 'ok', partnerId: lena });
+		expect(await meldeAb(db, paar, max, t.jetzt)).toEqual({
+			ergebnis: 'ok',
+			partnerId: lena,
+			hinfaellig: []
+		});
 		const vorher = await anmeldungenIn(t.mixed);
 
 		expect(await aenderePartner(db, admin, paar, lena, nico, t.jetzt, true)).toBe('nicht-gefunden');
@@ -1065,6 +1069,29 @@ describe('A-ANMELDUNG-06, FR-46: Doppel in der Verwaltung', () => {
 			{ id: sucht, status: 'zurueckgezogen', suchtext: null, spieler: [urs] }
 		]);
 		for (const id of [lena, max, urs]) expect(await verlaufVon(id)).toHaveLength(1);
+	});
+
+	test('FR-46, FR-48: Doppel löschen eines Suchenden: seine offenen Anfragen verfallen mit Meldung, andere bleiben', async () => {
+		const t = await turnier();
+		const urs = await spieler('Urs', 'Christen');
+		const gefragt = await spieler('Beat', 'Beispiel');
+		const fragt = await spieler('Carlo', 'Beispiel');
+		const sucht = await anmeldungMit(t.herren, [urs], t.jetzt);
+		await anfrageMit(t.herren, urs, gefragt, t.jetzt);
+		await anfrageMit(t.herren, fragt, urs, t.jetzt);
+		const fremde = await anfrageMit(t.herren, gefragt, fragt, t.jetzt);
+
+		const hinfaellig = 'Die Anfrage mit Urs Christen für «Herren Doppel» ist hinfällig.';
+		expect(await loescheDoppel(db, admin, sucht, t.spaet)).toEqual({
+			ergebnis: 'ok',
+			turnierId: t.id,
+			meldungen: sortiert([
+				{ mitgliedId: urs, text: geloeschtDoppelText('Herren Doppel', true) },
+				{ mitgliedId: gefragt, text: hinfaellig },
+				{ mitgliedId: fragt, text: hinfaellig }
+			])
+		});
+		expect((await anfragenIn(t.herren)).map((a) => a.id)).toEqual([fremde]);
 	});
 
 	test('FR-46, Review Focus 4: Doppel löschen einer abgemeldeten, einer Einzel- oder unbekannten Anmeldung oder in Vorbereitung ergibt nicht-gefunden, ohne Meldung', async () => {

@@ -31,6 +31,7 @@ import { jahrInZuerich } from '../datum.ts';
 import { gespraechStand } from '../gespraech/gespraech.ts';
 import { namensSpalten } from '../namen.ts';
 import { kontaktGueltig } from '../turnier/kontakt.ts';
+import { loescheAnfragenDer, type Hinfaellig } from './anfragen.ts';
 import { spielerAus } from './angaben.ts';
 import { kontaktSichtbar } from './kontaktfrist.ts';
 
@@ -635,14 +636,18 @@ export function beantrageWildcard(
 	);
 }
 
-/** Ergebnis einer Abmeldung; `partnerId` ist der andere Spieler eines Paars. */
-export type Abgemeldet = { ergebnis: 'ok'; partnerId: number | null };
+/**
+ * Ergebnis einer Abmeldung; `partnerId` ist der andere Spieler eines Paars, `hinfaellig` nennt die
+ * anderen Seiten der verfallenen Partner-Anfragen.
+ */
+export type Abgemeldet = { ergebnis: 'ok'; partnerId: number | null; hinfaellig: Hinfaellig[] };
 
 const NOCHMALS = Symbol('nochmals');
 
 /**
  * FR-10: eine eigene aktive Anmeldung zurückziehen, nur solange das Turnier offen ist. Im Doppel
- * ist die ganze Anmeldung *zurückgezogen*, auch für den Partner, und der Suchtext ist weg (FR-49).
+ * ist die ganze Anmeldung *zurückgezogen*, auch für den Partner, und der Suchtext ist weg (FR-49);
+ * die offenen Anfragen ihrer Spieler in der Kategorie verfallen (FR-48).
  * Gesperrt werden zuerst alle Spieler der Anmeldung (`sperreMitglieder`), dann Kategorie,
  * Turnier und Anmeldung.
  */
@@ -656,7 +661,8 @@ export async function meldeAb(
 		const r = await db.transaction(async (tx) => {
 			const vorher = await spielerDer(tx, anmeldungId);
 			if (!vorher.includes(mitgliedId)) return 'nicht-gefunden' as const;
-			if (!(await sperreMitglieder(tx, vorher)).has(mitgliedId)) return 'nicht-gefunden' as const;
+			const gesperrt = await sperreMitglieder(tx, vorher);
+			if (!gesperrt.has(mitgliedId)) return 'nicht-gefunden' as const;
 			const spieler = await spielerDer(tx, anmeldungId);
 			// Kam vor dem Sperren ein Partner dazu, ist er nicht gesperrt: von vorn, in Reihenfolge.
 			if (spieler.join() !== vorher.join()) return NOCHMALS;
@@ -680,7 +686,8 @@ export async function meldeAb(
 				.where(eq(anmeldung.id, anmeldungId));
 			return {
 				ergebnis: 'ok' as const,
-				partnerId: spieler.find((id) => id !== mitgliedId) ?? null
+				partnerId: spieler.find((id) => id !== mitgliedId) ?? null,
+				hinfaellig: await loescheAnfragenDer(tx, kategorieId, [...gesperrt.values()])
 			};
 		});
 		if (r !== NOCHMALS) return r;

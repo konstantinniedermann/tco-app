@@ -833,17 +833,47 @@ describe('A-ANMELDUNG-04, FR-48, FR-49: Doppel', () => {
 		const [paar] = await aktiveIn(t.mixed);
 		expect(await meldeAb(db, paar.id, marcoId, t.jetzt)).toEqual({
 			ergebnis: 'ok',
-			partnerId: ich
+			partnerId: ich,
+			hinfaellig: []
 		});
 		expect(await anmeldungenIn(t.mixed)).toEqual([{ ...paar, status: 'zurueckgezogen' }]);
 		expect(await eigeneAnmeldungen(db, t.id, ich)).toEqual([]);
 
 		expect(await meldeAn(db, t.damen, ich, t.jetzt, 'Suche R5')).toBe('ok');
 		const [allein] = await aktiveIn(t.damen);
-		expect(await meldeAb(db, allein.id, ich, t.jetzt)).toEqual({ ergebnis: 'ok', partnerId: null });
+		expect(await meldeAb(db, allein.id, ich, t.jetzt)).toEqual({
+			ergebnis: 'ok',
+			partnerId: null,
+			hinfaellig: []
+		});
 		expect(await anmeldungenIn(t.damen)).toEqual([
 			{ id: allein.id, status: 'zurueckgezogen', suchtext: null, spieler: [ich] }
 		]);
+	});
+
+	test('FR-10, FR-48: meldet sich ein Suchender ab, verfallen seine Anfragen in dieser Kategorie in beide Richtungen', async () => {
+		const t = await offenesDoppel();
+		const ich = await marco({ rufname: 'Mäc' });
+		const gefragt = await spieler('Beat', 'Beispiel');
+		const fragt = await spieler('Carlo', 'Beispiel');
+		const id = await anmeldungMit(t.herren, [ich], t.jetzt, 'Suche R5');
+		await anfrage(t.herren, ich, gefragt, t.jetzt);
+		const anMich = await anfrage(t.herren, fragt, ich, t.jetzt);
+		const fremde = await anfrage(t.herren, gefragt, fragt, t.jetzt);
+		const woanders = await anfrage(t.mixed, ich, await lea(), t.jetzt);
+
+		expect(await meldeAb(db, id, ich, t.jetzt)).toEqual({
+			ergebnis: 'ok',
+			partnerId: null,
+			hinfaellig: [
+				{ anIds: [gefragt, fragt].sort((a, b) => a - b), mitName: 'Mäc (Marco Beispiel)' }
+			]
+		});
+		expect((await anfragenIn(t.herren)).map((a) => a.id)).toEqual([fremde]);
+		expect((await anfragenIn(t.mixed)).map((a) => a.id)).toEqual([woanders]);
+		// Wer ihn gefragt hatte, kann ihn durch Annehmen nicht mehr zurückholen.
+		expect(await nimmAnfrageAn(db, anMich, ich, t.jetzt)).toBe('nicht-gefunden');
+		expect(await aktiveIn(t.herren)).toEqual([]);
 	});
 
 	test('FR-10: kommt beim Abmelden gerade ein Partner dazu, ist das ganze Paar zurückgezogen', async () => {
@@ -860,7 +890,7 @@ describe('A-ANMELDUNG-04, FR-48, FR-49: Doppel', () => {
 			await tx.insert(anmeldungSpieler).values({ anmeldungId: id, mitgliedId: marcoId });
 			return { laufend };
 		});
-		expect(await ab.laufend).toEqual({ ergebnis: 'ok', partnerId: marcoId });
+		expect(await ab.laufend).toEqual({ ergebnis: 'ok', partnerId: marcoId, hinfaellig: [] });
 		expect(await anmeldungenIn(t.mixed)).toEqual([
 			{
 				id,
@@ -910,8 +940,8 @@ describe('A-ANMELDUNG-04, FR-48, FR-49: Doppel', () => {
 			meldeAb(db, id, marcoId, t.jetzt)
 		]);
 		expect([
-			[{ ergebnis: 'ok', partnerId: marcoId }, 'nicht-gefunden'],
-			['nicht-gefunden', { ergebnis: 'ok', partnerId: ich }]
+			[{ ergebnis: 'ok', partnerId: marcoId, hinfaellig: [] }, 'nicht-gefunden'],
+			['nicht-gefunden', { ergebnis: 'ok', partnerId: ich, hinfaellig: [] }]
 		]).toContainEqual(ergebnisse);
 		expect(await anmeldungenIn(t.mixed)).toEqual([
 			{
