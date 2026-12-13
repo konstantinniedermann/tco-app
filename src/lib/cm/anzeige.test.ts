@@ -110,7 +110,7 @@ describe('Anzeige der Clubmeisterschaft für Mitglieder', () => {
 		expect(rueckfrageText('Marco')).toBe(
 			'Marco sieht deinen Namen, deine Klassierung und deine Telefonnummer (ohne Telefon deine ' +
 				'E-Mail), damit Marco dich erreichen kann. Nimmt Marco an, seid ihr angemeldet. Dann ' +
-				'sehen deine Gegner und dein Doppelpartner während der Clubmeisterschaft deine ' +
+				'sehen deine Gegner und dein Doppelpartner bis Ende des Turnierjahres deine ' +
 				'E-Mail-Adresse und Telefonnummer.'
 		);
 	});
@@ -118,7 +118,7 @@ describe('Anzeige der Clubmeisterschaft für Mitglieder', () => {
 	test('FR-19: Anfrage-Karte sagt vor dem Annehmen, dass auch die Gegner den Kontakt sehen', () => {
 		expect(ANNEHMEN_HINWEIS).toBe(
 			'Nimmst du an, seid ihr angemeldet. Dann sehen deine Gegner und dein Doppelpartner ' +
-				'während der Clubmeisterschaft deine E-Mail-Adresse und Telefonnummer.'
+				'bis Ende des Turnierjahres deine E-Mail-Adresse und Telefonnummer.'
 		);
 	});
 });

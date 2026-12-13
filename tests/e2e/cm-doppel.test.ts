@@ -41,7 +41,7 @@ const TELEFON_LEA = '000 000 00 01';
 const TELEFON_MARCO = '000 000 00 02';
 const KOMMENTAR = 'Suche jemanden auf R5–R7-Niveau, eher abends.';
 const GEGNER_HINWEIS =
-	'Dann sehen deine Gegner und dein Doppelpartner während der Clubmeisterschaft deine ' +
+	'Dann sehen deine Gegner und dein Doppelpartner bis Ende des Turnierjahres deine ' +
 	'E-Mail-Adresse und Telefonnummer.';
 
 type Konto = Awaited<ReturnType<typeof legeKontoMitBriefCodeAn>> & { nachname: string };

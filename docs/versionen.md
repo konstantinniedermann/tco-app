@@ -11,6 +11,10 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 ## Unveröffentlicht
 
+- Clubmeisterschaft: E-Mail und Telefon des Doppelpartners und offene Partner-Anfragen sind nur noch
+  bis Ende des Turnierjahres sichtbar, danach bleibt der Name. Meldet sich jemand ab, der einen
+  Partner sucht, oder löscht der CM-Admin seine Anmeldung, verfallen auch seine offenen Anfragen;
+  die anderen bekommen eine Meldung (#39).
 - Die Testgruppe bleibt nach dem Probelauf auf Test; der Zähler, der Test leert, warnt jetzt davor (#40).
   An der App ändert sich nichts.
 - TCO Fantasy: Wer austritt und wieder eintritt, bekommt für die Runden dazwischen keine Punkte; die Kachel der Startseite nennt die richtige Runde; Ranglisten laden schneller; eine Löschvormerkung zählt wie ein Austritt (die Aufstellung gilt bis zum Datum der Vormerkung); die eigene Aufstellung einer Runde öffnet sich unter dem Reiter «Aufstellung» mit Zurück «‹ Aufstellung»; die Auskunft zeigt dieselben Punkte wie das Total (#116).

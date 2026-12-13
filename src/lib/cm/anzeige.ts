@@ -78,7 +78,7 @@ export const suchtextZaehlerText = (laenge: number): string =>
 
 /** Hinweis vor der ersten Anmeldung im Turnier (Datenschutz, Kontaktdaten). */
 export const KONTAKT_HINWEIS =
-	'Deine Gegner und dein Doppelpartner sehen während der Clubmeisterschaft deine ' +
+	'Deine Gegner und dein Doppelpartner sehen bis Ende des Turnierjahres deine ' +
 	'E-Mail-Adresse und Telefonnummer, damit ihr die Spiele selbst abmachen könnt. ' +
 	'Verbergen geht nicht.';
 
@@ -88,7 +88,7 @@ export const waehlbar = (nummer: string): string =>
 
 /** FR-19: wie `KONTAKT_HINWEIS`, für den Weg über die Anfrage (Rückfrage, Annehmen). */
 const PAAR_KONTAKT_HINWEIS =
-	'Dann sehen deine Gegner und dein Doppelpartner während der Clubmeisterschaft deine ' +
+	'Dann sehen deine Gegner und dein Doppelpartner bis Ende des Turnierjahres deine ' +
 	'E-Mail-Adresse und Telefonnummer.';
 
 /**
