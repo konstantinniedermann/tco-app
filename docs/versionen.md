@@ -11,6 +11,8 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 ## Unveröffentlicht
 
+- Die Testgruppe bleibt nach dem Probelauf auf Test; der Zähler, der Test leert, warnt jetzt davor (#40).
+  An der App ändert sich nichts.
 - TCO Fantasy: Wer austritt und wieder eintritt, bekommt für die Runden dazwischen keine Punkte; die Kachel der Startseite nennt die richtige Runde; Ranglisten laden schneller; eine Löschvormerkung zählt wie ein Austritt (die Aufstellung gilt bis zum Datum der Vormerkung); die eigene Aufstellung einer Runde öffnet sich unter dem Reiter «Aufstellung» mit Zurück «‹ Aufstellung»; die Auskunft zeigt dieselben Punkte wie das Total (#116).
 - Kleinigkeiten aus der Beobachtungs-Auswertung: Die Kurzinfo einer Klappe (z. B. «Nicht mehr
   dabei 1», Rollen, Einlesen) steht rechts beim Pfeil statt in der Mitte; in den Resultaten von

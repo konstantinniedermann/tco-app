@@ -235,8 +235,10 @@ erfundenen Mitglieder (Erika Beispiel, Kurt Erfunden, Hanna Muster) gibt es dort
 unten Erika oder ihren Brief-Code nennt, nimmt der Projektleiter ein erfundenes Mitglied, das er
 selbst anlegt, mit Brief aus der Verwaltung. Neu aufgesetzt wird Test nicht für eine Runde, weil das
 die Konten der Testpersonen löscht. Mails gehen an die Adressen in `MAIL_ERLAUBT` echt, alle übrigen
-an das Postfach der Regie; der Mail-Fänger ist leer. Darum läuft auch `make test-pruefung` nicht.
-Das ist vor dem nächsten Release zu lösen (#39).
+an das Postfach der Regie; der Mail-Fänger bekommt keine. Darum `make test-pruefung`
+nicht starten: Es legt zwei Prüfkonten an und findet dann keine Codes. Das ist vor dem nächsten
+Release zu lösen (#39). Mitteilungen aus einer Handrunde gehen an echte Testpersonen: vorher im Chat
+ansagen oder nur an eine Auswahl schicken.
 
 **Ohne Testgruppe:** Die erfundenen Mitglieder (alle `@example.org`) entstehen neu, wenn Test neu
 aufgesetzt wird (Zähler `betrieb/test-neu-aufsetzen`,
@@ -327,7 +329,7 @@ Projektleiter; Android prüft eine externe Person, am einfachsten jemand mit And
 #### Android-Runde (Chrome)
 
 Für eine externe Person ohne Repo und GitHub geschrieben. Sie bekommt dazu getrennt: Adresse und
-Passwort von Test, ihre erfundene Persona, und meldet pro Punkt «klappt» oder was sie sieht.
+Passwort von Test und ein erfundenes Mitglied (wer zur Testgruppe gehört, nimmt das eigene Konto), und meldet pro Punkt «klappt» oder was sie sieht.
 
 - [ ] Taste «MyTCO installieren» öffnet den Dialog von Android; die Anleitung über das Menü stimmt
   mit Chrome überein; im Samsung-Browser beobachten, ob die Anleitung passt (A-HILFE-02)

@@ -1,3 +1,5 @@
+# ACHTUNG: Auf Test liegen echte Konten der ständigen Testgruppe, ohne Sicherung. Diese Zahl nur mit
+# Zustimmung des Projektleiters erhöhen (docs/testgruppe.md, «Ständige Testgruppe»).
 # Zähler für «Test neu aufsetzen» (betrieb/bin/ausliefern, nur Test).
 # Test behält seine Datenbank über Auslieferungen hinweg, wie Live. Ändert ein Branch, wie die
 # Testdaten oder Konten entstehen, erhöht er diese Zahl um eins: Die nächste Auslieferung auf

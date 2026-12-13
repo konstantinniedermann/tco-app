@@ -13,7 +13,7 @@ dieses PR vergleichen.
 |---|---|
 | <Punkt> | ok / rot |
 
-Screenshots: lokal unter `test-results/test-server/` (nicht angehängt, erfundene Daten).
+Screenshots: lokal unter `test-results/test-server/` (nicht anhängen: Solange die Testgruppe auf Test ist, zeigen sie echte Personen).
 
 ### Automatisch (CI)
 

@@ -74,9 +74,10 @@ ihn nie.
 
 **Solange die Testgruppe auf Test ist, gilt das nicht:** Test versendet über einen echten Anbieter.
 Adressen in `MAIL_ERLAUBT` bekommen ihre Mails echt, alle anderen Mails gehen an das Postfach der
-Regie, und der Mail-Fänger bleibt leer. `MYTCO_SMTP_URL` nicht auf `mail.invalid` zurückstellen: Die
+Regie, und der Mail-Fänger bekommt keine neuen Mails. `MYTCO_SMTP_URL` nicht auf `mail.invalid` zurückstellen: Die
 Testpersonen kennen das Test-Passwort und könnten im Mail-Fänger fremde Codes lesen (SI-17). Bis er
-einen eigenen Schutz hat (#39), läuft `make test-pruefung` nicht, weil es die Codes dort sucht
+einen eigenen Schutz hat (#39), `make test-pruefung` nicht starten: Es legt zuerst zwei Prüfkonten
+auf Test an und findet dann keine Codes
 ([Testgruppe](../docs/testgruppe.md#ständige-testgruppe)).
 
 ### Test neu aufsetzen
@@ -84,7 +85,7 @@ einen eigenen Schutz hat (#39), läuft `make test-pruefung` nicht, weil es die C
 **Achtung:** Auf Test liegen die Konten der ständigen
 [Testgruppe](../docs/testgruppe.md#ständige-testgruppe). Den Zähler nur mit Zustimmung des
 Projektleiters erhöhen und nachdem es im Chat angesagt ist; was danach zu tun ist, steht dort. Test
-wird nicht gesichert.
+wird nicht gesichert. Dasselbe gilt für das erneute Starten eines alten CI-Laufs (unten).
 
 Test behält seine Datenbank über Auslieferungen hinweg, wie Live. Ändert ein Branch, wie die
 Testdaten oder Konten entstehen, erhöht er die Zahl in `betrieb/test-neu-aufsetzen` um eins.
@@ -105,7 +106,7 @@ entstehen nicht beim Neuaufsetzen, sondern beim nächsten `make test-pruefung`
 Zwei Branches, die die Zahl auf denselben Wert erhöhen, mergen ohne Konflikt, und Test wird nur
 einmal neu aufgesetzt; die Testdaten des später gemergten fehlen dann. Darum vor dem Merge `dev`
 einmergen: Hat `dev` die Zahl seit dem Abzweigen schon erhöht, sie im eigenen Branch noch einmal
-erhöhen. Ein frischer Stand für die [Checkliste vor dem Release](../docs/testkonzept.md#checkliste-vor-dem-release)
+erhöhen. Ohne Testgruppe auf Test: Ein frischer Stand für die [Checkliste vor dem Release](../docs/testkonzept.md#checkliste-vor-dem-release)
 entsteht auf dieselbe Weise, mit einem Commit, der nur die Zahl erhöht. Ein Image von vor dem
 Zähler (etwa ein erneut gestarteter alter Lauf) bringt sein eigenes `ausliefern` mit und setzt
 Test wie früher bei jeder Auslieferung neu auf.

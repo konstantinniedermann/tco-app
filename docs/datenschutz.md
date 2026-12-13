@@ -162,8 +162,10 @@ Angefragten); sie gehen einzeln an die Beteiligten, wie es die Ausnahme in DS-05
   spätestens beim nächsten Start der App.
 - **Markierung für Fairgate offen:** sobald der Mitglieder-Admin die Angaben als übertragen abhakt; das
   Abhaken steht im Änderungsverlauf.
-- **Testgruppe:** Angaben einer Testperson auf Test, sobald sie nicht mehr mitmachen will, alle
-  mit dem Neuaufsetzen von Test, spätestens wenn der Projektleiter die Testgruppe auflöst;
+- **Testgruppe:** Wer nicht mehr mitmachen will, wird auf Test gelöscht wie ein Mitglied (*Mitglied
+  löschen*, 7 Tage Bedenkzeit, der Name bleibt); alles, auch die Namen, mit dem Neuaufsetzen von Test,
+  spätestens wenn der Projektleiter die Testgruppe auflöst; umgeleitete Mails im Postfach der Regie mit
+  der Auflösung;
   Fairgate-Export und umgewandelte Datei in `intern/` nach dem Einlesen und dem Lauf; Liste der Testpersonen mit der Auflösung der Testgruppe; Formularantworten nach der Auswertung des jeweiligen Laufs; Spalten zur
   Testgruppe in der Fragen-Tabelle bei der Übernahme in die Liste ([Testgruppe](#testgruppe)).
 
@@ -190,14 +192,16 @@ bleibt danach als ständige Testgruppe auf Test, um Neues auszuprobieren
   Mitgliederverwaltung, nicht in den Gruppenchat; sie löscht sie nach dem Einlesen, der
   Projektleiter Export und Datei nach dem Lauf.
 - **Aufbewahrung:** solange die Person mitmacht. Die Testpersonen wollen den Zugang behalten
-  (Rückmeldung an den Projektleiter, 13.12.2026); dass ihre Daten darum nicht wie angekündigt nach
-  dem Lauf gelöscht werden, sagt ihnen die
-  [Nachricht im Chat](testgruppe.md#chat-nachrichten). Gelöscht wird auf Wunsch jederzeit, sonst
-  wenn der Projektleiter die Testgruppe auflöst (Neuaufsetzen von Test).
+  (Rückmeldung an den Projektleiter, 13.12.2026). Angekündigt war ihnen die Löschung nach dem Lauf;
+  das Einverständnis für die längere Aufbewahrung holt die
+  [Nachricht im Chat](testgruppe.md#chat-nachrichten) ein (Stand 13.12.2026: noch offen). Auf Wunsch
+  wird jederzeit gelöscht, mit *Mitglied löschen* wie im Betrieb: Login sofort gesperrt, Angaben nach
+  7 Tagen weg, der Name bleibt bei CM-Anmeldungen und TCO Fantasy. Ganz leer wird Test, wenn der
+  Projektleiter die Testgruppe auflöst (Neuaufsetzen).
 - **Admin-Rollen:** Die Testpersonen behalten sie, damit sie auch die Verwaltung testen können. Wer
   Mitglieder-Admin ist, sieht damit weiter alle Angaben der anderen Testpersonen.
-- **Keine Codes hinter dem Test-Passwort:** Solange echte Daten auf Test liegen, bleibt der
-  Mail-Fänger leer (SI-17); er öffnet mit demselben Passwort wie Test.
+- **Keine Codes hinter dem Test-Passwort:** Solange echte Daten auf Test liegen, bekommt
+  der Mail-Fänger keine Mails (SI-17); er öffnet mit demselben Passwort wie Test.
 - **Erfundene Konten:** nur *Sepp Spät* und *Otto Ohnehandy*, keine Testdaten-Konten (Test startet
   leer, `TESTDATEN=aus`). Mails an Otto gehen umgeleitet an ein Postfach der Regie, nicht in den
   Mail-Fänger. Sepp ist erfunden, seine Mails gehen aber an eine zweite echte Adresse einer
@@ -225,7 +229,7 @@ bleibt danach als ständige Testgruppe auf Test, um Neues auszuprobieren
 Die [Datenschutzerklärung](datenschutzerklaerung.md) bleibt unverändert: Der Probelauf läuft auf
 Test, nicht im Betrieb, ebenso die ständige Testgruppe, und Liste, Formular und Chat sind Organisation durch den Projektleiter,
 nicht Funktionen von MyTCO. Die Testpersonen erfahren in der
-[Begrüssung](testgruppe.md#chat-nachrichten), wer ihre Daten sieht und wie lange sie bleiben.
+[Begrüssung und der Nachricht zum Übergang](testgruppe.md#chat-nachrichten), wer ihre Daten sieht und wie lange sie bleiben.
 
 ## TCO Fantasy
 
@@ -278,7 +282,7 @@ Verbindlich für ADRs, Code und Tests, insbesondere
 | DS-05 | Push-Nachrichten und Sammel-E-Mails ohne Daten anderer Mitglieder („Neues Resultat in Ihrer Gruppe“). Ausnahme: Einzelmeldungen zum Doppel an die Beteiligten nennen den anderen Spieler (Partner, Anfragender oder Angefragter), nie dessen Telefon oder E-Mail und nie den Namen des CM-Admins (die Rolle «Der CM-Admin» darf stehen). E-Mails gehen je Empfänger einzeln, nie mehrere Adressen in einem Empfängerfeld. Bei Mitteilungen (FR-42) weist das Formular darauf hin; die Vorschau zeigt dem Mitglieder-Admin nur Namen, die er schon sehen darf |
 | DS-06 | Löschfristen aus [Löschen](#löschen) sind umgesetzt; Logs ohne Inhalte (keine Einmal-Codes, Kontaktdaten, Resultate); IP-Adressen höchstens 24 Stunden, auch in Logs |
 | DS-07 | Der Mitglieder-Admin kann die Daten eines Mitglieds als druckbare Auskunft ausgeben und das Mitglied löschen (umgesetzt, Etappe 3 von #43) |
-| DS-08 | Entwicklung und Tests nur mit erfundenen Personendaten; öffentliche Daten ohne Personennamen (z. B. Interclub-Resultate der Teams von Swiss Tennis) dürfen 1:1 verwendet werden; in Beispiel-Einzelpartien sind Namen und Personennummern der Spieler erfunden; Begegnungsnummer, Position, Klassierung und Rangliste-Nummer bleiben echt, obwohl sie über Swiss Tennis zur echten Person führen (dort öffentlich, Entscheid Projektleiter). Auf Test, hinter dem Test-Passwort, stehen die echten Interclub-Daten von Swiss Tennis, wie auf mytennis.ch öffentlich (Entscheid Projektleiter, 22.11.2026); dort auch als Kopie («Beispiel-Saison» für TCO Fantasy, vor dem echten Import der nächsten Saison entfernt; Entscheid Projektleiter, 09.12.2026). Screenshots fürs Repo und für Issues zeigen davon nur Teams, Endstände und Tabellen, nie Einzelpartien mit Namen. Ausnahme [Testgruppe](#testgruppe): echte Angaben der Testpersonen aus Fairgate, mit ihrem Einverständnis, solange sie mitmachen; gelöscht auf Wunsch oder mit der Auflösung der Testgruppe (Entscheid Projektleiter, 13.12.2026; vorher nur bis nach dem Probelauf, 30.11.2026) |
+| DS-08 | Entwicklung und Tests nur mit erfundenen Personendaten; öffentliche Daten ohne Personennamen (z. B. Interclub-Resultate der Teams von Swiss Tennis) dürfen 1:1 verwendet werden; in Beispiel-Einzelpartien sind Namen und Personennummern der Spieler erfunden; Begegnungsnummer, Position, Klassierung und Rangliste-Nummer bleiben echt, obwohl sie über Swiss Tennis zur echten Person führen (dort öffentlich, Entscheid Projektleiter). Auf Test, hinter dem Test-Passwort, stehen die echten Interclub-Daten von Swiss Tennis, wie auf mytennis.ch öffentlich (Entscheid Projektleiter, 22.11.2026); dort auch als Kopie («Beispiel-Saison» für TCO Fantasy, vor dem echten Import der nächsten Saison entfernt; Entscheid Projektleiter, 09.12.2026). Screenshots fürs Repo und für Issues zeigen davon nur Teams, Endstände und Tabellen, nie Einzelpartien mit Namen. Ausnahme [Testgruppe](#testgruppe): echte Angaben der Testpersonen aus Fairgate, mit ihrem Einverständnis, solange sie mitmachen; gelöscht auf Wunsch (*Mitglied löschen*, der Name bleibt) oder ganz mit der Auflösung der Testgruppe (Entscheid Projektleiter, 13.12.2026; vorher nur bis nach dem Probelauf, 30.11.2026) |
 | DS-09 | Die Datenschutzerklärung ist in MyTCO auch ohne Login erreichbar |
 | DS-10 | Datensicherheit (verschlüsselte Verbindung, Einmal-Codes nur als Hash, Zugriff nach Rolle) regelt das [Sicherheitskonzept](sicherheitskonzept.md) |
 

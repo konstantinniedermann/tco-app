@@ -94,7 +94,8 @@ Entscheide des Projektleiters:
 - **Mail auf Test:** ein Mail-Fänger (Mailpit) auf dem Server statt eines Versanddienstes; die
   Mails verlassen den Server nie, das Postfach liegt hinter dem Test-Passwort. Welchen Weg Live
   nimmt (Scaleway oder ein Postfach bei Infomaniak nach dem Website-Umzug), bleibt bei K-11.2;
-  ein Konto entsteht erst dann.
+  ein Konto entsteht erst dann. Nachtrag 13.12.2026: Für die Testgruppe versendet Test über eine
+  Gratis-Adresse bei Infomaniak ([Testgruppe](../testgruppe.md#ständige-testgruppe), SI-17).
 - **Website:** Caddy und die Docker-Netze lassen Platz für einen eigenen, abgeschotteten
   Container ([`betrieb/README.md`](../../betrieb/README.md), «Platz für eine Website»); ob sie auf
   diesen Server kommt, entscheidet K-48 mit der gemessenen Auslastung.

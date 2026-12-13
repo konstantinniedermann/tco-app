@@ -36,15 +36,21 @@ geprüft haben möchte. Rückmeldungen kommen in den Chat.
   landet der Code bei der Regie. Höchstens 200 Mails pro 24 Stunden.
 - **Keine Mails in den Mail-Fänger:** Das Test-Passwort öffnet auch den Mail-Fänger (`/_mail/`). Lägen dort
   Codes, könnten die Testpersonen sich in fremde Konten einloggen, auch in das Prüfkonto mit der Rolle
-  Mitglieder-Admin. Darum läuft `make test-pruefung` nicht, bis der Mail-Fänger einen
+  Mitglieder-Admin. Darum `make test-pruefung` nicht starten, bis der Mail-Fänger einen
   eigenen Schutz hat ([#39](https://github.com/konstantinniedermann/tco-app/issues/39)).
-- **Test nicht neu aufsetzen:** Wer den Zähler `betrieb/test-neu-aufsetzen` erhöht, löscht die Konten
-  der Testpersonen. Das geht nur mit Zustimmung des Projektleiters und Ansage im Chat. Danach: Regie
+- **Test nicht neu aufsetzen:** Wer den Zähler `betrieb/test-neu-aufsetzen` erhöht oder einen CI-Lauf
+  von vor dem Zähler neu startet, löscht die Konten der Testpersonen; eine Sicherung von Test gibt
+  es nicht. Das geht nur mit Zustimmung des Projektleiters und Ansage im Chat. Danach: Regie
   mit `scripts/admin-festlegen.ts` als ersten Admin anlegen, Interclub-Daten neu einlesen, einen
   frischen Fairgate-Export der Testpersonen einlesen, Rollen vergeben, Briefe als PDF verschicken.
 - **Aussteigen:** Wer nicht mehr mitmachen will, sagt es dem Projektleiter. Die Mitgliederverwaltung
-  löscht das Konto auf Test, und die Adresse kommt von der Erlaubt-Liste. Löst der Projektleiter die
-  Gruppe auf, wird Test neu aufgesetzt.
+  wählt «Mitglied löschen»: Das Login ist sofort gesperrt, nach 7 Tagen sind die Angaben gelöscht; nur
+  der Name bleibt bei den CM-Anmeldungen und in TCO Fantasy, wie im Betrieb. Die Adresse kommt von
+  der Erlaubt-Liste.
+- **Auflösen** (Entscheid Projektleiter): Auf dem Server den Mail-Fänger zurückholen (Sicherung
+  `test/geheim.env.vor-uebergang`) und `TESTDATEN` entfernen, Test neu aufsetzen (damit ist alles
+  gelöscht, auch die Namen), das Gerät und die Adresse bei Infomaniak samt Postfach löschen, die Liste in
+  `intern/` löschen.
 
 Datenschutz: [Testgruppe](datenschutz.md#testgruppe).
 
@@ -341,7 +347,7 @@ Personen blau, Namen aus MyTCO fett, die Legende steht in der Fusszeile.
 
 Die PDFs tragen nur die Rolle, keinen Namen der Testpersonen. Den Link zum Formular schickt die Regie mit dem PDF
 und im Chat.
-Die Ablage liegt unter `intern/` und wird nach dem Lauf gelöscht (Probelauf: erledigt der Projektleiter).
+Die Ablage liegt unter `intern/` und wird nach dem Lauf gelöscht.
 
 ## Regeln
 
@@ -371,7 +377,8 @@ Kein Code und keine Adresse in den Chat. Hier sehen alle eure Nummern.
 Deine Daten sind wie im echten Betrieb sichtbar: alles für die Admins, Name und Klassierung
 für alle in der Partnersuche und den Anmeldelisten, Handy oder Mail für deinen Doppelpartner
 und für die, die du anfragst. Deine Daten bleiben auf Test, solange du mitmachst. Willst du
-nicht mehr, sag es mir, dann löschen wir sie.
+nicht mehr, sag es mir: Dein Login wird gesperrt, und nach 7 Tagen sind deine Daten weg. Nur dein
+Name bleibt bei den CM-Anmeldungen und im Fantasy-Spiel, bis wir Test ganz leeren.
 Läuft etwas nicht oder ist unklar: gleich hier melden, mit Tag und Schritt aus dem Rollenbuch.
 Am Schluss gibt es freiwillig ein Formular ohne Namen; ich sehe aber, welche Rolle geantwortet hat.
 ```
@@ -400,7 +407,9 @@ Wer mag, kann noch das Formular für die ganze Woche ausfüllen: [Link]. Freiwil
 Merci vielmal fürs Mitspielen! 🎾 Eure Rückmeldungen sind eingebaut oder notiert.
 Ihr behaltet den Zugang zu Test. Kommt etwas Neues, schreibe ich es hier, und ihr könnt es ausprobieren.
 Anders als angekündigt wird Test darum nicht gelöscht: Eure Daten und Rollen bleiben dort,
-solange ihr mitmacht, sichtbar wie bisher. Wer nicht mehr will, sagt es mir, dann löschen wir sie.
+solange ihr mitmacht, sichtbar wie bisher. Wer nicht mehr will, sagt es mir: Login gesperrt, Daten nach
+7 Tagen weg. Nur der Name bleibt bei den CM-Anmeldungen und im Fantasy-Spiel, bis wir Test ganz leeren.
+Ist das für dich in Ordnung? Dann bitte kurz 👍.
 Wichtig: Wollt ihr auf Test eure E-Mail-Adresse ändern, schreibt mir die neue vorher privat.
 Sonst kommt der Code nicht an.
 ```
