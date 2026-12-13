@@ -190,7 +190,7 @@ Komponenten entstehen erst, wenn ein Bildschirm sie braucht, und verwenden diese
 | Eingabefeld | `.feld` | Bezeichnung über dem Feld, Hilfetext darunter; wo zwei Felder leicht zu verwechseln sind, sagt eine leise Zeile darunter beim Tippen, was die Eingabe bedeutet (`role="status"`, z. B. «Passt für Jahrgang 1971 und älter» unter *Jahrgang von/bis* einer Kategorie), „(freiwillig)" bei optionalen Feldern; auch mehrzeilig (`textarea`); ein Auswahlfeld (`select`) sieht aus wie ein Textfeld (gleiche Höhe, gleicher Rand) mit einem Pfeil rechts in `--farbe-text`, auf allen Geräten gleich statt im Aussehen des Browsers (UI-03); gesperrt ohne Pfeil; bei einer festen Höchstlänge zählt der Hilfetext mit („12 von 50 Zeichen", `.feld-hilfe`); als Dateiwahl (`input type="file"`, nur Verwaltung: *Einlesen*) mit dem Rand des Felds und der Wahltaste des Browsers im Aussehen der Nebentaste; Verhalten mit Tastatur unter [Eingabe mit Tastatur](#eingabe-mit-tastatur) |
 | Auswahlfläche | `.auswahl` | eine Wahl aus wenigen (Radio) als Fläche: Rand `--rand-dick` in `--farbe-rand`, mindestens `--tippflaeche` hoch, Text neben dem Kreis; gewählt Rand `--farbe-marke`, Hintergrund `--farbe-marke-zart`, fett. Mehrere untereinander in einem `<fieldset class="auswahl-gruppe">` mit `<legend>`. Als Schalter (Ein/Aus, gilt sofort, ohne Speichern-Taste) dieselbe Fläche mit Häkchen statt Kreis (`type="checkbox"`), angehakt heisst ein: *Benachrichtigungen* im Profil, «Diesem Team folgen» auf der *Seite eines Teams*. Ein Hilfetext steht in der Fläche unter dem Text, leise und auch angehakt nicht fett (`<span class="leise auswahl-hilfe">` nach einem Zeilenumbruch). Im Formular oder in einer Rückfrage gilt ein Häkchen erst mit der Taste: *Mitglied benachrichtigen* über der Haupttaste, bei den Angaben eines Mitglieds darunter «Für Fairgate vormerken» (nur bei aktiven Mitgliedern, leer und nach dem Speichern wieder leer); in der Karte *Mitgliedschaft* über den Tasten, beschriftet nach der Aktion, die es betrifft («Mitglied über den Wiedereintritt benachrichtigen», «Mitglied über die Rücknahme benachrichtigen»); im Doppel und bei *Kategorie absagen* (nur Doppel) «Spieler benachrichtigen»; im Formular eines Anlasses «Mit Essen danach» nach dem Anmeldeschluss. Wo keine Meldung möglich ist (eigenes Mitglied, nicht aktiv, Konto gesperrt), fehlt das Häkchen |
 | Code-Feld | `.feld-code` | Festbreitenschrift, grösser |
-| Lizenznummer | `.lizenznummer` | vier Kästchen für 3, 2, 3 und 1 Ziffer mit festen Punkten dazwischen, in der Form von Swiss Tennis (`123.45.678.9`), damit niemand auf der Zifferntastatur einen Punkt sucht; ohne Hinweistext. Ist ein Kästchen voll, springt der Fokus ins nächste; eine Ziffer in einem vollen Kästchen schiebt die folgenden nach hinten, passt die Nummer dann nicht mehr (neun Ziffern), bleibt alles, wie es war; Löschen im leeren Kästchen oder an seinem Anfang löscht die letzte Ziffer davor und springt zurück; Punkt, Leerzeichen oder Strich springt weiter, die Pfeiltasten wechseln am Rand ins Nachbarkästchen; Einfügen verteilt eine ganze Nummer auf alle vier, ohne Ziffer oder mit mehr als neun ändert es nichts. Eine gespeicherte Nummer in alter Form bleibt unverändert, bis jemand tippt. Die Bezeichnung benennt die Gruppe (`role="group"`) und gehört zum ersten Kästchen; jedes Kästchen heisst «Teil n von 4». Bei grosser Schrift brechen die Kästchen samt ihrem Punkt um (Baustein `Lizenznummer`, Profil und Verwaltung) |
+| Lizenznummer | `.lizenznummer` | vier Kästchen für 3, 2, 3 und 1 Ziffer mit festen Punkten dazwischen, in der Form von Swiss Tennis (`123.45.678.9`), damit niemand auf der Zifferntastatur einen Punkt sucht; ohne Hinweistext. Ist ein Kästchen voll, springt der Fokus ins nächste; eine Ziffer in einem vollen Kästchen schiebt die folgenden nach hinten, passt die Nummer dann nicht mehr (neun Ziffern), bleibt alles, wie es war; Löschen im leeren Kästchen oder an seinem Anfang löscht die letzte Ziffer davor und springt zurück; Punkt, Leerzeichen oder Strich springt weiter, die Pfeiltasten wechseln am Rand ins Nachbarkästchen; Einfügen verteilt eine ganze Nummer auf alle vier, ohne Ziffer oder mit mehr als neun ändert es nichts. Eine gespeicherte Nummer in alter Form bleibt unverändert, bis jemand tippt. Mit «Später im Profil angeben» (erster Login) sind die Kästchen leer und gesperrt. Die Bezeichnung benennt die Gruppe (`role="group"`) und gehört zum ersten Kästchen; jedes Kästchen heisst «Teil n von 4». Bei grosser Schrift brechen die Kästchen samt ihrem Punkt um (Baustein `Lizenznummer`, Profil und Verwaltung) |
 | Karte | `.karte` | weisse Fläche auf Hintergrund; steht eine Überschrift zuoberst, hat sie oben keinen eigenen Abstand (der Innenabstand `--abstand-4` genügt, sonst klafft oben ein Loch); als `<dialog class="karte">` die Rückfrage vor einer folgenreichen Aktion (Abbrechen · Bestätigen; Tasten, Warnung und Fehler unter *Rückfrage*); im modalen `<dialog>` ist die bestätigende Taste die Haupttaste, und der Dialog zählt für UI-04 als eigener Bildschirm; die Rückfrage blendet weich ein (leicht vergrössert, `--dauer-mittel`) und schneller aus (`--dauer-kurz`) |
 | Aufklappbereich | `.klappe` | Karte mit Titelzeile zum Auf- und Zuklappen (`<details>`/`<summary>`), Pfeil rechts in der Titelzeile; in der Verwaltung als `.karte.klappe`, die Titelzeile darf rechts eine Kurzinfo in `.leise` tragen; innerhalb einer Karte als `details.klappe.karte-teil` ohne eigene Fläche, mit der Trennlinie des Kartenteils (z. B. «3 suchen Partner»); als `.karte.klappe` mit Tabelle zugeklappt für Nachschlagbares (z. B. «Nicht mehr dabei» in der Kategorie der Verwaltung); klappt weich auf und zu (`--dauer-mittel`) |
 | Kachel | `.kachel` | Eintrag mit Titel links und rechts entweder „›" (der ganze Eintrag ist ein Link) oder genau einer Aktion; `.hervor` = Balken links in Aktion-Farbe für das Wichtigste; ist der ganze Eintrag ein Link, gedrückt `--farbe-marke-zart` und leicht verkleinert und nicht markierbar; eine Kachel mit eigener Aktion bleibt ruhig und markierbar; innerhalb einer Karte als `a.kachel.karte-teil` (z. B. «12 angemeldet ›», in der Karte «Zu erledigen» je offener Punkt mit Sprung zur Zeile) |
@@ -365,9 +365,18 @@ er nie.
 - **Fehlerseite** (Seite nicht gefunden oder gerade nicht erreichbar): Kopfleiste und Inhalt
   wie in der Mitglieder-App, auch unter der Verwaltung; oben links „‹ Zur Startseite" bzw.
   „‹ Zur Verwaltung", darunter eine Karte mit Titel und Meldung in Worten (UI-06).
-- **Formulare:** mehr als etwa 4 Felder werden in Schritte geteilt, mit Schritt-Zähler. Das
-  erste Login hat (geplant, FR-02) 3 Schritte: 1 Angaben prüfen (vom Verein erfasst, nur lesen) · 2 Kontakt ·
-  3 Tennis (Lizenznummer, Klassierung).
+- **Formulare:** mehr als etwa 4 Felder werden in Schritte geteilt, mit Schritt-Zähler.
+  Ausnahme: *Stimmen deine Angaben?*, weil dort das meiste schon ausgefüllt ist.
+- **Stimmen deine Angaben?** (`/angaben`, einmal nach dem ersten Login, FR-02): Titel «Hoi <Rufname
+  oder Vorname>, stimmen deine Angaben?», darunter «Prüf sie einmal und ergänze, was fehlt.». Eine
+  Karte mit *Kacheln* E-Mail, Adresse, Telefon, Lizenznummer, je mit «Ändern»; Leeres ist gleich als
+  Feld offen. «Ändern» öffnet die Felder an Ort und Stelle, bei der E-Mail führt es auf *E-Mail
+  ändern* und zurück. Ohne gespeicherte Lizenznummer steht unter den Kästchen die *Auswahlfläche*
+  «Später im Profil angeben» (Kästchen dann leer und gesperrt). Eine einzige Haupttaste «Stimmt,
+  weiter» speichert und bestätigt alles; Fehler am Feld, der Fokus springt auf das erste. Unter der
+  Karte leise Abmelden · Hilfe · Datenschutz. Keine Reiter, auch nicht auf den drei Seiten, die vorher
+  schon offen sind (*E-Mail ändern*, Hilfe, Datenschutz); ihr Zurück-Link heisst dort „‹ Angaben". Danach
+  geht es zur Seite, die man öffnen wollte, sonst zu Start.
 - **Kontingente** (z. B. höchstens 3 Anmeldungen, FR-06) zeigt kein Zähler; ein Satz erscheint erst, wenn die Grenze erreicht ist.
 
 **Verwaltung (vor allem am PC):** erreichbar über die Kachel „Verwaltung ›" auf der
@@ -439,6 +448,8 @@ Verlauf zurück. Gebaut in `src/lib/ui/navigation.ts`.
 | Seite einer Begegnung | IC | „‹ <Liga>" |
 | Profil | Profil | — |
 | E-Mail ändern | Profil | „‹ Profil" |
+| Stimmen deine Angaben? (einmal nach dem ersten Login) | — | — |
+| E-Mail ändern, Hilfe, Datenschutz, solange die Angaben nicht bestätigt sind | — | „‹ Angaben" |
 | TCO Fantasy: Aufstellung (auch *Mitmachen* und *Zuschauen*), Rangliste, Spieler, Regeln | eigener Reiter im [Rahmen «Fantasy»](#rahmen-fantasy) | — (in der Kopfleiste immer „‹ MyTCO" zu Start) |
 | Eigene Aufstellung (TCO Fantasy) | Aufstellung | „‹ Aufstellung" |
 | Fremde Aufstellung (TCO Fantasy) | Rangliste | „‹ Rangliste" |
@@ -591,7 +602,7 @@ verlassen?»** mit *Abbrechen* (Nebentaste: bleibt auf der Seite, die Eingaben b
 
 - **Ungespeichert** ist ein Formular nur, solange ein Feld vom geladenen Stand abweicht. Wer
   etwas tippt und es wieder zurücksetzt, wird nicht gefragt; nach dem Speichern auch nicht.
-- **Welche Formulare:** alle, die Angaben speichern: *Meine Angaben* im Profil, die Antwort auf
+- **Welche Formulare:** alle, die Angaben speichern: *Meine Angaben* im Profil, *Stimmen deine Angaben?* nach dem ersten Login, die Antwort auf
   einen Anlass, in der Verwaltung Mitglied (Angaben und Rollen), Anlass, Turnier und
   Kategorie, jeweils beim Anlegen und Bearbeiten, und die Mitteilung, bis sie gesendet ist (geladener Stand: leer oder die gewählte Vorlage); bei TCO Fantasy die Aufstellung einer offenen Runde, bis sie gespeichert ist. Login, Codes und E-Mail-Wechsel nicht: Sie haben keinen
   gespeicherten Stand, nur einen Ablauf. Im Code trägt das Formular `data-ungespeichert`,
