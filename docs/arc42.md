@@ -142,7 +142,7 @@ flowchart LR
 | Element | Was | Mehr dazu |
 |---------|-----|-----------|
 | **Server** | Infomaniak VPS mit Linux, gehärtet nach SI-13 | [ADR-003](adr/adr-003-hosting-infomaniak-vps.md), [Sicherheitskonzept](sicherheitskonzept.md) |
-| **Test und Live** | je App und eigene Datenbank, getrennt; Test mit erfundenen Daten, im Probelauf der Testgruppe zusätzlich deren echte Angaben (DS-08) | [CI/CD und Release](ci-cd-und-release.md#umgebungen) |
+| **Test und Live** | je App und eigene Datenbank, getrennt; Test mit den echten Angaben der Testgruppe und wenigen erfundenen Konten (DS-08) | [CI/CD und Release](ci-cd-und-release.md#umgebungen) |
 | **Zustand im Arbeitsspeicher** | Die Bremsen, offene Passkey-Anfragen und laufende E-Mail-Wechsel hält die App im Arbeitsspeicher: Sie gelten nur für den einen Prozess und gehen bei Neustart und Auslieferung verloren. Das trägt, solange je Umgebung eine App läuft | [Sicherheitskonzept](sicherheitskonzept.md) (SI-09, SI-18) |
 | **Adressen** | `my.tcolten.ch` (Live), `test.my.tcolten.ch` (Test); bis dahin eine Übergangsadresse aus der IP des Servers | erlaubt (K-10) |
 | **Auslieferung** | Merge nach `dev` liefert auf Test, Merge des PR nach `main` auf Live | [CI/CD und Release](ci-cd-und-release.md#auslieferung) |
@@ -170,8 +170,8 @@ auf und meldet sie, sobald die Antwort da ist. Regel und Schreibweisen:
 
 **Erfundene Testdaten:** In Repo und Tests stehen nie echte Mitgliederdaten (DS-08); echte
 Vereinsunterlagen liegen nur im gitignorierten Ordner `intern/`. Auf der Test-Umgebung stehen
-erfundene Daten, ausser im Probelauf der [Testgruppe](testgruppe.md): Dann liegen dort mit ihrem
-Einverständnis die echten Angaben der Testpersonen, bis Test nach dem Lauf neu aufgesetzt wird.
+erfundene Daten und als Ausnahme, mit ihrem Einverständnis, die echten Angaben der ständigen
+[Testgruppe](testgruppe.md#ständige-testgruppe), solange die Testpersonen mitmachen.
 
 ## 11 Risiken
 

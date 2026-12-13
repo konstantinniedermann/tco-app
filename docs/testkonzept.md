@@ -227,16 +227,24 @@ Ablauf [CI/CD und Release](ci-cd-und-release.md#ablauf)).
 
 Geprüft wird auf der [Test-Umgebung](ci-cd-und-release.md#umgebungen) `test.my.tcolten.ch` (bis
 K-10.2 unter der Übergangsadresse), auf dem Image mit der neuen Nummer. Test behält seine Daten
-über Auslieferungen hinweg; die erfundenen Mitglieder (Erika Beispiel, Kurt Erfunden, Hanna
-Muster, alle `@example.org`) entstehen neu, wenn Test neu aufgesetzt wird (erste Auslieferung,
-Zähler `betrieb/test-neu-aufsetzen`), und dann kommt ein Brief-Code für Erika Beispiel per E-Mail.
-Was eine frühere Runde geändert hat (E-Mail-Adresse, Passkey, Push-Abos, Mails im Mail-Fänger),
-bleibt sonst stehen; einen frischen Stand gibt ein Commit, der den Zähler erhöht
-([Test neu aufsetzen](../betrieb/README.md#test-neu-aufsetzen)). Alle Mails von Test, auch die
-Codes per E-Mail, gehen über die Umleitung (`MAIL_NUR_AN`) in den Mail-Fänger unter `/_mail/`;
-der Betreff nennt den ursprünglichen Empfänger. Ausnahme ist der Probelauf der Testgruppe: echter
-Anbieter, Adressen in `MAIL_ERLAUBT` bekommen ihre Mails echt, die übrigen gehen an die Regie; vom Einrichten des Absenders bis zum Ende des Laufs ist der
-Mail-Fänger leer und `make test-pruefung` läuft nicht ([Testgruppe](testgruppe.md#voraussetzungen)). Test läuft seit 18.11.2026 auf dem Server
+über Auslieferungen hinweg. Was eine frühere Runde geändert hat (E-Mail-Adresse, Passkey,
+Push-Abos), bleibt stehen.
+
+**Solange die [ständige Testgruppe](testgruppe.md#ständige-testgruppe) auf Test ist**, gilt: Die
+erfundenen Mitglieder (Erika Beispiel, Kurt Erfunden, Hanna Muster) gibt es dort nicht; wo ein Punkt
+unten Erika oder ihren Brief-Code nennt, nimmt der Projektleiter ein erfundenes Mitglied, das er
+selbst anlegt, mit Brief aus der Verwaltung. Neu aufgesetzt wird Test nicht für eine Runde, weil das
+die Konten der Testpersonen löscht. Mails gehen an die Adressen in `MAIL_ERLAUBT` echt, alle übrigen
+an das Postfach der Regie; der Mail-Fänger ist leer. Darum läuft auch `make test-pruefung` nicht.
+Das ist vor dem nächsten Release zu lösen (#39).
+
+**Ohne Testgruppe:** Die erfundenen Mitglieder (alle `@example.org`) entstehen neu, wenn Test neu
+aufgesetzt wird (Zähler `betrieb/test-neu-aufsetzen`,
+[Test neu aufsetzen](../betrieb/README.md#test-neu-aufsetzen)), und dann kommt ein Brief-Code für
+Erika Beispiel per E-Mail. Alle Mails gehen über die Umleitung (`MAIL_NUR_AN`) in den Mail-Fänger
+unter `/_mail/`; der Betreff nennt den ursprünglichen Empfänger.
+
+Test läuft seit 18.11.2026 auf dem Server
 ([#39](https://github.com/konstantinniedermann/tco-app/issues/39)).
 
 ### Automatisch (CI)
@@ -280,7 +288,7 @@ das Release seit dem letzten Release berührt; Claude wählt sie anhand von
 Login, Passkey, Push, Startbildschirm oder Briefe ändert. Solange Live aus ist, darf die
 Android-Runde mit Grund ausgesetzt werden («Android: ausgesetzt, Grund …» im PR); vor dem
 Einschalten von Live wird sie nachgeholt, danach ist sie Pflicht. Ein iPhone hat der
-Projektleiter; Android prüft eine externe Person (Zugang wie im [Probelauf der Testgruppe](testgruppe.md#voraussetzungen)).
+Projektleiter; Android prüft eine externe Person, am einfachsten jemand mit Android aus der [ständigen Testgruppe](testgruppe.md#ständige-testgruppe).
 
 #### Grundrunde (je Gerät etwa 5 Minuten)
 
@@ -348,7 +356,7 @@ Passwort von Test, ihre erfundene Persona, und meldet pro Punkt «klappt» oder 
 
 #### Einmal vor 1.0.0 (Live)
 
-Was der [Probelauf der Testgruppe](testgruppe.md) auf Test nicht prüfen kann:
+Was der [Probelauf der Testgruppe](testgruppe.md) auf Test nicht prüfen konnte:
 
 - [ ] Live läuft unter der endgültigen Adresse `my.tcolten.ch` (K-10)
 - [ ] Ein neuer Code per Mail kommt auf Live bei verbreiteten Anbietern (Bluewin, Gmail, GMX,
@@ -363,10 +371,11 @@ Nach dem Release einmal `my.tcolten.ch` öffnen: Die Fusszeile zeigt die neue Ve
 
 ## Testgruppe
 
-Eine Testgruppe des Projektleiters spielt vor dem Briefversand die ganze App in einem
-Probelauf auf Test durch (Etappe *Pilot*): Die Testpersonen spielen sich selbst mit ihren
-Angaben aus Fairgate, in Rollen, nach einem Drehbuch in sechs Akten, mit einem Rollenbuch pro
-Person und einem Formular am Schluss ([Datenschutz](datenschutz.md#testgruppe)). Was nur auf
+Eine Testgruppe des Projektleiters hat im Dezember 2026 die ganze App in einem Probelauf auf Test
+durchgespielt (Etappe *Pilot*): Die Testpersonen spielten sich selbst mit ihren Angaben aus
+Fairgate, in Rollen, nach einem Drehbuch mit einem Rollenbuch pro Person
+([Auswertung](testgruppe.md#auswertung), [Datenschutz](datenschutz.md#testgruppe)). Sie bleibt als
+ständige Testgruppe auf Test und probiert Neues aus. Was nur auf
 Live prüfbar ist, steht oben unter [Einmal vor 1.0.0](#einmal-vor-100-live).
 
 **Älteres Handy:** ein iPhone mit iOS 16 oder 17 oder ein Android-Handy mit Android 9 bis 11

@@ -72,12 +72,19 @@ Passwort wie Test. Er hält höchstens 200 Mails, nur im Container: Er leert sic
 Testdaten) und wenn der Container neu entsteht, etwa mit einem neuen Mailpit-Image. Live startet
 ihn nie.
 
-Vom Probelauf der Testgruppe bis zu seinem Ende versendet Test über einen echten Anbieter, und
-der Mail-Fänger bleibt leer: Alle Mails, auch die Codes der Demo-Konten, gehen an das Postfach der
-Regie. Bis dahin läuft `make test-pruefung` nicht, weil es die Codes im Mail-Fänger sucht
-([Testgruppe](../docs/testgruppe.md#voraussetzungen)).
+**Solange die Testgruppe auf Test ist, gilt das nicht:** Test versendet über einen echten Anbieter.
+Adressen in `MAIL_ERLAUBT` bekommen ihre Mails echt, alle anderen Mails gehen an das Postfach der
+Regie, und der Mail-Fänger bleibt leer. `MYTCO_SMTP_URL` nicht auf `mail.invalid` zurückstellen: Die
+Testpersonen kennen das Test-Passwort und könnten im Mail-Fänger fremde Codes lesen (SI-17). Bis er
+einen eigenen Schutz hat (#39), läuft `make test-pruefung` nicht, weil es die Codes dort sucht
+([Testgruppe](../docs/testgruppe.md#ständige-testgruppe)).
 
 ### Test neu aufsetzen
+
+**Achtung:** Auf Test liegen die Konten der ständigen
+[Testgruppe](../docs/testgruppe.md#ständige-testgruppe). Den Zähler nur mit Zustimmung des
+Projektleiters erhöhen und nachdem es im Chat angesagt ist; was danach zu tun ist, steht dort. Test
+wird nicht gesichert.
 
 Test behält seine Datenbank über Auslieferungen hinweg, wie Live. Ändert ein Branch, wie die
 Testdaten oder Konten entstehen, erhöht er die Zahl in `betrieb/test-neu-aufsetzen` um eins.
@@ -87,9 +94,9 @@ erfundenen Mitglieder neu an. Erst nach einer geglückten Auslieferung steht die
 Zähler nie.
 
 Steht `TESTDATEN=aus` in `test/geheim.env`, legt das Neuaufsetzen keine erfundenen Mitglieder an:
-Test startet leer wie Live, und der erste Admin entsteht mit `scripts/admin-festlegen.ts` (für den
-Probelauf der [Testgruppe](../docs/testgruppe.md)). Danach den Schalter entfernen und wieder neu
-aufsetzen.
+Test startet leer wie Live, und der erste Admin entsteht mit `scripts/admin-festlegen.ts` (so
+seit dem Probelauf der [Testgruppe](../docs/testgruppe.md)). Der Schalter bleibt, solange die
+Testgruppe auf Test ist.
 
 Dazu kommen zwei erfundene Prüfkonten, Paul und Pia Prüflauf (Pia ist Mitglieder-Admin). Sie
 entstehen nicht beim Neuaufsetzen, sondern beim nächsten `make test-pruefung`
@@ -270,7 +277,7 @@ Das gilt auch für eine Kopie, die erst im Januar angelegt wird. Soll die Beispi
 bleiben, `IC_ABRUF=aus` in `test/geheim.env` setzen und `up -d app` (Endstand-Push und Abruf hängen am selben
 Zeitgeber, `src/hooks.server.ts`; die Vorgabe der Compose-Datei ist `an`), vor dem Wiedereinschalten `--weg`.
 
-Läuft auf Test ein Probelauf mit `TESTDATEN=aus`, das Skript nur mit `--ohne-mitspielende` ausführen: sonst
+Solange die Testgruppe auf Test ist (`TESTDATEN=aus`), das Skript nur mit `--ohne-mitspielende` ausführen: sonst
 erscheinen sechs erfundene Mitglieder neben der echten Testgruppe. Lokal legt `make seed` die Beispiel-Saison an.
 
 ## Auslieferung ohne CI

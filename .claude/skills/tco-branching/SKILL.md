@@ -82,6 +82,10 @@ gleichzeitig `make check` und einen Push mit voller Prüfung laufen lassen. Verb
 Migration alte Werte (z. B. eine Rolle aus einem Check entfernt), scheitert nur noch `make seed`
 paralleler Branches an `mytco`; wer sie baut, warnt die parallelen Sessions.
 
+**Zähler `betrieb/test-neu-aufsetzen` nicht erhöhen:** Auf Test liegen die Konten der ständigen
+Testgruppe (`docs/testgruppe.md`, «Ständige Testgruppe»), der Zähler löscht sie. Braucht ein Branch
+neue Testdaten auf Test, vorher den Projektleiter fragen.
+
 **2 — Arbeiten:** TDD bzw. Doku, Dateien einzeln stagen, committen, Branch pushen
 (`git push -u origin <typ>/issue-NNN` — löst kein Deploy aus). Spec- und Plan-Dateien
 gehören in den Feature-Branch. Zieht `dev` weiter: `git merge origin/dev` im Worktree.
@@ -267,7 +271,9 @@ Code ist der Abgleich nie reine Doku: Er setzt die Nummer, sein Commit läuft du
    um genau einen Schritt steigt, ihr Abschnitt zuoberst steht und «Unveröffentlicht» leer ist.
    Das Ergebnis (Fixes, Beobachtungen, Befunde auf hoch) kommt kurz in den Text des Release-PR.
 
-**4b — Prüflauf und Auswahl der Handpunkte** (sobald Test läuft): Wenn Test die neue Nummer
+**4b — Prüflauf und Auswahl der Handpunkte** (sobald Test läuft): Solange die ständige Testgruppe
+auf Test ist und der Mail-Fänger keinen eigenen Schutz hat (#39), läuft `make test-pruefung` nicht;
+das vor dem Release mit dem Projektleiter klären, nicht durch Zurückstellen von `MYTCO_SMTP_URL`. Wenn Test die neue Nummer
 zeigt (CI auf `dev` grün, Job «Ausliefern»), im Hauptordner `make test-pruefung` starten (vorher
 `ssh-add --apple-load-keychain`; `MYTCO_TEST_URL` und `MYTCO_TEST_SSH` in der `.env` des
 Hauptordners). Rot: nicht weiter, Befund klären (Fix-Branch oder Test erneut ausliefern). Ein

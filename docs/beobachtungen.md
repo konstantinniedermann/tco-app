@@ -184,3 +184,21 @@ abhängig machen, die ein anderer Einsatz verbrauchen kann.
 **Ursprung:** #116 Gesamtprüfung
 
 **Einschätzung:** Klein: `exists` auf `fantasy_platz` statt Zeile zählen.
+
+### 2026-12-13 — Test neu aufsetzen leert den Mail-Fänger nicht
+
+**Thema:** Betrieb
+
+**Fundort:** `betrieb/bin/ausliefern` (`compose test down --volumes`), `betrieb/compose.umgebung.yml` (Dienst
+`mailpit`, `profiles: [mailfaenger]`), `betrieb/README.md` («Mail-Fänger auf Test», «Test neu aufsetzen»).
+
+**Beobachtung:** Laut README leert sich der Mail-Fänger, wenn Test neu aufgesetzt wird. Auf dem Server
+ist der Container aber seit dem 18.11. derselbe, obwohl Test am 03.12. neu aufgesetzt wurde (Datenbank
+vom 03.12.). Er hält noch 13 Mails aus dem November, alle an erfundene Konten, keine aus dem Probelauf.
+Vermutlich fasst `down` ohne das Profil den Dienst nicht an; nicht nachgestellt.
+
+**Ursprung:** #40, lesende Prüfung auf Test (13.12.2026)
+
+**Einschätzung:** Klein, heute ohne Folgen (Codes abgelaufen, Konten gelöscht). Mitnehmen, wenn der
+Mail-Fänger seinen eigenen Schutz bekommt (#39): `down` mit Profil oder `--remove-orphans` prüfen, oder
+README berichtigen.

@@ -23,10 +23,10 @@ Mitteilungen per Push und E-Mail zu Anlässen und an den Verein für Mitglieder-
 Interclub-Resultate der TCO-Teams mit Einzelpartien im Reiter *IC* (die App holt sie auf Test und
 Live selbst von Swiss Tennis, lokal per Import-Befehl; Mitglieder folgen Teams und bekommen nach
 jedem neuen Endstand einen Push, Profil › Benachrichtigungen),
-Auslieferung und Sicherung sowie die Test-Umgebung (umgeleitete Mails, erfundene Testdaten; Interclub mit den öffentlichen Daten von Swiss Tennis) sind
+Auslieferung und Sicherung sowie die Test-Umgebung (umgeleitete Mails, eigene Daten; Interclub mit den öffentlichen Daten von Swiss Tennis) sind
 gebaut; die Test-Umgebung läuft auf dem Server, Live folgt mit 1.0.0, weitere Funktionen
-kommen mit den Etappen. Vor 1.0.0 spielt eine Testgruppe die ganze App in einem Probelauf auf
-Test durch (Etappe *Pilot*, [`docs/testgruppe.md`](docs/testgruppe.md)). Termine und Umfang der Etappen
+kommen mit den Etappen. Eine Testgruppe hat im Dezember 2026 die ganze App in einem Probelauf auf
+Test durchgespielt und testet dort weiter, was neu dazukommt (Etappe *Pilot*, [`docs/testgruppe.md`](docs/testgruppe.md)). Termine und Umfang der Etappen
 → [`docs/roadmap.md`](docs/roadmap.md).
 
 ## Einstieg
