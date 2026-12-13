@@ -230,6 +230,7 @@ Komponenten entstehen erst, wenn ein Bildschirm sie braucht, und verwenden diese
 | Leiste | `.leiste` | Suche, Filter und Tasten nebeneinander, bricht bei Platzmangel um |
 | Verwaltungsrahmen | `.verwaltung` | Seitenleiste links, Inhalt rechts; auf schmalem Bildschirm untereinander |
 | Fusszeile | `footer.inhalt.leise` | nur vor dem Login (Einstiegsseite, Login, Login mit Mail-Code) und auf der Startseite: Links „Hilfe" · „Datenschutz" · Version; nicht auf Profil, Hilfe, Datenschutz, Fehlerseite und in der Verwaltung; als letztes Element (ohne Reiter) mit Abstand über dem Home-Balken |
+| Textknopf | `.taste-text` | eine Aktion in einer Zeile mit Links, sieht aus wie ein Link (*Abmelden* unter «Stimmen deine Angaben?»); nur für Nebensachen, sonst *Nebentaste* |
 | Nebentext | `.leise` | kleiner und leiser, für Hilfen und Nebeninfos |
 | Name mit Rufname | Svelte-Komponente, Nebentext `.leise` | Rufname in `--farbe-text` und Grundgrösse, dahinter mit einem Leerzeichen der amtliche Name als `.leise` («Hannes Johannes Muster»); bricht die Zeile um, darf der amtliche Name in die nächste rutschen. Ohne Rufname nur der amtliche Name in normaler Schrift. Der amtliche Name heisst «Vorname Nachname», in den Verwaltungsbereichen für Turniere, Anlässe und Mitteilungen «Nachname, Vorname». Screenreader lesen alles, nichts wird versteckt |
 | Name mit Rufname, kurze Textform | reine Textfunktion | dieselbe Regel für Fliesstext und reinen Text: «Rufname (Vorname Nachname)», ohne Rufname «Vorname Nachname»; die Begrüssung nimmt nur den Rufnamen. Nur eingeloggt; Seiten ohne Login und die Mitgliederverwaltung zeigen den amtlichen Namen |
@@ -372,7 +373,8 @@ er nie.
   Karte mit *Kacheln* E-Mail, Adresse, Telefon, Lizenznummer, je mit «Ändern»; Leeres ist gleich als
   Feld offen. «Ändern» öffnet die Felder an Ort und Stelle, bei der E-Mail führt es auf *E-Mail
   ändern* und zurück. Ohne gespeicherte Lizenznummer steht unter den Kästchen die *Auswahlfläche*
-  «Später im Profil angeben» (Kästchen dann leer und gesperrt). Eine einzige Haupttaste «Stimmt,
+  «Später im Profil angeben» (Kästchen dann leer und gesperrt); über ihnen steht hier die Hilfe
+  «Swiss Tennis, 9 Ziffern», weil Neue die Nummer oft nicht kennen. Eine einzige Haupttaste «Stimmt,
   weiter» speichert und bestätigt alles; Fehler am Feld, der Fokus springt auf das erste. Unter der
   Karte leise Abmelden · Hilfe · Datenschutz. Keine Reiter, auch nicht auf den drei Seiten, die vorher
   schon offen sind (*E-Mail ändern*, Hilfe, Datenschutz); ihr Zurück-Link heisst dort „‹ Angaben". Danach

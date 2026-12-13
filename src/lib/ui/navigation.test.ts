@@ -124,8 +124,15 @@ describe('Reiter', () => {
 });
 
 describe('Zurück-Link führt eine Stufe höher in der festen Ordnung', () => {
-	const k = { angemeldet: true, bereichsWurzel: false };
+	const k = { angemeldet: true, bereichsWurzel: false, angabenOffen: false };
+	// FR-02: Solange die Angaben nicht bestätigt sind, führt der Zurück-Link dorthin.
+	const offen = { ...k, angabenOffen: true };
+	const angaben = { route: '/angaben', text: 'Angaben' };
 	it.each([
+		['/profil/email', offen, angaben],
+		['/hilfe', offen, angaben],
+		['/datenschutz', offen, angaben],
+		['/angaben', offen, null],
 		['/anlass/[id]', k, { route: '/', text: 'Start' }],
 		['/profil/email', k, { route: '/profil', text: 'Profil' }],
 		['/clubmeisterschaft/[id]', k, { route: '/clubmeisterschaft', text: 'Clubmeisterschaft' }],
@@ -174,6 +181,20 @@ describe('Wechsel des Bereichs blendet über', () => {
 		expect(uebergang('/interclub/[id]', '/interclub', 'link')).toBe('zurueck');
 		expect(uebergang('/interclub/[id]', '/interclub/[id]/[begegnung]', 'link')).toBe('tiefer');
 		expect(uebergang('/interclub/[id]/[begegnung]', '/interclub/[id]', 'link')).toBe('zurueck');
+	});
+});
+
+describe('Seite «Stimmen deine Angaben?» (FR-02)', () => {
+	it('keine Reiter, solange die Angaben offen sind; danach wie immer', () => {
+		for (const seite of ['/angaben', '/profil/email', '/hilfe', '/datenschutz'])
+			expect(zeigtReiter(seite, true, true), seite).toBe(false);
+		expect(zeigtReiter('/profil/email', true, false)).toBe(true);
+	});
+
+	it('die Seiten davon schieben sich herein, danach blendet es über', () => {
+		expect(uebergang('/angaben', '/profil/email', 'link')).toBe('tiefer');
+		expect(uebergang('/hilfe', '/angaben', 'link')).toBe('zurueck');
+		expect(uebergang('/angaben', '/', 'goto')).toBe('blende');
 	});
 });
 
@@ -228,7 +249,7 @@ describe('Bereich TCO Fantasy (UI-Leitbild, Rahmen «Fantasy»)', () => {
 	});
 
 	it('führt von der fremden Aufstellung zur Rangliste, von «Mitmachen» zur Aufstellung', () => {
-		const k = { angemeldet: true, bereichsWurzel: false };
+		const k = { angemeldet: true, bereichsWurzel: false, angabenOffen: false };
 		expect(elternVon(aufstellung, k)).toEqual({ route: '/fantasy/rangliste', text: 'Rangliste' });
 		expect(elternVon('/fantasy/mitmachen', k)).toEqual({ route: '/fantasy', text: 'Aufstellung' });
 		expect(elternVon('/fantasy/regeln', k)).toBeNull();

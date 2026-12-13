@@ -100,6 +100,17 @@
 	margin-bottom: var(--abstand-1);
 }
 
+/* Textknopf: eine Aktion, die in einer Zeile mit Links steht («Abmelden · Hilfe · Datenschutz») */
+.taste-text {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--farbe-marke);
+	font: inherit;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
 .feld-hilfe {
 	display: block;
 	color: var(--farbe-text-leise);

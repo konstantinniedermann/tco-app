@@ -25,7 +25,7 @@
 		if (r.art === 'ok') {
 			// Eine offene Mail-Anfrage braucht es nach dem Login nicht mehr.
 			vergissMailanfrage(holeSpeicher());
-			await goto(resolve('/'));
+			await goto(resolve('/'), { refreshAll: true });
 			return;
 		}
 		fehler = meldung(r, MELDUNG.briefFalsch);
@@ -40,7 +40,7 @@
 		const r = await meldeMitPasskeyAn();
 		if (r === 'ok') {
 			vergissMailanfrage(holeSpeicher());
-			await goto(resolve('/'));
+			await goto(resolve('/'), { refreshAll: true });
 			return;
 		}
 		passkeyLaeuft = false;

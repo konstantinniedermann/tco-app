@@ -1,7 +1,14 @@
 import { isRedirect } from '@sveltejs/kit';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { erinnere, merke } from '../verwaltung/tabellen-gedaechtnis.ts';
-import { leiteUmBeimLaden, leiteUmNachAktion, zielOhneZugang, type Lage } from './waechter.ts';
+import {
+	leiteUmBeimLaden,
+	leiteUmNachAktion,
+	leiteUmZuAngaben,
+	zielBeiOffenenAngaben,
+	zielOhneZugang,
+	type Lage
+} from './waechter.ts';
 
 const navigation = vi.hoisted(() => ({ goto: vi.fn(async () => {}) }));
 vi.mock('$app/navigation', () => navigation);
@@ -71,6 +78,49 @@ describe('zielOhneZugang: die Tabelle', () => {
 			}
 		}
 	);
+});
+
+describe('Fall «Angaben offen» (FR-02): zuerst «Stimmen deine Angaben?»', () => {
+	const url = (pfad: string) => new URL(`https://app.example.org${pfad}`);
+
+	test.each([
+		['/', '/', '/angaben'],
+		['/anlass/[id]', '/anlass/3', '/angaben?weiter=%2Fanlass%2F3'],
+		['/profil', '/profil?email=geaendert', '/angaben?weiter=%2Fprofil%3Femail%3Dgeaendert'],
+		[
+			'/verwaltung/mitglieder',
+			'/verwaltung/mitglieder',
+			'/angaben?weiter=%2Fverwaltung%2Fmitglieder'
+		],
+		[
+			'/verwaltung/bestaetigen',
+			'/verwaltung/bestaetigen',
+			'/angaben?weiter=%2Fverwaltung%2Fbestaetigen'
+		],
+		['/fantasy', '/fantasy', '/angaben?weiter=%2Ffantasy']
+	])('%s führt zur Seite und behält das Ziel', (route, pfad, ziel) => {
+		expect(zielBeiOffenenAngaben(route, url(pfad))).toBe(ziel);
+	});
+
+	test.each([
+		'/angaben',
+		'/profil/email',
+		'/hilfe',
+		'/datenschutz',
+		'/login',
+		'/login/mail',
+		'/willkommen',
+		null
+	])('%s bleibt offen', (route) => {
+		expect(zielBeiOffenenAngaben(route, url(route ?? '/gibt-es-nicht'))).toBeNull();
+	});
+
+	test('die Hülle leitet nur um, wo es ein Ziel gibt', async () => {
+		expect(await wurf(() => leiteUmZuAngaben('/hilfe', url('/hilfe')))).toBeNull();
+		expect(await wurf(() => leiteUmZuAngaben('/profil', url('/profil')))).toBe(
+			'/angaben?weiter=%2Fprofil'
+		);
+	});
 });
 
 /** Ein Gerätespeicher mit oder ohne wartende Mail-Anfrage. */

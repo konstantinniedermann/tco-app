@@ -10,7 +10,8 @@
 		bezeichnungId,
 		wert = $bindable(),
 		ungueltig = false,
-		beschreibung
+		beschreibung,
+		gesperrt = false
 	}: {
 		/** id des ersten Kästchens; die `<label for>` der Bezeichnung zeigt darauf */
 		id: string;
@@ -20,6 +21,8 @@
 		ungueltig?: boolean;
 		/** id der Fehlermeldung */
 		beschreibung?: string;
+		/** «Später im Profil angeben» (erster Login): leer und nicht bedienbar */
+		gesperrt?: boolean;
 	} = $props();
 
 	let teile = $state(untrack(() => zerlege(wert)));
@@ -115,6 +118,7 @@
 				oninput={(e) => eingabe(i, e)}
 				onkeydown={(e) => taste(i, e)}
 				onpaste={(e) => einfuegen(i, e)}
+				disabled={gesperrt}
 				inputmode="numeric"
 				autocomplete="off"
 				aria-label="Teil {i + 1} von 4"

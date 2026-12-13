@@ -39,8 +39,10 @@
 
 	let { children, data } = $props();
 	// Reiter nach dem Login auf jeder Seite der App; Hilfe und Datenschutz melden, ob eine Sitzung
-	// besteht (UI-Leitbild, feste Ordnung).
-	const mitReiter = $derived(zeigtReiter(page.route.id, page.data.angemeldet !== false));
+	// besteht (UI-Leitbild, feste Ordnung). Vor dem Bestätigen der Angaben fehlen sie (FR-02).
+	const mitReiter = $derived(
+		zeigtReiter(page.route.id, page.data.angemeldet !== false, data.angabenOffen)
+	);
 	// Fusszeile nur vor dem Login und auf der Startseite (UI-Leitbild, Baustein Fusszeile).
 	const mitFusszeile = $derived(zeigtFusszeile(page.route.id, page.error !== null));
 	// Die Verwaltung bringt Seitenleiste und Inhalt selbst mit (eigenes Layout). Die Fehlerseite

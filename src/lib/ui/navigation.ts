@@ -39,6 +39,7 @@ const AUCH_OHNE_SITZUNG = new Set(['/hilfe', '/datenschutz']);
 const EBENE: Record<string, number> = {
 	'/': 0,
 	'/profil': 0,
+	'/angaben': 0,
 	'/login': 0,
 	'/willkommen': 0,
 	'/hilfe': 1,
@@ -100,9 +101,16 @@ export function fantasyReiterVon(
 	}
 }
 
-/** Reiter nach dem Login auf jeder Seite eines Bereichs; Hilfe und Datenschutz nur mit Sitzung. */
-export function zeigtReiter(routeId: string | null, angemeldet: boolean): boolean {
-	if (bereichVon(routeId) === null) return false;
+/**
+ * Reiter nach dem Login auf jeder Seite eines Bereichs; Hilfe und Datenschutz nur mit Sitzung. Keine,
+ * solange das Mitglied seine Angaben nicht bestätigt hat (`angabenOffen`, FR-02).
+ */
+export function zeigtReiter(
+	routeId: string | null,
+	angemeldet: boolean,
+	angabenOffen: boolean = false
+): boolean {
+	if (angabenOffen || bereichVon(routeId) === null) return false;
 	return angemeldet || !AUCH_OHNE_SITZUNG.has(routeId ?? '');
 }
 
@@ -111,25 +119,27 @@ export type Eltern = { route: string; text: string | null };
 
 const START: Eltern = { route: '/', text: 'Start' };
 const ANMELDEN: Eltern = { route: '/login', text: 'Anmelden' };
+const ANGABEN: Eltern = { route: '/angaben', text: 'Angaben' };
 
 /**
  * Eine Stufe höher in der festen Ordnung (UI-Leitbild), egal woher man kam. `bereichsWurzel`:
  * Die Seite einer CM ist die oberste des Reiters CM, wenn sie die einzige laufende ist.
+ * `angabenOffen`: Vor dem Bestätigen führt der Weg zurück auf «Stimmen deine Angaben?» (FR-02).
  */
 export function elternVon(
 	routeId: string | null,
-	k: { angemeldet: boolean; bereichsWurzel: boolean }
+	k: { angemeldet: boolean; bereichsWurzel: boolean; angabenOffen: boolean }
 ): Eltern | null {
 	switch (routeId) {
 		case '/anlass/[id]':
 			return START;
 		case '/hilfe':
 		case '/datenschutz':
-			return k.angemeldet ? START : ANMELDEN;
+			return k.angabenOffen ? ANGABEN : k.angemeldet ? START : ANMELDEN;
 		case '/login/mail':
 			return ANMELDEN;
 		case '/profil/email':
-			return { route: '/profil', text: 'Profil' };
+			return k.angabenOffen ? ANGABEN : { route: '/profil', text: 'Profil' };
 		case '/clubmeisterschaft/[id]':
 			return k.bereichsWurzel ? null : { route: '/clubmeisterschaft', text: 'Clubmeisterschaft' };
 		case '/clubmeisterschaft/[id]/doppel/[kid]':
