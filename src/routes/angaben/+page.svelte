@@ -82,10 +82,10 @@
 		const r = await bestaetigeAngaben(neu, angaben, spaeter && !nummerDa);
 		if (r.art === 'ok') {
 			// Alles neu laden: Das Wurzel-Layout erfährt so, dass die Angaben bestätigt sind. Ein Ziel, das
-			// es in der App nicht gibt, ist die Startseite.
+			// es in der App nicht gibt, ist die Startseite. Die erledigte Frage bleibt nicht im Verlauf.
 			const ziel = (await match(data.weiter)) ? data.weiter : resolve('/');
 			// eslint-disable-next-line svelte/no-navigation-without-resolve -- Pfad der App aus der Adresse
-			await goto(ziel, { refreshAll: true });
+			await goto(ziel, { refreshAll: true, replace: true });
 			return;
 		}
 		if (await leiteUmNachAktion(r)) return;

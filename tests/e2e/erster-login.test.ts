@@ -2,7 +2,12 @@ import { expect, test, type Page } from '@playwright/test';
 import { formatiereBriefCode } from '../../src/lib/server/login/codes.ts';
 import { legeOffenenAnlassAn } from './hilfen/anlass.ts';
 import { startetVomSymbol } from './hilfen/geraet.ts';
-import { legeKontoMitBriefCodeAn, legeNeuesKontoAn, schliesseLoginHilfen } from './hilfen/login.ts';
+import {
+	legeKontoMitBriefCodeAn,
+	legeNeuesKontoAn,
+	schliesseLoginHilfen,
+	setzeTelefon
+} from './hilfen/login.ts';
 import { klappeAuf, pruefeBildschirm, sammleKonsolenfehler } from './hilfen/seite.ts';
 
 // Erster Login (A-LOGIN-03, FR-02): «Stimmen deine Angaben?» kommt einmal vor allem anderen, auf dem
@@ -126,6 +131,34 @@ test('FR-02: ein Link auf einen Anlass führt nach dem Bestätigen dorthin, auch
 		page.getByRole('heading', { level: 1, name: 'Erfundener Erstanlass' })
 	).toBeVisible();
 	await expect(page).toHaveURL(new RegExp(`/anlass/${anlass}$`));
+
+	// Die Zurück-Geste führt zur Seite davor, nicht über die erledigte Frage wieder hierher.
+	await page.goBack();
+	await expect(page.getByRole('heading', { level: 1, name: 'Hilfe' })).toBeVisible();
+});
+
+test('FR-02: Altes Falsches geht als Feld auf; hat inzwischen jemand geändert, steht der neue Stand da', async ({
+	page
+}) => {
+	const konto = await legeNeuesKontoAn('Otto', { ...VOLL, telefon: 'keine Nummer' });
+	await ersterLogin(page, konto);
+	const telefon = page.getByLabel('Telefon', { exact: true });
+	await expect(telefon).toHaveCount(0);
+	await weiter(page).click();
+	await expect(telefon).toBeFocused();
+	await expect(telefon).toHaveAttribute('aria-invalid', 'true');
+
+	// Die Mitgliederverwaltung trägt die Nummer ein, während die Seite offen ist.
+	await setzeTelefon(konto.mitgliedId, '+41 00 000 00 14');
+	await telefon.fill('+41 00 000 00 15');
+	await weiter(page).click();
+	await expect(page.getByRole('alert')).toHaveText(
+		'Deine Angaben wurden inzwischen geändert. Hier ist der neue Stand.'
+	);
+	await expect(page.getByText('+41 00 000 00 14')).toBeVisible();
+	await expect(telefon).toHaveCount(0);
+	await weiter(page).click();
+	await expect(start(page, 'Otto')).toBeVisible();
 });
 
 test('FR-02: ein Admin bestätigt zuerst seine Angaben, dann öffnet er die Verwaltung', async ({

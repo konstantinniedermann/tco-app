@@ -102,6 +102,7 @@
 
 /* Textknopf: eine Aktion, die in einer Zeile mit Links steht («Abmelden · Hilfe · Datenschutz») */
 .taste-text {
+	min-height: var(--tippflaeche);
 	padding: 0;
 	border: 0;
 	background: none;
