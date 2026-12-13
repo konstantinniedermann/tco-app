@@ -5,6 +5,7 @@
 	import { resolve } from '$app/paths';
 	import { MELDUNG } from '../../../lib/login/anmelden.ts';
 	import { holeSpeicher } from '../../../lib/login/mailanfrage.ts';
+	import { mitWeiter } from '../../../lib/login/weiter.ts';
 	import {
 		MELDUNG_PROFIL,
 		bestaetigeWechsel,
@@ -119,7 +120,11 @@
 		const r = (await bestaetigeWechsel(codeAlt, codeNeu)).art;
 		if (r === 'ok') {
 			vergissWechsel(speicher);
-			await goto(resolve('/profil?email=geaendert'));
+			await goto(
+				data.angabenOffen
+					? resolve(mitWeiter('/angaben', data.weiter))
+					: resolve('/profil?email=geaendert')
+			);
 			return;
 		}
 		fehler = meldungFuer(r);
@@ -135,7 +140,11 @@
 {#if schritt === 'adresse'}
 	<Zurueck />
 {:else}
-	<Zurueck text="Andere Adresse" href={resolve('/profil/email')} onclick={zuSchritt1} />
+	<Zurueck
+		text="Andere Adresse"
+		href={resolve(mitWeiter('/profil/email', data.weiter))}
+		onclick={zuSchritt1}
+	/>
 {/if}
 <div class="zaehler">
 	<div class="zaehler-balken" aria-hidden="true">

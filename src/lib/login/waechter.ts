@@ -13,6 +13,7 @@ import { vergissTabellen } from '../verwaltung/tabellen-gedaechtnis.ts';
 import { resolve } from '$app/paths';
 import { laeuftVomSymbol, zeigeEinstieg } from '../hilfe/geraet.ts';
 import { holeSpeicher, leseMailanfrage } from './mailanfrage.ts';
+import { mitWeiter } from './weiter.ts';
 
 /** Die Wörter, bei denen der Wächter umleiten kann. */
 export type OhneZugang = 'abgemeldet' | 'kein-admin' | 'unbestaetigt';
@@ -73,6 +74,33 @@ const TABELLE: { [F in Zugangsfall]: Record<Woerter[F], (lage: Lage) => Ziel> } 
 export function zielOhneZugang(art: string, fall: Zugangsfall, lage: Lage): Ziel | null {
 	const zeile: Partial<Record<string, (lage: Lage) => Ziel>> = TABELLE[fall];
 	return Object.hasOwn(zeile, art) ? (zeile[art]?.(lage) ?? null) : null;
+}
+
+// Fall «Angaben offen» (FR-02): Mit Sitzung, aber vor dem Bestätigen der eigenen Angaben, sind nur
+// diese Seiten offen. Eine Adresse, die es nicht gibt (keine Route), behält ihre Fehlerseite.
+const VOR_DEM_BESTAETIGEN: ReadonlySet<string> = new Set([
+	'/angaben',
+	'/profil/email',
+	'/hilfe',
+	'/datenschutz',
+	'/login',
+	'/login/mail',
+	'/willkommen'
+]);
+
+/** Wohin, solange die Angaben nicht bestätigt sind; `null`: Die Seite ist vorher schon offen. */
+export function zielBeiOffenenAngaben(routeId: string | null, url: URL): string | null {
+	if (routeId === null || VOR_DEM_BESTAETIGEN.has(routeId)) return null;
+	return mitWeiter('/angaben', url.pathname + url.search);
+}
+
+/**
+ * Hülle für das Wurzel-Layout im Fall «Angaben offen». Eine Führung, kein Schutz: Der Server weist
+ * andere Anfragen vorher nicht ab. Wie `leiteUmBeimLaden` nie in einem `try` aufrufen.
+ */
+export function leiteUmZuAngaben(routeId: string | null, url: URL): void {
+	const ziel = zielBeiOffenenAngaben(routeId, url);
+	if (ziel !== null) redirect(307, ziel);
 }
 
 /** Gerätespeicher und Gerät, erst gelesen, wenn eine Zelle danach fragt (wie vorher je Seite). */

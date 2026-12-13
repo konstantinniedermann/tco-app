@@ -72,7 +72,7 @@ async function oeffneTelefon(page: Page) {
 		.locator('.kachel', { hasText: 'Telefon' })
 		.getByRole('button', { name: 'Ändern' })
 		.click();
-	const feld = page.getByLabel('Telefon (freiwillig)');
+	const feld = page.getByLabel('Telefon', { exact: true });
 	await expect(feld).toBeFocused();
 	return feld;
 }

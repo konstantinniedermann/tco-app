@@ -157,6 +157,7 @@ describe('Ansicht als … (Server)', () => {
 			vorname: 'Test',
 			rufname: null,
 			passkeyHinweis: false,
+			angabenOffen: false,
 			verwaltung: true,
 			ansicht: null,
 			nachrichtenOffen: 0,
@@ -170,12 +171,20 @@ describe('Ansicht als … (Server)', () => {
 			vorname: 'Test',
 			rufname: null,
 			passkeyHinweis: false,
+			angabenOffen: false,
 			verwaltung: false,
 			ansicht: 'mitglied',
 			nachrichtenOffen: 0,
 			interclub: expect.any(Boolean),
 			fantasy: false
 		});
+		// FR-02: In der Ansicht führt nichts auf die Seite «Stimmen deine Angaben?».
+		const offen = { ...konto, angabenOffen: true };
+		const ro = await getSitzung(ereignis({ method: 'GET', konto: offen }), db);
+		expect(await ro.json()).toMatchObject({ angabenOffen: false });
+		const ohneAnsicht = { ...offen, ansicht: null };
+		const rr = await getSitzung(ereignis({ method: 'GET', konto: ohneAnsicht }), db);
+		expect(await rr.json()).toMatchObject({ angabenOffen: true });
 		const z = await getZugang(a.s.d, ereignis({ method: 'GET', konto }));
 		expect([z.status, await z.json()]).toEqual([403, { fehler: 'kein-admin' }]);
 		// Lizenz-Admin öffnet die Verwaltung noch nicht.

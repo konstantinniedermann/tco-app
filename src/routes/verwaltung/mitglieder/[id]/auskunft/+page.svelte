@@ -103,6 +103,13 @@
 						>{a.klassierung ?? '–'}, {ang.lizenznummer ?? '–'}</td
 					></tr
 				>
+				<tr
+					><th scope="row">Angaben bestätigt</th><td
+						>{a.login.angabenBestaetigtAm
+							? `am ${datumText(a.login.angabenBestaetigtAm)}`
+							: 'noch nicht'}</td
+					></tr
+				>
 				{#if a.fairgateOffenSeit}
 					<tr
 						><th scope="row">Für Fairgate offen</th><td>seit {datumText(a.fairgateOffenSeit)}</td

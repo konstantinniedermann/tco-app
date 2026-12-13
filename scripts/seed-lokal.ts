@@ -1,10 +1,11 @@
 // Nur lokal: legt einen Testbestand an (rund 200 erfundene Mitglieder, zwei Anlässe, ein
 // Beispielturnier mit Hanna als Kontaktperson) und gibt Brief-Codes für die Personas aus: Erika (MyTCO-Admin und
 // Mitglieder-Admin), Kurt (Mitglied), Hanna Muster (CM-Admin), Mona Vorlage (nur
-// Mitglieder-Admin) und Theo Platzhalter (nur MyTCO-Admin). Mehrfach ausführbar: Vorhandenes
+// Mitglieder-Admin), Theo Platzhalter (nur MyTCO-Admin) und Nils Anfang (Mitglied vor dem ersten
+// Login, Angaben noch nicht bestätigt, FR-02). Mehrfach ausführbar: Vorhandenes
 // bleibt, Logins bleiben gültig, nur die Brief-Codes der Personas sind neu.
 // Aufruf über `make seed` (lädt .env). Bricht ab, wenn die Datenbank nicht lokal ist.
-import { eq } from 'drizzle-orm';
+import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { machAdmin } from '../src/lib/server/admin/erster-admin.ts';
 import { erstelleDb } from '../src/lib/server/db/index.ts';
 import type { Rolle } from '../src/lib/server/admin/rollen.ts';
@@ -32,7 +33,8 @@ import { ERFUNDENE_MITGLIEDER, legeErfundeneMitgliederAn } from './erfundene-mit
 // Nur lokal, nicht auf Test (testdaten.ts legt nur ERFUNDENE_MITGLIEDER an).
 const NUR_LOKAL = [
 	{ vorname: 'Mona', nachname: 'Vorlage', email: 'mona.vorlage@example.org' },
-	{ vorname: 'Theo', nachname: 'Platzhalter', email: 'theo.platzhalter@example.org' }
+	{ vorname: 'Theo', nachname: 'Platzhalter', email: 'theo.platzhalter@example.org' },
+	{ vorname: 'Nils', nachname: 'Anfang', email: 'nils.anfang@example.org' }
 ] as const;
 const PERSONAS = [...ERFUNDENE_MITGLIEDER, ...NUR_LOKAL];
 
@@ -58,6 +60,14 @@ async function seed(): Promise<void> {
 		// Die Adressen gehen nur an Mailpit.
 		const kontoIds = await legeErfundeneMitgliederAn(db, PERSONAS);
 		await machAdmin(db, kontoIds[0], new Date());
+		// FR-02: Alle Personas haben ihre Angaben bestätigt, ausser Nils. Er bekommt die Seite
+		// «Stimmen deine Angaben?» nach jedem `make seed` wieder.
+		const nils = kontoIds[PERSONAS.length - 1];
+		await db
+			.update(konto)
+			.set({ angabenBestaetigtAm: new Date() })
+			.where(and(inArray(konto.id, kontoIds.slice(0, -1)), isNull(konto.angabenBestaetigtAm)));
+		await db.update(konto).set({ angabenBestaetigtAm: null }).where(eq(konto.id, nils));
 		// Eine Beispiel-GV, damit Startseite und Verwaltung etwas zeigen (A-ANLASS-01).
 		const [erika] = await db
 			.select({ id: konto.mitgliedId })
@@ -103,14 +113,15 @@ async function seed(): Promise<void> {
 		});
 		console.log(`Erfundene Mitglieder: ${PERSONAS.map((m) => m.email).join(', ')}`);
 		console.log('Brief-Codes (nur lokal, 90 Tage gültig, je einmal verwendbar):');
-		// Fünf Personas: Erika hat MyTCO-Admin und Mitglieder-Admin, Kurt sieht nur, was jedes Mitglied
-		// sieht, Hanna die Clubmeisterschaft, Mona und Theo je eine Admin-Rolle.
+		// Sechs Personas: Erika hat MyTCO-Admin und Mitglieder-Admin, Kurt sieht nur, was jedes Mitglied
+		// sieht, Hanna die Clubmeisterschaft, Mona und Theo je eine Admin-Rolle, Nils den ersten Login.
 		const personas = [
 			'MyTCO-Admin und Mitglieder-Admin',
 			'Mitglied',
 			'CM-Admin',
 			'Mitglieder-Admin',
-			'MyTCO-Admin'
+			'MyTCO-Admin',
+			'Mitglied, erster Login'
 		];
 		for (const [index, rolle] of personas.entries()) {
 			const { code } = await dienst.stelleBriefCodeAus(kontoIds[index]);

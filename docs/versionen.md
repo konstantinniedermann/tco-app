@@ -11,6 +11,9 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
 
 ## Unveröffentlicht
 
+- Erster Login: Jedes Mitglied prüft einmal seine Angaben, ergänzt, was fehlt, und bestätigt mit «Stimmt,
+  weiter», bevor es weitergeht, auch wer schon eingeloggt ist. Adresse, E-Mail und Telefon sind Pflicht,
+  die Lizenznummer geht auch später. Im Profil lässt sich das Telefon ändern, aber nicht mehr leeren (#117).
 - Clubmeisterschaft: E-Mail und Telefon des Doppelpartners und offene Partner-Anfragen sind nur noch
   bis Ende des Turnierjahres sichtbar, danach bleibt der Name. Meldet sich jemand ab, der einen
   Partner sucht, oder löscht der CM-Admin seine Anmeldung, verfallen auch seine offenen Anfragen;

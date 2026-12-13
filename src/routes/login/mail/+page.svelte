@@ -63,7 +63,7 @@
 		const r = await meldeMitMailAn(email, code);
 		if (r.art === 'ok') {
 			vergissMailanfrage(speicher);
-			await goto(resolve('/'));
+			await goto(resolve('/'), { refreshAll: true });
 			return;
 		}
 		fehler = meldung(r, MELDUNG.mailFalsch);

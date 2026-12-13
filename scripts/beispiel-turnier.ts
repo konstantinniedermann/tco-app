@@ -253,7 +253,7 @@ async function legeBeispielAnmeldungenAn(db: Db, turnierId: number, jetzt: Date)
 		// Login wie nach eingelöstem Brief-Code; ein vorhandenes Konto bleibt, wie es ist.
 		await db
 			.insert(konto)
-			.values({ mitgliedId: m.id, briefCodeBenutztAm: jetzt })
+			.values({ mitgliedId: m.id, briefCodeBenutztAm: jetzt, angabenBestaetigtAm: jetzt })
 			.onConflictDoNothing({ target: konto.mitgliedId });
 		ids.set(s.vorname, m.id);
 	}

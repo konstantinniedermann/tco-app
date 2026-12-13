@@ -66,7 +66,7 @@ test('A-KONTO-01, A-KONTO-02: Mitglied ändert Telefon und Adresse im Profil', a
 
 	// Annahme K-19.1: Telefon ändert das Mitglied selbst.
 	await kachel(page, 'Telefon').getByRole('button', { name: 'Ändern' }).click();
-	const telefon = page.getByLabel('Telefon (freiwillig)');
+	const telefon = page.getByLabel('Telefon', { exact: true });
 	await expect(telefon).toBeFocused();
 	await telefon.fill('+41 00 000 00 07');
 	await page.getByRole('button', { name: 'Telefon speichern' }).click();

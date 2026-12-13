@@ -358,7 +358,9 @@ export async function fuelleBeispielTurnierAuf(
 		}
 		const [m] = await db.insert(mitglied).values(s.werte).returning({ id: mitglied.id });
 		// Login wie nach eingelöstem Brief-Code: Nur solche findet die Partnersuche (FR-48).
-		await db.insert(konto).values({ mitgliedId: m.id, briefCodeBenutztAm: jetzt });
+		await db
+			.insert(konto)
+			.values({ mitgliedId: m.id, briefCodeBenutztAm: jetzt, angabenBestaetigtAm: jetzt });
 		mitgliedId.set(s, m.id);
 	}
 	const id = (s: Spieler) => mitgliedId.get(s) as number;

@@ -2,6 +2,7 @@ import { isHttpError, isRedirect } from '@sveltejs/kit';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { load as startseite } from '../../src/routes/+page.ts';
 import { load as wurzel } from '../../src/routes/+layout.ts';
+import { load as angabenSeite } from '../../src/routes/angaben/+page.ts';
 import { load as interclub } from '../../src/routes/interclub/+page.ts';
 import { load as interclubTeam } from '../../src/routes/interclub/[id]/+page.ts';
 import { load as interclubBegegnung } from '../../src/routes/interclub/[id]/[begegnung]/+page.ts';
@@ -74,13 +75,21 @@ function ereignis(
 		pfad = '/verwaltung/mitglieder',
 		params = {},
 		eltern = { ansicht: null },
-		url
-	}: { pfad?: string; params?: Record<string, string>; eltern?: object; url?: URL } = {}
+		url,
+		route = null
+	}: {
+		pfad?: string;
+		params?: Record<string, string>;
+		eltern?: object;
+		url?: URL;
+		route?: string | null;
+	} = {}
 ) {
 	return {
 		fetch: holen,
 		params,
 		url: url ?? new URL(`http://localhost${pfad}`),
+		route: { id: route },
 		depends: () => {},
 		parent: async () => eltern
 	} as never;
@@ -459,22 +468,22 @@ describe('Mitglieder-App: Prüfung der Sitzung (Fall G)', () => {
 	test('das Wurzel-Layout zeigt das Band nur mit Sitzung und laufender Ansicht', async () => {
 		const band = (a: Antwort) => ergebnis(() => wurzel(ereignis(stelle(a).holen, { pfad: '/' })));
 		expect(await band({ status: 200, koerper: { ...SITZUNG, ansicht: 'cm' } })).toEqual({
-			daten: { ansicht: 'cm', interclub: false, fantasy: false }
+			daten: { ansicht: 'cm', interclub: false, fantasy: false, angabenOffen: false }
 		});
 		expect(await band({ status: 200, koerper: SITZUNG })).toEqual({
-			daten: { ansicht: null, interclub: false, fantasy: false }
+			daten: { ansicht: null, interclub: false, fantasy: false, angabenOffen: false }
 		});
 		expect(await band({ status: 200 })).toEqual({
-			daten: { ansicht: null, interclub: false, fantasy: false }
+			daten: { ansicht: null, interclub: false, fantasy: false, angabenOffen: false }
 		});
 		expect(await band(ABGEMELDET)).toEqual({
-			daten: { ansicht: null, interclub: false, fantasy: false }
+			daten: { ansicht: null, interclub: false, fantasy: false, angabenOffen: false }
 		});
 		expect(await band(STOERUNG)).toEqual({
-			daten: { ansicht: null, interclub: false, fantasy: false }
+			daten: { ansicht: null, interclub: false, fantasy: false, angabenOffen: false }
 		});
 		expect(await band('netz-weg')).toEqual({
-			daten: { ansicht: null, interclub: false, fantasy: false }
+			daten: { ansicht: null, interclub: false, fantasy: false, angabenOffen: false }
 		});
 	});
 
@@ -494,12 +503,17 @@ describe('Mitglieder-App: Prüfung der Sitzung (Fall G)', () => {
 			const r = await ergebnis(() => wurzel(ereignis(stelle(a).holen, { url })));
 			return { ...r, liestAdresse: gelesen > 0 };
 		};
-		const ohne = { daten: { ansicht: null, interclub: false, fantasy: false } };
+		const ohne = {
+			daten: { ansicht: null, interclub: false, fantasy: false, angabenOffen: false }
+		};
 		expect(
 			await lauf({ status: 200, koerper: { ...SITZUNG, ansicht: 'cm', interclub: true } })
-		).toEqual({ daten: { ansicht: 'cm', interclub: true, fantasy: false }, liestAdresse: true });
+		).toEqual({
+			daten: { ansicht: 'cm', interclub: true, fantasy: false, angabenOffen: false },
+			liestAdresse: true
+		});
 		expect(await lauf({ status: 200, koerper: { ...SITZUNG, interclub: true } })).toEqual({
-			daten: { ansicht: null, interclub: true, fantasy: false },
+			daten: { ansicht: null, interclub: true, fantasy: false, angabenOffen: false },
 			liestAdresse: false
 		});
 		expect(await lauf({ status: 200, koerper: SITZUNG })).toEqual({ ...ohne, liestAdresse: false });
@@ -512,6 +526,86 @@ describe('Mitglieder-App: Prüfung der Sitzung (Fall G)', () => {
 		expect(await lauf(ABGEMELDET)).toEqual({ ...ohne, liestAdresse: true });
 		expect(await lauf(STOERUNG)).toEqual({ ...ohne, liestAdresse: true });
 		expect(await lauf('netz-weg')).toEqual({ ...ohne, liestAdresse: true });
+	});
+
+	// FR-02: Bestätigte bekommen keine Anfrage je Seitenwechsel dazu, Offene schon; umgeleitet wird
+	// nur bei genau `true`, nie bei einer Störung.
+	describe('das Wurzel-Layout und «Stimmen deine Angaben?»', () => {
+		const lauf = (a: Antwort, route: string, pfad: string) =>
+			ergebnis(() => wurzel(ereignis(stelle(a).holen, { pfad, route })));
+		const offen = { status: 200, koerper: { ...SITZUNG, angabenOffen: true } };
+
+		test('offen: zur Seite, mit dem Ziel in der Adresse', async () => {
+			expect(await lauf(offen, '/', '/')).toEqual({ umleitung: '/angaben' });
+			expect(await lauf(offen, '/anlass/[id]', '/anlass/3?x=1')).toEqual({
+				umleitung: '/angaben?weiter=%2Fanlass%2F3%3Fx%3D1'
+			});
+		});
+
+		test('offen, auf einer freien Seite: bleibt und meldet es den Seiten', async () => {
+			expect(await lauf(offen, '/hilfe', '/hilfe')).toEqual({
+				daten: { ansicht: null, interclub: false, fantasy: false, angabenOffen: true }
+			});
+		});
+
+		test.each([
+			['ohne Feld', { status: 200, koerper: SITZUNG }],
+			['kein echtes true', { status: 200, koerper: { ...SITZUNG, angabenOffen: 'ja' } }],
+			['abgemeldet', ABGEMELDET],
+			['Störung', STOERUNG],
+			['Netz weg', 'netz-weg' as const]
+		])('%s: keine Umleitung', async (_, a) => {
+			expect(await lauf(a, '/', '/')).toMatchObject({ daten: { angabenOffen: false } });
+		});
+
+		test('offen prüft jeder Seitenwechsel neu, bestätigt keiner', async () => {
+			const liest = async (angabenOffen: boolean) => {
+				let gelesen = 0;
+				const url = new Proxy(new URL('http://localhost/hilfe'), {
+					get(ziel, name) {
+						gelesen++;
+						return Reflect.get(ziel, name, ziel);
+					}
+				});
+				const a = { status: 200, koerper: { ...SITZUNG, angabenOffen } };
+				await wurzel(ereignis(stelle(a).holen, { url, route: '/hilfe' }));
+				return gelesen > 0;
+			};
+			expect(await liest(true)).toBe(true);
+			expect(await liest(false)).toBe(false);
+		});
+	});
+
+	describe('/angaben', () => {
+		const lauf = (a: Antwort | ((pfad: string) => Antwort), pfad = '/angaben') =>
+			ergebnis(() => angabenSeite(ereignis(stelle(a).holen, { pfad })));
+		const mit = (angabenOffen: boolean) => (pfad: string) =>
+			pfad === '/api/sitzung'
+				? { status: 200, koerper: { ...SITZUNG, rufname: 'Eri', angabenOffen } }
+				: { status: 200, koerper: { angaben: { email: 'erika@example.org' } } };
+
+		test('offen: Name, Angaben und Ziel', async () => {
+			expect(await lauf(mit(true), '/angaben?weiter=%2Fanlass%2F3')).toEqual({
+				daten: { name: 'Eri', angaben: { email: 'erika@example.org' }, weiter: '/anlass/3' }
+			});
+		});
+
+		test('schon bestätigt: zur Startseite bzw. zum Ziel', async () => {
+			expect(await lauf(mit(false))).toEqual({ umleitung: '/' });
+			expect(await lauf(mit(false), '/angaben?weiter=%2Fanlass%2F3')).toEqual({
+				umleitung: '/anlass/3'
+			});
+		});
+
+		test('ohne Sitzung zum Login, bei einer Störung die Fehlerseite', async () => {
+			vi.stubGlobal('localStorage', { getItem: () => null });
+			expect(await lauf(ABGEMELDET)).toEqual({ umleitung: '/login' });
+			expect(await lauf(STOERUNG)).toEqual({ fehler: 503, text: ANMELDUNG });
+			expect(await lauf((pfad) => (pfad === '/api/sitzung' ? mit(true)(pfad) : STOERUNG))).toEqual({
+				fehler: 503,
+				text: 'Deine Angaben lassen sich gerade nicht laden.'
+			});
+		});
 	});
 });
 

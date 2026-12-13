@@ -61,12 +61,19 @@ describe('Sitzungen', () => {
 				vorname,
 				rufname: null,
 				passkeyHinweis: false,
+				angabenOffen: false,
 				sitzungHash: hash(kennung),
 				ansicht: null
 			},
 			verlaengert: false
 		});
 		expect(await pruefeSitzung(db, 'unbekannt', jetzt)).toBeNull();
+	});
+
+	test('FR-02: ohne Bestätigung der eigenen Angaben ist angabenOffen wahr', async () => {
+		const { kontoId } = await legeMitgliedAn(db, { angabenOffen: true });
+		const kennung = await erstelleSitzung(db, kontoId, jetzt);
+		expect((await pruefeSitzung(db, kennung, jetzt))?.konto.angabenOffen).toBe(true);
 	});
 
 	test('liefert Rufname', async () => {

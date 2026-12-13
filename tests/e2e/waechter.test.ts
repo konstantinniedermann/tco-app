@@ -504,7 +504,7 @@ test.describe('mit Konto (Teil 2)', () => {
 			.last()
 			.getByRole('button', { name: 'Ändern' })
 			.click();
-		await page.getByLabel('Telefon (freiwillig)').fill('+41 00 000 00 09');
+		await page.getByLabel('Telefon', { exact: true }).fill('+41 00 000 00 09');
 		await meldungLaeuftAb(page);
 		await page.getByRole('button', { name: 'Telefon speichern' }).click();
 		await expect(page.getByRole('alert').filter({ hasText: MELDUNG.stoerung })).toBeVisible();

@@ -20,9 +20,15 @@ export type Befund = { punkt: Punkt; ok: boolean; text: string };
 // manchen Morgen knapp überschritten, ohne dass etwas fehlt.
 const ABRUF_FRISCH_MS = 26 * 60 * 60 * 1000;
 
-/** Mehrfach ausführbar: Paul als Spieler mit Login, Pia zusätzlich mit der Rolle Mitglieder-Admin. */
+/** Mehrfach ausführbar: Paul als Spieler mit Login und bestätigten Angaben, Pia zusätzlich mit der Rolle Mitglieder-Admin. */
 export async function legePruefkontenAn(db: Db, jetzt: Date): Promise<void> {
-	const [, piaKonto] = await legeErfundeneMitgliederAn(db, PRUEFKONTEN);
+	const pruefkonten = await legeErfundeneMitgliederAn(db, PRUEFKONTEN);
+	const [, piaKonto] = pruefkonten;
+	// FR-02: Ohne Bestätigung stünde nach jedem Login zuerst «Stimmen deine Angaben?».
+	await db
+		.update(konto)
+		.set({ angabenBestaetigtAm: jetzt })
+		.where(and(isNull(konto.angabenBestaetigtAm), inArray(konto.id, pruefkonten)));
 	await db
 		.update(konto)
 		.set({ briefCodeBenutztAm: jetzt })

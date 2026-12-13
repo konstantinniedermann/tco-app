@@ -8,6 +8,8 @@ type Teil = Partial<{
 	nachname: string;
 	status: string;
 	gesperrt: boolean;
+	/** FR-02: eigene Angaben noch nicht bestätigt; ohne Angabe gelten sie als bestätigt. */
+	angabenOffen: boolean;
 	rollen: string[];
 }>;
 
@@ -32,7 +34,11 @@ export async function legeMitgliedAn(db: Db, teil: Teil = {}) {
 		.returning({ id: mitglied.id });
 	const [k] = await db
 		.insert(konto)
-		.values({ mitgliedId: m.id, gesperrt: teil.gesperrt ?? false })
+		.values({
+			mitgliedId: m.id,
+			gesperrt: teil.gesperrt ?? false,
+			angabenBestaetigtAm: teil.angabenOffen ? null : new Date('2026-01-01T12:00:00Z')
+		})
 		.returning({ id: konto.id });
 	if (teil.rollen?.length) {
 		await db.insert(kontoRolle).values(teil.rollen.map((rolle) => ({ kontoId: k.id, rolle })));

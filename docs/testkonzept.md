@@ -101,8 +101,9 @@ Oberfläche fest: `waechter.test.ts` (wohin jede Adresse ohne Anmeldung, ohne Ro
 auch nach abgelaufener Anmeldung mitten in einer Aktion; bei den vier Listen der Verwaltung bleibt eine
 Störung beim ersten Laden eine Meldung in der Seite, und die Mitgliederliste fragt beim Öffnen genau einmal), `cm-ablauf.test.ts` (Satz, Neuladen und Fokus nach jeder Aktion auf der CM-Seite
 der Mitglieder) und `anmeldungsliste-ablauf.test.ts` (die Rückfragen der Anmeldelisten der Verwaltung:
-Warnungen, «Trotzdem», Fehler, Folge-Satz). Später *Daten ergänzen* beim ersten Login (FR-02, noch
-geplant).
+Warnungen, «Trotzdem», Fehler, Folge-Satz). `erster-login.test.ts` hält den ersten Login fest (FR-02): Fehlendes
+ergänzen, Vollständiges mit einem Tipp bestätigen, danach weiter zum gewünschten Ziel. Alle anderen
+Testkonten gelten als bestätigt (`legeMitgliedAn`); «offen» ist mit `angabenOffen` eine ausdrückliche Wahl.
 
 **Hilfen der Ende-zu-Ende-Tests** (`tests/e2e/hilfen/`): `login.ts` legt Konten, Mitglieder und
 Brief-Codes an, `turnier.ts` Turniere, Anmeldungen und Nachrichten, `anlass.ts` Anlässe, `mail.ts`
@@ -171,7 +172,7 @@ eine Kopie der Datenbank vom Server. Die Regeln unten gelten für Daten im Repo.
 
 - Wenige erfundene Personen, von Hand geschrieben und fest im Repo, ohne Generator für Namen
   oder Adressen. Seed-Daten und Testdaten der Test-Umgebung
-  (beide aus `scripts/erfundene-mitglieder.ts`; Mona und Theo nur lokal aus `scripts/seed-lokal.ts`); der Musterbrief nimmt dieselbe erste Person, aber mit eigener Adresse.
+  (beide aus `scripts/erfundene-mitglieder.ts`; Mona, Theo und Nils, der seine Angaben noch nicht bestätigt hat (FR-02), nur lokal aus `scripts/seed-lokal.ts`); der Musterbrief nimmt dieselbe erste Person, aber mit eigener Adresse.
   Die Beispiel-GV (`scripts/beispiel-anlass.ts`) legt für `make seed` fünf weitere erfundene
   Mitglieder an, das Beispielturnier (`scripts/beispiel-turnier.ts`) sechs weitere erfundene
   Spieler mit Login (ohne Brief-Code), mit Einzel- und Doppel-Anmeldungen, einem Wildcard-Antrag, Spielern, die einen Partner suchen, und einer offenen Partner-Anfrage; Kontaktperson ist Hanna Muster (CM-Admin). `make seed` legt dazu
@@ -255,6 +256,8 @@ Beleg ist der grüne CI-Lauf auf dem Commit des Doku-Abgleichs (E2E auf iPhone, 
 Desktop, nachgestellt). Was nur ein echtes Gerät zeigt, steht zusätzlich in einer Handrunde.
 
 - Hilfe ohne Login über die Fusszeile, der Kontakt steht da (A-HILFE-01): `tests/e2e/hilfe.test.ts`
+- Erster Login: Seite «Stimmen deine Angaben?», Pflichtangaben, Ziel danach, Admin vor der Verwaltung
+  (A-LOGIN-03, FR-02): `tests/e2e/erster-login.test.ts`
 - Selbständerung erscheint in der Verwaltung unter *Für Fairgate* und verschwindet nach dem
   Abhaken; eine Änderung der Verwaltung mit «Für Fairgate vormerken» erscheint ebenso
   (A-KONTO-02): `tests/e2e/verwaltung.test.ts`
@@ -312,6 +315,8 @@ Projektleiter; Android prüft eine externe Person, am einfachsten jemand mit And
 - [ ] Anlass «In den Kalender»: der Termin landet mit Datum, Zeit und Ort im Kalender (A-ANLASS-01,
   SI-19); vorher als Erika in der Verwaltung einen Anlass anlegen (frisch aufgesetzt hat Test
   keinen)
+- [ ] Erster Login mit einem neuen Konto: «Stimmen deine Angaben?» kommt einmal, Telefon wird verlangt,
+  «Später im Profil angeben» geht, nach «Stimmt, weiter» kommt sie nicht wieder (A-LOGIN-03, FR-02)
 - [ ] Telefon und Adresse im Profil ändern; E-Mail ändern, in die Mail-App wechseln und zurück →
   Schritt 2 mit den zwei Code-Feldern steht da, beide Mails kommen an (über die Umleitung), danach
   Login mit der neuen Adresse (A-KONTO-01, A-KONTO-02, SI-09)

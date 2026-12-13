@@ -105,7 +105,9 @@ export const konto = pgTable('konto', {
 	themaVerein: boolean('thema_verein').notNull().default(true),
 	// Thema «Fantasy» (#108): nur Push nach einer fertigen Runde und Erinnerung vor dem Stichtag;
 	// aus, bis das Mitglied TCO Fantasy beitritt.
-	themaFantasy: boolean('thema_fantasy').notNull().default(false)
+	themaFantasy: boolean('thema_fantasy').notNull().default(false),
+	// FR-02: wann das Mitglied seine Angaben beim ersten Login bestätigt hat; leer = noch offen.
+	angabenBestaetigtAm: timestamp('angaben_bestaetigt_am', { withTimezone: true })
 });
 
 export type Thema = 'anlaesse' | 'cm' | 'verein' | 'fantasy';

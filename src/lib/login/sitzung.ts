@@ -6,6 +6,8 @@ export type Sitzung = {
 	vorname: string;
 	rufname: string | null;
 	passkeyHinweis: boolean;
+	/** FR-02: Die eigenen Angaben sind noch nicht bestätigt. */
+	angabenOffen: boolean;
 	verwaltung: boolean;
 	ansicht: AnsichtRolle | null;
 	nachrichtenOffen: number;

@@ -15,6 +15,22 @@ export async function legeKontoAn(vorname: string, nachname?: string) {
 	return legeMitgliedAn(hole().db, { vorname, nachname });
 }
 
+/**
+ * Wie `legeKontoMitBriefCodeAn`, vor dem ersten Login: Die Angaben sind noch nicht bestätigt (FR-02).
+ * Ohne `angaben` fehlen Telefon und Lizenznummer; die Adresse ist immer da.
+ */
+export async function legeNeuesKontoAn(
+	vorname: string,
+	angaben: { telefon?: string; lizenznummer?: string } = {},
+	rollen: Rolle[] = []
+) {
+	const { db, dienst } = hole();
+	const k = await legeMitgliedAn(db, { vorname, rollen, angabenOffen: true });
+	if (Object.keys(angaben).length > 0)
+		await db.update(mitglied).set(angaben).where(eq(mitglied.id, k.mitgliedId));
+	return { ...k, code: (await dienst.stelleBriefCodeAus(k.kontoId)).code };
+}
+
 /** Erfundenes Mitglied mit Konto und frisch ausgestelltem Brief-Code (ohne Bindestrich). */
 export async function legeKontoMitBriefCodeAn(vorname: string, nachname?: string) {
 	const konto = await legeKontoAn(vorname, nachname);

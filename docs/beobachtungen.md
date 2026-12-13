@@ -202,3 +202,21 @@ Vermutlich fasst `down` ohne das Profil den Dienst nicht an; nicht nachgestellt.
 **Einschätzung:** Klein, heute ohne Folgen (Codes abgelaufen, Konten gelöscht). Mitnehmen, wenn der
 Mail-Fänger seinen eigenen Schutz bekommt (#39): `down` mit Profil oder `--remove-orphans` prüfen, oder
 README berichtigen.
+
+### 2026-12-13 — Erster Login: Antwortet nur `/api/profil` nicht, bleiben Unbestätigte auf der Fehlerseite
+
+**Thema:** Erster Login
+
+**Fundort:** `src/routes/angaben/+page.ts`, `src/routes/+layout.ts`; für den zweiten Punkt das Wappen
+in `src/routes/+layout.svelte`
+
+**Beobachtung:** Lässt sich die Sitzung prüfen, die eigenen Angaben aber nicht laden, zeigt `/angaben`
+die Fehlerseite, und jede andere Seite führt wieder dorthin, bis die Störung vorbei ist. Wer über
+einen Link zu einem Anlass auf `/angaben` landet und das Wappen antippt, kommt nach dem Bestätigen
+zur Startseite statt zum Anlass.
+
+**Ursprung:** Review zu #117 (am Code gelesen, nicht beobachtet)
+
+**Einschätzung:** Beides selten. Eine Störung nur bei `/api/profil` ist unwahrscheinlich, weil beide
+Schnittstellen dieselbe Datenbank brauchen. Das Wappen heisst «Zur Startseite», das Ziel zu verlieren
+ist darum vertretbar. Vorschlag: abhaken, ausser die Testgruppe stolpert darüber.

@@ -28,6 +28,10 @@ deine Einzelpartien mit Name, Klassierung, Platz in der Rangliste und deiner Num
 Spielst du bei TCO Fantasy mit, dem Spiel zur Interclub-Saison, speichert MyTCO deine Teilnahme und deine
 Aufstellungen, auch die am Stichtag aus der Vorrunde übernommene; deine Punkte rechnet MyTCO daraus.
 
+Beim ersten Login prüfst und bestätigst du deine Adresse, E-Mail, Telefonnummer und Lizenznummer einmal;
+MyTCO speichert, wann du das getan hast. Adresse, E-Mail und Telefonnummer sind Pflicht, damit dich der
+Verein erreicht und ihr in der Clubmeisterschaft die Spiele absprechen könnt; die Lizenznummer ist freiwillig.
+
 **Wozu:** für dein Konto, die Clubmeisterschaft, die Interclub-Resultate, TCO Fantasy, Anlässe, Lizenzanträge und Benachrichtigungen, die
 du selbst einschaltest. Für nichts anderes.
 

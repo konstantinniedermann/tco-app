@@ -18,6 +18,8 @@ export type AngemeldetesKonto = {
 	vorname: string;
 	rufname: string | null;
 	passkeyHinweis: boolean;
+	// FR-02: Das Mitglied hat seine Angaben noch nicht bestätigt.
+	angabenOffen: boolean;
 	// Hash der Sitzungskennung; ordnet Zugangs-Daten (SI-08) dieser Sitzung zu.
 	sitzungHash: string;
 	// «Ansicht als …»; nur gesetzt, solange das Konto die Rolle `mytco` hat.
@@ -84,6 +86,7 @@ export async function pruefeSitzung(
 			rufname: mitglied.rufname,
 			zuletztGenutzt: sitzung.zuletztGenutzt,
 			passkeyHinweis: sitzung.passkeyHinweis,
+			angabenBestaetigtAm: konto.angabenBestaetigtAm,
 			sitzungsversion: sitzung.sitzungsversion,
 			kontoVersion: konto.sitzungsversion,
 			gesperrt: konto.gesperrt,
@@ -118,6 +121,7 @@ export async function pruefeSitzung(
 			vorname: zeile.vorname,
 			rufname: zeile.rufname,
 			passkeyHinweis: zeile.passkeyHinweis,
+			angabenOffen: zeile.angabenBestaetigtAm === null,
 			sitzungHash: kennungHash,
 			ansicht: zeile.ansicht
 		},
