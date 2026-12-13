@@ -8,7 +8,7 @@ import type { DbOderTx } from '../db/index.ts';
 import { anmeldung, anmeldungSpieler, kategorie, mitglied, partnerAnfrage } from '../db/schema.ts';
 import { namensSpalten } from '../namen.ts';
 import { istAktiv, namensteile } from './anmeldungen.ts';
-import { kontaktSichtbar } from './verwaltung.ts';
+import { kontaktSichtbar } from './kontaktfrist.ts';
 
 /** Reihenfolge der Arten ist die der Sortierung. */
 export type PendenzArt =

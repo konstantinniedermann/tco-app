@@ -1039,4 +1039,62 @@ describe('FR-48, FR-19: Nachträge Etappe 2', () => {
 		expect(json).not.toContain('000 555 01 99');
 		expect(json).not.toContain(marcoMail);
 	});
+
+	test('FR-19, K-31: ab dem 1.1. nach dem Turnierjahr (Zürich) bleibt vom Partner nur der Name', async () => {
+		const t = await offenesDoppel();
+		const ich = await lea();
+		const marcoId = await marco();
+		const marcoMail = `marco${marcoId}@example.org`;
+		await db
+			.update(mitglied)
+			.set({ telefon: '000 555 01 98', email: marcoMail })
+			.where(eq(mitglied.id, marcoId));
+		await anmeldungMit(t.mixed, [ich, marcoId], t.jetzt);
+		const ansichtAm = (zeit: string) => ladeCmAnsicht(db, t.id, ich, new Date(zeit));
+		const eigen = (a: Awaited<ReturnType<typeof ansichtAm>>) =>
+			a?.kategorien.find((k) => k.id === t.mixed)?.eigen;
+
+		// 31.12. um 23:30 in Zürich: noch das Turnierjahr.
+		expect(eigen(await ansichtAm(`${t.jahr}-12-31T22:30:00Z`))).toMatchObject({
+			partner: { telefon: '000 555 01 98', email: marcoMail }
+		});
+		// Eine Stunde später ist in Zürich Neujahr: Paar und Name bleiben, der Kontakt ist weg.
+		const danach = await ansichtAm(`${t.jahr}-12-31T23:30:00Z`);
+		expect(eigen(danach)).toMatchObject({
+			art: 'paar',
+			partner: { name: { vorname: 'Marco', nachname: 'Beispiel' }, telefon: null, email: null }
+		});
+		const json = JSON.stringify(danach);
+		expect(json).not.toContain('000 555 01 98');
+		expect(json).not.toContain(marcoMail);
+	});
+
+	test('FR-19, FR-48: ab dem 1.1. nach dem Turnierjahr zeigt die CM-Seite keine Anfragen mehr', async () => {
+		const t = await offenesDoppel();
+		const ich = await lea();
+		const marcoId = await marco();
+		const leaMail = `lea${ich}@example.org`;
+		await db
+			.update(mitglied)
+			.set({ telefon: '000 555 01 97', email: leaMail })
+			.where(eq(mitglied.id, ich));
+		await anfrage(t.mixed, ich, marcoId, t.jetzt);
+		const meine = async (zeit: string) =>
+			(await ladeCmAnsicht(db, t.id, ich, new Date(zeit)))?.kategorien.flatMap(
+				(k) => k.meineAnfragen
+			);
+		const vorher = `${t.jahr}-12-31T22:30:00Z`;
+		const danach = `${t.jahr}-12-31T23:30:00Z`;
+
+		expect((await ladeCmAnsicht(db, t.id, marcoId, new Date(vorher)))?.anfragen).toMatchObject([
+			{ kontakt: { art: 'telefon', wert: '000 555 01 97' } }
+		]);
+		expect(await meine(vorher)).toHaveLength(1);
+
+		const ansicht = await ladeCmAnsicht(db, t.id, marcoId, new Date(danach));
+		expect(ansicht?.anfragen).toEqual([]);
+		expect(ansicht?.turnier.anfragen).toBe(0);
+		expect(JSON.stringify(ansicht)).not.toContain('000 555 01 97');
+		expect(await meine(danach)).toEqual([]);
+	});
 });

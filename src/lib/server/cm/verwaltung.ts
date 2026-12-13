@@ -6,7 +6,6 @@ import { warnungenEinzel, type Spieler } from '../../turnier/passung.ts';
 import { wirksamerStatus } from '../../turnier/status.ts';
 import { maskiere, type MitgliedStatus } from '../admin/mitglieder.ts';
 import { schreibeVerlauf, type Eintrag } from '../admin/verlauf.ts';
-import { jahrInZuerich } from '../datum.ts';
 import type { Db, DbOderTx } from '../db/index.ts';
 import { anmeldung, anmeldungSpieler, kategorie, mitglied, turnier } from '../db/schema.ts';
 import { namensSpalten, nameEnthaelt } from '../namen.ts';
@@ -19,6 +18,7 @@ import {
 	sperreKategorieUndTurnier,
 	spielerSpalten
 } from './anmeldungen.ts';
+import { kontaktSichtbar } from './kontaktfrist.ts';
 
 /** Gründe, warum eine Anmeldung von Hand nur nach Bestätigung gilt (FR-46). */
 export type Warnung = 'angaben-fehlen' | 'passt-nicht' | 'voll' | 'geschlossen';
@@ -40,14 +40,11 @@ export type AnmeldungZeile = {
 };
 
 /**
- * K-42: Der CM-Admin sieht E-Mail und Telefon der Spieler eines Turniers (aktive Anmeldung oder
- * offene Partner-Anfrage) bis zum 1.1. nach dem Turnierjahr (Schweizer Kalenderzeit), auch nach
- * Austritt oder Löschvormerkung; die Löschung leert sie ohnehin.
+ * K-42: Kontaktdaten für die Listen des CM-Admins, ausserhalb der Frist leer. Er sieht E-Mail und
+ * Telefon der Spieler eines Turniers (aktive Anmeldung oder offene Partner-Anfrage) bis zum 1.1.
+ * nach dem Turnierjahr (`kontaktSichtbar`), auch nach Austritt oder Löschvormerkung; die Löschung
+ * leert sie ohnehin.
  */
-export const kontaktSichtbar = (turnierjahr: number, jetzt: Date) =>
-	turnierjahr >= jahrInZuerich(jetzt);
-
-/** Kontaktdaten für die Listen des CM-Admins, ausserhalb der Frist leer. */
 export const kontaktFuerCm = (
 	m: { email: string | null; telefon: string | null },
 	sichtbar: boolean

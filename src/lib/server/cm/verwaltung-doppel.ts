@@ -53,13 +53,8 @@ import {
 	vonHandAlleinText,
 	vonHandPaarText
 } from './doppel-meldung.ts';
-import {
-	kontaktFuerCm,
-	kontaktSichtbar,
-	schreibeGeaendert,
-	type CmUrheber,
-	type Warnung
-} from './verwaltung.ts';
+import { kontaktSichtbar } from './kontaktfrist.ts';
+import { kontaktFuerCm, schreibeGeaendert, type CmUrheber, type Warnung } from './verwaltung.ts';
 
 /** Ein Spieler in der Doppel-Liste der Verwaltung; Telefon und E-Mail nur bis zum 1.1. nach dem Turnierjahr (K-42). */
 export type DoppelSpieler = {
