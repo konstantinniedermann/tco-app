@@ -2,13 +2,18 @@
 
 # Testgruppe
 
-Vor dem Briefversand an alle Mitglieder spielt eine Testgruppe die ganze App in einem
-**Probelauf auf Test** durch. Jede Testperson spielt sich selbst, mit ihren Angaben aus
-Fairgate, in einer Rolle, und hat ein [Rollenbuch](testgruppe-rollenbuecher.md) wie im Theater:
-was sie wann tut. Ein Akt pro Tag; wer fertig ist, schreibt im WhatsApp-Chat «Akt N erledigt». Geprüft wird, ob
-alles klappt, was ein Mitglied tun kann, samt den Schritten der Admins dazu, und wo Erklärungen
-fehlen. Der Probelauf ersetzt den früheren Lauf 1 auf Live; was nur auf Live prüfbar ist, steht
-in der [Checkliste vor dem Release](testkonzept.md#einmal-vor-100-live).
+Die Testgruppe hat vor dem Briefversand an alle Mitglieder die ganze App in einem
+**Probelauf auf Test** durchgespielt (5. bis 11.12.2026, [Auswertung](#auswertung)). Seither bleibt
+sie als **[ständige Testgruppe](#ständige-testgruppe)** auf Test und probiert neue Funktionen und
+Änderungen aus.
+
+Im Probelauf spielte jede Testperson sich selbst, mit ihren Angaben aus Fairgate, in einer Rolle,
+und hatte ein [Rollenbuch](testgruppe-rollenbuecher.md) wie im Theater: was sie wann tut. Ein Akt
+pro Tag; wer fertig war, schrieb im WhatsApp-Chat «Akt N erledigt». Geprüft wurde, ob alles klappt,
+was ein Mitglied tun kann, samt den Schritten der Admins dazu, und wo Erklärungen fehlen. Der
+Probelauf ersetzte den früheren Lauf 1 auf Live; was nur auf Live prüfbar ist, steht in der
+[Checkliste vor dem Release](testkonzept.md#einmal-vor-100-live). Drehbuch, Einsatzliste und Texte
+unten bleiben als Vorlage für den [nächsten Lauf](#später-lauf-zum-cm-betrieb).
 
 Die Testpersonen sucht der Projektleiter selbst. Koordiniert wird über einen WhatsApp-Chat des
 Projektleiters; er gehört nicht zu MyTCO. Design und Entscheide:
@@ -16,43 +21,64 @@ Projektleiters; er gehört nicht zu MyTCO. Design und Entscheide:
 [Probelauf mit der echten Testgruppe](superpowers/specs/2026-11-30-probelauf-echte-testgruppe-design.md). Die Etappe dazu
 heisst *Pilot* ([Roadmap](roadmap.md)). Datenschutz: [Testgruppe](datenschutz.md#testgruppe).
 
+## Ständige Testgruppe
+
+Die Testpersonen behalten ihren Zugang zu Test (Entscheid Projektleiter, 13.12.2026). Jeder Merge
+nach `dev` steht kurz danach auf Test; der Projektleiter schreibt im Chat, was neu ist und was er
+geprüft haben möchte. Rückmeldungen kommen in den Chat.
+
+- **Konten:** Die Testpersonen behalten ihr Konto und ihre Admin-Rollen, damit sie auch die
+  Verwaltung testen können. *Sepp Spät* und *Otto Ohnehandy* bleiben. Andere erfundene
+  Konten gibt es auf Test nicht (`TESTDATEN=aus` bleibt).
+- **Mails:** Test versendet weiter über die Adresse bei Infomaniak. Echt zugestellt wird nur an
+  Adressen in `MAIL_ERLAUBT`, alles andere geht an das Postfach der Regie (`MAIL_NUR_AN`). Wer seine
+  E-Mail-Adresse ändern will, meldet die neue vorher dem Projektleiter; fehlt sie auf der Liste,
+  landet der Code bei der Regie. Höchstens 200 Mails pro 24 Stunden.
+- **Keine Mails in den Mail-Fänger:** Das Test-Passwort öffnet auch den Mail-Fänger (`/_mail/`). Lägen dort
+  Codes, könnten die Testpersonen sich in fremde Konten einloggen, auch in das Prüfkonto mit der Rolle
+  Mitglieder-Admin. Darum `make test-pruefung` nicht starten, bis der Mail-Fänger einen
+  eigenen Schutz hat ([#39](https://github.com/konstantinniedermann/tco-app/issues/39)).
+- **Test nicht neu aufsetzen:** Wer den Zähler `betrieb/test-neu-aufsetzen` erhöht oder einen CI-Lauf
+  von vor dem Zähler neu startet, löscht die Konten der Testpersonen; eine Sicherung von Test gibt
+  es nicht. Das geht nur mit Zustimmung des Projektleiters und Ansage im Chat. Danach: Regie
+  mit `scripts/admin-festlegen.ts` als ersten Admin anlegen, Interclub-Daten neu einlesen, einen
+  frischen Fairgate-Export der Testpersonen einlesen, Rollen vergeben, Briefe als PDF verschicken.
+- **Aussteigen:** Wer nicht mehr mitmachen will, sagt es dem Projektleiter. Die Mitgliederverwaltung
+  wählt «Mitglied löschen»: Das Login ist sofort gesperrt, nach 7 Tagen sind die Angaben gelöscht; nur
+  der Name bleibt bei den CM-Anmeldungen und in TCO Fantasy, wie im Betrieb. Die Adresse kommt von
+  der Erlaubt-Liste.
+- **Auflösen** (Entscheid Projektleiter): Auf dem Server den Mail-Fänger zurückholen (Sicherung
+  `test/geheim.env.vor-uebergang`) und `TESTDATEN` entfernen, Test neu aufsetzen (damit ist alles
+  gelöscht, auch die Namen), das Gerät und die Adresse bei Infomaniak samt Postfach löschen, die Liste in
+  `intern/` löschen.
+
+Datenschutz: [Testgruppe](datenschutz.md#testgruppe).
+
 ## Voraussetzungen
 
-Der Lauf startet, sobald diese Punkte erfüllt sind. Getestet wird, was bis dahin gebaut ist; ein
-Einsatz, dessen Funktion fehlt, fällt weg.
+So war Test für den Probelauf vorbereitet; für einen neuen Lauf von vorn gilt dieselbe Liste.
 
-- [x] **Echter Mailversand auf Test.** `mytco@tcolten.ch` (K-11) steht vor dem Lauf nicht; Test
-  versendet darum über eine Gratis-Adresse bei Infomaniak (my kSuite, Schweiz, DS-01), die nur
-  für den Probelauf besteht. Sie ist zugleich das Postfach der Regie (`MAIL_NUR_AN`). Zugang im
-  Passwortmanager des Projektleiters, auf dem Server als Gerät der Adresse. Höchstens 200 Mails
-  pro 24 Stunden. Eingerichtet und mit einer Code-Mail geprüft am 03.12.2026; bis die
-  Erlaubt-Liste steht, gehen alle Mails von Test an dieses Postfach, auch die Codes der
-  Demo-Konten, und der Mail-Fänger unter `/_mail/` bleibt leer; `make test-pruefung` läuft bis
-  zum Ende des Laufs nicht (es sucht die Codes im Mail-Fänger)
-- [ ] **Erlaubt-Liste auf Test** (`MAIL_ERLAUBT`; seit 03.12.2026 mit den Adressen aus dem Export,
-  es fehlen noch die zweiten Adressen): Mails an die Adressen der Testpersonen (auch die
-  zweiten Adressen fürs «E-Mail ändern» und die Adresse von Sepp Spät) gehen hinaus, alle anderen
-  werden umgeleitet (`MAIL_NUR_AN`, während des Laufs an ein Postfach der Regie)
-- [ ] **Test neu aufsetzen** kurz vor Akt 0, leer wie Live: `TESTDATEN=aus` in `test/geheim.env`,
-  Zähler `betrieb/test-neu-aufsetzen` erhöhen; im Protokoll steht `testdaten: ausgelassen
-  (TESTDATEN=aus)` (sonst entstehen die erfundenen Konten mit Erika als Admin), danach die
-  Interclub-Daten neu einlesen und die
-  Regie mit `scripts/admin-festlegen.ts` als ersten Admin anlegen; nach dem Lauf den Schalter
-  entfernen, den Mail-Fänger zurückholen (Sicherung `test/geheim.env.vor-uebergang` auf dem
-  Server), das Gerät bei Infomaniak löschen und nochmals neu aufsetzen (Demo-Daten)
-- [x] **Fairgate-Export umgewandelt** (mit dem damaligen Werkzeug, das es nicht mehr gibt), die Datei liegt in `intern/fairgate/`. Ab dem nächsten Lauf entfällt das: MyTCO liest den Export direkt ein (#46); er braucht die Spalten Strasse (Rg.), PLZ (Rg.) und Ort (Rg.)
-- [ ] Test-Zugang (Benutzer und Passwort) an die Testpersonen (Entscheid Projektleiter)
+- [x] **Echter Mailversand auf Test.** `mytco@tcolten.ch` (K-11) stand nicht bereit; Test versendet
+  darum über eine Gratis-Adresse bei Infomaniak (my kSuite, Schweiz, DS-01), die nur für die
+  Testgruppe besteht. Sie ist zugleich das Postfach der Regie (`MAIL_NUR_AN`). Zugang im
+  Passwortmanager des Projektleiters, auf dem Server als Gerät der Adresse. Eingerichtet und mit
+  einer Code-Mail geprüft am 03.12.2026
+- [x] **Erlaubt-Liste auf Test** (`MAIL_ERLAUBT`) mit den Adressen der Testpersonen, den zweiten
+  Adressen fürs «E-Mail ändern» und der Adresse von Sepp Spät
+- [x] **Test leer neu aufgesetzt** wie Live (`TESTDATEN=aus`, 03.12.2026), Interclub-Daten
+  eingelesen, Regie mit `scripts/admin-festlegen.ts` als erster Admin angelegt
+- [x] **Angaben aus Fairgate eingelesen**, im Probelauf noch als umgewandelte Datei. Seither liest
+  MyTCO den Export direkt ein (#46); er braucht die Spalten Strasse (Rg.), PLZ (Rg.) und Ort (Rg.)
+- [x] Test-Zugang (Benutzer und Passwort) bei den Testpersonen
 - [x] Einverständnis der Testpersonen für ihre Daten auf Test
 - [x] Liste in `intern/`: Person → Rolle, Fairgate-Kontakt-ID, Gerät, Softwareversion, Mail-Adresse,
   Altersgruppe grob
 - [x] Besetzung bekannt, Einsatzliste und Rollenbücher darauf zugeschnitten, Kalender mit echten
   Daten
 - [x] [Formular](#formular) angelegt (03.12.)
-- [ ] Formular einmal selbst durchgespielt, Probe-Antwort gelöscht
 
-**Während des Laufs:** kein `make test-pruefung`, keine Mitteilungen ausserhalb der Einsätze,
-`betrieb/test-neu-aufsetzen` nicht hochzählen. Merges nach `dev` liefern weiter aus (die Daten
-bleiben), damit Befunde im Lauf behoben werden können.
+**Während eines Laufs:** keine Mitteilungen ausserhalb der Einsätze. Merges nach `dev` liefern weiter
+aus (die Daten bleiben), damit Befunde im Lauf behoben werden können.
 
 ## Rollen
 
@@ -350,7 +376,9 @@ Regel Nr. 1: zuerst alleine probieren, mit Rollenbuch und Hilfe in MyTCO.
 Kein Code und keine Adresse in den Chat. Hier sehen alle eure Nummern.
 Deine Daten sind wie im echten Betrieb sichtbar: alles für die Admins, Name und Klassierung
 für alle in der Partnersuche und den Anmeldelisten, Handy oder Mail für deinen Doppelpartner
-und für die, die du anfragst. Nach dem Lauf wird Test neu aufgesetzt, dann ist alles gelöscht.
+und für die, die du anfragst. Deine Daten bleiben auf Test, solange du mitmachst. Willst du
+nicht mehr, sag es mir: Dein Login wird gesperrt, und nach 7 Tagen sind deine Daten weg. Nur dein
+Name bleibt bei den CM-Anmeldungen und im Fantasy-Spiel, bis wir Test ganz leeren.
 Läuft etwas nicht oder ist unklar: gleich hier melden, mit Tag und Schritt aus dem Rollenbuch.
 Am Schluss gibt es freiwillig ein Formular ohne Namen; ich sehe aber, welche Rolle geantwortet hat.
 ```
@@ -373,11 +401,24 @@ Am Schluss gibt es freiwillig ein Formular ohne Namen; ich sehe aber, welche Rol
 Wer mag, kann noch das Formular für die ganze Woche ausfüllen: [Link]. Freiwillig, euer Feedback im Chat reicht. Merci!
 ```
 
-**Dank**
+**Dank und Übergang zur ständigen Testgruppe**
 
 ```text
-Merci vielmal fürs Mitspielen! Wir arbeiten eure Rückmeldungen ein.
-Mit dem Neuaufsetzen von Test sind eure Daten dort gelöscht.
+Merci vielmal fürs Mitspielen! 🎾 Eure Rückmeldungen sind eingebaut oder notiert.
+Ihr behaltet den Zugang zu Test. Kommt etwas Neues, schreibe ich es hier, und ihr könnt es ausprobieren.
+Anders als angekündigt wird Test darum nicht gelöscht: Eure Daten und Rollen bleiben dort,
+solange ihr mitmacht, sichtbar wie bisher. Wer nicht mehr will, sagt es mir: Login gesperrt, Daten nach
+7 Tagen weg. Nur der Name bleibt bei den CM-Anmeldungen und im Fantasy-Spiel, bis wir Test ganz leeren.
+Ist das für dich in Ordnung? Dann bitte kurz 👍.
+Wichtig: Wollt ihr auf Test eure E-Mail-Adresse ändern, schreibt mir die neue vorher privat.
+Sonst kommt der Code nicht an.
+```
+
+**Etwas Neues zum Testen**
+
+```text
+Neu auf Test: [was, in einem Satz]. Schaut bitte an: [wo, was genau].
+Klappt etwas nicht oder ist unklar: gleich hier melden, gern mit Screenshot (ohne Code und Adresse).
 ```
 
 ## Formular
@@ -410,11 +451,21 @@ Antwort; Freitext und Fragen aus dem Chat als Befunde ohne Namen, eingeordnet al
 
 ### Probelauf
 
-Noch nicht gelaufen.
+Gelaufen vom 5. bis 11.12.2026, Akt 0 bis 6. Die Rückmeldungen kamen im Chat; das freiwillige
+Formular hat niemand ausgefüllt (Stand 13.12.2026), darum gibt es keine Auszählung pro Schritt.
+Laut Projektleiter lief alles ausser den Punkten unten gut.
 
-| Rolle | Schritt | ging | mit Mühe | ging nicht | nicht gemacht | gut gelöst | geht so | umständlich |
-|---|---|---|---|---|---|---|---|---|
-| – | – | – | – | – | – | – | – | – |
+| Akt | Rolle | Befund | Einordnung | Ausgang |
+|---|---|---|---|---|
+| 0 | Mitgliederverwaltung | Einlesen nimmt Geburtsdatum und Geschlecht 1/2 nicht so, wie Fairgate sie liefert | App ändern | gebaut: Der Fairgate-Export geht direkt ([#46](https://github.com/konstantinniedermann/tco-app/issues/46)) |
+| 1 | Partner | Passkey schien nicht möglich: Die Texte nannten nur Face ID und Fingerabdruck | App ändern | behoben: Texte nennen auch PIN und Muster |
+| 2 | Mitgliederverwaltung | «Für Fairgate» blieb nach einer Änderung der Verwaltung leer | App ändern | gebaut: Häkchen «Für Fairgate vormerken» |
+| 2 | Mitgliederverwaltung | Anmeldung bei 55+ möglich, obwohl zu jung | App ändern | Kategorie war mit «von» statt «bis» angelegt; das Formular sagt jetzt beim Tippen, wer passt |
+| 2 | Doppel-Sucher | «E-Mail ändern»: kein Code an die neue Adresse | passt | Die Adresse fehlte auf der Erlaubt-Liste von Test, die App war richtig |
+| 2 | Verwaltung | Anmeldeliste eines Anlasses zum Ausdrucken gewünscht | App ändern | gebaut ([#109](https://github.com/konstantinniedermann/tco-app/issues/109)) |
+| 3 | CM-Leitung | Wildcard-Anträge nur in der Kategorie sichtbar | App ändern | gebaut: «Zu erledigen» ([#110](https://github.com/konstantinniedermann/tco-app/issues/110)) |
+| 4 | CM-Leitung | Zwei Suchende liessen sich nicht zusammenlegen | passt | Sie waren in verschiedenen Kategorien; zusammenlegen geht nur in derselben, dafür gibt es «Verschieben» |
+| 5 | Spätzünder | Keine Push nach der Absage des Doppel Plausch | Drehbuch | App richtig: Die Anfrage war schon vor der Absage weg, es gab niemanden zu benachrichtigen; Lehre fürs Drehbuch unten |
 
 ## Zusammensetzung
 
@@ -429,3 +480,16 @@ welche Rolle spielt, steht nur in `intern/`.
 
 Sobald Gruppen, Tableaus und Resultate gebaut sind (#75–#77), spielt dieselbe Gruppe einen
 zweiten Lauf: Auslosung übernehmen, Resultate melden und bestätigen, Rangliste.
+
+Lehren aus dem Probelauf für Drehbuch und Rollenbücher:
+
+- **Akt 1:** CM-Leitung und Sepp Spät ergaben zusammen 25 Schritte, angekündigt waren 15 Minuten. Der
+  Einstieg auf dem zweiten Handy passt besser in Akt 2.
+- **«Für Fairgate» (2.1):** Die Liste ist in Akt 2 meist leer, weil bis dahin kein Mitglied E-Mail,
+  Telefon oder Adresse geändert hat. Später einplanen (4.5) oder die Verwaltung mit «Für Fairgate
+  vormerken» selbst etwas auf die Liste setzen lassen.
+- **«E-Mail ändern» (2.3):** Im Rollenbuch verlangen, die neue Adresse vorher der Regie zu melden.
+- **Doppel (3.3, 3.4):** Die Kategorien waren leicht zu verwechseln. Pro Schritt die Kategorie
+  hervorheben, und die Meldung zur Absage (5.1) nicht von einer Anfrage abhängig machen, die ein
+  anderer Einsatz verbrauchen kann.
+- **Formular:** weglassen, der Chat reicht.

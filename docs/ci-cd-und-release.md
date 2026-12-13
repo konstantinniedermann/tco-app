@@ -17,10 +17,10 @@ eigenem Benutzer und eigene Docker-Netze. Die Test-App erreicht die Live-Datenba
 | | Test | Live |
 |---|------|------|
 | Adresse | `test.my.tcolten.ch`, nur mit Passwort (K-10): einmal je Gerät in ein Formular, danach ein Zugangscookie für ein Jahr ([Betrieb](../betrieb/README.md)) | `my.tcolten.ch` (K-10) |
-| Rolle | Demo, Checkliste und Probelauf der [Testgruppe](testgruppe.md) | alle Mitglieder ab 1.0.0 |
+| Rolle | Demo, Checkliste und ständige [Testgruppe](testgruppe.md#ständige-testgruppe) | alle Mitglieder ab 1.0.0 |
 | Ausgeliefert bei | Merge nach `dev` | Merge des PR `dev` → `main` |
-| Daten | erfundene Testdaten; im Probelauf der [Testgruppe](testgruppe.md) stattdessen die echten Angaben der Testpersonen, Test startet dafür leer (`TESTDATEN=aus`, [DS-08](datenschutz.md#vorgaben-für-technik-und-hosting)); bleiben über Auslieferungen erhalten, neu aufgesetzt nur über den Zähler `betrieb/test-neu-aufsetzen` | Mitgliederdaten |
-| E-Mail | alle Mails landen im Mail-Fänger auf dem Server (Postfach unter `/_mail/`, hinter dem Test-Passwort) und verlassen ihn nie (im Probelauf der Testgruppe geht der Versand über einen echten Anbieter: Adressen in `MAIL_ERLAUBT` bekommen ihre Mails echt, alle anderen gehen umgeleitet an ein Postfach der Regie, der Mail-Fänger ist aus); adressiert sind sie an die Umleitungsadresse (`MAIL_NUR_AN`), der Betreff nennt den ursprünglichen Empfänger. Wer das Test-Passwort hat, liest dort die Login-Codes aller erfundenen Konten | an die Mitglieder |
+| Daten | die echten Angaben der [Testgruppe](testgruppe.md#ständige-testgruppe) statt erfundener Testdaten (`TESTDATEN=aus`, [DS-08](datenschutz.md#vorgaben-für-technik-und-hosting)); bleiben über Auslieferungen erhalten, neu aufgesetzt nur über den Zähler `betrieb/test-neu-aufsetzen` (löscht die Konten der Testgruppe, nur mit Zustimmung des Projektleiters) | Mitgliederdaten |
+| E-Mail | Versand über einen echten Anbieter: Adressen in `MAIL_ERLAUBT` (Testgruppe) bekommen ihre Mails echt, alle anderen gehen umgeleitet an ein Postfach der Regie (`MAIL_NUR_AN`), der Betreff nennt den ursprünglichen Empfänger. Der Mail-Fänger auf dem Server (`/_mail/`, hinter dem Test-Passwort) bekommt keine Mails, solange die Testgruppe auf Test ist (SI-17) | an die Mitglieder |
 | Push, Schlüssel | eigene | eigene |
 
 Beide Adressen unter `tcolten.ch` sind erlaubt (K-10); wer sie einrichtet, hängt an K-10.2.
@@ -28,7 +28,7 @@ Bis dahin gilt eine Übergangsadresse, die sich aus der IP des Servers bildet; d
 Einstellungen, am Code ändert sich dafür nichts. Die Demo und der Probelauf der Testgruppe laufen auf Test, Live bleibt
 leer bis 1.0.0. Auf der Test-Umgebung läuft die
 [Checkliste vor dem Release](testkonzept.md#checkliste-vor-dem-release). Echte Daten kommen
-dort nicht hin, ausser den Angaben der Testpersonen im Probelauf (DS-08).
+dort nicht hin, ausser den Angaben der Testgruppe (DS-08).
 
 **Wer baut die Auslieferung:** Das Code-Gerüst (#15) hat die CI-Prüfungen gebaut.
 [#32](https://github.com/konstantinniedermann/tco-app/issues/32) baute den lokal belegbaren Teil:
@@ -60,7 +60,8 @@ flowchart LR
 - **Checkliste:** Die [Checkliste vor dem Release](testkonzept.md#checkliste-vor-dem-release)
   trennt *automatisch (CI)*, *Prüflauf Test* und Handrunden pro Gerät. Nach dem Merge des
   Abgleichs, sobald Test die neue Nummer zeigt, startet Claude `make test-pruefung` (nur lokal,
-  nie in der CI; SSH-Ziel und Adresse aus `.env`). Ist er grün, entsteht der PR `dev` → `main` als
+  nie in der CI; SSH-Ziel und Adresse aus `.env`; ausgesetzt, solange die Testgruppe auf Test ist und
+  der Mail-Fänger keinen eigenen Schutz hat, #39). Ist er grün, entsteht der PR `dev` → `main` als
   Entwurf mit dem Text aus `.github/release-pr.md`: Ergebnis des Prüflaufs, Link auf den CI-Lauf,
   die ausgewählten Handpunkte als Kästchen mit Begründung. Der Projektleiter hakt dort ab, auch
   für die externe Person der Android-Runde nach deren Rückmeldung; erst dann wird der PR bereit
@@ -133,16 +134,17 @@ Doku-Merge ändert ihn nicht.
    geleert, wenn das Image in `betrieb/test-neu-aufsetzen` eine andere Zahl mitbringt als die
    letzte geglückte Neuaufsetzung (`test/zustand/neu-aufgesetzt`), und bei der ersten
    Auslieferung. Ein Branch, der ändert, wie Testdaten oder Konten entstehen, erhöht die Zahl um
-   eins. Fehlt der Zustand, obwohl Test schon läuft, übernimmt der Lauf die Zahl, ohne neu
+   eins; solange die [ständige Testgruppe](testgruppe.md#ständige-testgruppe) auf Test ist, nur mit
+   Zustimmung des Projektleiters, denn es löscht ihre Konten. Fehlt der Zustand, obwohl Test schon läuft, übernimmt der Lauf die Zahl, ohne neu
    aufzusetzen. Ist der Zähler ungültig, bricht der Lauf ab, bevor er etwas ändert.
    **Testdaten (nur Test, nur beim Neuaufsetzen, nur wenn das Image das Skript enthält, Schritt «testdaten laden»):** Nach der Migration legt
    `scripts/testdaten.ts` die erfundenen Mitglieder samt Konto an und schickt für Erika Beispiel
    einen Brief-Code per Mail («Brief-Code für die Test-Umgebung», mit Code, Gültigkeit und
-   Adresse der App); durch die Umleitung («[Test für <Adresse>] » vor dem Betreff) landet sie beim Projektleiter, vorerst im Mail-Fänger von Test (Dienst `mailpit`, startet mit der Datenbank). Das Skript bricht ab,
-   ohne etwas zu schreiben, wenn `MAIL_NUR_AN` leer ist (also nie auf Live, auch nicht von Hand). Mit
+   Adresse der App); durch die Umleitung («[Test für <Adresse>] » vor dem Betreff) landet sie beim Projektleiter (ohne Testgruppe im Mail-Fänger von Test, Dienst `mailpit`, startet mit der Datenbank). Das Skript bricht ab,
+   ohne etwas zu schreiben, wenn `MAIL_NUR_AN` leer ist (also nie auf Live, auch nicht von Hand)
+   oder schon Mitglieder da sind; dann scheitert die Auslieferung. Mit
    `TESTDATEN=aus` in `test/geheim.env` legt es nichts an und meldet `testdaten: ausgelassen
-   (TESTDATEN=aus)`; Test startet dann leer wie Live (Probelauf der Testgruppe)
-   oder schon Mitglieder da sind; dann scheitert die Auslieferung. Scheitert nur die Mail,
+   (TESTDATEN=aus)`; Test startet dann leer wie Live (so, solange die Testgruppe auf Test ist). Scheitert nur die Mail,
    bleiben die Testdaten, und das Protokoll hält «Mail mit Brief-Code nicht versandt» fest. Code
    und Adressen stehen nie im Protokoll.
 5. **Prüfen:** Antwortet die App nicht innert einer Minute (`MYTCO_WARTEZEIT`, 60 s) auf ihre Statusabfrage,
