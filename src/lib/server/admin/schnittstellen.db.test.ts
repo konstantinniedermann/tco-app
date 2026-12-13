@@ -1116,6 +1116,7 @@ describe('Admin-Schnittstellen', () => {
 			vorname: 'Test',
 			rufname: null,
 			passkeyHinweis: false,
+			angabenOffen: false,
 			verwaltung: true,
 			ansicht: null,
 			nachrichtenOffen: 0,

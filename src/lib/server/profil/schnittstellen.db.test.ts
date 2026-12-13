@@ -9,6 +9,7 @@ import { erstelleSitzung, pruefeSitzung } from '../login/sitzung.ts';
 import { erstelleEmailWechselDienst } from './email-wechsel.ts';
 import {
 	getProfil,
+	postBestaetigen,
 	postEmail,
 	postEmailBestaetigen,
 	postKlassierung,
@@ -64,6 +65,7 @@ async function lea() {
 const schnittstellen = [
 	['getProfil', getProfil, 'GET'],
 	['postProfil', postProfil, 'POST'],
+	['postBestaetigen', postBestaetigen, 'POST'],
 	['postEmail', postEmail, 'POST'],
 	['postEmailBestaetigen', postEmailBestaetigen, 'POST'],
 	['postKlassierung', postKlassierung, 'POST'],
@@ -100,6 +102,37 @@ describe('Profil-Schnittstellen', () => {
 		const { angaben } = await r.json();
 		expect(angaben.vorname).toBe('Lea');
 		expect(angaben.email).toBe(l.email);
+	});
+
+	test('FR-02: postBestaetigen speichert und bestätigt; Fehler beim Feld, veraltet, falscher Körper', async () => {
+		const { d } = baue();
+		const m = await legeMitgliedAn(db, { vorname: 'Lea', angabenOffen: true });
+		const sitzung = async () =>
+			(await pruefeSitzung(db, await erstelleSitzung(db, m.kontoId, start), start))!.konto;
+		const k = await sitzung();
+		expect(k.angabenOffen).toBe(true);
+		const { angaben: vorher } = await (
+			await getProfil(d, ereignis({ method: 'GET', konto: k }))
+		).json();
+		const schicke = async (body: unknown) => {
+			const r = await postBestaetigen(d, ereignis({ body, konto: k }));
+			return [r.status, await r.json()];
+		};
+		for (const body of [{}, { angaben: {}, vorher: {} }, { angaben: 'x', vorher, spaeter: true }]) {
+			expect(await schicke(body)).toEqual([400, { fehler: 'eingabe', felder: {} }]);
+		}
+		// `spaeter` gilt nur als echtes `true`.
+		expect(await schicke({ angaben: {}, vorher, spaeter: 'ja' })).toEqual([
+			400,
+			{ fehler: 'eingabe', felder: { telefon: 'fehlt', lizenznummer: 'fehlt' } }
+		]);
+		const angaben = { telefon: '000 123 45 67' };
+		expect(await schicke({ angaben, vorher: { ...vorher, ort: 'Aarau' }, spaeter: true })).toEqual([
+			409,
+			{ fehler: 'veraltet' }
+		]);
+		expect(await schicke({ angaben, vorher, spaeter: true })).toEqual([200, {}]);
+		expect((await sitzung()).angabenOffen).toBe(false);
 	});
 
 	test('A-KONTO-01: postProfil speichert; dasselbe vorher zum zweiten Mal gibt 409', async () => {

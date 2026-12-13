@@ -238,6 +238,7 @@ describe('Schnittstellen', () => {
 				vorname: 'Erika',
 				rufname: null,
 				passkeyHinweis: true,
+				angabenOffen: false,
 				verwaltung: false,
 				ansicht: null,
 				nachrichtenOffen: 0,

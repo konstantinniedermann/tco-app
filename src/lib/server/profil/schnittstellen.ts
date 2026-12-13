@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { mitglied } from '../db/schema.ts';
-import { leseStand } from '../admin/angaben.ts';
+import { leseStand, type Feld } from '../admin/angaben.ts';
 import {
 	aenderndMitKoerper,
 	antwort,
@@ -11,7 +11,14 @@ import {
 	type Ereignis
 } from '../http.ts';
 import { setzeKlassierung } from '../cm/angaben.ts';
-import { EIGENE_FELDER, aendereEigeneAngaben, ladeEigeneAngaben, setzeRufname } from './angaben.ts';
+import {
+	EIGENE_FELDER,
+	aendereEigeneAngaben,
+	bestaetigeEigeneAngaben,
+	ladeEigeneAngaben,
+	setzeRufname,
+	type EigeneAngaben
+} from './angaben.ts';
 import type { ProfilDienste } from './typen.ts';
 
 // Nur die Sitzung zählt: Jedes angemeldete Mitglied bearbeitet ausschliesslich das eigene Konto
@@ -34,20 +41,26 @@ export function getProfil(d: ProfilDienste, e: Ereignis): Promise<Response> {
 	});
 }
 
+/** Neue Werte und geladener Stand aus dem Körper; `null`, wenn die Form nicht stimmt. */
+function leseEingabe(
+	koerper: Record<string, unknown>
+): { neu: Record<string, unknown>; vorher: EigeneAngaben } | null {
+	const vorher = leseStand(koerper.vorher);
+	const neu = koerper.angaben;
+	if (!vorher || typeof neu !== 'object' || neu === null || Array.isArray(neu)) return null;
+	return { neu: neu as Record<string, unknown>, vorher };
+}
+
+const eigeneFehler = (fehler: Partial<Record<Feld, string>>) =>
+	Object.fromEntries(
+		EIGENE_FELDER.filter((f) => fehler[f] !== undefined).map((f) => [f, fehler[f]])
+	);
+
 export function postProfil(d: ProfilDienste, e: Ereignis): Promise<Response> {
 	return aenderndMitKoerper(e, async (konto, koerper) => {
-		const vorher = leseStand(koerper.vorher);
-		const neu = koerper.angaben;
-		if (!vorher || typeof neu !== 'object' || neu === null || Array.isArray(neu)) {
-			return antwort(400, { fehler: 'eingabe', felder: {} });
-		}
-		const r = await aendereEigeneAngaben(
-			d.db,
-			konto.mitgliedId,
-			neu as Record<string, unknown>,
-			vorher,
-			jetzt(d)
-		);
+		const ein = leseEingabe(koerper);
+		if (!ein) return antwort(400, { fehler: 'eingabe', felder: {} });
+		const r = await aendereEigeneAngaben(d.db, konto.mitgliedId, ein.neu, ein.vorher, jetzt(d));
 		switch (r.ergebnis) {
 			case 'ok':
 				return antwort(200, { geaendert: r.geaendert });
@@ -58,13 +71,37 @@ export function postProfil(d: ProfilDienste, e: Ereignis): Promise<Response> {
 			case 'eingabe': {
 				// Nur eigene Felder an die Oberfläche. Scheitert die Prüfung an Altdaten in anderen
 				// Feldern, meldet `fremd` das, ohne deren Namen oder Inhalt preiszugeben.
-				const felder = Object.fromEntries(
-					EIGENE_FELDER.filter((f) => r.fehler[f] !== undefined).map((f) => [f, r.fehler[f]])
-				);
+				const felder = eigeneFehler(r.fehler);
 				return Object.keys(felder).length > 0
 					? antwort(400, { fehler: 'eingabe', felder })
 					: antwort(400, { fehler: 'eingabe', felder: {}, fremd: true });
 			}
+		}
+	});
+}
+
+/** FR-02: eigene Angaben nach dem ersten Login ergänzen und bestätigen. */
+export function postBestaetigen(d: ProfilDienste, e: Ereignis): Promise<Response> {
+	return aenderndMitKoerper(e, async (konto, koerper) => {
+		const ein = leseEingabe(koerper);
+		if (!ein) return antwort(400, { fehler: 'eingabe', felder: {} });
+		const r = await bestaetigeEigeneAngaben(
+			d.db,
+			konto.mitgliedId,
+			ein.neu,
+			ein.vorher,
+			koerper.spaeter === true,
+			jetzt(d)
+		);
+		switch (r.ergebnis) {
+			case 'ok':
+				return antwort(200, {});
+			case 'veraltet':
+				return antwort(409, { fehler: 'veraltet' });
+			case 'nicht-gefunden':
+				return nichtGefunden();
+			case 'eingabe':
+				return antwort(400, { fehler: 'eingabe', felder: eigeneFehler(r.fehler) });
 		}
 	});
 }
@@ -135,6 +172,7 @@ export function postEmailBestaetigen(d: ProfilDienste, e: Ereignis): Promise<Res
 export const PROFIL_SCHNITTSTELLEN = {
 	getProfil,
 	postProfil,
+	postBestaetigen,
 	postKlassierung,
 	postRufname,
 	postEmail,

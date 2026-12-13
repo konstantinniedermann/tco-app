@@ -27,6 +27,9 @@ export async function getSitzung(
 		vorname: konto.vorname,
 		rufname: konto.rufname,
 		passkeyHinweis: konto.passkeyHinweis,
+		// FR-02: führt auf die Seite «Stimmen deine Angaben?»; in der Ansicht nie, dort lässt sich
+		// nichts bestätigen.
+		angabenOffen: konto.ansicht === null && konto.angabenOffen,
 		verwaltung: rollen.length > 0,
 		ansicht: konto.ansicht,
 		// FR-52: Kachel der Verwaltung; nur wer als CM-Admin gilt (auch in der Ansicht), sonst 0.

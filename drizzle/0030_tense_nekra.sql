@@ -1,0 +1,1 @@
+ALTER TABLE "konto" ADD COLUMN "angaben_bestaetigt_am" timestamp with time zone;

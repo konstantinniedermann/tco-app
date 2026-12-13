@@ -1,9 +1,9 @@
-import { eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { FAIRGATE_FELDER, pruefeAngaben, type Angaben, type Feld } from '../admin/angaben.ts';
 import { angabenAusZeile } from '../admin/mitglieder.ts';
 import { geaenderteFelder, schreibeVerlauf } from '../admin/verlauf.ts';
 import type { Db, DbOderTx } from '../db/index.ts';
-import { mitglied } from '../db/schema.ts';
+import { konto, mitglied } from '../db/schema.ts';
 import { jahrInZuerich } from '../datum.ts';
 import { pruefeRufname } from '../../name.ts';
 
@@ -14,6 +14,13 @@ export const EIGENE_FELDER = ['telefon', 'strasse', 'plz', 'ort', 'lizenznummer'
 export type EigenesFeld = (typeof EIGENE_FELDER)[number];
 
 export type EigeneAngaben = Angaben;
+
+/** Schlüssel ausserhalb von `EIGENE_FELDER` fallen weg. */
+function nurEigene(
+	neu: Partial<Record<EigenesFeld, unknown>>
+): Partial<Record<EigenesFeld, unknown>> {
+	return Object.fromEntries(EIGENE_FELDER.filter((f) => f in neu).map((f) => [f, neu[f]]));
+}
 
 export async function ladeEigeneAngaben(
 	db: DbOderTx,
@@ -46,12 +53,8 @@ export async function aendereEigeneAngaben(
 		const gespeichert = angabenAusZeile(alt);
 		if (geaenderteFelder(gespeichert, vorher).length > 0) return { ergebnis: 'veraltet' as const };
 
-		const eigene: Partial<Record<EigenesFeld, unknown>> = {};
-		for (const feld of EIGENE_FELDER) {
-			if (feld in neu) eigene[feld] = neu[feld];
-		}
 		const pruefung = pruefeAngaben(
-			{ ...gespeichert, ...eigene },
+			{ ...gespeichert, ...nurEigene(neu) },
 			{
 				nummerPflicht: false,
 				jahr: jahrInZuerich(jetzt),
@@ -60,25 +63,106 @@ export async function aendereEigeneAngaben(
 		);
 		if (!pruefung.ok) return { ergebnis: 'eingabe' as const, fehler: pruefung.fehler };
 
-		// Nur eigene Felder zählen: Normalisierung fremder Felder soll nichts verändern.
-		const geaendert = geaenderteFelder(gespeichert, pruefung.angaben).filter((f) =>
-			(EIGENE_FELDER as readonly Feld[]).includes(f)
-		);
-		if (geaendert.length === 0) return { ergebnis: 'ok' as const, geaendert };
+		// FR-02: Telefon ist Pflicht; ein gespeichertes lässt sich ändern, nicht leeren.
+		if (gespeichert.telefon !== null && pruefung.angaben.telefon === null) {
+			return { ergebnis: 'eingabe' as const, fehler: { telefon: 'fehlt' } };
+		}
+		const geaendert = await speichereEigene(tx, mitgliedId, gespeichert, pruefung.angaben, jetzt);
+		return { ergebnis: 'ok' as const, geaendert };
+	});
+}
 
-		const werte = Object.fromEntries(EIGENE_FELDER.map((f) => [f, pruefung.angaben[f]]));
-		const fuerFairgate = geaendert.some((f) => FAIRGATE_FELDER.includes(f));
-		await tx
-			.update(mitglied)
-			.set(fuerFairgate ? { ...werte, fairgateOffenSeit: jetzt } : werte)
-			.where(eq(mitglied.id, mitgliedId));
-		await schreibeVerlauf(
-			tx,
-			mitgliedId,
-			{ art: 'mitglied', mitgliedId },
-			geaendert.map((feld) => ({ aktion: 'feld-geaendert' as const, detail: feld })),
-			jetzt
+/**
+ * Speichert die eigenen Felder, die sich gegenüber `gespeichert` geändert haben, mit Verlauf und
+ * Markierung für Fairgate (Annahme K-19.2), und nennt sie. Nur eigene Felder zählen: Normalisierung
+ * fremder Felder soll nichts verändern.
+ */
+async function speichereEigene(
+	tx: DbOderTx,
+	mitgliedId: number,
+	gespeichert: EigeneAngaben,
+	neu: EigeneAngaben,
+	jetzt: Date
+): Promise<Feld[]> {
+	const geaendert = geaenderteFelder(gespeichert, neu).filter((f) =>
+		(EIGENE_FELDER as readonly Feld[]).includes(f)
+	);
+	if (geaendert.length === 0) return geaendert;
+	const werte = Object.fromEntries(EIGENE_FELDER.map((f) => [f, neu[f]]));
+	const fuerFairgate = geaendert.some((f) => FAIRGATE_FELDER.includes(f));
+	await tx
+		.update(mitglied)
+		.set(fuerFairgate ? { ...werte, fairgateOffenSeit: jetzt } : werte)
+		.where(eq(mitglied.id, mitgliedId));
+	await schreibeVerlauf(
+		tx,
+		mitgliedId,
+		{ art: 'mitglied', mitgliedId },
+		geaendert.map((feld) => ({ aktion: 'feld-geaendert' as const, detail: feld })),
+		jetzt
+	);
+	return geaendert;
+}
+
+// Gültige Platzhalter für alles, was das Mitglied nicht selbst ändern kann: So kann die Prüfung nur
+// an eigenen Feldern scheitern.
+const FREMDE_FELDER_GUELTIG = {
+	mitgliedernummer: null,
+	vorname: 'x',
+	nachname: 'x',
+	email: 'x@example.org',
+	geschlecht: null,
+	geburtsdatum: null,
+	jahrgang: null
+} as const;
+
+/**
+ * FR-02: Das Mitglied bestätigt seine Angaben nach dem ersten Login und ergänzt, was fehlt. Pflicht
+ * sind Adresse und Telefon; die Lizenznummer ist freiwillig, fehlt sie, muss `spaeter` gesetzt sein.
+ * Eine gespeicherte Lizenznummer geht hier nie verloren (löschen nur im Profil). Altdaten in Feldern,
+ * die das Mitglied nicht selbst ändert, halten die Bestätigung nicht auf. Ein zweites Mal ist `ok`,
+ * der erste Zeitpunkt bleibt.
+ */
+export async function bestaetigeEigeneAngaben(
+	db: Db,
+	mitgliedId: number,
+	neu: Partial<Record<EigenesFeld, unknown>>,
+	vorher: EigeneAngaben,
+	spaeter: boolean,
+	jetzt: Date
+): ReturnType<typeof aendereEigeneAngaben> {
+	return db.transaction(async (tx) => {
+		const [alt] = await tx.select().from(mitglied).where(eq(mitglied.id, mitgliedId)).for('update');
+		if (!alt) return { ergebnis: 'nicht-gefunden' as const };
+		const gespeichert = angabenAusZeile(alt);
+		if (geaenderteFelder(gespeichert, vorher).length > 0) return { ergebnis: 'veraltet' as const };
+
+		const pruefung = pruefeAngaben(
+			{ ...gespeichert, ...nurEigene(neu), ...FREMDE_FELDER_GUELTIG },
+			{
+				nummerPflicht: false,
+				jahr: jahrInZuerich(jetzt),
+				lizenznummerBisher: gespeichert.lizenznummer
+			}
 		);
+		const fehler: Partial<Record<Feld, string>> = pruefung.ok ? {} : { ...pruefung.fehler };
+		const leer = (feld: EigenesFeld) => {
+			const wert = feld in neu ? neu[feld] : gespeichert[feld];
+			return wert === null || wert === undefined || (typeof wert === 'string' && !wert.trim());
+		};
+		if (leer('telefon')) fehler.telefon = 'fehlt';
+		if (leer('lizenznummer')) {
+			if (!spaeter || gespeichert.lizenznummer !== null) fehler.lizenznummer = 'fehlt';
+		} else if (spaeter) fehler.lizenznummer = 'ungültig';
+		if (!pruefung.ok || Object.keys(fehler).length > 0) {
+			return { ergebnis: 'eingabe' as const, fehler };
+		}
+
+		const geaendert = await speichereEigene(tx, mitgliedId, gespeichert, pruefung.angaben, jetzt);
+		await tx
+			.update(konto)
+			.set({ angabenBestaetigtAm: jetzt })
+			.where(and(eq(konto.mitgliedId, mitgliedId), isNull(konto.angabenBestaetigtAm)));
 		return { ergebnis: 'ok' as const, geaendert };
 	});
 }

@@ -152,6 +152,7 @@ import {
 } from './mitteilung/verwaltung-schnittstellen.ts';
 import {
 	getProfil,
+	postBestaetigen,
 	postEmail,
 	postEmailBestaetigen,
 	postKlassierung as postKlassierungProfil,
@@ -322,6 +323,7 @@ const ROUTEN: Record<string, Partial<Record<Methode, Verdrahtung>> | typeof EIGE
 	'/api/passkey/entfernen': { POST: [postEntfernen, 'passkey'] },
 	'/api/passkey/hinweis': { POST: [postHinweis, 'passkey'] },
 	'/api/profil': { GET: [getProfil, 'profil'], POST: [postProfil, 'profil'] },
+	'/api/profil/bestaetigen': { POST: [postBestaetigen, 'profil'] },
 	'/api/profil/email': { POST: [postEmail, 'profil'] },
 	'/api/profil/email/bestaetigen': { POST: [postEmailBestaetigen, 'profil'] },
 	'/api/profil/klassierung': { POST: [postKlassierungProfil, 'profil'] },

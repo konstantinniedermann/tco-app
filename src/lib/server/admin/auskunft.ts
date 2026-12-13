@@ -51,6 +51,8 @@ export type Auskunft = {
 	/** Interclub-Teams, denen das Mitglied folgt, mit ihrer Liga (neueste Saison, in der es das Team gibt). */
 	interclubTeams: GefolgtesTeamSeit[];
 	login: {
+		/** Wann das Mitglied seine Angaben beim ersten Login bestätigt hat (FR-02). */
+		angabenBestaetigtAm: Date | null;
 		/**
 		 * Gültige Sitzungen, je angemeldetes Gerät; bei Admins, wann die Verwaltung bestätigt wurde,
 		 * beim MyTCO-Admin eine laufende «Ansicht als …».
@@ -276,7 +278,8 @@ export async function ladeAuskunft(db: Db, id: number, jetzt: Date): Promise<Aus
 				themaAnlaesse: konto.themaAnlaesse,
 				themaCm: konto.themaCm,
 				themaVerein: konto.themaVerein,
-				themaFantasy: konto.themaFantasy
+				themaFantasy: konto.themaFantasy,
+				angabenBestaetigtAm: konto.angabenBestaetigtAm
 			})
 			.from(mitglied)
 			.innerJoin(konto, eq(konto.mitgliedId, mitglied.id))
@@ -384,6 +387,7 @@ export async function ladeAuskunft(db: Db, id: number, jetzt: Date): Promise<Aus
 		themen,
 		interclubTeams,
 		login: {
+			angabenBestaetigtAm: zusatz.angabenBestaetigtAm,
 			geraete: sitzungen
 				.filter((z) => !sitzungAbgelaufen(z.zuletztGenutzt, jetzt))
 				.map((z) => ({ ...z, ansicht: z.ansicht as AnsichtRolle | null })),

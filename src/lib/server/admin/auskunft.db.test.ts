@@ -533,6 +533,7 @@ describe('ladeAuskunft (DS-07)', () => {
 		expect(a!.fairgateOffenSeit).toEqual(new Date('2026-10-01T08:00:00Z'));
 		expect(a!.themen).toEqual(['anlaesse', 'verein']);
 		expect(a!.login).toEqual({
+			angabenBestaetigtAm: new Date('2026-01-01T12:00:00Z'),
 			geraete: [
 				{ erstelltAm: jetzt, zuletztGenutzt: jetzt, verwaltungBestaetigtAm: jetzt, ansicht: 'cm' }
 			],
