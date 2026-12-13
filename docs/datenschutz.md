@@ -193,8 +193,8 @@ bleibt danach als ständige Testgruppe auf Test, um Neues auszuprobieren
   Projektleiter Export und Datei nach dem Lauf.
 - **Aufbewahrung:** solange die Person mitmacht. Die Testpersonen wollen den Zugang behalten
   (Rückmeldung an den Projektleiter, 13.12.2026). Angekündigt war ihnen die Löschung nach dem Lauf;
-  das Einverständnis für die längere Aufbewahrung holt die
-  [Nachricht im Chat](testgruppe.md#chat-nachrichten) ein (Stand 13.12.2026: noch offen). Auf Wunsch
+  der längeren Aufbewahrung haben sie auf die
+  [Nachricht im Chat](testgruppe.md#chat-nachrichten) hin zugestimmt (Meldung des Projektleiters, 13.12.2026). Auf Wunsch
   wird jederzeit gelöscht, mit *Mitglied löschen* wie im Betrieb: Login sofort gesperrt, Angaben nach
   7 Tagen weg, der Name bleibt bei CM-Anmeldungen und TCO Fantasy. Ganz leer wird Test, wenn der
   Projektleiter die Testgruppe auflöst (Neuaufsetzen).
