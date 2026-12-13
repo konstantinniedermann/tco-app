@@ -1,5 +1,6 @@
 // Löschfristen (FR-04, docs/datenschutz.md «Löschen»): Konten nach Frist oder Bedenkzeit,
-// Änderungsverlauf nach 12 Monaten, Antworten zu Anlässen ein Jahr nach Beginn des Anlasses, Gespräche mit der Turnierleitung nach dem Turnierjahr.
+// Änderungsverlauf nach 12 Monaten, Antworten zu Anlässen ein Jahr nach Beginn des Anlasses, Gespräche mit der
+// Turnierleitung und offene Partner-Anfragen nach dem Turnierjahr.
 import { and, getTableColumns, inArray, lt, or, sql } from 'drizzle-orm';
 import type { Db, DbOderTx } from '../db/index.ts';
 import {
@@ -9,6 +10,7 @@ import {
 	anmeldung,
 	anmeldungSpieler,
 	gespraech,
+	kategorie,
 	konto,
 	mitglied,
 	mitteilung,
@@ -48,6 +50,8 @@ export type Loeschlauf = {
 	antworten: number;
 	/** Gelöschte Gespräche (mit ihren Nachrichten): abgelaufene Turnierjahre und die der gelöschten Konten. */
 	gespraeche: number;
+	/** Gelöschte offene Partner-Anfragen: abgelaufene Turnierjahre und die der gelöschten Konten. */
+	anfragen: number;
 };
 
 // Gleiche Uhrzeit (UTC), `monate` Kalendermonate früher. Gibt es den Tag dort nicht (29.2.2028
@@ -92,10 +96,10 @@ const kandidaten = (tx: DbOderTx, nur?: number[]) =>
  */
 async function loescheKonten(tx: DbOderTx, jetzt: Date) {
 	const vorab = (await kandidaten(tx)).filter((m) => faellig(m, jetzt)).map((m) => m.id);
-	if (vorab.length === 0) return { ids: [], verlauf: 0, antworten: 0, gespraeche: 0 };
+	if (vorab.length === 0) return { ids: [], verlauf: 0, antworten: 0, gespraeche: 0, anfragen: 0 };
 	const gesperrt = await kandidaten(tx, vorab).for('update');
 	const ids = gesperrt.filter((m) => faellig(m, jetzt)).map((m) => m.id);
-	if (ids.length === 0) return { ids: [], verlauf: 0, antworten: 0, gespraeche: 0 };
+	if (ids.length === 0) return { ids: [], verlauf: 0, antworten: 0, gespraeche: 0, anfragen: 0 };
 
 	// 1. Verweise leeren: der Name erscheint nirgends mehr als Handelnde (→ «gelöschtes Konto»).
 	await tx
@@ -128,9 +132,10 @@ async function loescheKonten(tx: DbOderTx, jetzt: Date) {
 					.where(inArray(anmeldungSpieler.mitgliedId, ids))
 			)
 		);
-	await tx
+	const anfragen = await tx
 		.delete(partnerAnfrage)
-		.where(or(inArray(partnerAnfrage.vonId, ids), inArray(partnerAnfrage.anId, ids)));
+		.where(or(inArray(partnerAnfrage.vonId, ids), inArray(partnerAnfrage.anId, ids)))
+		.returning({ id: partnerAnfrage.id });
 	// Gespräche mit der Turnierleitung (FR-54); die Nachrichten gehen per Cascade mit.
 	const gespraeche = await tx
 		.delete(gespraech)
@@ -153,15 +158,16 @@ async function loescheKonten(tx: DbOderTx, jetzt: Date) {
 		ids,
 		verlauf: verlauf.length,
 		antworten: antworten.length,
-		gespraeche: gespraeche.length
+		gespraeche: gespraeche.length,
+		anfragen: anfragen.length
 	};
 }
 
 /**
  * Ein Löschlauf in einer Transaktion: Konten, deren Frist nach Austritt oder Bedenkzeit
  * abgelaufen ist (`jetzt >= loeschtAm`), Verlauf älter als 12 Monate, Antworten zu Anlässen,
- * die mehr als ein Jahr zurückliegen, Gespräche mit der Turnierleitung (nach dem Turnierjahr und
- * mit dem Mitglied). Wiederholbar; hält ein anderer Lauf die Sperre, tut er
+ * die mehr als ein Jahr zurückliegen, Gespräche mit der Turnierleitung und offene Partner-Anfragen
+ * (nach dem Turnierjahr und mit dem Mitglied). Wiederholbar; hält ein anderer Lauf die Sperre, tut er
  * nichts. Log nur mit Anzahl und Mitglied-ID (SI-05).
  */
 export async function raeumeAuf(db: Db, jetzt: Date): Promise<Loeschlauf> {
@@ -170,7 +176,7 @@ export async function raeumeAuf(db: Db, jetzt: Date): Promise<Loeschlauf> {
 			sql`select pg_try_advisory_xact_lock(${SPERRE_LOESCHLAUF}) as frei`
 		);
 		if (!sperre.rows[0]?.frei)
-			return { lief: false, konten: [], verlauf: 0, antworten: 0, gespraeche: 0 };
+			return { lief: false, konten: [], verlauf: 0, antworten: 0, gespraeche: 0, anfragen: 0 };
 		// Wie Übergänge und Rollenänderungen: Rollen-Sperre vor jeder Zeilensperre.
 		await sperreRollen(tx);
 
@@ -191,31 +197,42 @@ export async function raeumeAuf(db: Db, jetzt: Date): Promise<Loeschlauf> {
 				)
 			)
 			.returning({ anlassId: anlassAnmeldung.anlassId });
-		// Gespräche: ab dem 1.1. nach dem Turnierjahr (Zürich), FR-54.
+		// Turniere vergangener Jahre: ab dem 1.1. nach dem Turnierjahr (Zürich), wie `kontaktSichtbar`.
+		const vergangene = tx
+			.select({ id: turnier.id })
+			.from(turnier)
+			.where(lt(turnier.jahr, jahrInZuerich(jetzt)));
+		// FR-54.
 		const gespraeche = await tx
 			.delete(gespraech)
+			.where(inArray(gespraech.turnierId, vergangene))
+			.returning({ id: gespraech.id });
+		// FR-19, FR-48: ohne Meldung, das Turnier ist vorbei.
+		const anfragen = await tx
+			.delete(partnerAnfrage)
 			.where(
 				inArray(
-					gespraech.turnierId,
+					partnerAnfrage.kategorieId,
 					tx
-						.select({ id: turnier.id })
-						.from(turnier)
-						.where(lt(turnier.jahr, jahrInZuerich(jetzt)))
+						.select({ id: kategorie.id })
+						.from(kategorie)
+						.where(inArray(kategorie.turnierId, vergangene))
 				)
 			)
-			.returning({ id: gespraech.id });
+			.returning({ id: partnerAnfrage.id });
 		return {
 			lief: true,
 			konten: konten.ids,
 			verlauf: konten.verlauf + verlauf.length,
 			antworten: konten.antworten + antworten.length,
-			gespraeche: konten.gespraeche + gespraeche.length
+			gespraeche: konten.gespraeche + gespraeche.length,
+			anfragen: konten.anfragen + anfragen.length
 		};
 	});
 	// Erst nach dem Commit: das Log nennt nur, was wirklich gelöscht ist.
 	if (ergebnis.lief) {
-		const { konten, verlauf, antworten, gespraeche } = ergebnis;
-		console.info('Löschlauf', { konten, verlauf, antworten, gespraeche });
+		const { konten, verlauf, antworten, gespraeche, anfragen } = ergebnis;
+		console.info('Löschlauf', { konten, verlauf, antworten, gespraeche, anfragen });
 	}
 	return ergebnis;
 }
