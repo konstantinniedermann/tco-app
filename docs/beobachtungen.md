@@ -220,3 +220,23 @@ zur Startseite statt zum Anlass.
 **Einschätzung:** Beides selten. Eine Störung nur bei `/api/profil` ist unwahrscheinlich, weil beide
 Schnittstellen dieselbe Datenbank brauchen. Das Wappen heisst «Zur Startseite», das Ziel zu verlieren
 ist darum vertretbar. Vorschlag: abhaken, ausser die Testgruppe stolpert darüber.
+
+### 2026-12-15 — Server-Funktionen greifen ohne mitgegebene Zeit zur eigenen Uhr
+
+**Thema:** Bauregeln
+
+**Fundort:** `src/lib/server/http.ts` → `jetzt`; Ersatz `?? (() => new Date())` in
+`profil/email-wechsel.ts`, `admin/zugang.ts`, `login/passkey.ts`, `login/dienst.ts`; Vorgabewert in
+`sitzung/schnittstellen.ts`; direkt in `src/hooks.server.ts` (Aufräumen und Festschreiben)
+
+**Beobachtung:** Die Bauregel sagt «Die Zeit kommt über die Dienste (`jetzt`), nie direkt aus
+`new Date()`». Diese Stellen haben eine eigene Uhr als Ersatz, falls keine Zeit hineingereicht wird,
+oder nehmen sie direkt. Keine Lint-Regel und kein Prüfskript fängt das ab.
+
+**Ursprung:** Frage des PL, ob die Trennung Svelte/TypeScript strikt eingehalten ist (Durchsicht ohne
+Issue, nur gelesen)
+
+**Einschätzung:** Harmlos im Betrieb: Die Dienste reichen die Zeit immer hinein, der Ersatz greift
+nur, wenn ein Aufrufer sie vergisst. Vorschlag: Ersatz entfernen, `jetzt` zur Pflicht machen und eine
+Lint-Regel gegen `new Date()` ohne Argument unter `src/lib/server/` (ausser `dienste.ts`) setzen.
+Oberfläche (`.svelte`, `src/lib/fantasy/anzeige.ts`) ausgenommen, dort ist die Uhr des Geräts gewollt.
