@@ -783,7 +783,7 @@ fremde Aufstellung ist eine Stufe tiefer (schieben).
 - **Zuschauen** (nicht dabei, während der Saison): Reiter *Aufstellung* mit leise «Runde n ·
   Stichtag <Wochentag> <TT.MM.>, 24 Uhr», eine Karte «Du spielst nicht mit» («Du kannst jederzeit
   einsteigen, solange eine Runde offen ist. Du startest in Runde n mit 0 Punkten.») mit der
-  Nebentaste «Mitmachen» (in der Ansicht ohne sie), darunter eine Karte der letzten Runde (Plakette «fest», leise «<N>
+  Nebentaste «Mitmachen» (in der Ansicht fehlt sie), darunter eine Karte der letzten Runde (Plakette «fest», leise «<N>
   Mitglieder spielen mit», Kacheln zum ersten Rang und zum Spieler der Runde). Rangliste, Spieler und
   Regeln sind wie für alle lesbar.
 

@@ -1256,6 +1256,8 @@ test('#118: In der «Ansicht als Mitglied» ist die Aufstellung nur zu lesen', a
 	// Ein Tipp auf ein Team öffnet kein Blatt.
 	await zeilen.first().click();
 	await expect(page.getByRole('dialog')).toHaveCount(0);
+	// Kein Merker «nicht gespeichert»: Die Karte hat keine Rolle, darum das Attribut.
+	await expect(karte).not.toHaveAttribute('data-ungespeichert');
 	await pruefeBildschirm(page, info, 'fantasy-ansicht-aufstellung');
 
 	// Verlassen ohne Rückfrage; Rangliste bleibt.
