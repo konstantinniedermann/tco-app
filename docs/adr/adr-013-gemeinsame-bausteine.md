@@ -60,7 +60,7 @@ halten ESLint und die Prüfskripte unter `scripts/` fest, ohne Fremdpaket (E-11)
 > **Nachtrag #118 (15.12.2026):** Die Sätze zur Uhr in diesem Punkt sind überholt. Es gibt nur
 > noch eine Uhr, sie entsteht in `src/lib/server/dienste.ts` (`jetzt` in den Diensten, `holeUhr`
 > für den Hook); kein Fachdienst und kein Hook setzt `new Date()` als Vorgabe, und ESLint verbietet
-> `new Date()` und `Date.now` unter `src/lib/server/` ausser in `dienste.ts`. Auch `/api/sitzung`
+> `new Date()` und `Date.now` unter `src/lib/server/` und in `src/hooks.server.ts` ausser in `dienste.ts` und in Tests. Auch `/api/sitzung`
 > geht über `dienste.ts` (`holeSitzungDienste`); ausgenommen bleiben `/api/status` und
 > `/api/kontakt`. Die Entscheidung selbst bleibt.
 
