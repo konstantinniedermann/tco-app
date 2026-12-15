@@ -35,7 +35,7 @@ export const init: ServerInit = () => {
 				}
 			},
 			{ start: 2 * 60_000, abstand: STUNDE },
-			{ name: 'interclub', fehler: 'Interclub-Abruf fehlgeschlagen' }
+			{ name: 'interclub', melde: () => console.error('Interclub-Abruf fehlgeschlagen') }
 		);
 	if (leseEinstellungen().fantasy)
 		starteZeitgeber(
@@ -54,7 +54,7 @@ export const init: ServerInit = () => {
 				}
 			},
 			{ start: 2 * 60_000, abstand: STUNDE },
-			{ name: 'fantasy', fehler: 'Fantasy-Festschreiben fehlgeschlagen' }
+			{ name: 'fantasy', melde: () => console.error('Fantasy-Festschreiben fehlgeschlagen') }
 		);
 };
 

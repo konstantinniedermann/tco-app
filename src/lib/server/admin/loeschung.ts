@@ -168,7 +168,7 @@ async function loescheKonten(tx: DbOderTx, jetzt: Date) {
  * abgelaufen ist (`jetzt >= loeschtAm`), Verlauf älter als 12 Monate, Antworten zu Anlässen,
  * die mehr als ein Jahr zurückliegen, Gespräche mit der Turnierleitung und offene Partner-Anfragen
  * (nach dem Turnierjahr und mit dem Mitglied). Wiederholbar; hält ein anderer Lauf die Sperre, tut er
- * nichts. Log nur mit Anzahl und Mitglied-ID (SI-05).
+ * nichts. Das Log nennt nur Anzahlen, keine IDs (SI-05); die Rückgabe trägt die Mitglied-IDs.
  */
 export async function raeumeAuf(db: Db, jetzt: Date): Promise<Loeschlauf> {
 	const ergebnis = await db.transaction(async (tx): Promise<Loeschlauf> => {
@@ -229,9 +229,12 @@ export async function raeumeAuf(db: Db, jetzt: Date): Promise<Loeschlauf> {
 			anfragen: konten.anfragen + anfragen.length
 		};
 	});
-	// Erst nach dem Commit: das Log nennt nur, was wirklich gelöscht ist.
+	// Erst nach dem Commit: das Log nennt nur, was wirklich gelöscht ist, und nur Anzahlen. Die Form
+	// (fester Text, Objekt nur aus Kurzschreib-Eigenschaften) ist die enge Ausnahme der Log-Regel in
+	// eslint.config.js.
 	if (ergebnis.lief) {
-		const { konten, verlauf, antworten, gespraeche, anfragen } = ergebnis;
+		const { verlauf, antworten, gespraeche, anfragen } = ergebnis;
+		const konten = ergebnis.konten.length;
 		console.info('Löschlauf', { konten, verlauf, antworten, gespraeche, anfragen });
 	}
 	return ergebnis;
