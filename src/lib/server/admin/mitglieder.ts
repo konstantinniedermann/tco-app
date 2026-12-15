@@ -213,6 +213,15 @@ export function angabenAusZeile(z: typeof mitglied.$inferSelect): Angaben {
 	};
 }
 
+/** Status eines Mitglieds; `null`, wenn es die Nummer nicht gibt. */
+export async function ladeMitgliedStatus(db: Db, id: number): Promise<MitgliedStatus | null> {
+	const [m] = await db
+		.select({ status: mitglied.status })
+		.from(mitglied)
+		.where(eq(mitglied.id, id));
+	return (m?.status as MitgliedStatus | undefined) ?? null;
+}
+
 export async function ladeMitglied(db: Db, id: number, jetzt: Date): Promise<Detail | null> {
 	const [zeile] = await db
 		.select({ m: mitglied, k: konto })

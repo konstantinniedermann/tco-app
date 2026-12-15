@@ -1,6 +1,4 @@
-import { eq } from 'drizzle-orm';
 import type { Db } from '../db/index.ts';
-import { mitglied } from '../db/schema.ts';
 import {
 	abgemeldet,
 	antwort,
@@ -23,6 +21,7 @@ import {
 	beendeSitzungenVon,
 	legeMitgliedAn,
 	ladeMitglied,
+	ladeMitgliedStatus,
 	listeMitglieder,
 	type MitgliedStatus
 } from './mitglieder.ts';
@@ -295,11 +294,8 @@ export function postBrief(d: AdminDienste, e: AdminEreignis): Promise<Response> 
 	return schreibt(d, e, 'mitglieder', async (urheber) => {
 		const id = parseId(e.params.id);
 		if (id === null) return nichtGefunden();
-		const [m] = await d.db
-			.select({ status: mitglied.status })
-			.from(mitglied)
-			.where(eq(mitglied.id, id));
-		if (!m || m.status === 'geloescht') return nichtGefunden();
+		const status = await ladeMitgliedStatus(d.db, id);
+		if (!status || status === 'geloescht') return nichtGefunden();
 		const r = await stelleBriefeAus(d.db, d.brief, urheber, [id], jetzt(d));
 		return r.ergebnis === 'ok'
 			? antwort(200, { briefe: r.briefe })

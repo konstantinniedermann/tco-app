@@ -258,7 +258,12 @@ const log = (ausnahme = []) => [
 /** @type {Selektor[]} */
 const UHR = [];
 /** @type {Selektor[]} */
-const DB = [];
+const DB = [
+	{
+		selector: 'ImportDeclaration[source.value=/(^|\\/)db\\/schema(\\.ts)?$|^drizzle-orm(\\/|$)/]',
+		message: DB_MELDUNG
+	}
+];
 
 const DATEIEN = 'src/**/*.{js,mjs,cjs,ts,mts,cts,svelte}';
 const TESTS = '**/*.test.ts';
