@@ -132,3 +132,15 @@ Letzte Auswertung: 15.12.2026
 **Ursprung:** Beim Arbeiten an #118 aufgefallen, ausserhalb des Scopes.
 
 **Einschätzung:** Die Warnungsantwort müsste das Limit mitführen. Vorläufig, klein.
+
+### 2026-12-15 — Bremsen laufen in Tests auf der echten Zeit
+
+**Thema:** Tests
+
+**Fundort:** Tests der Login-, Passkey-, Zugangs- und Profil-Dienste (`erstelleBremsen(() => Date.now())`, 25 Stellen unter `src/`, `tests/`, `scripts/`).
+
+**Beobachtung:** Seit der Uhr ist Pflicht (#118), bekommen die Bremsen in Tests ihre Uhr ausdrücklich, aber fast immer die echte Zeit, auch wo der Dienst daneben eine feste Testzeit bekommt. Ein Test hat damit zwei Uhren; Grenzen, die an der Zeit hängen (Fenster der Bremse), lassen sich so nicht gezielt prüfen. Der Ausdruck steht zudem 25-mal da.
+
+**Ursprung:** Bericht und Review zu #118 (Task 3b).
+
+**Einschätzung:** Eine Test-Hilfe, die Dienst und Bremsen aus derselben Uhr baut, würde beides lösen. Kein Fehler, nur Testpflege.
