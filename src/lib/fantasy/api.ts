@@ -204,9 +204,18 @@ export const holeFantasyRangliste = (holen: Holen = fetch) =>
 export const holeFantasySpieler = (holen: Holen = fetch) =>
 	hole<Spieler>('/api/fantasy/spieler', holen);
 
-/** `nicht-gefunden`: Diese Aufstellung darf das Konto nicht sehen oder es gibt sie nicht. */
+/** Die eigene Teilnahme hat für die Runde keine gültige Aufstellung. */
+export type KeineAufstellung = { keine: true; runde: number };
+
+/**
+ * `nicht-gefunden`: Diese Aufstellung darf das Konto nicht sehen oder es gibt sie nicht. Fehlt die
+ * eigene, kommt `KeineAufstellung` (bei einer fremden nie).
+ */
 export const holeFantasyAufstellung = (teilnahme: number, runde: number, holen: Holen = fetch) =>
-	hole<AufstellungDetail>(`/api/fantasy/aufstellung/${teilnahme}/${runde}`, holen);
+	hole<AufstellungDetail | KeineAufstellung>(
+		`/api/fantasy/aufstellung/${teilnahme}/${runde}`,
+		holen
+	);
 
 type MitmachenWort = 'frist-abgelaufen' | 'abgemeldet';
 const MITMACHEN: Vertrag<MitmachenWort> = {

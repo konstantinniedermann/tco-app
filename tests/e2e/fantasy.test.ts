@@ -500,6 +500,32 @@ test('#111: Resultat einer Runde: Tabelle nach Punkten, aufgeklappt die Rechnung
 	expect(fehler).toEqual([]);
 });
 
+test('#118: Eigene Runde ohne Aufstellung bleibt bei den eigenen Reitern', async ({
+	page,
+	isMobile
+}, info) => {
+	test.skip(info.project.name === 'android', 'iPhone und PC'); // skip: Der Rahmen «Fantasy» ist für iPhone und PC gezeichnet; Android teilt den Code mit dem PC-Chrome
+	test.setTimeout(90_000);
+	const fehler = sammleKonsolenfehler(page);
+	const konto = await neuesKonto('Gion');
+	// Später Einstieg: erst ab Runde 2 dabei, für Runde 1 keine Aufstellung.
+	const teilnahme = await spieltBeispielSaisonMit(konto.mitgliedId, 2);
+	await meldeAn(page, isMobile, konto);
+	await page.goto(`/fantasy/aufstellung/${teilnahme}/1`);
+
+	await expect(page.getByRole('heading', { level: 1, name: 'Aufstellung' })).toBeVisible();
+	await expect(
+		page.getByText('Für Runde 1 hast du keine Aufstellung.', { exact: true })
+	).toBeVisible();
+	await expect(page.getByRole('link', { name: '‹ Aufstellung', exact: true })).toHaveAttribute(
+		'href',
+		'/fantasy'
+	);
+	await expect(reiter(page, 'Aufstellung')).toHaveAttribute('aria-current', 'page');
+	await expect(reiter(page, 'Rangliste')).not.toHaveAttribute('aria-current', 'page');
+	expect(fehler).toEqual([]);
+});
+
 test('#107: Runde 1 ohne Schnitt und ohne Vorrunde; wenige Teams', async ({
 	page,
 	isMobile

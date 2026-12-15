@@ -311,7 +311,9 @@ export function getFantasySpieler(d: FantasyDienste, e: FantasyEreignis): Promis
 }
 
 // Fremde Aufstellungen sieht man erst nach dem Stichtag ihrer Runde und nur, solange die Rangliste
-// voll ist; die eigene immer. Vor dem Stichtag gibt es noch keine Punkte.
+// voll ist; die eigene immer. Vor dem Stichtag gibt es noch keine Punkte. Hat die eigene Teilnahme
+// für die Runde keine gültige Aufstellung, sagt die Antwort das (`keine`); bei einer fremden bleibt
+// es `nicht-gefunden`, ohne Auskunft, ob es sie gibt.
 export function getFantasyAufstellung(d: FantasyDienste, e: FantasyEreignis): Promise<Response> {
 	return mitSitzung(e, async (konto) => {
 		if (!d.an) return nichtGefunden();
@@ -331,7 +333,8 @@ export function getFantasyAufstellung(d: FantasyDienste, e: FantasyEreignis): Pr
 		// Alle Aufstellungen der Teilnahme in einem Zug: für diese Runde und für die Rundenwahl.
 		const [daten] = await ladeAufstellungenDerSaison(d.db, saison, teilnahme.id);
 		const a = daten ? waehleGueltige(daten.zeilen, daten.stand, runde) : null;
-		if (!daten || !a) return nichtGefunden();
+		if (!daten || !a)
+			return eigene ? antwort(200, { keine: true, runde: runde.nummer }) : nichtGefunden();
 
 		// Die Wertung rechnet einmal für Einsätze, Rang und Stand der Runde; die Seite braucht die
 		// Rangliste nicht mehr dazu (FR-62: Rang und Name nur, wo die Rangliste sie zeigt).
