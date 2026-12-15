@@ -272,16 +272,4 @@ describe('Seite einer Kategorie', () => {
 		expect(kategorieZumAnsehen(ansicht, 2)).toEqual({ kategorie: wildcard, wildcard: true });
 		expect(kategorieZumAnsehen(ansicht, 3)).toBeNull();
 	});
-
-	test('nach dem Anmeldeschluss nur Wildcard-Kategorien mit eigenem Antrag, wie die Übersicht', () => {
-		const ohne = { id: 2, art: 'einzel', anmeldungId: null } as CmKategorie;
-		const mit = { id: 3, art: 'einzel', anmeldungId: 9 } as CmKategorie;
-		const geschlossen = {
-			turnier: { status: 'geschlossen' },
-			kategorien: [],
-			wildcard: [ohne, mit]
-		} as unknown as CmAnsicht;
-		expect(kategorieZumAnsehen(geschlossen, 2)).toBeNull();
-		expect(kategorieZumAnsehen(geschlossen, 3)).toEqual({ kategorie: mit, wildcard: true });
-	});
 });

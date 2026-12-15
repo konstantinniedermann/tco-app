@@ -97,11 +97,11 @@
 	let kommentarFeld = $state<HTMLTextAreaElement>();
 	let kontaktHinweis = $state<HTMLDialogElement>();
 
-	const FEHLER = {
-		voll: 'Du hast schon 3 Anmeldungen.',
+	const FEHLER = $derived({
+		voll: `Du hast schon ${cm.grenze} Anmeldungen.`,
 		geschlossen: 'Die Anmeldung ist inzwischen geschlossen.',
 		'passt-nicht': 'Diese Kategorie passt nicht zu deinen Angaben.'
-	} as const;
+	} as const);
 
 	/**
 	 * Vorgeladene Seiten (Startseite, CM-Seite beim Antippen des Zurück-Links) verfallen nach dem

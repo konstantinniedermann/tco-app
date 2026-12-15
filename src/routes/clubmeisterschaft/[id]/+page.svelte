@@ -54,10 +54,6 @@
 	const status = $derived(statusText(cm.turnier.status));
 	const anzahl = $derived(cm.eigene.length);
 	const voll = $derived(anzahl >= cm.grenze);
-	// FR-08: Nach dem Anmeldeschluss bleiben nur die laufenden Anträge zu sehen (ohne Tasten).
-	const wildcardSichtbar = $derived(
-		offen ? cm.wildcard : cm.wildcard.filter((k) => k.anmeldungId !== null)
-	);
 	const fragtAngaben = $derived(cm.fehlt.length > 0 && offen);
 	const hatDoppel = $derived(cm.kategorien.some((k) => k.art === 'doppel'));
 	// FR-48: Annehmen geht nur mit allen Angaben. UI-04: Bei mehreren Anfragen ist keine Haupttaste.
@@ -102,20 +98,20 @@
 	// Je Kategorie die Taste oder der Link, zu dem der Fokus nach einer Änderung geht.
 	const knoepfe: Record<number, HTMLElement | undefined> = {};
 
-	const FEHLER = {
-		voll: 'Du hast schon 3 Anmeldungen.',
+	const FEHLER = $derived({
+		voll: `Du hast schon ${cm.grenze} Anmeldungen.`,
 		'keine-wildcard': 'Für diese Kategorie geht kein Wildcard-Antrag.',
 		geschlossen: 'Die Anmeldung ist inzwischen geschlossen.',
 		'passt-nicht': 'Diese Kategorie passt nicht zu deinen Angaben.'
-	} as const;
+	} as const);
 
 	// FR-48: Gründe, aus denen das Annehmen einer Anfrage scheitert.
-	const ANNEHMEN_FEHLER = {
-		voll: 'Einer von euch hat schon 3 Anmeldungen.',
+	const ANNEHMEN_FEHLER = $derived({
+		voll: `Einer von euch hat schon ${cm.grenze} Anmeldungen.`,
 		geschlossen: FEHLER.geschlossen,
 		'passt-nicht': 'Zusammen passt ihr nicht in diese Kategorie.',
 		'schon-angemeldet': 'Einer von euch hat dort inzwischen einen Partner.'
-	} as const;
+	} as const);
 
 	/**
 	 * Übernimmt die neue Ansicht nach dem Speichern. Vorgeladene Seiten (Startseite, Reiter CM)
@@ -453,7 +449,9 @@
 	</section>
 {:else}
 	{#if offen && voll && !nurAnsehen}
-		<p class="leise">Mehr als 3 Anmeldungen gehen nicht. Melde dich zuerst irgendwo ab.</p>
+		<p class="leise">
+			Mehr als {cm.grenze} Anmeldungen gehen nicht. Melde dich zuerst irgendwo ab.
+		</p>
 	{/if}
 
 	<div role="status">
@@ -505,7 +503,7 @@
 			</div>
 		{/if}
 	{:else}
-		{#if cm.fehlt.length === 0 && wildcardSichtbar.length === 0}
+		{#if cm.fehlt.length === 0 && cm.wildcard.length === 0}
 			<p>Für deine Angaben gibt es keine passende Kategorie.</p>
 		{/if}
 	{/each}
@@ -516,7 +514,7 @@
 		</p>
 	{/if}
 
-	{#if wildcardSichtbar.length > 0}
+	{#if cm.wildcard.length > 0}
 		<details
 			class="karte klappe"
 			open={!offen || istKlappeOffen('cm-wildcard')}
@@ -524,7 +522,7 @@
 		>
 			<summary class="klappe-titel">Weitere Kategorien mit Wildcard-Antrag</summary>
 			<div>
-				{#each wildcardSichtbar as k (k.id)}
+				{#each cm.wildcard as k (k.id)}
 					<div class="karte">
 						{@render kopf(k, true)}
 						<div class="kachel">
@@ -553,7 +551,9 @@
 					</div>
 				{/each}
 				{#if offen && voll && !nurAnsehen}
-					<p class="leise">Mehr als 3 Anmeldungen gehen nicht. Melde dich zuerst irgendwo ab.</p>
+					<p class="leise">
+						Mehr als {cm.grenze} Anmeldungen gehen nicht. Melde dich zuerst irgendwo ab.
+					</p>
 				{/if}
 			</div>
 		</details>

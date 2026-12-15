@@ -42,10 +42,8 @@ export function kategorieZumAnsehen(
 ): { kategorie: CmKategorie; wildcard: boolean } | null {
 	const k = cm.kategorien.find((x) => x.id === kategorieId);
 	if (k) return { kategorie: k, wildcard: false };
-	// Wie die Übersicht: nach dem Anmeldeschluss nur die eigenen Anträge.
-	const w = cm.wildcard.find(
-		(x) => x.id === kategorieId && (cm.turnier.status === 'offen' || x.anmeldungId !== null)
-	);
+	// Der Server liefert nach dem Anmeldeschluss nur die eigenen Anträge.
+	const w = cm.wildcard.find((x) => x.id === kategorieId);
 	return w ? { kategorie: w, wildcard: true } : null;
 }
 
