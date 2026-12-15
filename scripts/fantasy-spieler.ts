@@ -82,8 +82,16 @@ export async function fantasySpieler(args: string[], db: Db): Promise<void> {
 		}
 		const r = await setzeVorgabe(db, saison, teamId, stIds);
 		if (r === 'ok') {
-			// Die neuen Spieler sind sofort wählbar, nicht erst nach dem stündlichen Lauf.
-			await legeSchluesselAn(db);
+			// Die neuen Spieler sind sofort wählbar, nicht erst nach dem stündlichen Lauf. Scheitert das,
+			// ist die Handliste trotzdem gesetzt: kein Abbruch, der stündliche Lauf holt die Schlüssel nach.
+			try {
+				await legeSchluesselAn(db);
+			} catch {
+				console.log(
+					'fantasy-spieler: Handliste gesetzt, Schlüssel folgen mit dem stündlichen Lauf'
+				);
+				return;
+			}
 			console.log(`fantasy-spieler: Handliste gesetzt (${new Set(stIds).size} Spieler)`);
 			return;
 		}

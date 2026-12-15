@@ -126,4 +126,20 @@ describe('Befehl fantasy-spieler', () => {
 		expect(ausgabe).toEqual(['fantasy-spieler: Handliste gesetzt (2 Spieler)']);
 		expect((await mitSchluessel()).has(910003)).toBe(true);
 	});
+
+	test('#118: scheitern nur die Schlüssel, ist die Handliste gesetzt: fester Text, kein Abbruch', async () => {
+		// Die Datenbank wirft nur beim Anlegen der Schlüssel (`execute`), sonst die echte.
+		const ohneSchluessel = new Proxy(db, {
+			get: (ziel, name) =>
+				name === 'execute'
+					? () => Promise.reject(new Error('Schlüssel 910002 geheim'))
+					: Reflect.get(ziel, name)
+		});
+		await fantasySpieler(['--team', '7395', '--spieler', '910002'], ohneSchluessel);
+		expect(process.exitCode).toBeUndefined();
+		expect(ausgabe).toEqual([
+			'fantasy-spieler: Handliste gesetzt, Schlüssel folgen mit dem stündlichen Lauf'
+		]);
+		expect(await handliste()).toEqual([910002]);
+	});
 });
