@@ -244,7 +244,7 @@ describe('Admin-Routen', () => {
 	});
 	it('gilt nur unter api/admin', () => {
 		const fremd = "import { holeDb } from '../../../lib/server/db/index.ts';";
-		expect(pruefeBauregel(new Map([['src/routes/api/sitzung/+server.ts', fremd]]))).toEqual([]);
+		expect(pruefeBauregel(new Map([['src/routes/api/status/+server.ts', fremd]]))).toEqual([]);
 	});
 
 	it('RR-07: ausserhalb von api/admin importiert keine Route aus lib/server/admin', () => {

@@ -182,8 +182,8 @@ export function baueImportrichtung(ausnahmen) {
 //   (d) Schnittstellen-Dateien (`*schnittstellen.ts`) ohne Tests: + db
 //   (e) src/lib/server/status.ts und src/lib/server/admin/loeschung.ts: wie (c), `log` mit ihrer
 //       engen Ausnahme
-// Die Probe-Tests (scripts/fetch-regel.test.ts, scripts/log-regel.test.ts) prüfen jede Regel in
-// jeder Gruppe.
+// Die Probe-Tests (scripts/fetch-regel.test.ts, scripts/log-regel.test.ts, scripts/uhr-regel.test.ts,
+// scripts/schnittstellen-db-regel.test.ts) prüfen jede Regel in ihren Gruppen und das Zusammenspiel.
 
 // fetch: Kein Aufruf `fetch(…)` unter src/ (Schritt 20a in docs/refactoring-analyse.md, H-13;
 // CLAUDE.md, Oberfläche): In der Oberfläche holen Daten nur die Abruf-Module des Themas, die `holen`
@@ -208,9 +208,17 @@ export const FETCH_MELDUNG =
 export const LOG_MELDUNG =
 	'Logs enthalten nur feste Texte: console.* bekommt genau ein Argument, einen Text ohne Platzhalter, nie Fehlermeldungen, Eingaben, Adressen oder Codes (SI-05). Ausnahmen sind nur der Fehlercode in src/lib/server/status.ts und die Anzahlen des Löschlaufs in src/lib/server/admin/loeschung.ts.';
 
-// uhr (Gruppe c) und db (Gruppe d): Meldungen stehen, die Selektoren noch nicht (UHR, DB unten).
+// uhr: Die Zeit kommt über die Dienste (jetzt), nie direkt aus `new Date()` oder `Date.now`
+// (CLAUDE.md, Server; #118). Die eine Uhr der App entsteht in src/lib/server/dienste.ts (darum ist die
+// Datei aus Gruppe c ausgenommen) und kommt über die Dienste in jede Fachfunktion, Fabrik, Bremse und
+// den Challenge-Speicher; ein Rückfall auf die echte Zeit ist ebenso verboten. Erlaubt bleibt
+// `new Date(wert)`. Gilt für src/lib/server/ und src/hooks.server.ts ohne Tests; die Oberfläche ist
+// frei. Nicht gefangen: `globalThis.Date`, ein umbenanntes `Date`, `Reflect.construct(Date, [])`.
+// Proben und Grenzen: scripts/uhr-regel.test.ts.
 export const UHR_MELDUNG =
 	'Die Zeit kommt über die Dienste (jetzt), nie direkt aus new Date() oder Date.now. Die Uhr entsteht nur in src/lib/server/dienste.ts.';
+// db (Gruppe d): Schnittstellen-Dateien importieren nichts aus db/schema oder drizzle-orm (#118).
+// Proben: scripts/schnittstellen-db-regel.test.ts.
 export const DB_MELDUNG =
 	'Schnittstellen-Dateien fragen die Datenbank nicht selbst ab: kein Import aus db/schema oder drizzle-orm. Die Abfrage gehört in ein Fachmodul des Themas.';
 
@@ -256,7 +264,10 @@ const log = (ausnahme = []) => [
 ];
 
 /** @type {Selektor[]} */
-const UHR = [];
+const UHR = [
+	{ selector: "NewExpression[callee.name='Date'][arguments.length=0]", message: UHR_MELDUNG },
+	{ selector: "MemberExpression[object.name='Date'][property.name='now']", message: UHR_MELDUNG }
+];
 /** @type {Selektor[]} */
 const DB = [
 	{

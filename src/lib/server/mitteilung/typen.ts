@@ -19,4 +19,4 @@ export type MitteilungAdminDienste = AdminDienste & {
 };
 
 // Für die Mitglieder: ohne Push-Sender und Mailer.
-export type MitteilungDienste = { db: Db; vapidOeffentlich: string | null; jetzt?: () => Date };
+export type MitteilungDienste = { db: Db; vapidOeffentlich: string | null; jetzt: () => Date };

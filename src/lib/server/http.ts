@@ -70,8 +70,8 @@ export const nichtGefunden = () => antwort(404, { fehler: 'nicht-gefunden' });
 export const eingabeFehler = () => antwort(400, { fehler: 'eingabe' });
 export const abgemeldet = () => antwort(401, { fehler: 'abgemeldet' });
 
-/** Die Zeit aus den Diensten (Tests reichen sie hinein), sonst die Uhr. */
-export const jetzt = (d: { jetzt?: () => Date }): Date => (d.jetzt ?? (() => new Date()))();
+/** Die Zeit aus den Diensten: die Uhr aus dienste.ts, in Tests eine eigene. */
+export const jetzt = (d: { jetzt: () => Date }): Date => d.jetzt();
 
 /** Nur mit Sitzung; ohne antwortet die Schnittstelle 401 `abgemeldet`. */
 export async function mitSitzung(

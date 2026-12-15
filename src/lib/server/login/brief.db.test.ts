@@ -23,7 +23,7 @@ function baueDienst(zeit: { t: Date } = { t: start }) {
 		schluessel: SCHLUESSEL,
 		kontakt: KONTAKT,
 		mailer: async () => {},
-		bremsen: erstelleBremsen(),
+		bremsen: erstelleBremsen(() => Date.now()),
 		jetzt: () => zeit.t
 	});
 	return { dienst, zeit };

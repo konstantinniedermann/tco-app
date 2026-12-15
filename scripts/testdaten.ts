@@ -107,7 +107,8 @@ async function ladeTestdaten(env: Record<string, string | undefined>): Promise<v
 			schluessel: einstellungen.codeSchluessel,
 			kontakt: einstellungen.kontakt,
 			mailer: async () => {},
-			bremsen: erstelleBremsen()
+			bremsen: erstelleBremsen(() => Date.now()),
+			jetzt: () => new Date()
 		});
 		const { code, gueltigBis } = await dienst.stelleBriefCodeAus(kontoIds[0]);
 		const mailer = leiteUm(

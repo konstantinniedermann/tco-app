@@ -95,7 +95,7 @@ function baue(teil: { push?: PushSender | null; mailer?: Mailer } = {}) {
 		mailer: async (n) => {
 			post.push(n);
 		},
-		bremsen: erstelleBremsen(),
+		bremsen: erstelleBremsen(() => Date.now()),
 		jetzt: () => JETZT
 	});
 	const pushes: Zuruf[] = [];

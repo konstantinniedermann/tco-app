@@ -93,7 +93,7 @@ function baue() {
 		mailer: async (n) => {
 			post.push(n);
 		},
-		bremsen: erstelleBremsen(),
+		bremsen: erstelleBremsen(() => Date.now()),
 		jetzt: () => start
 	});
 	// Mit Push und Mailer der Mitteilungen; beide dürfen hier nie aufgerufen werden.

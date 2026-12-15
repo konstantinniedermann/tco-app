@@ -37,7 +37,7 @@ function loginDienst() {
 		schluessel: SCHLUESSEL,
 		kontakt: abh.kontakt,
 		mailer: async () => {},
-		bremsen: erstelleBremsen(),
+		bremsen: erstelleBremsen(() => Date.now()),
 		jetzt: () => jetzt
 	});
 }

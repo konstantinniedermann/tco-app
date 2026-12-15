@@ -21,7 +21,7 @@ export type AdminDienste = {
 	hinweis: (an: string) => Promise<void>;
 	// Schlüssel, Adresse und Kontakt für die Briefe (Brief-Code, Text).
 	brief: BriefAbh;
-	jetzt?: () => Date;
+	jetzt: () => Date;
 };
 
 export type AdminUrheber = Extract<Urheber, { art: 'admin' | 'mitglied' }> & { art: 'admin' };

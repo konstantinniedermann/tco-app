@@ -2,4 +2,4 @@
 // Dienste holt ihn von hier. `an` ist der Schalter `FANTASY=an`.
 import type { Db } from '../db/index.ts';
 
-export type FantasyDienste = { db: Db; jetzt?: () => Date; an: boolean };
+export type FantasyDienste = { db: Db; jetzt: () => Date; an: boolean };

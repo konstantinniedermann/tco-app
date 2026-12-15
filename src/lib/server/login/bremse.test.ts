@@ -108,7 +108,7 @@ describe('Bremse', () => {
 	});
 
 	it('Schlüssel sind unabhängig', () => {
-		const bremse = new Bremse({ grenze: 1, fensterMs: STUNDE });
+		const bremse = new Bremse({ grenze: 1, fensterMs: STUNDE, jetzt: zeit().jetzt });
 		bremse.zaehle('a');
 		expect(bremse.erlaubt('a')).toBe(false);
 		expect(bremse.erlaubt('b')).toBe(true);

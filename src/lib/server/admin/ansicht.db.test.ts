@@ -63,7 +63,7 @@ function baue() {
 		mailer: async (n) => {
 			post.push(n);
 		},
-		bremsen: erstelleBremsen(),
+		bremsen: erstelleBremsen(() => Date.now()),
 		jetzt: () => start
 	});
 	const d: MitteilungAdminDienste = {
@@ -284,7 +284,7 @@ describe('Ansicht als … (Server)', () => {
 			schluessel: 'x'.repeat(40),
 			kontakt: 'kontakt@example.org',
 			mailer: async () => {},
-			bremsen: erstelleBremsen(),
+			bremsen: erstelleBremsen(() => Date.now()),
 			jetzt: () => start
 		});
 		const e = ereignis({ url: 'http://localhost/api/logout', cookie: a.kennung, konto });

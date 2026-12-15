@@ -2,4 +2,4 @@
 // Dienste holt ihn von hier.
 import type { Db } from '../db/index.ts';
 
-export type InterclubDienste = { db: Db; jetzt?: () => Date };
+export type InterclubDienste = { db: Db; jetzt: () => Date };

@@ -29,7 +29,7 @@ const dienst = erstelleLoginDienst({
 	schluessel: 'y'.repeat(40),
 	kontakt: 'kontakt@example.org',
 	mailer: async () => {},
-	bremsen: erstelleBremsen(),
+	bremsen: erstelleBremsen(() => Date.now()),
 	jetzt: () => new Date('2026-11-02T12:00:00Z')
 });
 

@@ -70,7 +70,7 @@ function baue(jetzt: Date) {
 		mailer: async (n) => {
 			post.push(n);
 		},
-		bremsen: erstelleBremsen(),
+		bremsen: erstelleBremsen(() => Date.now()),
 		jetzt: () => start
 	});
 	const admin: MitteilungAdminDienste = {

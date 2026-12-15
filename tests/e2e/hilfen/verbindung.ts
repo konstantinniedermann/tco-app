@@ -18,7 +18,8 @@ export function hole() {
 			mailer: async () => {
 				throw new Error('Die E2E-Hilfen verschicken keine Mails');
 			},
-			bremsen: erstelleBremsen()
+			bremsen: erstelleBremsen(() => Date.now()),
+			jetzt: () => new Date()
 		});
 		verbindung = { db, dienst };
 	}

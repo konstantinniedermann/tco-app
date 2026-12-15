@@ -8,8 +8,8 @@ export class ChallengeSpeicher {
 	private readonly eintraege = new Map<string, Eintrag>();
 	private readonly jetzt: () => number;
 
-	constructor(opt: { jetzt?: () => number } = {}) {
-		this.jetzt = opt.jetzt ?? Date.now;
+	constructor(opt: { jetzt: () => number }) {
+		this.jetzt = opt.jetzt;
 	}
 
 	lege(schluessel: string, challenge: string): void {

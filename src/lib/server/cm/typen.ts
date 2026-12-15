@@ -10,6 +10,6 @@ export type CmDienste = {
 	bestaetigung: (an: string, i: BestaetigungInhalt) => Promise<void>;
 	/** FR-47: persönliche Meldung, Push, sonst E-Mail; wirft nie. */
 	melde: (mitgliedIds: number[], m: { titel: string; text: string; pfad: string }) => Promise<void>;
-	jetzt?: () => Date;
+	jetzt: () => Date;
 };
 export type CmEreignis = Ereignis & Pick<RequestEvent, 'params'>;

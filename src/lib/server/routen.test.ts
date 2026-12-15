@@ -85,6 +85,8 @@ import {
 	holeAdminDienste,
 	holeAnlassDienste,
 	holeFantasyDienste,
+	holeFantasyMelder,
+	holeInterclubAbruf,
 	holeInterclubDienste,
 	holeCmDienste,
 	holeLoginDienst,
@@ -442,6 +444,22 @@ describe('Verdrahtung der Routen', () => {
 			if (schluessel === 'login' || schluessel === 'passkey') continue;
 			const d = hole() as { jetzt?: unknown };
 			expect([schluessel, d.jetzt === uhr]).toEqual([schluessel, true]);
+		}
+	});
+
+	// Die Zeitgeber im Hook holen ihre Dienste nicht über eine Route: Fantasy-Melder und, nur mit
+	// `IC_ABRUF=an`, der Interclub-Abruf (Dienste und Melder).
+	test('Fantasy-Melder und Interclub-Abruf reichen dieselbe Uhr', () => {
+		const uhr = holeUhr();
+		expect(holeFantasyMelder().jetzt === uhr).toBe(true);
+		vi.stubEnv('IC_ABRUF', 'an');
+		try {
+			const abruf = holeInterclubAbruf();
+			expect(abruf).not.toBeNull();
+			expect(abruf?.dienste.jetzt === uhr).toBe(true);
+			expect(abruf?.melder.jetzt === uhr).toBe(true);
+		} finally {
+			vi.stubEnv('IC_ABRUF', '');
 		}
 	});
 

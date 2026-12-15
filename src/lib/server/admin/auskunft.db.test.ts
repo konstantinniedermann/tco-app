@@ -668,7 +668,7 @@ describe('getAuskunft', () => {
 			mailer: async (n) => {
 				post.push(n);
 			},
-			bremsen: erstelleBremsen(),
+			bremsen: erstelleBremsen(() => Date.now()),
 			jetzt: () => jetzt
 		});
 		const d: AdminDienste = {

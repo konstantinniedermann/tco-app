@@ -86,7 +86,7 @@ function baue() {
 		mailer: async (n) => {
 			post.push(n);
 		},
-		bremsen: erstelleBremsen(),
+		bremsen: erstelleBremsen(() => Date.now()),
 		jetzt: () => start
 	});
 	const hinweis = vi.fn<AdminDienste['hinweis']>(async () => {});
@@ -486,7 +486,7 @@ describe('Admin-Schnittstellen', () => {
 				throw new Error('SMTP-Fehler');
 			},
 			kontakt: 'kontakt@example.org',
-			bremsen: erstelleBremsen()
+			bremsen: erstelleBremsen(() => Date.now())
 		});
 		const neueEmail = `neu-${id}@example.org`;
 		const r = await postMitglied(

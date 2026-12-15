@@ -21,7 +21,7 @@ export type PasskeyAbh = {
 	pruefer: PasskeyPruefer;
 	bremsen: Bremsen;
 	challenges: ChallengeSpeicher;
-	jetzt?: () => Date;
+	jetzt: () => Date;
 };
 
 export type PasskeyDienst = {
@@ -54,8 +54,7 @@ export type PasskeyDienst = {
 const zufall = () => randomBytes(32).toString('base64url');
 
 export function erstellePasskeyDienst(abh: PasskeyAbh): PasskeyDienst {
-	const { db, pruefer, bremsen, challenges } = abh;
-	const jetzt = abh.jetzt ?? (() => new Date());
+	const { db, pruefer, bremsen, challenges, jetzt } = abh;
 
 	const gespeichert = {
 		kennung: passkey.kennung,

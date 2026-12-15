@@ -80,7 +80,8 @@ describe('erstelleEmailWechselDienst', () => {
 			schluessel: 'x'.repeat(40),
 			kontakt: 'kontakt@example.org',
 			mailer: async () => {},
-			bremsen: {} as never
+			bremsen: {} as never,
+			jetzt: () => new Date('2026-05-01T10:00:00Z')
 		});
 		expect(spaehe).toHaveBeenCalledTimes(1);
 		expect(spaehe.mock.calls[0][1]).toBe(AUFRAEUMEN_MS);

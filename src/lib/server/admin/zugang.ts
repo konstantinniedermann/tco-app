@@ -41,7 +41,7 @@ export type ZugangAbh = {
 	kontakt: string;
 	mailer: Mailer;
 	bremsen: Bremsen;
-	jetzt?: () => Date;
+	jetzt: () => Date;
 };
 
 export function baueAdminCodeMail(
@@ -61,8 +61,7 @@ export function baueAdminCodeMail(
 }
 
 export function erstelleZugangDienst(abh: ZugangAbh): ZugangDienst {
-	const { db, schluessel, kontakt, bremsen } = abh;
-	const jetzt = abh.jetzt ?? (() => new Date());
+	const { db, schluessel, kontakt, bremsen, jetzt } = abh;
 
 	// Die echten Rollen, nicht die der Ansicht: Die Bestätigung per Mail-Code geht auch in den Ansichten
 	// `cm` und `mitglieder` (in `mitglied` und `lizenz` gibt es keine Verwaltung).
