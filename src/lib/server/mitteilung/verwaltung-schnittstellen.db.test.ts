@@ -95,7 +95,7 @@ function baue(teil: { push?: PushSender | null; mailer?: Mailer } = {}) {
 		mailer: async (n) => {
 			post.push(n);
 		},
-		bremsen: erstelleBremsen(),
+		bremsen: erstelleBremsen(() => Date.now()),
 		jetzt: () => JETZT
 	});
 	const pushes: Zuruf[] = [];
@@ -168,7 +168,7 @@ async function abo(kontoId: number) {
 
 async function neuerAnlass(von: number) {
 	const w = WERTE();
-	return { id: await legeAnlassAn(db(), von, w), w };
+	return { id: await legeAnlassAn(db(), von, w, new Date()), w };
 }
 
 /** Mitglied mit Antwort auf den Anlass. */
@@ -590,12 +590,16 @@ async function kategorieIn(turnierId: number, name: string, w: Omit<KategorieWer
 async function neuesTurnier(offen = true) {
 	const jahr = naechstesJahr();
 	const anmeldeschluss = `${jahr}-05-31`;
-	const r = await legeTurnierAn(db(), {
-		jahr,
-		name: `Clubmeisterschaft ${jahr}`,
-		anmeldeschluss,
-		nummern: []
-	});
+	const r = await legeTurnierAn(
+		db(),
+		{
+			jahr,
+			name: `Clubmeisterschaft ${jahr}`,
+			anmeldeschluss,
+			nummern: []
+		},
+		new Date()
+	);
 	if (r.ergebnis !== 'ok') throw new Error(`Turnier ${jahr}: ${r.ergebnis}`);
 	const einzel = await kategorieIn(r.id, 'Herren R1–R5', EINZEL);
 	const doppel = await kategorieIn(r.id, 'Herren Doppel', DOPPEL);

@@ -86,7 +86,7 @@ function baue() {
 		mailer: async (n) => {
 			post.push(n);
 		},
-		bremsen: erstelleBremsen(),
+		bremsen: erstelleBremsen(() => Date.now()),
 		jetzt: () => start
 	});
 	const hinweis = vi.fn<AdminDienste['hinweis']>(async () => {});
@@ -486,7 +486,7 @@ describe('Admin-Schnittstellen', () => {
 				throw new Error('SMTP-Fehler');
 			},
 			kontakt: 'kontakt@example.org',
-			bremsen: erstelleBremsen()
+			bremsen: erstelleBremsen(() => Date.now())
 		});
 		const neueEmail = `neu-${id}@example.org`;
 		const r = await postMitglied(
@@ -1110,8 +1110,16 @@ describe('Admin-Schnittstellen', () => {
 	test('RR-07: GET /api/sitzung meldet verwaltung: true mit Rolle admin, ohne mitgliedId und sitzungHash', async () => {
 		const admin = await legeMitgliedAn(db, { rollen: ['mytco', 'mitglieder'] });
 		const normal = await legeMitgliedAn(db);
-		const ra = await getSitzung(ereignis({ konto: await einloggen(admin.kontoId) }), db);
-		const rn = await getSitzung(ereignis({ konto: await einloggen(normal.kontoId) }), db);
+		const ra = await getSitzung(ereignis({ konto: await einloggen(admin.kontoId) }), {
+			db,
+			jetzt: () => new Date(),
+			fantasyAn: false
+		});
+		const rn = await getSitzung(ereignis({ konto: await einloggen(normal.kontoId) }), {
+			db,
+			jetzt: () => new Date(),
+			fantasyAn: false
+		});
 		expect(await ra.json()).toEqual({
 			vorname: 'Test',
 			rufname: null,
@@ -1124,14 +1132,22 @@ describe('Admin-Schnittstellen', () => {
 			fantasy: false
 		});
 		expect(await rn.json()).toMatchObject({ verwaltung: false });
-		expect((await getSitzung(ereignis(), db)).status).toBe(401);
+		expect(
+			(await getSitzung(ereignis(), { db, jetzt: () => new Date(), fantasyAn: false })).status
+		).toBe(401);
 	});
 
 	test('RR-07: Startseite zeigt die Verwaltung auch für cm', async () => {
 		const cm = await legeMitgliedAn(db, { rollen: ['cm'] });
 		const lizenz = await legeMitgliedAn(db, { rollen: ['lizenz'] });
 		const sitzung = async (kontoId: number) =>
-			(await getSitzung(ereignis({ konto: await einloggen(kontoId) }), db)).json();
+			(
+				await getSitzung(ereignis({ konto: await einloggen(kontoId) }), {
+					db,
+					jetzt: () => new Date(),
+					fantasyAn: false
+				})
+			).json();
 		expect(await sitzung(cm.kontoId)).toMatchObject({ verwaltung: true });
 		expect(await sitzung(lizenz.kontoId)).toMatchObject({ verwaltung: false });
 	});
@@ -1200,12 +1216,16 @@ describe('Mitgliedschaft: Austritt, Wiedereintritt, Löschung', () => {
 	async function offenesDoppel() {
 		for (;;) {
 			const jahr = naechstesJahr();
-			const t = await legeTurnierAn(db, {
-				jahr,
-				name: `Clubmeisterschaft ${jahr}`,
-				anmeldeschluss: `${jahr}-05-31`,
-				nummern: []
-			});
+			const t = await legeTurnierAn(
+				db,
+				{
+					jahr,
+					name: `Clubmeisterschaft ${jahr}`,
+					anmeldeschluss: `${jahr}-05-31`,
+					nummern: []
+				},
+				new Date()
+			);
 			if (t.ergebnis !== 'ok') continue;
 			const k = await legeKategorieAn(db, t.id, {
 				name: 'Herren Doppel',

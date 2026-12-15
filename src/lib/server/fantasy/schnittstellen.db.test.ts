@@ -1203,7 +1203,19 @@ describe('#111: Aufstellung mit Rechnung', () => {
 	test('#111: später Einstieg ohne Runde 1', async () => {
 		const r2 = JSON.parse((await lade(spaet, 2)).text);
 		expect(r2.runden).toEqual([2]);
-		expect((await lade(spaet, 1)).status).toBe(404);
+	});
+
+	test('#118: eigene Runde ohne Aufstellung: 200 mit keine; fremde bleibt 404 ohne Auskunft', async () => {
+		const eigene = await lade(spaet, 1);
+		expect([eigene.status, JSON.parse(eigene.text)]).toEqual([200, { keine: true, runde: 1 }]);
+		// Fremd nach dem Stichtag, Rangliste voll, und fremd vor dem Stichtag: gleich wie unbekannt.
+		const vor = { ...dq, jetzt: () => VOR_R1 };
+		for (const dienste of [dq, vor]) {
+			const f = await lade(spaet, 1, dienste, frueh);
+			expect([f.status, JSON.parse(f.text)]).toEqual([404, { fehler: 'nicht-gefunden' }]);
+		}
+		// Eine unbekannte Runde bleibt auch für die eigene Teilnahme 404.
+		expect((await lade(spaet, 7)).status).toBe(404);
 	});
 
 	test('#111: nach dem 1.1. eigene mit Runden, fremde 404', async () => {

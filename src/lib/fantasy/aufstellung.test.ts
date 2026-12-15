@@ -5,7 +5,6 @@ import {
 	fehlt,
 	geaendert,
 	hinweisText,
-	MAX_TEAMS,
 	MELDUNG,
 	nimmTeamRaus,
 	setzeCaptain,
@@ -14,6 +13,7 @@ import {
 	zumSpeichern,
 	zuViele
 } from './aufstellung.ts';
+import { MAX_TEAMS } from './grenzen.ts';
 
 const platz = (
 	teamId: number,

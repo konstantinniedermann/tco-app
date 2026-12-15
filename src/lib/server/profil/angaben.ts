@@ -30,6 +30,26 @@ export async function ladeEigeneAngaben(
 	return zeile ? angabenAusZeile(zeile) : null;
 }
 
+/** Klassierung und Rufname des Mitglieds, je `null`, wenn leer oder das Mitglied fehlt. */
+export async function ladeKlassierungUndRufname(
+	db: Db,
+	mitgliedId: number
+): Promise<{ klassierung: string | null; rufname: string | null }> {
+	const [m] = await db
+		.select({ klassierung: mitglied.klassierung, rufname: mitglied.rufname })
+		.from(mitglied)
+		.where(eq(mitglied.id, mitgliedId));
+	return { klassierung: m?.klassierung ?? null, rufname: m?.rufname ?? null };
+}
+
+export async function ladeRufname(db: Db, mitgliedId: number): Promise<string | null> {
+	const [m] = await db
+		.select({ rufname: mitglied.rufname })
+		.from(mitglied)
+		.where(eq(mitglied.id, mitgliedId));
+	return m?.rufname ?? null;
+}
+
 /**
  * Speichert die eigenen Angaben, wenn das Mitglied noch so aussieht wie `vorher` (der Stand,
  * den die Seite geladen hat). Sonst `veraltet`, z. B. wenn ein zweiter Tab inzwischen gespeichert

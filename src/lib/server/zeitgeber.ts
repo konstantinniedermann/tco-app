@@ -4,9 +4,15 @@ const TAG = 24 * STUNDE;
 
 type Takt = { start: number; abstand: number };
 
-/** Eine Art Takt: `name` trennt die Merker, `fehler` ist der feste Log-Text bei einem Wurf. */
-export type ZeitgeberArt = { name: string; fehler: string };
-export const LOESCHLAUF: ZeitgeberArt = { name: 'loeschlauf', fehler: 'Löschlauf fehlgeschlagen' };
+/**
+ * Eine Art Takt: `name` trennt die Merker, `melde` loggt bei einem Wurf einen festen Text. Der Text
+ * steht als Literal im Aufruf `console.error('…')`, wie es die Log-Regel in eslint.config.js verlangt.
+ */
+export type ZeitgeberArt = { name: string; melde: () => void };
+export const LOESCHLAUF: ZeitgeberArt = {
+	name: 'loeschlauf',
+	melde: () => console.error('Löschlauf fehlgeschlagen')
+};
 
 // Startet einen Takt (erster Lauf nach `takt.start`, dann alle `takt.abstand`). Je Art ein Merker
 // auf `globalThis`: Er verhindert einen zweiten Takt derselben Art, wenn der Dev-Server die Hooks neu
@@ -27,7 +33,7 @@ export function starteZeitgeber(
 		// feste Text der Art, nie der Meldungstext (kann Personendaten enthalten).
 		Promise.resolve()
 			.then(lauf)
-			.catch(() => console.error(art.fehler));
+			.catch(() => art.melde());
 	};
 	eigener.handle = setTimeout(() => {
 		einmal();

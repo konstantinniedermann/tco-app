@@ -46,13 +46,18 @@ describe('Mitteilungen: Datenmodell', () => {
 
 	test('FR-45: Löschen des Anlasses löscht seine Mitteilungen', async () => {
 		const admin = await legeMitgliedAn(db);
-		const anlassId = await legeAnlassAn(db, admin.mitgliedId, {
-			titel: `Anlass ${randomUUID()}`,
-			beginn: new Date('2099-03-19T18:30:00Z'),
-			ort: 'Clubhaus',
-			einladung: '',
-			anmeldeschluss: new Date('2099-03-16T22:59:00Z')
-		});
+		const anlassId = await legeAnlassAn(
+			db,
+			admin.mitgliedId,
+			{
+				titel: `Anlass ${randomUUID()}`,
+				beginn: new Date('2099-03-19T18:30:00Z'),
+				ort: 'Clubhaus',
+				einladung: '',
+				anmeldeschluss: new Date('2099-03-16T22:59:00Z')
+			},
+			new Date()
+		);
 		const [z] = await db
 			.insert(mitteilung)
 			.values({

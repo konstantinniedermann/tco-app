@@ -12,6 +12,7 @@ import { zaehlendeDb } from '../../../../tests/hilfen/zaehlen.ts';
 import {
 	fantasyAufstellung,
 	fantasyGemeldet,
+	fantasyPlatz,
 	fantasySpieler,
 	fantasyTeilnahme,
 	fantasyVorgabe,
@@ -374,6 +375,55 @@ describe('FR-64: Erinnerung am Vortag des Stichtags (#108)', () => {
 			'Runde 2: Aufstellung bis Fr 14.05., 24 Uhr',
 			'Runde 2: Aufstellung bis Fr 14.05., 24 Uhr'
 		]);
+	});
+
+	test('#118: leere und übernommene Zeile der Runde zählen nicht als eigene Aufstellung', async () => {
+		const leer = await dabei('Leer', 1);
+		const uebernommen = await dabei('Uebernommen', 1);
+		const eigen = await dabei('Eigen', 1);
+		const teilnahme = async (mitgliedId: number) =>
+			(
+				await db()
+					.select({ id: fantasyTeilnahme.id })
+					.from(fantasyTeilnahme)
+					.where(eq(fantasyTeilnahme.mitgliedId, mitgliedId))
+			)[0].id;
+		// Leere Zeile der Runde 2 (wie sie das Festschreiben für Nicht-Mitglieder schreibt).
+		await db()
+			.insert(fantasyAufstellung)
+			.values({ teilnahmeId: await teilnahme(leer.mitgliedId), runde: 2, gespeichertAm: VOR });
+		// Übernommene Zeile der Runde 2 mit Plätzen aus Runde 1.
+		const [kopie] = await db()
+			.insert(fantasyAufstellung)
+			.values({
+				teilnahmeId: await teilnahme(uebernommen.mitgliedId),
+				runde: 2,
+				uebernommenAus: 1,
+				gespeichertAm: VOR
+			})
+			.returning({ id: fantasyAufstellung.id });
+		await db()
+			.insert(fantasyPlatz)
+			.values({
+				aufstellungId: kopie.id,
+				teamId: 1,
+				prio1: sp(1, 1),
+				prio2: sp(1, 3),
+				captain: true
+			});
+		// Eigene Plätze für Runde 2.
+		const plaetze: Platz[] = [1, 2].map((t) => ({
+			teamId: t,
+			prio1: sp(t, 2),
+			prio2: sp(t, 3),
+			captain: t === 1
+		}));
+		expect(await speichereAufstellung(db(), eigen.mitgliedId, plaetze, nach(r1))).toBe('ok');
+
+		await meldeFantasy(dienste(new Date('2027-05-13T16:00:00Z')));
+		expect(gesendet.map((g) => g.endpunkt).sort()).toEqual(
+			[leer.endpunkt, uebernommen.endpunkt].sort()
+		);
 	});
 
 	test('Erinnerung zählt nur Aufstellungen der Saison', async () => {

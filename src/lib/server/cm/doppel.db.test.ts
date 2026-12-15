@@ -43,12 +43,16 @@ const naechstesJahr = turnierjahre(import.meta.url);
 async function doppelKategorie() {
 	for (;;) {
 		const jahr = naechstesJahr();
-		const t = await legeTurnierAn(db, {
-			jahr,
-			name: `Clubmeisterschaft ${jahr}`,
-			anmeldeschluss: `${jahr}-05-31`,
-			nummern: []
-		});
+		const t = await legeTurnierAn(
+			db,
+			{
+				jahr,
+				name: `Clubmeisterschaft ${jahr}`,
+				anmeldeschluss: `${jahr}-05-31`,
+				nummern: []
+			},
+			new Date()
+		);
 		if (t.ergebnis !== 'ok') continue;
 		const k = await legeKategorieAn(db, t.id, {
 			name: 'Herren Doppel',
@@ -126,12 +130,16 @@ const spaetIn = (jahr: number) => new Date(`${jahr}-06-01T10:00:00Z`);
 async function offenesDoppel() {
 	for (;;) {
 		const jahr = naechstesJahr();
-		const t = await legeTurnierAn(db, {
-			jahr,
-			name: `Clubmeisterschaft ${jahr}`,
-			anmeldeschluss: `${jahr}-05-31`,
-			nummern: []
-		});
+		const t = await legeTurnierAn(
+			db,
+			{
+				jahr,
+				name: `Clubmeisterschaft ${jahr}`,
+				anmeldeschluss: `${jahr}-05-31`,
+				nummern: []
+			},
+			new Date()
+		);
 		if (t.ergebnis !== 'ok') continue;
 		const lege = async (name: string, teil: Partial<KategorieWerte>) => {
 			const k = await legeKategorieAn(db, t.id, {

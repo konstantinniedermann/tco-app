@@ -26,7 +26,7 @@ describe('erstelleHinweis', () => {
 				post.push(n);
 			},
 			kontakt: 'kontakt@example.org',
-			bremsen: erstelleBremsen()
+			bremsen: erstelleBremsen(() => Date.now())
 		});
 		await hinweis('alt@example.org');
 		expect(post).toHaveLength(1);
@@ -40,7 +40,7 @@ describe('erstelleHinweis', () => {
 				throw new Error('SMTP-Fehler für alt@example.org');
 			},
 			kontakt: 'kontakt@example.org',
-			bremsen: erstelleBremsen()
+			bremsen: erstelleBremsen(() => Date.now())
 		});
 		await expect(hinweis('alt@example.org')).resolves.toBeUndefined();
 		expect(fehler.mock.calls).toEqual([['Hinweis-Mail nicht versandt']]);
@@ -48,7 +48,7 @@ describe('erstelleHinweis', () => {
 
 	test('SI-04, SI-09: Grenze pro Stunde ausgeschöpft → Hinweis geht trotzdem', async () => {
 		const post: unknown[] = [];
-		const bremsen = erstelleBremsen();
+		const bremsen = erstelleBremsen(() => Date.now());
 		for (let i = 0; i < 3; i++) bremsen.mailsProAdresseStunde.zaehle('alt@example.org');
 		expect(bremsen.mailsProAdresseStunde.erlaubt('alt@example.org')).toBe(false);
 		const hinweis = erstelleHinweis({
@@ -65,7 +65,7 @@ describe('erstelleHinweis', () => {
 
 	test('SI-04, SI-09: Grenze pro Tag ausgeschöpft → Hinweis geht trotzdem', async () => {
 		const post: unknown[] = [];
-		const bremsen = erstelleBremsen();
+		const bremsen = erstelleBremsen(() => Date.now());
 		for (let i = 0; i < 10; i++) bremsen.mailsProAdresseTag.zaehle('alt@example.org');
 		expect(bremsen.mailsProAdresseTag.erlaubt('alt@example.org')).toBe(false);
 		expect(bremsen.mailsProAdresseStunde.erlaubt('alt@example.org')).toBe(true);
@@ -82,7 +82,7 @@ describe('erstelleHinweis', () => {
 	});
 
 	test('SI-04, SI-09: der Hinweis zählt gegen beide Grenzen der Adresse', async () => {
-		const bremsen = erstelleBremsen();
+		const bremsen = erstelleBremsen(() => Date.now());
 		const hinweis = erstelleHinweis({
 			mailer: async () => {},
 			kontakt: 'kontakt@example.org',

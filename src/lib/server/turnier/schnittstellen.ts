@@ -35,7 +35,7 @@ export function postTurniere(d: AdminDienste, e: AdminEreignis): Promise<Respons
 	return schreibt(d, e, 'cm', async (_urheber, koerper) => {
 		const p = pruefeTurnier(koerper);
 		if (!p.ok) return antwort(400, { fehler: 'eingabe', felder: p.felder });
-		const r = await legeTurnierAn(d.db, p.werte);
+		const r = await legeTurnierAn(d.db, p.werte, jetzt(d));
 		if (r.ergebnis === 'vergeben') return antwort(409, { fehler: 'vergeben', feld: 'jahr' });
 		return antwort(201, { id: r.id });
 	});

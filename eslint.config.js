@@ -171,36 +171,149 @@ export function baueImportrichtung(ausnahmen) {
 	];
 }
 
-// Kein Aufruf `fetch(…)` unter src/ (Schritt 20a in docs/refactoring-analyse.md, H-13; CLAUDE.md,
-// Oberfläche): In der Oberfläche holen Daten nur die Abruf-Module des Themas, die `holen` an
-// src/lib/abruf.ts weitergeben; auch abruf.ts ruft nur `holen(…)`. Der Server bekommt `holen` über die
-// Dienste hineingereicht; der Service Worker holt nichts (nur `push` und `notificationclick`). Die Regel gilt für alles unter src/, Server,
-// Service Worker und Tests eingeschlossen, ohne erlaubte Stelle. Sie sucht direkt vor der Klammer den
-// Namen `fetch` oder genau `window.fetch`, `globalThis.fetch`, `self.fetch` (nicht jedes `x.fetch`).
-// Nicht gefangen: ein weitergereichtes `holen`, `fetch.call(…)`/`apply`, ein Typ-Zusatz (`as`, `!`),
-// ein berechneter oder verschachtelter Zugriff (`window['fetch']`, `globalThis.window.fetch`).
-// Proben und Grenzen: scripts/fetch-regel.test.ts. Setzt ein späterer Block für dieselben Dateien
-// `no-restricted-syntax`, ersetzt er diese Regel; dann beide zusammenführen.
-const FETCH_MELDUNG =
+// Alle Selektoren für `no-restricted-syntax` stehen nur hier, in `baueSyntaxRegeln()`. Mehrere Blöcke
+// mit derselben Regel für dieselbe Datei ersetzen sich in ESLint still (der spätere gewinnt, nichts
+// wird gemischt); darum bekommt jede Dateigruppe genau einen Block mit allen Selektoren, die für sie
+// gelten, und kein anderer Block setzt die Regel. Gruppen, spätere haben Vorrang und erben die
+// Selektoren der früheren:
+//   (a) alles unter src/, Tests eingeschlossen: fetch
+//   (b) src/ ohne Tests: + log
+//   (c) src/lib/server/ und src/hooks.server.ts ohne Tests und ohne dienste.ts: + uhr
+//   (d) Schnittstellen-Dateien (`*schnittstellen.ts`) ohne Tests: + db
+//   (e) src/lib/server/status.ts und src/lib/server/admin/loeschung.ts: wie (c), `log` mit ihrer
+//       engen Ausnahme
+// Die Probe-Tests (scripts/fetch-regel.test.ts, scripts/log-regel.test.ts, scripts/uhr-regel.test.ts,
+// scripts/schnittstellen-db-regel.test.ts) prüfen jede Regel in ihren Gruppen und das Zusammenspiel.
+
+// fetch: Kein Aufruf `fetch(…)` unter src/ (Schritt 20a in docs/refactoring-analyse.md, H-13;
+// CLAUDE.md, Oberfläche): In der Oberfläche holen Daten nur die Abruf-Module des Themas, die `holen`
+// an src/lib/abruf.ts weitergeben; auch abruf.ts ruft nur `holen(…)`. Der Server bekommt `holen` über
+// die Dienste hineingereicht; der Service Worker holt nichts (nur `push` und `notificationclick`). Die
+// Regel gilt für alles unter src/, Server, Service Worker und Tests eingeschlossen, ohne erlaubte
+// Stelle. Sie sucht direkt vor der Klammer den Namen `fetch` oder genau `window.fetch`,
+// `globalThis.fetch`, `self.fetch` (nicht jedes `x.fetch`). Nicht gefangen: ein weitergereichtes
+// `holen`, `fetch.call(…)`/`apply`, ein Typ-Zusatz (`as`, `!`), ein berechneter oder verschachtelter
+// Zugriff (`window['fetch']`, `globalThis.window.fetch`). Proben und Grenzen:
+// scripts/fetch-regel.test.ts.
+export const FETCH_MELDUNG =
 	'Kein Aufruf von fetch unter src/. Oberfläche: Daten holen nur die Abruf-Module des Themas (src/lib/<thema>/) mit holen über src/lib/abruf.ts. Server: holen wird über die Dienste hineingereicht. Der Service Worker holt nichts. Es gibt keine Ausnahme.';
-/** @type {import('eslint').Linter.Config} */
-const FETCH_REGEL = {
-	files: ['src/**/*.{js,mjs,cjs,ts,mts,cts,svelte}'],
-	rules: {
-		'no-restricted-syntax': [
-			'error',
-			{
-				selector: "CallExpression[callee.type='Identifier'][callee.name='fetch']",
-				message: FETCH_MELDUNG
-			},
-			{
-				selector:
-					"CallExpression[callee.type='MemberExpression'][callee.computed=false][callee.object.type='Identifier'][callee.object.name=/^(?:window|globalThis|self)$/][callee.property.name='fetch']",
-				message: FETCH_MELDUNG
-			}
-		]
+
+// log: Logs enthalten nur feste Texte (CLAUDE.md, Server; SI-05). Ein Aufruf `console.*` (auch mit
+// `?.`) hat genau ein Argument, einen Text (`'…'`) oder einen Vorlagen-Text ohne Platzhalter. Ein
+// Text, der sich zur Laufzeit ändert, kommt so nie ins Log. Ausnahmen sind enge Aufrufformen in genau
+// einer Datei, nicht die ganze Datei und kein `eslint-disable`: der begrenzte Fehlercode in status.ts
+// und die Anzahlen des Löschlaufs. Nicht gefangen: eine weitergereichte Funktion
+// (`const log = console.error`), `console.error.call(…)`, `globalThis.console`. Proben und Grenzen:
+// scripts/log-regel.test.ts.
+export const LOG_MELDUNG =
+	'Logs enthalten nur feste Texte: console.* bekommt genau ein Argument, einen Text ohne Platzhalter, nie Fehlermeldungen, Eingaben, Adressen oder Codes (SI-05). Ausnahmen sind nur der Fehlercode in src/lib/server/status.ts und die Anzahlen des Löschlaufs in src/lib/server/admin/loeschung.ts.';
+
+// uhr: Die Zeit kommt über die Dienste (jetzt), nie direkt aus `new Date()` oder `Date.now`
+// (CLAUDE.md, Server; #118). Die eine Uhr der App entsteht in src/lib/server/dienste.ts (darum ist die
+// Datei aus Gruppe c ausgenommen) und kommt über die Dienste in jede Fachfunktion, Fabrik, Bremse und
+// den Challenge-Speicher; ein Rückfall auf die echte Zeit ist ebenso verboten. Erlaubt bleibt
+// `new Date(wert)`. Gilt für src/lib/server/ und src/hooks.server.ts ohne Tests; die Oberfläche ist
+// frei. Nicht gefangen: `globalThis.Date`, ein umbenanntes `Date`, `Reflect.construct(Date, [])`.
+// Proben und Grenzen: scripts/uhr-regel.test.ts.
+export const UHR_MELDUNG =
+	'Die Zeit kommt über die Dienste (jetzt), nie direkt aus new Date() oder Date.now. Die Uhr entsteht nur in src/lib/server/dienste.ts.';
+// db (Gruppe d): Schnittstellen-Dateien importieren nichts aus db/schema oder drizzle-orm (#118).
+// Proben: scripts/schnittstellen-db-regel.test.ts.
+export const DB_MELDUNG =
+	'Schnittstellen-Dateien fragen die Datenbank nicht selbst ab: kein Import aus db/schema oder drizzle-orm. Die Abfrage gehört in ein Fachmodul des Themas.';
+
+/** @typedef {{ selector: string; message: string }} Selektor */
+
+/** @type {Selektor[]} */
+const FETCH = [
+	{
+		selector: "CallExpression[callee.type='Identifier'][callee.name='fetch']",
+		message: FETCH_MELDUNG
+	},
+	{
+		selector:
+			"CallExpression[callee.type='MemberExpression'][callee.computed=false][callee.object.type='Identifier'][callee.object.name=/^(?:window|globalThis|self)$/][callee.property.name='fetch']",
+		message: FETCH_MELDUNG
 	}
-};
+];
+
+// Erlaubte Formen eines Log-Aufrufs, je ein Selektor für den Aufruf selbst.
+const EIN_TEXT = "[arguments.length=1][arguments.0.type='Literal'][arguments.0.value=type(string)]";
+const EIN_VORLAGEN_TEXT =
+	"[arguments.length=1][arguments.0.type='TemplateLiteral'][arguments.0.expressions.length=0]";
+// status.ts: `console.error(code ? `…(${code})` : '…')`. Der Selektor prüft nur die Form und den
+// Namen `code`; die Ausnahme verlässt sich darauf, dass `code` in status.ts aus `fehlercode()` stammt
+// (nur [A-Z0-9_], höchstens 32 Zeichen). Wer status.ts ändert, prüft diese Herkunft im Review.
+const STATUS_FORM =
+	"[callee.property.name='error'][arguments.length=1][arguments.0.type='ConditionalExpression'][arguments.0.test.type='Identifier'][arguments.0.test.name='code'][arguments.0.consequent.type='TemplateLiteral'][arguments.0.consequent.expressions.length=1][arguments.0.consequent.expressions.0.type='Identifier'][arguments.0.consequent.expressions.0.name='code'][arguments.0.alternate.type='Literal'][arguments.0.alternate.value=type(string)]";
+// loeschung.ts: `console.info('Löschlauf', { konten, verlauf, … })`, das Objekt nur aus
+// Kurzschreib-Eigenschaften (keine Ausdrücke, kein `...`) mit genau den Namen der Anzahlen.
+// Der Selektor prüft nur die Form und die Namen; die Ausnahme verlässt sich darauf, dass die Werte
+// Anzahlen sind (`ergebnis.konten.length` usw. in `admin/loeschung.ts`), abgesichert durch
+// `loeschung.db.test.ts`. Wer loeschung.ts ändert, prüft diese Herkunft im Review.
+const LOESCHLAUF_FORM =
+	"[callee.property.name='info'][arguments.length=2][arguments.0.type='Literal'][arguments.0.value='Löschlauf'][arguments.1.type='ObjectExpression']:not(:has(Property[shorthand=false], Property[key.name!=/^(?:konten|verlauf|antworten|gespraeche|anfragen)$/], SpreadElement))";
+
+/**
+ * Der Log-Selektor: jeder Aufruf an `console`, der keine der erlaubten Formen hat.
+ * @param {string[]} ausnahme enge Zusatzform einer Datei
+ * @returns {Selektor[]}
+ */
+const log = (ausnahme = []) => [
+	{
+		selector: `CallExpression[callee.type='MemberExpression'][callee.object.type='Identifier'][callee.object.name='console']:not(${[EIN_TEXT, EIN_VORLAGEN_TEXT, ...ausnahme].join(', ')})`,
+		message: LOG_MELDUNG
+	}
+];
+
+/** @type {Selektor[]} */
+const UHR = [
+	{ selector: "NewExpression[callee.name='Date'][arguments.length=0]", message: UHR_MELDUNG },
+	{ selector: "MemberExpression[object.name='Date'][property.name='now']", message: UHR_MELDUNG }
+];
+/** @type {Selektor[]} */
+const DB = [
+	{
+		selector: 'ImportDeclaration[source.value=/(^|\\/)db\\/schema(\\.ts)?$|^drizzle-orm(\\/|$)/]',
+		message: DB_MELDUNG
+	}
+];
+
+const DATEIEN = 'src/**/*.{js,mjs,cjs,ts,mts,cts,svelte}';
+const TESTS = '**/*.test.ts';
+
+/**
+ * Je Dateigruppe ein Block `no-restricted-syntax` mit allen Selektoren, die für sie gelten (siehe
+ * Kommentar oben). Die Reihenfolge ist der Vorrang: Für eine Datei gilt der letzte passende Block.
+ * @returns {import('eslint').Linter.Config[]}
+ */
+export function baueSyntaxRegeln() {
+	/**
+	 * @param {string[]} files
+	 * @param {string[]} ignores
+	 * @param {Selektor[]} selektoren
+	 * @returns {import('eslint').Linter.Config}
+	 */
+	const block = (files, ignores, selektoren) => ({
+		files,
+		ignores,
+		rules: { 'no-restricted-syntax': ['error', ...selektoren] }
+	});
+	/** @param {Selektor[]} logRegel */
+	const server = (logRegel) => [...FETCH, ...logRegel, ...UHR];
+	return [
+		block([DATEIEN], [], FETCH),
+		block([DATEIEN], [TESTS], [...FETCH, ...log()]),
+		block(
+			[`${SERVER}/**/*.{js,mjs,cjs,ts,mts,cts}`, 'src/hooks.server.ts'],
+			[TESTS, `${SERVER}/${DIENSTE}.ts`],
+			server(log())
+		),
+		block([`${SERVER}/**/*schnittstellen.ts`], [TESTS], [...server(log()), ...DB]),
+		block([`${SERVER}/status.ts`], [], server(log([STATUS_FORM]))),
+		block([`${SERVER}/admin/loeschung.ts`], [], server(log([LOESCHLAUF_FORM])))
+	];
+}
 
 export default defineConfig(
 	{
@@ -239,5 +352,5 @@ export default defineConfig(
 		}
 	},
 	...baueImportrichtung(AUSNAHMEN),
-	FETCH_REGEL
+	...baueSyntaxRegeln()
 );

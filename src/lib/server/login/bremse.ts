@@ -5,8 +5,8 @@ const TAG_MS = 24 * STUNDE_MS;
 type Optionen = {
 	grenze: number;
 	fensterMs: number;
-	/** Aktuelle Zeit in Millisekunden; für Tests einstellbar. */
-	jetzt?: () => number;
+	/** Aktuelle Zeit in Millisekunden, aus den Diensten (Tests reichen ihre eigene). */
+	jetzt: () => number;
 };
 
 /**
@@ -20,7 +20,7 @@ export class Bremse {
 	readonly #jetzt: () => number;
 	readonly #eintraege = new Map<string, number[]>();
 
-	constructor({ grenze, fensterMs, jetzt = Date.now }: Optionen) {
+	constructor({ grenze, fensterMs, jetzt }: Optionen) {
 		this.#grenze = grenze;
 		this.#fensterMs = fensterMs;
 		this.#jetzt = jetzt;
@@ -71,7 +71,7 @@ export type Bremsen = {
 };
 
 /** Alle Fenster sind höchstens 24 h lang; nach spätestens 24 h ist jeder Eintrag vergessen. */
-export function erstelleBremsen(jetzt?: () => number): Bremsen {
+export function erstelleBremsen(jetzt: () => number): Bremsen {
 	const bremsen: Bremsen = {
 		briefFehlerProIp: new Bremse({ grenze: 10, fensterMs: STUNDE_MS, jetzt }),
 		mailFehlerProIp: new Bremse({ grenze: 10, fensterMs: STUNDE_MS, jetzt }),

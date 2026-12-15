@@ -1,13 +1,14 @@
 <!-- Platzzeile vor dem Stichtag (Leitbild, Rahmen «Fantasy», Bausteine im Rahmen): ein Team der
 Aufstellung als Kachel mit «›», die das Blatt von unten öffnet. Fett das Team, daneben der
 Captain; darunter je Prio eine Zeile mit Nummer, Name und leise der Klassierung; ohne Wahl leise
-«nicht gewählt». Eine Taste, kein Link: Sie öffnet nur das Blatt, die Seite bleibt. -->
+«nicht gewählt». Eine Taste, kein Link: Sie öffnet nur das Blatt, die Seite bleibt. Ohne `onclick`
+(«Ansicht als …») ist die Zeile nur ein Kartenteil ohne «›». -->
 <script lang="ts">
 	import type { Platzzeile } from './anzeige.ts';
 
 	type Props = {
 		zeile: Platzzeile;
-		onclick: (event: MouseEvent & { currentTarget: HTMLButtonElement }) => void;
+		onclick?: (event: MouseEvent & { currentTarget: HTMLButtonElement }) => void;
 	};
 
 	let { zeile, onclick }: Props = $props();
@@ -18,7 +19,7 @@ Captain; darunter je Prio eine Zeile mit Nummer, Name und leise der Klassierung;
 </script>
 
 <!-- Leerzeichen an {#if}-Grenzen schneidet Svelte weg, darum &nbsp; als Trenner. -->
-<button type="button" class="kachel karte-teil platz-zeile" {onclick}>
+{#snippet inhalt()}
 	<span>
 		<strong>{zeile.liga}</strong>{#if zeile.captain}&nbsp;<span class="captain"
 				><span aria-hidden="true">C</span><span class="vorlesen">Captain</span></span
@@ -36,5 +37,15 @@ Captain; darunter je Prio eine Zeile mit Nummer, Name und leise der Klassierung;
 			{/each}
 		{/if}
 	</span>
-	<span class="kachel-pfeil" aria-hidden="true">›</span>
-</button>
+{/snippet}
+
+{#if onclick}
+	<button type="button" class="kachel karte-teil platz-zeile" {onclick}>
+		{@render inhalt()}
+		<span class="kachel-pfeil" aria-hidden="true">›</span>
+	</button>
+{:else}
+	<div class="karte-teil platz-zeile">
+		{@render inhalt()}
+	</div>
+{/if}

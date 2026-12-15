@@ -28,8 +28,21 @@ export type AusgestellterBrief = { mitgliedId: number; name: string; html: strin
 
 const leer = (wert: string | null) => (wert ?? '').trim() === '';
 
-function adresseFehlt(m: { strasse: string | null; plz: string | null; ort: string | null }) {
+/** Für einen Brief fehlt die Adresse: Strasse, PLZ oder Ort leer. */
+export function adresseFehlt(m: {
+	strasse: string | null;
+	plz: string | null;
+	ort: string | null;
+}): boolean {
 	return leer(m.strasse) || leer(m.plz) || leer(m.ort);
+}
+
+/**
+ * A-LOGIN-01, RR-04: Ein Brief-Code geht nur an aktive Mitglieder mit nicht gesperrtem Konto;
+ * dazu braucht es die Adresse (`adresseFehlt`).
+ */
+export function briefMoeglich(m: { status: string; gesperrt: boolean }): boolean {
+	return m.status === 'aktiv' && !m.gesperrt;
 }
 
 /**
@@ -105,21 +118,17 @@ export async function stelleBriefeAus(
 							strasse: mitglied.strasse,
 							plz: mitglied.plz,
 							ort: mitglied.ort,
+							status: mitglied.status,
+							gesperrt: konto.gesperrt,
 							kontoId: konto.id
 						})
 						.from(mitglied)
 						.innerJoin(konto, eq(konto.mitgliedId, mitglied.id))
-						.where(
-							and(
-								inArray(mitglied.id, [...ids]),
-								eq(mitglied.status, 'aktiv'),
-								eq(konto.gesperrt, false)
-							)
-						)
+						.where(inArray(mitglied.id, [...ids]))
 						.orderBy(asc(mitglied.nachname), asc(mitglied.vorname), asc(mitglied.id))
 						// Status und Sperre bleiben bis zum Ende der Transaktion so, wie geprüft.
 						.for('update');
-		const moeglich = zeilen.filter((z) => !adresseFehlt(z));
+		const moeglich = zeilen.filter((z) => briefMoeglich(z) && !adresseFehlt(z));
 		if (moeglich.length < ids.length) {
 			return { ergebnis: 'nicht-moeglich' as const, anzahl: ids.length - moeglich.length };
 		}

@@ -9,6 +9,7 @@ import {
 	konto,
 	mitglied
 } from '../db/schema.ts';
+import { CAPTAINS, MAX_TEAMS } from '../../fantasy/grenzen.ts';
 import { ladeFantasySaison, ladeRunden, offeneRunde } from './runde.ts';
 import type { Runde } from './runde.ts';
 import { ladeWaehlbareTeams } from './spieler.ts';
@@ -16,7 +17,7 @@ import { ladeWaehlbareTeams } from './spieler.ts';
 // Prio1 und Prio2 sind Personennummern (st_id), nie für die Oberfläche.
 export type Platz = { teamId: number; prio1: number; prio2: number; captain: boolean };
 
-export const MAX_PLAETZE = 6;
+export const MAX_PLAETZE = MAX_TEAMS;
 
 export async function ladeTeilnahme(
 	db: Db,
@@ -88,7 +89,7 @@ export async function speichereAufstellung(
 
 	const teams = await ladeWaehlbareTeams(db, o.saison, o.runde);
 	if (plaetze.length !== Math.min(MAX_PLAETZE, teams.length)) return 'unpassend';
-	if (plaetze.filter((p) => p.captain).length !== 1) return 'unpassend';
+	if (plaetze.filter((p) => p.captain).length !== CAPTAINS) return 'unpassend';
 	const gesehen = new Set<number>();
 	for (const p of plaetze) {
 		const team = teams.find((t) => t.teamId === p.teamId);

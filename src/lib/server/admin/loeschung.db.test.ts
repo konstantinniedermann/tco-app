@@ -682,7 +682,7 @@ describe('Review-Fokus 2: zwei Läufe', () => {
 });
 
 describe('Log (SI-05)', () => {
-	test('genau ein Eintrag mit Anzahl und Mitglied-ID, ohne Namen und Adressen', async () => {
+	test('genau ein Eintrag nur mit Anzahlen, ohne IDs, Namen und Adressen', async () => {
 		const m = await ausgetreten(new Date('2026-11-07T08:00:00Z'));
 		await schreibeVerlauf(
 			db,
@@ -697,7 +697,7 @@ describe('Log (SI-05)', () => {
 
 		expect(console.info).toHaveBeenCalledTimes(1);
 		expect(console.info).toHaveBeenCalledWith('Löschlauf', {
-			konten: [m.mitgliedId],
+			konten: 1,
 			verlauf: 1,
 			antworten: 0,
 			gespraeche: 0,
@@ -748,7 +748,7 @@ describe('Gespräche löschen (FR-54)', () => {
 		expect(nachher.gespraeche).toBe(1);
 		expect(await anzahl(id)).toEqual({ g: 0, n: 0 });
 		expect(console.info).toHaveBeenLastCalledWith('Löschlauf', {
-			konten: [],
+			konten: 0,
 			verlauf: 0,
 			antworten: 0,
 			gespraeche: 1,
@@ -824,7 +824,7 @@ describe('Partner-Anfragen löschen (FR-19, FR-48)', () => {
 		expect((await raeumeAuf(db, new Date('2027-12-31T23:30:00Z'))).anfragen).toBe(1);
 		expect(await offene()).toEqual([neu]);
 		expect(console.info).toHaveBeenLastCalledWith('Löschlauf', {
-			konten: [],
+			konten: 0,
 			verlauf: 0,
 			antworten: 0,
 			gespraeche: 0,

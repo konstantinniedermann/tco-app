@@ -26,7 +26,7 @@ export type LoginAbh = {
 	kontakt: string;
 	mailer: Mailer;
 	bremsen: Bremsen;
-	jetzt?: () => Date;
+	jetzt: () => Date;
 };
 
 export type LoginErgebnis =
@@ -110,8 +110,7 @@ export async function stelleBriefCodeAusIn(
 }
 
 export function erstelleLoginDienst(abh: LoginAbh): LoginDienst {
-	const { db, schluessel, kontakt, bremsen } = abh;
-	const jetzt = abh.jetzt ?? (() => new Date());
+	const { db, schluessel, kontakt, bremsen, jetzt } = abh;
 
 	const aktivesMitglied = inArray(
 		konto.mitgliedId,

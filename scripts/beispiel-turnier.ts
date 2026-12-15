@@ -286,15 +286,19 @@ export async function legeBeispielTurnierAn(db: Db, jetzt: Date): Promise<void> 
 		await fuelleBeispielTurnierAuf(db, vorhanden.id, jetzt);
 		return;
 	}
-	const t = await legeTurnierAn(db, {
-		jahr,
-		name: `Clubmeisterschaft ${jahr}`,
-		anmeldeschluss: schlussIn(jahr),
-		nummern: [
-			{ bezeichnung: 'Gruppenphase', nummer: '123456' },
-			{ bezeichnung: 'Finalwochenende', nummer: '123457' }
-		]
-	});
+	const t = await legeTurnierAn(
+		db,
+		{
+			jahr,
+			name: `Clubmeisterschaft ${jahr}`,
+			anmeldeschluss: schlussIn(jahr),
+			nummern: [
+				{ bezeichnung: 'Gruppenphase', nummer: '123456' },
+				{ bezeichnung: 'Finalwochenende', nummer: '123457' }
+			]
+		},
+		jetzt
+	);
 	if (t.ergebnis !== 'ok') return;
 	for (const k of KATEGORIEN) await legeKategorieAn(db, t.id, k);
 	// Der Schluss liegt nach `jetzt` (`beispielJahr`), das Öffnen gelingt.

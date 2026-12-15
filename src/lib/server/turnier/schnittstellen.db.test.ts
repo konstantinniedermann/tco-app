@@ -56,7 +56,7 @@ function baue(jetzt: Date = start) {
 		mailer: async (n) => {
 			post.push(n);
 		},
-		bremsen: erstelleBremsen(),
+		bremsen: erstelleBremsen(() => Date.now()),
 		jetzt: () => start
 	});
 	const d: MitteilungAdminDienste = {

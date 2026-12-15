@@ -1,5 +1,3 @@
-import { eq } from 'drizzle-orm';
-import { mitglied } from '../db/schema.ts';
 import { leseStand, type Feld } from '../admin/angaben.ts';
 import {
 	aenderndMitKoerper,
@@ -16,6 +14,8 @@ import {
 	aendereEigeneAngaben,
 	bestaetigeEigeneAngaben,
 	ladeEigeneAngaben,
+	ladeKlassierungUndRufname,
+	ladeRufname,
 	setzeRufname,
 	type EigeneAngaben
 } from './angaben.ts';
@@ -29,15 +29,8 @@ export function getProfil(d: ProfilDienste, e: Ereignis): Promise<Response> {
 		const angaben = await ladeEigeneAngaben(d.db, konto.mitgliedId);
 		if (!angaben) return nichtGefunden();
 		// FR-37: Die Klassierung gehört nicht zu den Angaben der Verwaltung, das Profil zeigt sie extra.
-		const [m] = await d.db
-			.select({ klassierung: mitglied.klassierung, rufname: mitglied.rufname })
-			.from(mitglied)
-			.where(eq(mitglied.id, konto.mitgliedId));
-		return antwort(200, {
-			angaben,
-			klassierung: m?.klassierung ?? null,
-			rufname: m?.rufname ?? null
-		});
+		const m = await ladeKlassierungUndRufname(d.db, konto.mitgliedId);
+		return antwort(200, { angaben, klassierung: m.klassierung, rufname: m.rufname });
 	});
 }
 
@@ -129,11 +122,7 @@ export function postRufname(d: ProfilDienste, e: Ereignis): Promise<Response> {
 		switch (r.ergebnis) {
 			case 'ok': {
 				// Die Antwort nennt den gespeicherten Wert, so zeigt die Seite den getrimmten Rufnamen.
-				const [m] = await d.db
-					.select({ rufname: mitglied.rufname })
-					.from(mitglied)
-					.where(eq(mitglied.id, konto.mitgliedId));
-				return antwort(200, { rufname: m?.rufname ?? null });
+				return antwort(200, { rufname: await ladeRufname(d.db, konto.mitgliedId) });
 			}
 			case 'eingabe':
 				return antwort(400, { fehler: 'eingabe', felder: { rufname: r.fehler } });

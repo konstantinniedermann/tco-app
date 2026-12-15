@@ -93,7 +93,7 @@ function baue() {
 		mailer: async (n) => {
 			post.push(n);
 		},
-		bremsen: erstelleBremsen(),
+		bremsen: erstelleBremsen(() => Date.now()),
 		jetzt: () => start
 	});
 	// Mit Push und Mailer der Mitteilungen; beide dürfen hier nie aufgerufen werden.
@@ -323,21 +323,30 @@ describe('Rechte je Bereich (Regeln 2, 3, 4, 7)', () => {
 		const mytco = await bestaetigt(s, ['mytco']);
 		const ziel = await legeMitgliedAn(db(), { nachname: 'Lesbar' });
 		const anlassId = String(
-			await legeAnlassAn(db(), ziel.mitgliedId, {
-				titel: 'GV Erfunden',
-				beginn: new Date('2027-03-19T18:30:00Z'),
-				ort: 'Clubhaus',
-				einladung: '',
-				anmeldeschluss: new Date('2027-03-16T22:59:00Z')
-			})
+			await legeAnlassAn(
+				db(),
+				ziel.mitgliedId,
+				{
+					titel: 'GV Erfunden',
+					beginn: new Date('2027-03-19T18:30:00Z'),
+					ort: 'Clubhaus',
+					einladung: '',
+					anmeldeschluss: new Date('2027-03-16T22:59:00Z')
+				},
+				new Date()
+			)
 		);
 		// RR-07: Wildcard-Antrag mit Kommentar; der MyTCO-Admin sieht ihn nur lesend.
-		const t = await legeTurnierAn(db(), {
-			jahr: 2072,
-			name: 'Clubmeisterschaft 2072',
-			anmeldeschluss: '2072-05-31',
-			nummern: []
-		});
+		const t = await legeTurnierAn(
+			db(),
+			{
+				jahr: 2072,
+				name: 'Clubmeisterschaft 2072',
+				anmeldeschluss: '2072-05-31',
+				nummern: []
+			},
+			new Date()
+		);
 		if (t.ergebnis !== 'ok') throw new Error(t.ergebnis);
 		const k = await legeKategorieAn(db(), t.id, {
 			name: 'Herren R1-R5',

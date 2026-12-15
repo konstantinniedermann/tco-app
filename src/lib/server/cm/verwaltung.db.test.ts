@@ -64,12 +64,16 @@ async function kategorieIn(turnierId: number, name: string, teil: Partial<Katego
 async function turnier(namen: string[] = ['Herren A'], offen = true) {
 	for (;;) {
 		const jahr = naechstesJahr();
-		const r = await legeTurnierAn(db, {
-			jahr,
-			name: `Clubmeisterschaft ${jahr}`,
-			anmeldeschluss: `${jahr}-05-31`,
-			nummern: []
-		});
+		const r = await legeTurnierAn(
+			db,
+			{
+				jahr,
+				name: `Clubmeisterschaft ${jahr}`,
+				anmeldeschluss: `${jahr}-05-31`,
+				nummern: []
+			},
+			new Date()
+		);
 		if (r.ergebnis !== 'ok') continue;
 		const kategorien = [];
 		for (const n of namen) kategorien.push(await kategorieIn(r.id, n));
@@ -338,6 +342,22 @@ describe('A-ANMELDUNG-06, FR-46: Anmeldungen verwalten', () => {
 		const weg = await anmeldungMit(a, await spieler(), 'zurueckgezogen', t.jetzt);
 		expect(await verschiebe(db, admin, weg, b, t.jetzt, true)).toBe('nicht-gefunden');
 		expect(await statusVon(inA)).toEqual({ status: 'bestaetigt', kategorieId: a });
+	});
+
+	test('FR-46: verschieben im Einzel geht nur für aktive Spieler; die Anmeldung bleibt in ihrer Kategorie', async () => {
+		const t = await turnier(['Herren A', 'Herren B']);
+		const [a, b] = t.kategorien;
+		for (const status of ['ausgetreten', 'geloescht'] as const) {
+			const m = await spieler();
+			const id = await anmeldungMit(a, m, 'bestaetigt', t.jetzt);
+			await db
+				.update(mitglied)
+				.set({ status, austrittAm: status === 'ausgetreten' ? t.jetzt : null })
+				.where(eq(mitglied.id, m));
+			expect(await verschiebe(db, admin, id, b, t.jetzt, true)).toBe('nicht-gefunden');
+			const [z] = await db.select().from(anmeldung).where(eq(anmeldung.id, id));
+			expect(z.kategorieId).toBe(a);
+		}
 	});
 
 	test('FR-46: in Vorbereitung weisen verschieben, löschen und entscheiden ab', async () => {
@@ -683,7 +703,7 @@ describe('A-ANMELDUNG-06, FR-46: Anmeldungen verwalten', () => {
 		const v = await spieler();
 		const idV = await anmeldungMit(a, v, 'bestaetigt', t.jetzt);
 		await loesche(v);
-		expect(await verschiebe(db, admin, idV, b, t.jetzt, true)).toMatchObject({ ergebnis: 'ok' });
+		expect(await verschiebe(db, admin, idV, b, t.jetzt, true)).toBe('nicht-gefunden');
 		expect(await loescheAnmeldung(db, admin, idV, t.jetzt)).toMatchObject({ mitgliedId: v });
 
 		const e = await spieler();

@@ -9,14 +9,7 @@
 		nimmLoeschungZurueck
 	} from './mitglieder-api.ts';
 	import { erfasseAustritt, type MitgliedDetail } from './mitglieder-api.ts';
-	import {
-		VERALTET,
-		datumText,
-		fehlerText,
-		loeschungAm,
-		rollenText,
-		wiedereintrittBis
-	} from './anzeige.ts';
+	import { VERALTET, datumText, fehlerText, rollenText } from './anzeige.ts';
 	import { leiteUm } from './umleiten.ts';
 
 	// Karte «Mitgliedschaft»: Austritt, Wiedereintritt, Löschen und Zurücknehmen (FR-04).
@@ -27,10 +20,8 @@
 
 	const mg = $derived(detail.mitgliedschaft);
 	const status = $derived(detail.status);
-	// Die Löschung geht zurück in den Zustand davor. Invariante: Der Wiedereintritt leert
-	// `austrittAm`, das Vormerken lässt es stehen. Darum heisst `austrittAm` bei «vorgemerkt»:
-	// vorher ausgetreten.
-	const davor = $derived(mg.austrittAm === null ? 'aktiv' : 'ausgetreten');
+	// Die Löschung geht zurück in den Zustand davor; der Server nennt ihn.
+	const davor = $derived(mg.statusVorher);
 	// FR-56: Kommt das Login zurück (Wiedereintritt, Rücknahme bei vorher aktiv), steht über den
 	// Tasten das Häkchen; sonst gäbe es niemanden zu benachrichtigen. Es nennt die Aktion, die es
 	// betrifft: bei «ausgetreten» steht es auch über «Mitglied löschen», das nie meldet.
@@ -54,22 +45,16 @@
 	// FR-56: Häkchen in der Karte, leer und nach jeder erledigten Aktion wieder leer. Die Rückfrage
 	// (Mitglied mit Rollen) übernimmt seinen Wert.
 	let benachrichtigen = $state(false);
-	// Daten der Rückfragen: nur zur Anzeige, der Server rechnet selbst.
-	let frist = $state('');
-	let loeschDatum = $state('');
+	// Daten der Rückfragen: die Vorschau des Servers, nur zur Anzeige; die Aktion rechnet selbst.
+	const frist = $derived(datumText(mg.wiedereintrittBis));
+	const loeschDatum = $derived(datumText(mg.loeschungBei));
 	let fehler = $state<string | null>(null);
 	let veraltet = $state(false);
 	let titel = $state<HTMLHeadingElement>();
 	let erledigt = $state(false);
 
-	function frageAustritt() {
-		frist = wiedereintrittBis(new Date());
-		austrittFrage?.showModal();
-	}
-	function frageLoeschen() {
-		loeschDatum = loeschungAm(new Date());
-		loeschenFrage?.showModal();
-	}
+	const frageAustritt = () => austrittFrage?.showModal();
+	const frageLoeschen = () => loeschenFrage?.showModal();
 
 	const ZURUECK = { wiedereintritt: erfasseWiedereintritt, rueckgaengig: nimmLoeschungZurueck };
 

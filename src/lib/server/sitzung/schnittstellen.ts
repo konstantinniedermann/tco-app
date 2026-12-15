@@ -4,24 +4,20 @@
 // aus `admin`, Gespräche aus `gespraech`, Interclub aus `interclub`, Stand aus `fantasy`) und steht darum
 // über ihnen. Nicht zu verwechseln mit `login/sitzung.ts` (Cookie, Speicher und Prüfung der
 // Sitzung; die Sitzung selbst lebt in `login/`) und `src/lib/login/sitzung.ts` (Oberfläche).
-import type { Db } from '../db/index.ts';
 import { hatInterclub } from '../interclub/ansicht.ts';
 import { ladeFantasyStand } from '../fantasy/einstieg.ts';
 import { offeneGespraecheGesamt } from '../gespraech/gespraech.ts';
 import { effektiveRollen, verwaltungsrollen } from '../admin/rollen.ts';
 import { abgemeldet, antwort, type Ereignis } from '../http.ts';
+import type { SitzungDienste } from './typen.ts';
 
 // RR-07: `verwaltung` (eine Verwaltungsrolle, in der «Ansicht als …» die der Ansicht) blendet nur
 // die Navigation ein; durchgesetzt wird es an den Admin-Schnittstellen. `ansicht` zeigt das Band.
 // Weder `mitgliedId` noch `sitzungHash` gehen an den Browser.
-export async function getSitzung(
-	e: Ereignis,
-	db: Db,
-	jetzt: () => Date = () => new Date(),
-	fantasyAn = false
-): Promise<Response> {
+export async function getSitzung(e: Ereignis, d: SitzungDienste): Promise<Response> {
 	const konto = e.locals.konto;
 	if (!konto) return abgemeldet();
+	const { db, jetzt, fantasyAn } = d;
 	const rollen = effektiveRollen(await verwaltungsrollen(db, konto.kontoId), konto.ansicht);
 	return antwort(200, {
 		vorname: konto.vorname,

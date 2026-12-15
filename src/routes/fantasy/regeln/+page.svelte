@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { MAX_TEAMS } from '../../../lib/fantasy/grenzen.ts';
 	import { abschnittOben } from '../../../lib/fantasy/regeln.ts';
 
 	// Titel in der Kopfleiste (UI-Leitbild, Rahmen «Fantasy»): der Abschnitt, der oben an der
@@ -61,15 +62,15 @@
 <details class="karte klappe regel">
 	<summary class="klappe-titel">Aufstellen</summary>
 	<p>
-		Du stellst für jede Interclub-Runde eine Aufstellung aus 6 Interclub-Spielern des TCO zusammen,
-		die in dieser Runde für dich spielen. Die 6 Spieler müssen aus 6 verschiedenen Teams kommen. Für
-		jeden Spieler wählst du einen Ersatz aus demselben Team, falls dein gewählter Spieler nicht
-		Einzel und Doppel spielt.
+		Du stellst für jede Interclub-Runde eine Aufstellung aus {MAX_TEAMS} Interclub-Spielern des TCO zusammen,
+		die in dieser Runde für dich spielen. Die {MAX_TEAMS} Spieler müssen aus {MAX_TEAMS} verschiedenen
+		Teams kommen. Für jeden Spieler wählst du einen Ersatz aus demselben Team, falls dein gewählter Spieler
+		nicht Einzel und Doppel spielt.
 	</p>
 	<p>
 		In der App heisst dein gewählter Spieler <strong>Prio 1</strong> und sein Ersatz
 		<strong>Prio 2</strong>. Wann der Ersatz zählt, steht unter «Wofür es Punkte gibt und wie
-		viele». Spielen in einer Runde weniger als 6 Teams, nimmst du alle Teams auf, die spielen.
+		viele». Spielen in einer Runde weniger als {MAX_TEAMS} Teams, nimmst du alle Teams auf, die spielen.
 	</p>
 	<p>
 		Ein Team deiner Aufstellung machst du zum <strong>Captain</strong>, erkennbar am

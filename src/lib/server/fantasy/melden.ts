@@ -4,13 +4,14 @@
 // Art ein Merker: erst eintragen, dann senden; scheitert der Versand, gibt es keinen zweiten Versuch.
 // Der Text nennt keine anderen Personen (DS-05). Keine HTTP-Kenntnis; Zeit und Versender kommen
 // hinein. Die Funktion wirft nie und loggt nur feste Texte (DS-06).
-import { and, asc, eq, inArray, max } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, max } from 'drizzle-orm';
 import { zuerichZuUtc } from '../../anlass/zeit.ts';
 import { heuteInZuerich, plusTage } from '../datum.ts';
 import type { Db } from '../db/index.ts';
 import {
 	fantasyAufstellung,
 	fantasyGemeldet,
+	fantasyPlatz,
 	fantasyTeilnahme,
 	konto,
 	mitglied,
@@ -161,7 +162,8 @@ function stichtagText(spieltag: string): string {
  * Erinnert für die offene Runde, wenn der Lauf zwischen dem Vortag des Stichtags um 18 Uhr (Zürich)
  * und dem Stichtag liegt. Der Stichtag ist 0 Uhr am Spieltag, das Fenster beginnt also zwei
  * Kalendertage vor dem Spieltag. Empfänger: alle Teilnahmen der Saison ohne eigene Aufstellung für
- * die Runde. Gibt die erinnerte Runde zurück, sonst `null`.
+ * die Runde. Eigen ist eine Zeile der Runde mit Plätzen, die nicht übernommen ist (eine leere oder
+ * übernommene Zeile zählt nicht). Gibt die erinnerte Runde zurück, sonst `null`.
  */
 export async function meldeErinnerung(
 	d: FantasyMeldeDienste,
@@ -183,10 +185,17 @@ export async function meldeErinnerung(
 	const mitEigener = new Set(
 		(
 			await d.db
-				.select({ teilnahmeId: fantasyAufstellung.teilnahmeId })
+				.selectDistinct({ teilnahmeId: fantasyAufstellung.teilnahmeId })
 				.from(fantasyAufstellung)
 				.innerJoin(fantasyTeilnahme, eq(fantasyTeilnahme.id, fantasyAufstellung.teilnahmeId))
-				.where(and(eq(fantasyTeilnahme.saison, saison), eq(fantasyAufstellung.runde, runde.nummer)))
+				.innerJoin(fantasyPlatz, eq(fantasyPlatz.aufstellungId, fantasyAufstellung.id))
+				.where(
+					and(
+						eq(fantasyTeilnahme.saison, saison),
+						eq(fantasyAufstellung.runde, runde.nummer),
+						isNull(fantasyAufstellung.uebernommenAus)
+					)
+				)
 		).map((a) => a.teilnahmeId)
 	);
 	const text = `Runde ${runde.nummer}: Aufstellung bis ${stichtagText(spieltag)}, 24 Uhr`;

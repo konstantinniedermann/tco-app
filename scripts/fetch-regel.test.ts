@@ -1,5 +1,6 @@
 import { ESLint } from 'eslint';
 import { describe, expect, it } from 'vitest';
+import { FETCH_MELDUNG } from '../eslint.config.js';
 
 // Prüft die Lint-Regel «kein Aufruf `fetch(…)` unter src/», auch nicht über `window`, `globalThis`
 // oder `self` (eslint.config.js, Schritt 20a in docs/refactoring-analyse.md, H-13): Seiten,
@@ -112,9 +113,8 @@ describe('kein Aufruf fetch unter src/', () => {
 		const ohneKommentare = new ESLint({ allowInlineConfig: false });
 		const ergebnisse = await ohneKommentare.lintFiles(['src']);
 		const gefunden = ergebnisse.flatMap((e) =>
-			e.messages
-				.filter((m) => m.ruleId === 'no-restricted-syntax')
-				.map((m) => `${e.filePath}:${m.line}`)
+			// Nur die fetch-Meldung: Andere Regeln im selben Block (Log, Uhr, Datenbank) prüfen ihre Tests.
+			e.messages.filter((m) => m.message === FETCH_MELDUNG).map((m) => `${e.filePath}:${m.line}`)
 		);
 		expect(gefunden).toEqual([]);
 		expect(ergebnisse.length).toBeGreaterThan(100);

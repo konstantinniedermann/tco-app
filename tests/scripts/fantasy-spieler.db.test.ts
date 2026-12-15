@@ -1,6 +1,9 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { fantasySpieler } from '../../scripts/fantasy-spieler.ts';
-import { fantasyVorgabe } from '../../src/lib/server/db/schema.ts';
+import {
+	fantasySpieler as fantasySchluessel,
+	fantasyVorgabe
+} from '../../src/lib/server/db/schema.ts';
 import type { Db } from '../../src/lib/server/db/index.ts';
 import {
 	ZEIT_EIGENE_DB,
@@ -30,6 +33,16 @@ beforeAll(async () => {
 	for (const [k, stId] of [910001, 910002].entries()) {
 		await legeEinsatzAn(db, { saison: S - 1, teamId: 7396, begegnungId: 1, stId, position: k + 1 });
 	}
+	// 910003 hat zuletzt vor zwei Saisons für den TCO gespielt: keinen Schlüssel aus den Einsätzen.
+	await legeTeamAn(db, { saison: S - 2, teamId: 7397 });
+	await legeBegegnungAn(db, {
+		saison: S - 2,
+		teamId: 7397,
+		begegnungId: 1,
+		runde: 1,
+		datum: '2025-05-03'
+	});
+	await legeEinsatzAn(db, { saison: S - 2, teamId: 7397, begegnungId: 1, stId: 910003 });
 }, ZEIT_EIGENE_DB.timeout);
 
 afterAll(async () => {
@@ -52,6 +65,8 @@ afterEach(() => {
 });
 
 const handliste = async () => (await db.select().from(fantasyVorgabe)).map((z) => z.stId).sort();
+const mitSchluessel = async () =>
+	new Set((await db.select().from(fantasySchluessel)).map((z) => z.stId));
 
 describe('Befehl fantasy-spieler', () => {
 	test('ungültige Angaben: fester Text ohne die übergebenen Werte, Exit 1', async () => {
@@ -96,5 +111,35 @@ describe('Befehl fantasy-spieler', () => {
 		expect(process.exitCode).toBe(1);
 		expect(ausgabe.join('\n')).not.toContain('910099');
 		expect(await handliste()).toEqual([910001, 910002]);
+	});
+
+	test('#118: Handliste legt den Fantasy-Schlüssel gleich an, nur wenn sie gesetzt ist', async () => {
+		expect((await mitSchluessel()).has(910003)).toBe(false);
+		await fantasySpieler(['--team', '9999', '--spieler', '910003'], db);
+		expect(process.exitCode).toBe(1);
+		expect((await mitSchluessel()).has(910003)).toBe(false);
+
+		ausgabe = [];
+		process.exitCode = undefined;
+		await fantasySpieler(['--team', '7395', '--spieler', '910001,910003'], db);
+		expect(process.exitCode).toBeUndefined();
+		expect(ausgabe).toEqual(['fantasy-spieler: Handliste gesetzt (2 Spieler)']);
+		expect((await mitSchluessel()).has(910003)).toBe(true);
+	});
+
+	test('#118: scheitern nur die Schlüssel, ist die Handliste gesetzt: fester Text, kein Abbruch', async () => {
+		// Die Datenbank wirft nur beim Anlegen der Schlüssel (`execute`), sonst die echte.
+		const ohneSchluessel = new Proxy(db, {
+			get: (ziel, name) =>
+				name === 'execute'
+					? () => Promise.reject(new Error('Schlüssel 910002 geheim'))
+					: Reflect.get(ziel, name)
+		});
+		await fantasySpieler(['--team', '7395', '--spieler', '910002'], ohneSchluessel);
+		expect(process.exitCode).toBeUndefined();
+		expect(ausgabe).toEqual([
+			'fantasy-spieler: Handliste gesetzt, Schlüssel folgen mit dem stündlichen Lauf'
+		]);
+		expect(await handliste()).toEqual([910002]);
 	});
 });

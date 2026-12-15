@@ -10,6 +10,15 @@
 > entschieden: Dieses Dokument und die Protokolle bleiben als Geschichte im Repo (E-103), #80
 > schliesst der Orchestrator nach dem Merge von Schritt 25 (E-104); vorbereitet in Schritt 25
 > (7.6, «Ergebnis Schritt 25»; Protokoll G.5).
+>
+> **Nachtrag #118 (15.12.2026):** Zwei Aussagen unten sind überholt. (1) Die Zeit-Regel («Die Zeit
+> kommt über die Dienste (`jetzt`)…») meint nicht mehr nur Fachlogik: Es gibt eine Uhr, sie entsteht
+> nur in `src/lib/server/dienste.ts`, und eine ESLint-Regel (Probe `scripts/uhr-regel.test.ts`)
+> verbietet `new Date()` und `Date.now` unter `src/lib/server/`. Die Vorgaben `() => new Date()`
+> (N-13 und die Stellen in 1c, 7.x) sind weg. (2) `FETCH_REGEL` ist keine eigene Konfiguration mehr:
+> Die Funktion `baueSyntaxRegeln()` in `eslint.config.js` baut alle `no-restricted-syntax`-Blöcke
+> (fetch, Uhr, Log, Schnittstellen-Datenbank); H3-17 (späterer Block ersetzt die Regel still) ist
+> damit gelöst.
 
 Dieses Dokument ist das Gedächtnis des Refactorings. Wer nur dieses Dokument liest, soll
 weiterarbeiten können: Es enthält den Ist-Zustand, die Befunde, das Zielbild, den Plan mit Status

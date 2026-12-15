@@ -45,12 +45,16 @@ const naechstesJahr = turnierjahre(import.meta.url);
 const jetztIn = (jahr: number) => new Date(`${jahr}-05-01T10:00:00Z`);
 
 async function turnierIm(jahr: number) {
-	const r = await legeTurnierAn(db, {
-		jahr,
-		name: `Clubmeisterschaft ${jahr}`,
-		anmeldeschluss: `${jahr}-05-31`,
-		nummern: []
-	});
+	const r = await legeTurnierAn(
+		db,
+		{
+			jahr,
+			name: `Clubmeisterschaft ${jahr}`,
+			anmeldeschluss: `${jahr}-05-31`,
+			nummern: []
+		},
+		new Date()
+	);
 	return r.ergebnis === 'ok' ? r.id : null;
 }
 
@@ -664,6 +668,38 @@ describe('CM-Anmeldung', () => {
 		expect((await ladeCmAnsicht(db, t.id, ich, t.jetzt))?.wildcard).toEqual([
 			expect.objectContaining({ id: stark, anmeldungId: null })
 		]);
+	});
+
+	test('FR-08: nach dem Anmeldeschluss liefert die Ansicht nur Wildcard-Kategorien mit eigenem Antrag, ohne Namen der übrigen', async () => {
+		const t = await offenesTurnierMit(async (id) => ({
+			eigene: await kategorieIn(id, 'Herren R4–R6 A', {
+				klassierungVon: 'R4',
+				klassierungBis: 'R6'
+			}),
+			fremde: await kategorieIn(id, 'Herren R4–R6 B', {
+				klassierungVon: 'R4',
+				klassierungBis: 'R6'
+			})
+		}));
+		const { eigene, fremde } = t.k;
+		const ich = await spieler({ vorname: 'Wim', nachname: 'Wildcard', klassierung: 'R8' });
+		const r5 = await spieler({ vorname: 'Fünf', nachname: 'Passend', klassierung: 'R5' });
+		expect(await meldeAn(db, eigene, r5, t.jetzt)).toBe('ok');
+		expect(await meldeAn(db, fremde, r5, t.jetzt)).toBe('ok');
+		expect(await beantrageWildcard(db, eigene, ich, 'Ich spiele R5-Gegner.', t.jetzt)).toBe('ok');
+
+		// Offen: beide Wildcard-Kategorien, mit Namen.
+		const offen = await ladeCmAnsicht(db, t.id, ich, t.jetzt);
+		expect(offen?.turnier.status).toBe('offen');
+		expect(offen?.wildcard.map((k) => k.id)).toEqual([eigene, fremde]);
+		expect(offen?.wildcard.every((k) => k.namen.length === 1)).toBe(true);
+
+		// Nach dem Anmeldeschluss: nur die eigene, die andere samt Namen fehlt.
+		const spaet = await ladeCmAnsicht(db, t.id, ich, new Date(`${t.jahr}-06-15T10:00:00Z`));
+		expect(spaet?.turnier.status).not.toBe('offen');
+		expect(spaet?.wildcard).toEqual([expect.objectContaining({ id: eigene })]);
+		expect(spaet?.wildcard[0].namen).toHaveLength(1);
+		expect(JSON.stringify(spaet)).not.toContain('Herren R4–R6 B');
 	});
 
 	test('A-ANMELDUNG-10, FR-08: ein laufender Antrag bleibt nach Klassierungsänderung unter wildcard', async () => {

@@ -42,14 +42,19 @@ async function einloggen(): Promise<AngemeldetesKonto> {
 async function neuerAnlass(schluss = new Date('2099-03-16T22:59:00Z'), mitEssen = false) {
 	const admin = await legeMitgliedAn(db);
 	const titel = `Anlass ${randomUUID()}`;
-	const id = await legeAnlassAn(db, admin.mitgliedId, {
-		titel,
-		beginn: new Date('2099-03-19T18:30:00Z'),
-		ort: 'Clubhaus',
-		einladung: 'Traktanden',
-		anmeldeschluss: schluss,
-		mitEssen
-	});
+	const id = await legeAnlassAn(
+		db,
+		admin.mitgliedId,
+		{
+			titel,
+			beginn: new Date('2099-03-19T18:30:00Z'),
+			ort: 'Clubhaus',
+			einladung: 'Traktanden',
+			anmeldeschluss: schluss,
+			mitEssen
+		},
+		new Date()
+	);
 	return { id, titel };
 }
 

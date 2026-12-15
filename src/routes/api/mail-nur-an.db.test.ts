@@ -136,12 +136,16 @@ async function offenesTurnier(kontaktMitgliedId: number) {
 	const db = holeDb();
 	for (;;) {
 		const jahr = naechstesJahr();
-		const t = await legeTurnierAn(db, {
-			jahr,
-			name: `Clubmeisterschaft ${jahr}`,
-			anmeldeschluss: `${jahr}-05-31`,
-			nummern: []
-		});
+		const t = await legeTurnierAn(
+			db,
+			{
+				jahr,
+				name: `Clubmeisterschaft ${jahr}`,
+				anmeldeschluss: `${jahr}-05-31`,
+				nummern: []
+			},
+			new Date()
+		);
 		if (t.ergebnis !== 'ok') continue;
 		const k = await legeKategorieAn(db, t.id, {
 			name: 'Herren R1–R5',

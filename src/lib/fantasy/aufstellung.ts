@@ -3,9 +3,7 @@
 // würde. Reine Funktionen; sie ändern nie den Stand, den sie bekommen.
 import type { Aufstellung, PlatzWahl } from './api.ts';
 import type { PlatzEntwurf } from './anzeige.ts';
-
-/** Höchstens so viele Teams in einer Aufstellung; spielen weniger, wählt man alle. */
-export const MAX_TEAMS = 6;
+import { MAX_TEAMS } from './grenzen.ts';
 
 /** Wie viele Teams man in dieser Runde wählt. */
 const zuWaehlen = (teamIds: readonly number[]): number => Math.min(MAX_TEAMS, teamIds.length);

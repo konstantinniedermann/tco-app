@@ -16,15 +16,18 @@
 		fehlt,
 		geaendert,
 		hinweisText,
-		MAX_TEAMS,
 		MELDUNG,
 		startPlaetze,
 		zumSpeichern
 	} from '../../lib/fantasy/aufstellung.ts';
+	import { MAX_TEAMS } from '../../lib/fantasy/grenzen.ts';
 	import { leiteUmNachAktion } from '../../lib/login/waechter.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+
+	// «Ansicht als …»: die Aufstellung nur lesen, nichts ist bedienbar.
+	const nurAnsehen = $derived(data.ansicht !== null);
 
 	// Nach dem Speichern zeigt die Seite die Antwort des Servers, ohne neu zu laden.
 	let fantasy = $derived(data.fantasy);
@@ -195,7 +198,9 @@
 			Du kannst jederzeit einsteigen, solange eine Runde offen ist. Du startest in Runde {fantasy
 				.runde.nummer} mit 0 Punkten.
 		</p>
-		<a class="taste-neben" href={resolve('/fantasy/mitmachen')}>Mitmachen</a>
+		{#if !nurAnsehen}
+			<a class="taste-neben" href={resolve('/fantasy/mitmachen')}>Mitmachen</a>
+		{/if}
 	</section>
 	{#if letzte}
 		<section class="karte" aria-labelledby="letzte-titel">
@@ -241,17 +246,20 @@
 			</h2>
 			{#if gespeichert}
 				<span class="plakette plakette-ok">gespeichert</span>
-			{:else}
+			{:else if !nurAnsehen}
 				<span class="plakette plakette-offen">{zuWaehlen - offen} von {zuWaehlen}</span>
 			{/if}
 		</div>
-		<p class="leise">{hinweis}</p>
+		{#if !nurAnsehen}<p class="leise">{hinweis}</p>{/if}
 		{#if meldung}<p class="fehler" role="alert">{meldung}</p>{/if}
 		{#each zeilen as zeile (zeile.teamId)}
-			<Platzzeile {zeile} onclick={(e) => oeffne(zeile.teamId, e.currentTarget)} />
+			<Platzzeile
+				{zeile}
+				onclick={nurAnsehen ? undefined : (e) => oeffne(zeile.teamId, e.currentTarget)}
+			/>
 		{/each}
 	</section>
-	{#if !gespeichert}
+	{#if !gespeichert && !nurAnsehen}
 		<button type="button" class="taste-haupt taste-breit" onclick={speichern} disabled={laeuft}
 			>Aufstellung speichern</button
 		>
@@ -278,11 +286,13 @@
 			>
 		</section>
 	{/if}
-	<SpielerBlatt
-		bind:this={blatt}
-		{teams}
-		{plaetze}
-		runde={fantasy.runde.nummer}
-		onuebernehmen={(neu) => (plaetze = neu)}
-	/>
+	{#if !nurAnsehen}
+		<SpielerBlatt
+			bind:this={blatt}
+			{teams}
+			{plaetze}
+			runde={fantasy.runde.nummer}
+			onuebernehmen={(neu) => (plaetze = neu)}
+		/>
+	{/if}
 {/if}

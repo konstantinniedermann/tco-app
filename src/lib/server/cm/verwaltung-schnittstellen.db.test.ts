@@ -69,7 +69,7 @@ function baue(jetzt: Date = start) {
 		mailer: async (n) => {
 			post.push(n);
 		},
-		bremsen: erstelleBremsen(),
+		bremsen: erstelleBremsen(() => Date.now()),
 		jetzt: () => start
 	});
 	const d: MitteilungAdminDienste = {
@@ -142,12 +142,16 @@ async function kategorieIn(turnierId: number, name: string, teil: Partial<Katego
 async function cmTurnier(kategorien: [string, Partial<KategorieWerte>?][], offen = true) {
 	for (;;) {
 		const jahr = naechstesJahr();
-		const r = await legeTurnierAn(db, {
-			jahr,
-			name: `Clubmeisterschaft ${jahr}`,
-			anmeldeschluss: `${jahr}-05-31`,
-			nummern: []
-		});
+		const r = await legeTurnierAn(
+			db,
+			{
+				jahr,
+				name: `Clubmeisterschaft ${jahr}`,
+				anmeldeschluss: `${jahr}-05-31`,
+				nummern: []
+			},
+			new Date()
+		);
 		if (r.ergebnis !== 'ok') continue;
 		const ids: number[] = [];
 		for (const [name, teil] of kategorien) ids.push(await kategorieIn(r.id, name, teil));

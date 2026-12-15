@@ -10,14 +10,8 @@
 	import { tick } from 'svelte';
 	import type { WaehlbaresTeam } from './api.ts';
 	import { punkteText, type PlatzEntwurf } from './anzeige.ts';
-	import {
-		MAX_TEAMS,
-		MELDUNG,
-		nimmTeamRaus,
-		setzeCaptain,
-		waehleSpieler,
-		zuViele
-	} from './aufstellung.ts';
+	import { MELDUNG, nimmTeamRaus, setzeCaptain, waehleSpieler, zuViele } from './aufstellung.ts';
+	import { MAX_TEAMS } from './grenzen.ts';
 
 	type Props = {
 		teams: WaehlbaresTeam[];

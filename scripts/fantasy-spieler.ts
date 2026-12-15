@@ -1,6 +1,7 @@
 // Serverbefehl für TCO Fantasy: Handliste für Teams ohne Vorsaison.
 // `--liste` zeigt diese Teams und die TCO-Spieler mit Personennummer; `--team <nr> --spieler <a,b,…>`
-// ersetzt die Handliste des Teams (leere Angabe `--spieler ''` löscht sie).
+// ersetzt die Handliste des Teams (leere Angabe `--spieler ''` löscht sie) und legt die
+// Fantasy-Schlüssel gleich an (sonst erst der stündliche Lauf).
 // Auf Live: `docker compose exec app node scripts/fantasy-spieler.ts --liste` (siehe betrieb/README.md);
 // lokal über `make fantasy-spieler ARGS='--liste'`.
 // Die Liste nennt Namen und Personennummern mit Absicht (Terminal der Projektleitung, kein Log);
@@ -8,6 +9,7 @@
 import { parseArgs } from 'node:util';
 import { erstelleDb, type Db } from '../src/lib/server/db/index.ts';
 import { ladeFantasySaison } from '../src/lib/server/fantasy/runde.ts';
+import { legeSchluesselAn } from '../src/lib/server/fantasy/spieler.ts';
 import {
 	ladeKandidaten,
 	ladeTeamsOhneVorsaison,
@@ -80,6 +82,16 @@ export async function fantasySpieler(args: string[], db: Db): Promise<void> {
 		}
 		const r = await setzeVorgabe(db, saison, teamId, stIds);
 		if (r === 'ok') {
+			// Die neuen Spieler sind sofort wählbar, nicht erst nach dem stündlichen Lauf. Scheitert das,
+			// ist die Handliste trotzdem gesetzt: kein Abbruch, der stündliche Lauf holt die Schlüssel nach.
+			try {
+				await legeSchluesselAn(db);
+			} catch {
+				console.log(
+					'fantasy-spieler: Handliste gesetzt, Schlüssel folgen mit dem stündlichen Lauf'
+				);
+				return;
+			}
 			console.log(`fantasy-spieler: Handliste gesetzt (${new Set(stIds).size} Spieler)`);
 			return;
 		}

@@ -37,7 +37,7 @@ export type EmailWechselAbh = {
 	kontakt: string;
 	mailer: Mailer;
 	bremsen: Bremsen;
-	jetzt?: () => Date;
+	jetzt: () => Date;
 };
 
 export type Wechsel = {
@@ -105,8 +105,7 @@ export class WechselSpeicher {
 // Annahme K-19.1: Das Mitglied ändert seine E-Mail-Adresse (das Login) selbst, bestätigt mit je
 // einem Code an die bisherige und an die neue Adresse (SI-09).
 export function erstelleEmailWechselDienst(abh: EmailWechselAbh): EmailWechselDienst {
-	const { db, schluessel, kontakt, bremsen } = abh;
-	const jetzt = abh.jetzt ?? (() => new Date());
+	const { db, schluessel, kontakt, bremsen, jetzt } = abh;
 	const speicher = new WechselSpeicher(() => jetzt().getTime());
 	// Abgelaufene Wechsel (mit der neuen Adresse) bleiben nicht liegen, auch ohne weiteren Zugriff.
 	setInterval(() => speicher.raeumeAuf(), AUFRAEUMEN_MS).unref();

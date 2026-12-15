@@ -30,6 +30,8 @@
 	const aufstellung = $derived(angezeigt.aufstellung);
 
 	const eigene = $derived(data.eigene);
+	// Die eigene Teilnahme hat für die Runde der Adresse keine Aufstellung (eigene Reiter bleiben).
+	const keine = $derived(data.keine && !aufstellung);
 	// Wer die Person ist und wo sie in der Runde steht, nennt die Aufstellung der gezeigten Runde.
 	const person = $derived(aufstellung?.person ?? null);
 	const rundeDaten = $derived(aufstellung?.rundeStand ?? null);
@@ -77,7 +79,7 @@
 	// Verlauf und ohne Seitenwechsel (der würde die Seite nach oben rollen). Die Runde steht auch im
 	// Zustand des Verlaufs: Vor und Zurück im Browser zeigen die Seite der ersten Adresse, mit diesem
 	// Zustand; die Seite lädt dann die Runde nach. Eine ältere Antwort, die nach einer neueren
-	// eintrifft, zählt nicht; ohne Aufstellung bleibt die Runde.
+	// eintrifft, zählt nicht; ohne Aufstellung (auch `keine`) bleibt die Runde.
 	let anfrage = 0;
 	// Neues `data` oder eine andere Seite: Eine Antwort, die noch unterwegs ist, zählt nicht mehr
 	// (sie ersetzte sonst die Adresse der Seite, die jetzt steht).
@@ -107,7 +109,7 @@
 		const antwort = await holeFantasyAufstellung(data.teilnahme, wahl.nummer);
 		if (diese !== anfrage) return 'nichts';
 		vorrat = { nummer: wahl.nummer, antwort };
-		return antwort.art === 'ok' ? 'gleiten' : 'sofort';
+		return antwort.art === 'ok' && !('keine' in antwort.daten) ? 'gleiten' : 'sofort';
 	}
 
 	async function zeige(nummer: number, mitAdresse: boolean) {
@@ -118,7 +120,7 @@
 		const r = geholt ?? (await holeFantasyAufstellung(teilnahme, nummer));
 		if (diese !== anfrage) return;
 		if (await leiteUmNachAktion(r)) return;
-		if (r.art !== 'ok') return;
+		if (r.art !== 'ok' || 'keine' in r.daten) return;
 		angezeigt = { runde: nummer, aufstellung: r.daten };
 		if (!mitAdresse) return;
 		await replaceState(
@@ -143,7 +145,10 @@
 	<Zurueck href={resolve('/fantasy/rangliste')} text="Rangliste" />
 {/if}
 
-{#if !aufstellung}
+{#if keine}
+	<h1 data-kopftitel={kopftitel}>Aufstellung</h1>
+	<p>Für Runde {runde} hast du keine Aufstellung.</p>
+{:else if !aufstellung}
 	<h1 data-kopftitel={kopftitel}>Aufstellung</h1>
 	<p>Für diese Runde gibt es keine Aufstellung.</p>
 {:else}

@@ -21,15 +21,16 @@ const STUNDE = 3_600_000;
 export const BEISPIEL_SAISON = 2027;
 
 /**
- * Das Mitglied spielt in der Beispiel-Saison (`BEISPIEL_SAISON`) seit Runde 1 mit und hat für Runde 1
- * eine eigene Aufstellung: je Team die ersten beiden wählbaren Spieler, Captain im ersten Team.
- * Runde 2 und die offene Runde 3 übernehmen sie. Gibt die Nummer der Teilnahme zurück.
+ * Das Mitglied spielt in der Beispiel-Saison (`BEISPIEL_SAISON`) seit Runde `ab` (Standard 1) mit und
+ * hat für diese Runde eine eigene Aufstellung: je Team die ersten beiden wählbaren Spieler, Captain im
+ * ersten Team. Die Runden danach bis zur offenen Runde 3 übernehmen sie; die Runden davor haben keine.
+ * Gibt die Nummer der Teilnahme zurück.
  */
-export async function spieltBeispielSaisonMit(mitgliedId: number): Promise<number> {
+export async function spieltBeispielSaisonMit(mitgliedId: number, ab = 1): Promise<number> {
 	const { db } = hole();
 	const saison = BEISPIEL_SAISON;
-	const runde = (await ladeRunden(db, saison)).find((r) => r.nummer === 1);
-	if (!runde) throw new Error('Beispiel-Saison ohne Runde 1');
+	const runde = (await ladeRunden(db, saison)).find((r) => r.nummer === ab);
+	if (!runde) throw new Error('Beispiel-Saison ohne diese Runde');
 	const teams = (await ladeWaehlbareTeams(db, saison, runde))
 		.filter((t) => t.spieler.length >= 2)
 		.slice(0, MAX_PLAETZE);
@@ -41,7 +42,7 @@ export async function spieltBeispielSaisonMit(mitgliedId: number): Promise<numbe
 		.insert(fantasyAufstellung)
 		.values({
 			teilnahmeId: teilnahme.id,
-			runde: 1,
+			runde: ab,
 			gespeichertAm: new Date(runde.stichtag.getTime() - 12 * STUNDE)
 		})
 		.returning({ id: fantasyAufstellung.id });

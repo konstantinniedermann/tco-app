@@ -8,7 +8,8 @@ import {
 	legeKontoAn,
 	legeKontoMitBriefCodeAn,
 	legeRollenkontoMitBriefCodeAn,
-	schliesseLoginHilfen
+	schliesseLoginHilfen,
+	setzeAusgetreten
 } from './hilfen/login.ts';
 import {
 	beantrageWildcardDirekt,
@@ -623,5 +624,43 @@ test('PC: Anmeldungen einzeilig, Aktionen über «Ändern»', async ({ page }, i
 	await klassierung.getByRole('button', { name: 'Abbrechen' }).click();
 	await expect(klassierung).toBeHidden();
 	await expect(taste).toBeFocused();
+	expect(fehler).toEqual([]);
+});
+
+test('FR-46: Verschieben im Einzel ist für einen nicht mehr aktiven Spieler gesperrt', async ({
+	page
+}, info) => {
+	test.skip(info.project.name === 'desktop', 'nur Handy'); // skip: Nachweis der Sperre auf iPhone und Android genügt
+	test.setTimeout(120_000);
+	const fehler = sammleKonsolenfehler(page);
+	const {
+		jahr,
+		kategorieIds: [kategorieId]
+	} = await legeOffenesTurnierAn(KATEGORIEN);
+	const nachname = `Probe${randomUUID().slice(0, 6)}`;
+	const spieler = await legeKontoAn('Aaron', nachname);
+	await setzeSpielerangaben(spieler.mitgliedId, {
+		geschlecht: 'm',
+		jahrgang: 1985,
+		klassierung: 'R5'
+	});
+	const cm = await legeCmMitBriefCodeAn('Cyrill');
+	await meldeZurCmAn(kategorieId, spieler.mitgliedId);
+	// Er tritt nach der Anmeldung aus: Die Anmeldung bleibt, er ist nicht mehr aktiv.
+	await setzeAusgetreten(spieler.mitgliedId);
+	await oeffneKategorieAlsCm(page, cm, `Clubmeisterschaft ${jahr}`, 'Herren R1–R6');
+	await expect(zeile(page, nachname)).toContainText('ausgetreten');
+
+	await waehleAktion(page, zeile(page, nachname), 'Verschieben');
+	const verschieben = page.getByRole('dialog', { name: 'Verschieben' });
+	await expect(verschieben).toContainText(
+		'Der Spieler ist nicht mehr aktiv. Verschieben geht nicht; lösche die Anmeldung.'
+	);
+	await expect(verschieben.getByRole('radio')).toHaveCount(0);
+	await expect(
+		verschieben.getByRole('button', { name: 'Verschieben', exact: true })
+	).toBeDisabled();
+	await verschieben.getByRole('button', { name: 'Abbrechen' }).click();
+	await expect(verschieben).toBeHidden();
 	expect(fehler).toEqual([]);
 });

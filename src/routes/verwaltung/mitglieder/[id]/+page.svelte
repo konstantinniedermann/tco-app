@@ -140,12 +140,10 @@
 		}
 	}
 
-	// Neuer Brief-Code (A-LOGIN-01, RR-04): nur für aktive, nicht gesperrte Mitglieder mit Adresse.
+	// Neuer Brief-Code (A-LOGIN-01, RR-04): ob er geht und ob die Adresse fehlt, sagt der Server.
 	// Die Codes leben nur in diesem Zustand, nie in der Adresse oder im Speicher.
-	const adresseFehlt = $derived(
-		[angaben.strasse, angaben.plz, angaben.ort].some((w) => w.trim() === '')
-	);
-	const briefMoeglich = $derived(detail.status === 'aktiv' && detail.login.stand !== 'gesperrt');
+	const briefMoeglich = $derived(detail.brief.moeglich);
+	const adresseFehlt = $derived(detail.brief.adresseFehlt);
 	let briefe = $state.raw<AusgestellterBrief[] | null>(null);
 	let briefFehler = $state<string | null>(null);
 	let briefRueckfrage = $state<HTMLDialogElement>();

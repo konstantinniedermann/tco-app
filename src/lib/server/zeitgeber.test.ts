@@ -87,7 +87,7 @@ describe('starteZeitgeber', () => {
 		expect(neu).toHaveBeenCalledTimes(2);
 	});
 
-	const TEST = { name: 'test', fehler: 'Test fehlgeschlagen' };
+	const TEST = { name: 'test', melde: () => console.error('Test fehlgeschlagen') };
 
 	it('zwei Arten laufen nebeneinander, je mit eigenem Takt', async () => {
 		const a = vi.fn(async () => {});
@@ -99,7 +99,7 @@ describe('starteZeitgeber', () => {
 		expect(b).toHaveBeenCalledTimes(3);
 	});
 
-	it('ein Wurf loggt den festen Text der Art', async () => {
+	it('ein Wurf ruft die Meldung der Art, ohne Meldungstext', async () => {
 		const fehler = vi.spyOn(console, 'error').mockImplementation(() => {});
 		const b = vi.fn(async () => {
 			throw new Error('geheim');

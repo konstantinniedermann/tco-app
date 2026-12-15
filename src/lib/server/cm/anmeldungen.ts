@@ -237,6 +237,7 @@ export async function ladeCmAnsicht(
 	const imTurnierjahr = kontaktSichtbar(t.jahr, jetzt);
 	const anfragen = imTurnierjahr ? await offeneAnfragenAn(db, turnierId, mitgliedId) : [];
 
+	const status = wirksamerStatus(t.status, t.anmeldeschluss, jetzt);
 	const kategorien: CmKategorie[] = [];
 	const wildcard: CmKategorie[] = [];
 	if (fehlt.length === 0) {
@@ -266,7 +267,8 @@ export async function ladeCmAnsicht(
 				k.art === 'einzel' &&
 				(eigen?.status === 'beantragt' || (!eigen && wildcardEinzel(regel, spieler)))
 			) {
-				wildcard.push(eintrag);
+				// FR-08: Ist die Anmeldung nicht mehr offen, bleiben nur die eigenen Anträge.
+				if (status === 'offen' || eintrag.anmeldungId !== null) wildcard.push(eintrag);
 			} else if (eintrag.passt || eigen) kategorien.push(eintrag);
 		}
 		await fuelleNamen(
@@ -290,7 +292,7 @@ export async function ladeCmAnsicht(
 			jahr: t.jahr,
 			name: t.name,
 			anmeldeschluss: t.anmeldeschluss,
-			status: wirksamerStatus(t.status, t.anmeldeschluss, jetzt),
+			status,
 			anzahl: eigene.length,
 			anfragen: anfragen.length,
 			neueAntwort: gespraech.neueAntwort

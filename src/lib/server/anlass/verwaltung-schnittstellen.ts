@@ -22,7 +22,9 @@ export function postAdminAnlaesse(d: AdminDienste, e: AdminEreignis): Promise<Re
 	return schreibt(d, e, 'mitglieder', async (urheber, koerper) => {
 		const p = pruefeAnlass(koerper);
 		if (!p.ok) return antwort(400, { fehler: 'eingabe', felder: p.felder });
-		return antwort(201, { id: await legeAnlassAn(d.db, urheber.mitgliedId, p.werte) });
+		return antwort(201, {
+			id: await legeAnlassAn(d.db, urheber.mitgliedId, p.werte, jetzt(d))
+		});
 	});
 }
 

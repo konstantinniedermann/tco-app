@@ -7,7 +7,7 @@ import {
 } from '../../../../tests/hilfen/eigene-datenbank.ts';
 import { legeMitgliedAn } from '../../../../tests/hilfen/mitglieder.ts';
 import { erstelleDb } from '../db/index.ts';
-import { anlassAnmeldung, mitglied } from '../db/schema.ts';
+import { anlass, anlassAnmeldung, mitglied } from '../db/schema.ts';
 import type { AnlassWerte } from './angaben.ts';
 import {
 	aendereAnlass,
@@ -42,10 +42,21 @@ const JETZT = new Date('2099-03-01T10:00:00Z');
 async function neu(teil: Partial<AnlassWerte> = {}) {
 	const admin = await legeMitgliedAn(db);
 	const w = werte(teil);
-	return { id: await legeAnlassAn(db, admin.mitgliedId, w), w };
+	return { id: await legeAnlassAn(db, admin.mitgliedId, w, new Date()), w };
 }
 
 describe('Anlässe', () => {
+	test('#118: erstelltAm ist die gereichte Zeit, nicht die Uhr der Datenbank', async () => {
+		const admin = await legeMitgliedAn(db);
+		const angelegt = new Date('2026-03-01T08:00:00Z');
+		const id = await legeAnlassAn(db, admin.mitgliedId, werte(), angelegt);
+		const [a] = await db
+			.select({ erstelltAm: anlass.erstelltAm })
+			.from(anlass)
+			.where(eq(anlass.id, id));
+		expect(a.erstelltAm).toEqual(angelegt);
+	});
+
 	test('FR-27: kommende Anlässe für alle aktiven Mitglieder, vergangene nicht, nach Beginn sortiert', async () => {
 		const spaet = await neu({ beginn: new Date('2099-05-01T10:00:00Z') });
 		const frueh = await neu({ beginn: new Date('2099-04-01T10:00:00Z') });
@@ -259,7 +270,7 @@ describe('Anlässe', () => {
 			try {
 				const edb = eigene.db;
 				const admin = await legeMitgliedAn(edb, { nachname: 'Zzz' });
-				const id = await legeAnlassAn(edb, admin.mitgliedId, werte());
+				const id = await legeAnlassAn(edb, admin.mitgliedId, werte(), new Date());
 				const kommt = await legeMitgliedAn(edb, {
 					rufname: 'Hannes',
 					vorname: 'Johannes',
@@ -292,7 +303,7 @@ describe('Anlässe', () => {
 			try {
 				const edb = eigene.db;
 				const admin = await legeMitgliedAn(edb, { nachname: 'Zzz' });
-				const id = await legeAnlassAn(edb, admin.mitgliedId, werte());
+				const id = await legeAnlassAn(edb, admin.mitgliedId, werte(), new Date());
 				const aktiv = await legeMitgliedAn(edb, { nachname: 'Aaa' });
 				const weg = await legeMitgliedAn(edb, { nachname: 'Bbb' });
 				const vorgemerkt = await legeMitgliedAn(edb, { nachname: 'Ccc' });

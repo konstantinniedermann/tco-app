@@ -109,7 +109,8 @@ async function seed(): Promise<void> {
 			schluessel: einstellungen.codeSchluessel,
 			kontakt: einstellungen.kontakt,
 			mailer: async () => {},
-			bremsen: erstelleBremsen()
+			bremsen: erstelleBremsen(() => Date.now()),
+			jetzt: () => new Date()
 		});
 		console.log(`Erfundene Mitglieder: ${PERSONAS.map((m) => m.email).join(', ')}`);
 		console.log('Brief-Codes (nur lokal, 90 Tage gültig, je einmal verwendbar):');

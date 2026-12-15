@@ -56,6 +56,14 @@ halten ESLint und die Prüfskripte unter `scripts/` fest, ohne Fremdpaket (E-11)
   der obersten Schicht: Kein Modul unter `src/lib/server/` darf sie importieren (6.1 Punkte 2
   und 8). Dazu gilt die Regel der `CLAUDE.md`: Die Zeit kommt über die Dienste
   (`jetzt`), nie direkt aus `new Date()`.
+
+> **Nachtrag #118 (15.12.2026):** Die Sätze zur Uhr in diesem Punkt sind überholt. Es gibt nur
+> noch eine Uhr, sie entsteht in `src/lib/server/dienste.ts` (`jetzt` in den Diensten, `holeUhr`
+> für den Hook); kein Fachdienst und kein Hook setzt `new Date()` als Vorgabe, und ESLint verbietet
+> `new Date()` und `Date.now` unter `src/lib/server/` und in `src/hooks.server.ts` ausser in `dienste.ts` und in Tests. Auch `/api/sitzung`
+> geht über `dienste.ts` (`holeSitzungDienste`); ausgenommen bleiben `/api/status` und
+> `/api/kontakt`. Die Entscheidung selbst bleibt.
+
 - **Fehler:** eine Fehlerform `{ fehler, felder? }` und eine Liste der Fehlerwörter in
   `src/lib/fehler.ts`, die Server und Oberfläche teilen; Zusatzangaben nur, wo die Liste sie für
   ein Wort nennt (E-36).

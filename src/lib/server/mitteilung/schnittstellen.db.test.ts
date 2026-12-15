@@ -31,8 +31,12 @@ afterEach(() => {
 // Sitzungen mit einer Zeit wie in den übrigen Tests: Ein Login räumt Sitzungen auf, die ein Jahr
 // nicht genutzt wurden, und träfe mit 2099 die Sitzungen parallel laufender Tests.
 const SITZUNG_ZEIT = new Date('2026-11-02T12:00:00Z');
-const d: MitteilungDienste = { db, vapidOeffentlich: 'oeffentlicher-schluessel' };
-const dOhneVapid: MitteilungDienste = { db, vapidOeffentlich: null };
+const d: MitteilungDienste = {
+	db,
+	vapidOeffentlich: 'oeffentlicher-schluessel',
+	jetzt: () => new Date()
+};
+const dOhneVapid: MitteilungDienste = { db, vapidOeffentlich: null, jetzt: () => new Date() };
 
 async function einloggen(): Promise<AngemeldetesKonto> {
 	const m = await legeMitgliedAn(db, { vorname: 'Vreni', nachname: `Muster-${randomUUID()}` });

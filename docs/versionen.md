@@ -118,6 +118,7 @@ Versionsschema und Ablauf: [CI/CD und Release](ci-cd-und-release.md#versionen).
   `make e2e` brechen bei falscher Node-Version ab.
 - Werkzeug: Die CI teilt die E2E-Tests auf zwölf Läufe und baut das Image parallel zu den
   Prüfungen; ein Merge kommt mehr als doppelt so schnell auf Test. An der App ändert sich nichts.
+- Clubmeisterschaft: Verschieben im Einzel geht wie im Doppel nur noch für aktive Spieler. TCO Fantasy: In der «Ansicht als …» nur zum Lesen; die eigene Runde ohne Aufstellung bleibt bei den eigenen Reitern («Für Runde N hast du keine Aufstellung.»); die Erinnerung vor dem Stichtag zählt eine leere oder übernommene Aufstellung nicht mehr als eigene (#118).
 
 ## 0.24.0 — Interclub mit Push, Tabellen am PC, Rollen auf einer Seite
 

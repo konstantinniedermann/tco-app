@@ -44,12 +44,16 @@ async function aufbau(
 	});
 	for (;;) {
 		const jahr = naechstesJahr();
-		const t = await legeTurnierAn(db, {
-			jahr,
-			name: `Clubmeisterschaft ${jahr}`,
-			anmeldeschluss: `${jahr}-05-31`,
-			nummern: []
-		});
+		const t = await legeTurnierAn(
+			db,
+			{
+				jahr,
+				name: `Clubmeisterschaft ${jahr}`,
+				anmeldeschluss: `${jahr}-05-31`,
+				nummern: []
+			},
+			new Date()
+		);
 		if (t.ergebnis !== 'ok') continue;
 		await db
 			.update(turnier)

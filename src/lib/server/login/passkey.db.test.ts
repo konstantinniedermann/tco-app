@@ -548,7 +548,7 @@ describe('Passkeys verwalten', () => {
 			schluessel: 'x'.repeat(40),
 			kontakt: 'kontakt@example.org',
 			mailer: async () => {},
-			bremsen: erstelleBremsen(),
+			bremsen: erstelleBremsen(() => Date.now()),
 			jetzt: () => start
 		});
 		const { code } = await login.stelleBriefCodeAus(kontoId);
