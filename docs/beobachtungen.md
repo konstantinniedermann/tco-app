@@ -261,6 +261,9 @@ FR-46 sagt nicht, welche Seite recht hat.
 **Einschätzung:** Nur der CM-Admin kann es, Schaden gering. Entscheid nötig: Server prüft auch im Einzel
 (dann Test zuerst), oder die Sperre in der Oberfläche fällt. Verstösst gegen «Ausblenden ist kein Schutz».
 
+**Entscheid PL 15.12.2026:** Der Server prüft auch im Einzel, wie im Doppel. Kommt in den Branch der
+Bereinigung (Eintrag «Bereinigung Oberfläche/Server» unten).
+
 ### 2026-12-15 — Oberfläche spiegelt Serverregeln, die auseinanderlaufen können
 
 **Thema:** Bauregeln
@@ -303,6 +306,10 @@ drei Abfragen aus den Schnittstellen verschieben und danach Lint-Regeln ohne Aus
 Runde, sichert die Regeln künftig maschinell. Die drei Routen bleiben dokumentierte Ausnahme, ausser die
 Prüfregel soll ohne Ausnahme gelten.
 
+**Entscheid PL 15.12.2026:** Der Löschlauf loggt nur die Anzahl der Konten, keine Mitglied-IDs (Kommentar
+in `loeschung.ts` anpassen; SI-05 verlangt keine IDs). Danach gilt die Log-Regel ohne Ausnahme ausser dem
+begrenzten Fehlercode in `status.ts`.
+
 ### 2026-12-15 — Grosse Dateien und Kopien, für den nächsten Umbau der Seite
 
 **Thema:** Bauregeln
@@ -322,3 +329,21 @@ mehrfach gepflegt. Eine Regeländerung beim Push-Empfänger muss an vier Stellen
 
 **Einschätzung:** Kein eigener Umbau. Jeweils mitnehmen, wenn an der Seite oder am Thema ohnehin gearbeitet
 wird; Ausnahme Push-Versand: bei der nächsten Änderung an Benachrichtigungen zuerst zusammenführen.
+
+### 2026-12-15 — Bereinigung Oberfläche/Server: in einem Branch, neue Session
+
+**Thema:** Bauregeln
+
+**Fundort:** die vier Einträge vom 15.12.2026 oben (Uhr, Verschieben im Einzel, Spiegel von Serverregeln,
+Prüfskripte)
+
+**Beobachtung:** Der PL hat entschieden, die kleinen Punkte gebündelt in einem `refactor/`-Branch zu
+bereinigen, in einer frischen Session mit Test zuerst: Ersatz-Uhr entfernen und Lint-Regel; Verschieben im
+Einzel prüft den Status; Löschlauf loggt nur die Anzahl; Werte, die die Oberfläche nachrechnet, liefert der
+Server (Grenze «3», Wildcard-Filter, Fristen und Zustand der Mitgliedschaft, `briefMoeglich`); Fantasy in
+der «Ansicht als …»; Abfragen aus `admin/`- und `profil/schnittstellen.ts` verschieben, dann Prüfregeln.
+Nicht dabei: der Eintrag «Grosse Dateien und Kopien» (bleibt beim nächsten Umbau).
+
+**Ursprung:** Entscheid PL nach der Prüfung über alle Dateien
+
+**Einschätzung:** Etwa eine Session. Die Einträge oben werden mit dem Merge des Branches erledigt.
