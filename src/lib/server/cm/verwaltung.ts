@@ -280,7 +280,8 @@ export async function meldeVonHandAn(
 /**
  * FR-46: eine aktive Einzel-Anmeldung in eine andere Einzel-Kategorie desselben Turniers
  * verschieben; danach ist sie bestätigt, auch ein Antrag (der CM-Admin hat entschieden). Bei
- * «voll» zählt die verschobene nicht mit. Sperren: Mitglied, Zielkategorie, Anmeldung.
+ * «voll» zählt die verschobene nicht mit. Wer nicht *aktiv* ist, bleibt in seiner Kategorie
+ * (`nicht-gefunden`, wie im Doppel). Sperren: Mitglied, Zielkategorie, Anmeldung.
  */
 export async function verschiebe(
 	db: Db,
@@ -298,7 +299,7 @@ export async function verschiebe(
 > {
 	return db.transaction(async (tx) => {
 		const m = await sperreSpielerDer(tx, anmeldungId);
-		if (!m) return 'nicht-gefunden';
+		if (m?.status !== 'aktiv') return 'nicht-gefunden';
 		const ziel = await sperreKategorie(tx, zielKategorieId);
 		if (!ziel) return 'nicht-gefunden';
 		const a = await sperreAnmeldung(tx, anmeldungId, m.id);

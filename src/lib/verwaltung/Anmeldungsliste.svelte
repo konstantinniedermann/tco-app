@@ -28,7 +28,8 @@
 		anmeldungStatus,
 		anmeldungenText,
 		mitgliedVermerk,
-		spielerGeschlechtText
+		spielerGeschlechtText,
+		verschiebenGesperrt
 	} from './turnier-anzeige.ts';
 
 	type Dialog = ReturnType<typeof Aktionsdialog>;
@@ -87,6 +88,9 @@
 		mitgliedId = null;
 		oeffne(anmelden, null);
 	}
+
+	// Ist der Spieler nicht mehr aktiv, lehnt der Server das Verschieben ab; der Dialog sagt es vorher.
+	const verschiebenSperre = $derived(gewaehlt ? verschiebenGesperrt([gewaehlt]) : null);
 
 	function oeffneVerschieben(z: AnmeldungZeile) {
 		zielId = null;
@@ -265,7 +269,7 @@
 		titel="Verschieben"
 		taste="Verschieben"
 		trotzdemTaste="Trotzdem verschieben"
-		bereit={zielId !== null}
+		bereit={zielId !== null && verschiebenSperre === null}
 		ohneHaupttaste={andere.length === 0}
 		benachrichtigen={{ standard: true }}
 		aktion={(trotzdem, benachrichtigen) =>
@@ -284,7 +288,9 @@
 			{#if z.status === 'beantragt'}
 				<p>Der Antrag gilt danach als bestätigt.</p>
 			{/if}
-			{#if andere.length === 0}
+			{#if verschiebenSperre}
+				<p>{verschiebenSperre}</p>
+			{:else if andere.length === 0}
 				<p>Es gibt keine andere aktive Einzel-Kategorie.</p>
 			{:else}
 				<fieldset class="auswahl-gruppe">
