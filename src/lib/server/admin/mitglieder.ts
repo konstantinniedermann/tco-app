@@ -5,7 +5,8 @@ import { nameEnthaelt } from '../namen.ts';
 import { beendeAlleSitzungen, sitzungAbgelaufen } from '../login/sitzung.ts';
 import { FAIRGATE_FELDER, FELDER, type Angaben, type Feld } from './angaben.ts';
 import { ladeMitgliedEinstellungen, type MitgliedEinstellungen } from './mitglied-einstellungen.ts';
-import { loeschtAm } from './mitgliedschaft.ts';
+import { adresseFehlt, briefMoeglich } from './briefe.ts';
+import { fristenVorschau, loeschtAm } from './mitgliedschaft.ts';
 import { ladeRollen, type Rolle } from './rollen.ts';
 import {
 	geaenderteFelder,
@@ -29,6 +30,13 @@ export type Listenzeile = {
 	login: LoginStand;
 };
 
+/** Daten zu Austritt und Löschung; `loeschtAm` nur bei `ausgetreten` und `vorgemerkt`. */
+export type Mitgliedschaft = {
+	austrittAm: Date | null;
+	vorgemerktAm: Date | null;
+	loeschtAm: Date | null;
+};
+
 export type Detail = {
 	id: number;
 	kontoId: number;
@@ -43,8 +51,15 @@ export type Detail = {
 		geraete: number;
 		zuletztGenutzt: Date | null;
 	};
-	/** Daten zu Austritt und Löschung; `loeschtAm` nur bei `ausgetreten` und `vorgemerkt`. */
-	mitgliedschaft: { austrittAm: Date | null; vorgemerktAm: Date | null; loeschtAm: Date | null };
+	mitgliedschaft: Mitgliedschaft & {
+		/** Zustand vor dem Vormerken (nur bei `vorgemerkt`): dorthin geht «rückgängig». */
+		statusVorher: 'aktiv' | 'ausgetreten' | null;
+		/** Vorschau für die Rückfragen (`fristenVorschau`): Zürcher Kalendertage `YYYY-MM-DD`. */
+		wiedereintrittBis: string;
+		loeschungBei: string;
+	};
+	/** Neuer Brief-Code: `moeglich` nach der Regel der Briefe; dafür fehlt vielleicht die Adresse. */
+	brief: { moeglich: boolean; adresseFehlt: boolean };
 	/** Stand der Einstellungen des Mitglieds, für Hilfe bei Problemen. */
 	einstellungen: MitgliedEinstellungen;
 	verlauf: VerlaufZeile[];
@@ -256,7 +271,13 @@ export async function ladeMitglied(db: Db, id: number, jetzt: Date): Promise<Det
 		mitgliedschaft: {
 			austrittAm,
 			vorgemerktAm,
-			loeschtAm: loeschtAm({ status, austrittAm, vorgemerktAm })
+			loeschtAm: loeschtAm({ status, austrittAm, vorgemerktAm }),
+			statusVorher: zeile.m.statusVorher as Detail['mitgliedschaft']['statusVorher'],
+			...fristenVorschau(jetzt)
+		},
+		brief: {
+			moeglich: briefMoeglich({ status, gesperrt: zeile.k.gesperrt }),
+			adresseFehlt: adresseFehlt(zeile.m)
 		},
 		einstellungen,
 		verlauf: verlauf.slice(0, VERLAUF_GRENZE),

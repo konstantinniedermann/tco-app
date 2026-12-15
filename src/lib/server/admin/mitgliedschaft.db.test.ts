@@ -569,14 +569,71 @@ describe('loeschtAm', () => {
 		expect((await ladeMitglied(db, m.mitgliedId, jetzt))?.mitgliedschaft).toEqual({
 			austrittAm: null,
 			vorgemerktAm: null,
-			loeschtAm: null
+			loeschtAm: null,
+			statusVorher: null,
+			wiedereintrittBis: '2027-11-07',
+			loeschungBei: '2026-11-14'
 		});
 		await erfasseAustritt(db, urheber, m.mitgliedId, jetzt);
 		expect((await ladeMitglied(db, m.mitgliedId, jetzt))?.mitgliedschaft).toEqual({
 			austrittAm: jetzt,
 			vorgemerktAm: null,
-			loeschtAm: new Date('2027-11-07T08:00:00Z')
+			loeschtAm: new Date('2027-11-07T08:00:00Z'),
+			statusVorher: null,
+			wiedereintrittBis: '2027-11-07',
+			loeschungBei: '2026-11-14'
 		});
+	});
+});
+
+// Die Rückfragen der Mitgliedsseite zeigen, was der Server rechnet; die Seite rechnet nicht selbst.
+describe('Mitglied-Detail: Vorschau der Fristen, Zustand davor, Brief', () => {
+	const detail = async (id: number, t = jetzt) => (await ladeMitglied(db, id, t))!;
+
+	test('Vorschau: Zürcher Kalendertag von heute + 1 Jahr und + 7 Tage', async () => {
+		const m = await legeMitgliedAn(db);
+		// 28.2.2026 23:30 UTC ist in Zürich schon der 1. März.
+		expect(
+			(await detail(m.mitgliedId, new Date('2026-02-28T23:30:00Z'))).mitgliedschaft
+		).toMatchObject({
+			wiedereintrittBis: '2027-03-01',
+			loeschungBei: '2026-03-08'
+		});
+	});
+
+	test('Vorschau am 29. Februar: derselbe Tag, den der echte Austritt als Frist bekommt', async () => {
+		const m = await legeMitgliedAn(db);
+		const t = new Date('2028-02-29T10:00:00Z');
+		const vorschau = (await detail(m.mitgliedId, t)).mitgliedschaft;
+		expect(vorschau).toMatchObject({ wiedereintrittBis: '2029-03-01', loeschungBei: '2028-03-07' });
+		await erfasseAustritt(db, urheber, m.mitgliedId, t);
+		const echt = (await detail(m.mitgliedId, t)).mitgliedschaft.loeschtAm!;
+		expect(utcZuZuerich(echt).slice(0, 10)).toBe(vorschau.wiedereintrittBis);
+	});
+
+	test('statusVorher: vorgemerkt aus ausgetreten bzw. aus aktiv', async () => {
+		const a = await legeMitgliedAn(db);
+		await erfasseAustritt(db, urheber, a.mitgliedId, jetzt);
+		await merkeZumLoeschenVor(db, urheber, a.mitgliedId, jetzt);
+		expect((await detail(a.mitgliedId)).mitgliedschaft.statusVorher).toBe('ausgetreten');
+
+		const b = await legeMitgliedAn(db);
+		await merkeZumLoeschenVor(db, urheber, b.mitgliedId, jetzt);
+		expect((await detail(b.mitgliedId)).mitgliedschaft.statusVorher).toBe('aktiv');
+	});
+
+	test('Brief: möglich für aktiv und nicht gesperrt; ohne PLZ fehlt die Adresse', async () => {
+		const m = await legeMitgliedAn(db);
+		expect((await detail(m.mitgliedId)).brief).toEqual({ moeglich: true, adresseFehlt: false });
+
+		await db.update(mitglied).set({ plz: '' }).where(eq(mitglied.id, m.mitgliedId));
+		expect((await detail(m.mitgliedId)).brief).toEqual({ moeglich: true, adresseFehlt: true });
+
+		const gesperrt = await legeMitgliedAn(db, { gesperrt: true });
+		expect((await detail(gesperrt.mitgliedId)).brief.moeglich).toBe(false);
+
+		const ausgetreten = await legeMitgliedAn(db, { status: 'ausgetreten' });
+		expect((await detail(ausgetreten.mitgliedId)).brief.moeglich).toBe(false);
 	});
 });
 

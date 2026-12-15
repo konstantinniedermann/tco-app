@@ -25,7 +25,7 @@ import { neuesteEintraege } from '../fantasy/spieler.ts';
 import { ladeAufstellungenDerSaison, waehleGueltige } from '../fantasy/aufstellung.ts';
 import { ladeWertung } from '../fantasy/wertung.ts';
 import { ladeAlleGefolgtenTeams, type GefolgtesTeamSeit } from '../interclub/folgen.ts';
-import { ladeMitglied, type Detail, type MitgliedStatus } from './mitglieder.ts';
+import { ladeMitglied, type MitgliedStatus, type Mitgliedschaft } from './mitglieder.ts';
 import type { AnsichtRolle, Rolle } from './rollen.ts';
 import { sitzungAbgelaufen } from '../login/sitzung.ts';
 import type { Aktion } from './verlauf.ts';
@@ -44,7 +44,7 @@ export type Auskunft = {
 	/** Markierung «für Fairgate offen seit» (Annahme K-19.2); `null`, wenn nichts offen ist. */
 	fairgateOffenSeit: Date | null;
 	status: MitgliedStatus;
-	mitgliedschaft: Detail['mitgliedschaft'];
+	mitgliedschaft: Mitgliedschaft;
 	rollen: Rolle[];
 	/** Themen, zu denen das Mitglied Mitteilungen erhält (FR-41). */
 	themen: Thema[];
@@ -382,7 +382,12 @@ export async function ladeAuskunft(db: Db, id: number, jetzt: Date): Promise<Aus
 		klassierung: zusatz.klassierung,
 		fairgateOffenSeit: zusatz.fairgateOffenSeit,
 		status: m.status,
-		mitgliedschaft: m.mitgliedschaft,
+		// Nur die gespeicherten Daten; Vorschau und Zustand davor dienen der Mitgliedsseite.
+		mitgliedschaft: {
+			austrittAm: m.mitgliedschaft.austrittAm,
+			vorgemerktAm: m.mitgliedschaft.vorgemerktAm,
+			loeschtAm: m.mitgliedschaft.loeschtAm
+		},
 		rollen: m.rollen,
 		themen,
 		interclubTeams,

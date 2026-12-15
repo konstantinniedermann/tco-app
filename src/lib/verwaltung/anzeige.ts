@@ -222,19 +222,6 @@ export function datumZeitText(iso: string): string {
 	return `${t.day}.${t.month}.${t.year}, ${t.hour}:${t.minute}`;
 }
 
-// Zürcher Kalendertag von `jetzt`, um Jahre und Tage verschoben (Überlauf: 29.2. wird 1.3.).
-function verschoben(jetzt: Date, jahre: number, tage: number): string {
-	const t = Object.fromEntries(DATUM.formatToParts(jetzt).map((p) => [p.type, p.value]));
-	const d = new Date(Date.UTC(Number(t.year) + jahre, Number(t.month) - 1, Number(t.day) + tage));
-	return `${d.getUTCDate()}.${d.getUTCMonth() + 1}.${d.getUTCFullYear()}`;
-}
-
-/** Nur zur Anzeige in der Rückfrage: bis wann der Wiedereintritt ginge (Annahme K-38: ein Kalenderjahr). */
-export const wiedereintrittBis = (jetzt: Date) => verschoben(jetzt, 1, 0);
-
-/** Nur zur Anzeige in der Rückfrage: wann die Löschung fällig wird (Bedenkzeit sieben Tage). */
-export const loeschungAm = (jetzt: Date) => verschoben(jetzt, 0, 7);
-
 /** «Vorname Nachname» für Titel (die Auskunft liefert «Nachname, Vorname»). */
 export const auskunftTitel = (a: { vorname: string; nachname: string }) =>
 	`${a.vorname} ${a.nachname}`;

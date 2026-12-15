@@ -17,8 +17,6 @@ import {
 	datumZeitText,
 	tagText,
 	zeitText,
-	wiedereintrittBis,
-	loeschungAm,
 	auskunftTitel
 } from './anzeige.ts';
 
@@ -181,15 +179,11 @@ describe('Datumstexte der Mitgliedschaft (Schweizer Zeit)', () => {
 		expect(datumZeitText('2026-11-07T08:12:00Z')).toBe('7.11.2026, 09:12');
 	});
 
-	it('Frist des Wiedereintritts: ein Kalenderjahr, 29. Februar wird 1. März', () => {
-		expect(wiedereintrittBis(new Date('2026-11-07T10:00:00Z'))).toBe('7.11.2027');
-		expect(wiedereintrittBis(new Date('2026-11-07T23:30:00Z'))).toBe('8.11.2027');
-		expect(wiedereintrittBis(new Date('2028-02-29T10:00:00Z'))).toBe('1.3.2029');
-	});
-
-	it('Löschung nach der Bedenkzeit: sieben Tage', () => {
-		expect(loeschungAm(new Date('2026-11-07T10:00:00Z'))).toBe('14.11.2026');
-		expect(loeschungAm(new Date('2026-10-25T10:00:00Z'))).toBe('1.11.2026');
+	it('Kalendertag vom Server («2027-03-01», Vorschau der Fristen) als «1.3.2027»', () => {
+		expect(datumText('2027-03-01')).toBe('1.3.2027');
+		expect(datumText('2029-03-01')).toBe('1.3.2029');
+		expect(datumText('2026-11-14')).toBe('14.11.2026');
+		expect(datumText('2027-12-31')).toBe('31.12.2027');
 	});
 
 	it('Titel der Auskunft: Vorname Nachname', () => {

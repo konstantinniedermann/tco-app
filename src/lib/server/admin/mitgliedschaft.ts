@@ -61,6 +61,18 @@ export function loeschtAm(m: {
 	return null;
 }
 
+/**
+ * Nur zur Anzeige in den Rückfragen der Mitgliedsseite: der Zürcher Kalendertag (`YYYY-MM-DD`), bis
+ * zu dem ein Wiedereintritt ginge, wenn der Austritt `jetzt` erfasst würde, und an dem die Löschung
+ * fällig würde, wenn das Mitglied `jetzt` vorgemerkt würde. Gerechnet wie die echte Aktion
+ * (`loeschtAm`); die Aktion selbst rechnet mit ihrem eigenen Zeitpunkt.
+ */
+export function fristenVorschau(jetzt: Date): { wiedereintrittBis: string; loeschungBei: string } {
+	const tag = (status: 'ausgetreten' | 'vorgemerkt') =>
+		utcZuZuerich(loeschtAm({ status, austrittAm: jetzt, vorgemerktAm: jetzt })!).slice(0, 10);
+	return { wiedereintrittBis: tag('ausgetreten'), loeschungBei: tag('vorgemerkt') };
+}
+
 type Zeile = typeof mitglied.$inferSelect & { status: MitgliedStatus };
 
 const NOCHMALS = Symbol('nochmals');
