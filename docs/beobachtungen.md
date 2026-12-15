@@ -227,7 +227,10 @@ ist darum vertretbar. Vorschlag: abhaken, ausser die Testgruppe stolpert darübe
 
 **Fundort:** `src/lib/server/http.ts` → `jetzt`; Ersatz `?? (() => new Date())` in
 `profil/email-wechsel.ts`, `admin/zugang.ts`, `login/passkey.ts`, `login/dienst.ts`; Vorgabewert in
-`sitzung/schnittstellen.ts`; direkt in `src/hooks.server.ts` (Aufräumen und Festschreiben)
+`sitzung/schnittstellen.ts`; direkt in `src/hooks.server.ts` (Aufräumen und Festschreiben, dort auch
+`holeDb()` an `dienste.ts` vorbei); Datenbank-Uhr `defaultNow()` bei `anlass.erstelltAm` und
+`turnier.erstelltAm` (`db/schema.ts`), die `anlass/anlaesse.ts` und `turnier/turniere.ts` nicht setzen
+(Spalten werden nirgends gelesen)
 
 **Beobachtung:** Die Bauregel sagt «Die Zeit kommt über die Dienste (`jetzt`), nie direkt aus
 `new Date()`». Diese Stellen haben eine eigene Uhr als Ersatz, falls keine Zeit hineingereicht wird,
@@ -240,3 +243,82 @@ Issue, nur gelesen)
 nur, wenn ein Aufrufer sie vergisst. Vorschlag: Ersatz entfernen, `jetzt` zur Pflicht machen und eine
 Lint-Regel gegen `new Date()` ohne Argument unter `src/lib/server/` (ausser `dienste.ts`) setzen.
 Oberfläche (`.svelte`, `src/lib/fantasy/anzeige.ts`) ausgenommen, dort ist die Uhr des Geräts gewollt.
+
+### 2026-12-15 — Verschieben im Einzel prüft nicht, ob der Spieler noch aktiv ist
+
+**Thema:** Bauregeln
+
+**Fundort:** `src/lib/server/cm/verwaltung.ts` → `verschiebe` (lädt `mitglied.status`, prüft ihn nicht);
+`src/lib/verwaltung/turnier-anzeige.ts` → `verschiebenGesperrt` (Kommentar «der Server lehnt es sonst ab»)
+
+**Beobachtung:** Die Oberfläche sperrt das Verschieben, wenn ein Spieler nicht mehr aktiv ist. Im Doppel
+lehnt auch der Server ab (`verwaltung-doppel.ts` → `verschiebeDoppel`), im Einzel nicht. Wer die
+Schnittstelle direkt aufruft, kann eine Einzel-Anmeldung eines nicht aktiven Mitglieds verschieben.
+FR-46 sagt nicht, welche Seite recht hat.
+
+**Ursprung:** Prüfung der Trennung Oberfläche/Server über alle Dateien (Agent Verwaltung, nachgelesen)
+
+**Einschätzung:** Nur der CM-Admin kann es, Schaden gering. Entscheid nötig: Server prüft auch im Einzel
+(dann Test zuerst), oder die Sperre in der Oberfläche fällt. Verstösst gegen «Ausblenden ist kein Schutz».
+
+### 2026-12-15 — Oberfläche spiegelt Serverregeln, die auseinanderlaufen können
+
+**Thema:** Bauregeln
+
+**Fundort:** `src/lib/verwaltung/anzeige.ts` (Frist 1 Jahr, Bedenkzeit 7 Tage) und
+`Mitgliedschaft.svelte` (Zustand vor der Löschung aus `austrittAm` abgeleitet); `src/lib/fantasy/api.ts`
+(Antwortformen von Hand, ohne Typ vom Server, anders als `interclub/api.ts`); `src/lib/fantasy/aufstellung.ts`
+(`MAX_TEAMS`, ein Captain); `routes/clubmeisterschaft/[id]/+page.svelte` und `doppel/[kid]` («3 Anmeldungen»
+als fester Text statt `cm.grenze`); Wildcard-Filter nach Anmeldeschluss nur im Client und doppelt
+(`[id]/+page.svelte`, `lib/cm/api.ts`); `mitglieder/[id]/+page.svelte` (`briefMoeglich`)
+
+**Beobachtung:** Der Server setzt jede dieser Regeln selbst durch. Die Oberfläche rechnet sie aber mit
+eigenen Werten nach; ändert sich ein Wert nur auf dem Server, zeigt sie stillschweigend Falsches (z. B. ein
+falsches Datum in der Rückfrage zur Löschung). Dazu: Fantasy «Speichern» und «Mitmachen» erscheinen in der
+«Ansicht als …»; der Server weist ab, die Seite meldet «Das hat nicht geklappt» (Interclub blendet aus).
+
+**Ursprung:** Prüfung der Trennung Oberfläche/Server über alle Dateien (vier Agenten, 15.12.)
+
+**Einschätzung:** Kein Schutzproblem. Billig jetzt: «3» aus `grenze`, Wildcard-Filter auf den Server,
+Ansicht in Fantasy. Fristen und Zustand der Mitgliedschaft vom Server mitliefern lassen: wenig Aufwand,
+lohnt. Fantasy-Antworttypen vom Server ableiten: grösser, beim nächsten Fantasy-Issue.
+
+### 2026-12-15 — Prüfskripte decken drei Server-Bauregeln nicht ab
+
+**Thema:** Bauregeln
+
+**Fundort:** `scripts/pruefungen/bauregel.ts` (Routen ausserhalb `api/admin`); `admin/schnittstellen.ts` und
+`profil/schnittstellen.ts` (einzige Schnittstellen mit `db/schema.ts`/`drizzle-orm`); `admin/loeschung.ts`
+(Log mit Mitglied-IDs, laut Kommentar SI-05) und `status.ts` (Log mit Fehlercode)
+
+**Beobachtung:** Ausserhalb `api/admin` merkt keine Prüfung, wenn eine Route die Datenbank direkt holt oder
+die Antwort selbst baut (`/api/status`, `/api/kontakt`, `/api/sitzung` tun es, in `docs/arc42.md`
+festgehalten). Datenbankabfragen in Schnittstellen-Dateien und Logs mit variablem Inhalt fängt auch nichts
+ab. Die Logs der Löschung mit Mitglied-IDs widersprechen «Logs enthalten nur feste Texte» in der CLAUDE.md.
+
+**Ursprung:** Prüfung der Trennung Oberfläche/Server über alle Dateien (Agent Server, nachgelesen)
+
+**Einschätzung:** Entscheid des PL zum Log: nur Anzahl loggen oder Ausnahme in der CLAUDE.md nennen. Die
+drei Abfragen aus den Schnittstellen verschieben und danach Lint-Regeln ohne Ausnahme setzen: eine kleine
+Runde, sichert die Regeln künftig maschinell. Die drei Routen bleiben dokumentierte Ausnahme, ausser die
+Prüfregel soll ohne Ausnahme gelten.
+
+### 2026-12-15 — Grosse Dateien und Kopien, für den nächsten Umbau der Seite
+
+**Thema:** Bauregeln
+
+**Fundort:** Oberfläche: `routes/clubmeisterschaft/[id]/+page.svelte` (406 Zeilen Skript),
+`routes/profil/+page.svelte` (343, Datumsfunktionen mit Gerätezeitzone), `Anmeldungsliste.svelte` ↔
+`DoppelListe.svelte` (Dialoge und Hilfen doppelt), Rückfragen von Hand (Verwaltung: Kategorie, Mitglied,
+Anlass, Briefe, Einlesen; CM-Doppel-Seite; Interclub «Folgen»), Abmelde-Ablauf in `angaben` und `profil`
+kopiert. Server: `fantasy/schnittstellen.ts` (512 Zeilen, Sichtbarkeitsregel und Punkte in der
+Schnittstellen-Datei), `cm/anmeldungen.ts` (774), Push-Versand viermal gebaut (`mitteilung/meldung.ts`,
+`fantasy/melden.ts`, `interclub/melden.ts`, `mitteilung/empfaenger.ts`), «eigene Begegnung» fünfmal
+
+**Beobachtung:** Alles regelkonform (Bestand von Hand ist erlaubt), aber schwer zu überblicken oder
+mehrfach gepflegt. Eine Regeländerung beim Push-Empfänger muss an vier Stellen nachgezogen werden.
+
+**Ursprung:** Prüfung der Trennung Oberfläche/Server über alle Dateien (vier Agenten, 15.12.)
+
+**Einschätzung:** Kein eigener Umbau. Jeweils mitnehmen, wenn an der Seite oder am Thema ohnehin gearbeitet
+wird; Ausnahme Push-Versand: bei der nächsten Änderung an Benachrichtigungen zuerst zusammenführen.
