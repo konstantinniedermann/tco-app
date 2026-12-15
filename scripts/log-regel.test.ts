@@ -49,6 +49,8 @@ describe('Logs nur mit festem Text unter src/', () => {
 		[LOESCHUNG, "console.info('Löschlauf', ids);"],
 		[LOESCHUNG, "console.info('Löschlauf', { konten: ids });"],
 		[LOESCHUNG, "console.info('Löschlauf', { ...ergebnis });"],
+		[LOESCHUNG, "console.info('Löschlauf', { fehler });"],
+		[LOESCHUNG, "console.info('Löschlauf', { konten, email });"],
 		[LOESCHUNG, "console.info('Löschlauf', { konten }, fehler);"],
 		[LOESCHUNG, "console.info('Anderer Lauf', { konten });"],
 		[LOESCHUNG, "console.error('Löschlauf', { konten });"],

@@ -233,13 +233,15 @@ const FETCH = [
 const EIN_TEXT = "[arguments.length=1][arguments.0.type='Literal'][arguments.0.value=type(string)]";
 const EIN_VORLAGEN_TEXT =
 	"[arguments.length=1][arguments.0.type='TemplateLiteral'][arguments.0.expressions.length=0]";
-// status.ts: `console.error(code ? `…(${code})` : '…')`; `code` ist der geprüfte Fehlercode.
+// status.ts: `console.error(code ? `…(${code})` : '…')`. Der Selektor prüft nur die Form und den
+// Namen `code`; die Ausnahme verlässt sich darauf, dass `code` in status.ts aus `fehlercode()` stammt
+// (nur [A-Z0-9_], höchstens 32 Zeichen). Wer status.ts ändert, prüft diese Herkunft im Review.
 const STATUS_FORM =
 	"[callee.property.name='error'][arguments.length=1][arguments.0.type='ConditionalExpression'][arguments.0.test.type='Identifier'][arguments.0.test.name='code'][arguments.0.consequent.type='TemplateLiteral'][arguments.0.consequent.expressions.length=1][arguments.0.consequent.expressions.0.type='Identifier'][arguments.0.consequent.expressions.0.name='code'][arguments.0.alternate.type='Literal'][arguments.0.alternate.value=type(string)]";
 // loeschung.ts: `console.info('Löschlauf', { konten, verlauf, … })`, das Objekt nur aus
-// Kurzschreib-Eigenschaften (also nur Namen, keine Ausdrücke und kein `...`).
+// Kurzschreib-Eigenschaften (keine Ausdrücke, kein `...`) mit genau den Namen der Anzahlen.
 const LOESCHLAUF_FORM =
-	"[callee.property.name='info'][arguments.length=2][arguments.0.type='Literal'][arguments.0.value='Löschlauf'][arguments.1.type='ObjectExpression']:not(:has(Property[shorthand=false], SpreadElement))";
+	"[callee.property.name='info'][arguments.length=2][arguments.0.type='Literal'][arguments.0.value='Löschlauf'][arguments.1.type='ObjectExpression']:not(:has(Property[shorthand=false], Property[key.name!=/^(?:konten|verlauf|antworten|gespraeche|anfragen)$/], SpreadElement))";
 
 /**
  * Der Log-Selektor: jeder Aufruf an `console`, der keine der erlaubten Formen hat.
