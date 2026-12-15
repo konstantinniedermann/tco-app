@@ -33,9 +33,13 @@
   `src/lib/server/dienste.ts`; Skripte und Tests bauen ihre eigenen.
 - Die Importrichtung zwischen den Server-Modulen setzt ESLint durch; eine Ausnahme in
   `AUSNAHMEN` (`eslint.config.js`) nur mit Entscheid des Projektleiters.
-- Die Zeit kommt über die Dienste (`jetzt`), nie direkt aus `new Date()`.
+- Die Zeit kommt über die Dienste (`jetzt`), nie direkt aus `new Date()` oder `Date.now`; die Uhr
+  entsteht nur in `src/lib/server/dienste.ts`.
+- Schnittstellen-Dateien (`*schnittstellen.ts`) fragen die Datenbank nicht selbst ab (kein Import aus
+  `db/schema` oder `drizzle-orm`); die Abfrage gehört in ein Fachmodul.
 - Schreibende Schnittstellen nehmen nur JSON an.
-- Logs enthalten nur feste Texte: nie Fehlermeldungen, Eingaben, Adressen oder Codes.
+- Logs enthalten nur feste Texte: nie Fehlermeldungen, Eingaben, Adressen oder Codes. Ausnahmen:
+  der Fehlercode in `status.ts` und die Anzahlen des Löschlaufs.
 - Migrationen fügen nur hinzu. Eine schon eingespielte Migration wird nie neu erzeugt; eine
   Änderung kommt als neue Migration.
 

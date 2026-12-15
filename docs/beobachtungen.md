@@ -120,3 +120,15 @@ Letzte Auswertung: 15.12.2026
 ---
 
 ## Offen
+
+### 2026-12-15 — Warnung «voll» nennt die Grenze fest im Text
+
+**Thema:** Verwaltung Turnier
+
+**Fundort:** `src/lib/verwaltung/turnier-anzeige.ts:107,118` (`WARNUNG.voll`, `warnungsSaetze`).
+
+**Beobachtung:** Der Warntext in der Verwaltung hat «3 Anmeldungen» fest im Text, weil der Server bei `voll` die Grenze nicht mitschickt. Ändert sich das Limit, stimmt der Text nicht mehr.
+
+**Ursprung:** Beim Arbeiten an #118 aufgefallen, ausserhalb des Scopes.
+
+**Einschätzung:** Die Warnungsantwort müsste das Limit mitführen. Vorläufig, klein.
