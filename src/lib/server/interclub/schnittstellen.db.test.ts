@@ -56,7 +56,11 @@ async function einloggen(): Promise<AngemeldetesKonto> {
 const get = (konto?: AngemeldetesKonto, params: Record<string, string> = {}) =>
 	ereignis({ method: 'GET', konto, params });
 const sitzung = async (konto: AngemeldetesKonto) =>
-	(await (await getSitzung(get(konto), e.db)).json()).interclub;
+	(
+		await (
+			await getSitzung(get(konto), { db: e.db, jetzt: () => new Date(), fantasyAn: false })
+		).json()
+	).interclub;
 
 describe('Schnittstellen für Interclub (Mitglied)', () => {
 	test('ohne Sitzung 401', async () => {

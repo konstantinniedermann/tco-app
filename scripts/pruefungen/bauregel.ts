@@ -97,7 +97,8 @@ const MITGLIEDER_EINSTIEGE = [
 	'holeMitteilungDienste',
 	'holeAnlassDienste',
 	'holeInterclubDienste',
-	'holeFantasyDienste'
+	'holeFantasyDienste',
+	'holeSitzungDienste'
 ];
 const AUS_DIENSTEN = /(?:^|\/)lib\/server\/dienste\.ts$/;
 const ERLAUBT_DIENSTE = VERWALTUNGS_EINSTIEGE.join(' und ');

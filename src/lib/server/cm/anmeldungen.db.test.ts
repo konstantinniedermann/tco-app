@@ -45,12 +45,16 @@ const naechstesJahr = turnierjahre(import.meta.url);
 const jetztIn = (jahr: number) => new Date(`${jahr}-05-01T10:00:00Z`);
 
 async function turnierIm(jahr: number) {
-	const r = await legeTurnierAn(db, {
-		jahr,
-		name: `Clubmeisterschaft ${jahr}`,
-		anmeldeschluss: `${jahr}-05-31`,
-		nummern: []
-	});
+	const r = await legeTurnierAn(
+		db,
+		{
+			jahr,
+			name: `Clubmeisterschaft ${jahr}`,
+			anmeldeschluss: `${jahr}-05-31`,
+			nummern: []
+		},
+		new Date()
+	);
 	return r.ergebnis === 'ok' ? r.id : null;
 }
 

@@ -177,13 +177,14 @@ export async function listeTurniere(db: Db, jetzt: Date): Promise<TurnierZeile[]
 
 export async function legeTurnierAn(
 	db: Db,
-	w: TurnierWerte
+	w: TurnierWerte,
+	jetzt: Date
 ): Promise<{ ergebnis: 'ok'; id: number } | { ergebnis: 'vergeben' }> {
 	try {
 		const id = await db.transaction(async (tx) => {
 			const [t] = await tx
 				.insert(turnier)
-				.values({ jahr: w.jahr, name: w.name, anmeldeschluss: w.anmeldeschluss })
+				.values({ jahr: w.jahr, name: w.name, anmeldeschluss: w.anmeldeschluss, erstelltAm: jetzt })
 				.returning({ id: turnier.id });
 			await ersetzeNummern(tx, t.id, w.nummern);
 			return t.id;

@@ -68,12 +68,16 @@ async function kategorieIn(turnierId: number, name: string, w: Omit<KategorieWer
 /** Offenes Turnier in einem freien Jahr; `lege` legt die Kategorien vor dem Öffnen an. */
 async function offenesTurnierMit<T>(lege: (turnierId: number) => Promise<T>) {
 	const jahr = naechstesJahr();
-	const r = await legeTurnierAn(db, {
-		jahr,
-		name: `Clubmeisterschaft ${jahr}`,
-		anmeldeschluss: `${jahr}-05-31`,
-		nummern: []
-	});
+	const r = await legeTurnierAn(
+		db,
+		{
+			jahr,
+			name: `Clubmeisterschaft ${jahr}`,
+			anmeldeschluss: `${jahr}-05-31`,
+			nummern: []
+		},
+		new Date()
+	);
 	if (r.ergebnis !== 'ok') throw new Error(`Turnier ${jahr}: ${r.ergebnis}`);
 	const k = await lege(r.id);
 	expect(await setzeStatus(db, r.id, 'offen', jetztIn(jahr))).toBe('ok');

@@ -86,16 +86,21 @@ export async function legeBeispielClubabendAn(
 	if (vorhanden) return vorhanden.id;
 	const tag = (versatz: number) =>
 		utcZuZuerich(new Date(jetzt.getTime() + versatz * TAG_MS)).slice(0, 10);
-	return legeAnlassAn(db, erstelltVon, {
-		titel: CLUBABEND,
-		beginn: zuerichZuUtc(`${tag(30)}T18:30`)!,
-		ort: 'Clubhaus, Musterweg 1, Olten',
-		einladung: [
-			'Zum Saisonstart grillieren wir zusammen auf der Terrasse.',
-			'Fleisch und Getränke offeriert der Verein, Salate sind willkommen.'
-		].join('\n'),
-		anmeldeschluss: zuerichZuUtc(`${tag(27)}T23:59`)!
-	});
+	return legeAnlassAn(
+		db,
+		erstelltVon,
+		{
+			titel: CLUBABEND,
+			beginn: zuerichZuUtc(`${tag(30)}T18:30`)!,
+			ort: 'Clubhaus, Musterweg 1, Olten',
+			einladung: [
+				'Zum Saisonstart grillieren wir zusammen auf der Terrasse.',
+				'Fleisch und Getränke offeriert der Verein, Salate sind willkommen.'
+			].join('\n'),
+			anmeldeschluss: zuerichZuUtc(`${tag(27)}T23:59`)!
+		},
+		jetzt
+	);
 }
 
 /**
@@ -142,14 +147,19 @@ export async function legeBeispielAnlassAn(
 	if (vorhanden) return vorhanden.id;
 	const beginn = zuerichZuUtc(`${jahr}-03-19T19:30`)!;
 	const anmeldeschluss = zuerichZuUtc(`${jahr}-03-16T23:59`)!;
-	const id = await legeAnlassAn(db, erstelltVon, {
-		titel,
-		beginn,
-		ort: 'Clubhaus, Musterweg 1, Olten',
-		einladung: EINLADUNG,
-		anmeldeschluss,
-		mitEssen: true
-	});
+	const id = await legeAnlassAn(
+		db,
+		erstelltVon,
+		{
+			titel,
+			beginn,
+			ort: 'Clubhaus, Musterweg 1, Olten',
+			einladung: EINLADUNG,
+			anmeldeschluss,
+			mitEssen: true
+		},
+		jetzt
+	);
 	for (const a of ANTWORTEN) {
 		const mitgliedId = await erfundenesMitglied(db, a.vorname, a.nachname);
 		const { antwort, bemerkung = null, essen = null } = a;

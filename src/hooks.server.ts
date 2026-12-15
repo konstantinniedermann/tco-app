@@ -3,7 +3,12 @@ import type { Handle, HandleServerError, ServerInit } from '@sveltejs/kit/hooks'
 import { riegel } from './lib/server/admin/ansicht.ts';
 import { raeumeAuf } from './lib/server/admin/loeschung.ts';
 import { holeDb } from './lib/server/db/index.ts';
-import { holeFantasyMelder, holeInterclubAbruf, holeLoginDienst } from './lib/server/dienste.ts';
+import {
+	holeFantasyMelder,
+	holeInterclubAbruf,
+	holeLoginDienst,
+	holeUhr
+} from './lib/server/dienste.ts';
 import { leseEinstellungen } from './lib/server/einstellungen.ts';
 import { behandleFehler, ladeSitzungSicher } from './lib/server/login/schnittstellen.ts';
 import { fuehreAbrufAus } from './lib/server/interclub/abruf.ts';
@@ -22,7 +27,8 @@ export const init: ServerInit = () => {
 	if (building) return;
 	leseEinstellungen();
 	if (process.env.ZEITGEBER === 'aus') return;
-	starteZeitgeber(() => raeumeAuf(holeDb(), new Date()));
+	// Die Zeit kommt aus der einen Uhr von dienste.ts, je Lauf neu gelesen.
+	starteZeitgeber(() => raeumeAuf(holeDb(), holeUhr()()));
 	const ic = holeInterclubAbruf();
 	if (ic)
 		starteZeitgeber(
@@ -48,7 +54,7 @@ export const init: ServerInit = () => {
 					console.error('Fantasy-Schlüssel fehlgeschlagen');
 				}
 				try {
-					await schreibeFest(holeDb(), new Date());
+					await schreibeFest(holeDb(), holeUhr()());
 				} finally {
 					await meldeFantasy(holeFantasyMelder());
 				}

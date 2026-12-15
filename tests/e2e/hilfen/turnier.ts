@@ -38,12 +38,16 @@ const FREIE_JAHRE = { von: 3000, bis: 9999 };
 export type TestTurnier = { turnierId: number; jahr: number };
 
 async function legeTurnierImJahrAn(jahr: number) {
-	return legeTurnierInDbAn(hole().db, {
-		jahr,
-		name: `Clubmeisterschaft ${jahr}`,
-		anmeldeschluss: `${jahr}-05-31`,
-		nummern: []
-	});
+	return legeTurnierInDbAn(
+		hole().db,
+		{
+			jahr,
+			name: `Clubmeisterschaft ${jahr}`,
+			anmeldeschluss: `${jahr}-05-31`,
+			nummern: []
+		},
+		new Date()
+	);
 }
 
 /**

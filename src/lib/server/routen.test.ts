@@ -81,7 +81,6 @@ import {
 	postVerschieben,
 	postZusammenlegen
 } from './cm/verwaltung-schnittstellen.ts';
-import { holeDb } from './db/index.ts';
 import {
 	holeAdminDienste,
 	holeAnlassDienste,
@@ -92,7 +91,9 @@ import {
 	holeMitteilungAdminDienste,
 	holeMitteilungDienste,
 	holePasskeyDienst,
-	holeProfilDienste
+	holeProfilDienste,
+	holeSitzungDienste,
+	holeUhr
 } from './dienste.ts';
 import { getGespraech, postGelesen, postGespraech } from './gespraech/schnittstellen.ts';
 import {
@@ -183,7 +184,7 @@ const EINSTIEGE = {
 	passkey: holePasskeyDienst,
 	mitteilung: holeMitteilungDienste,
 	profil: holeProfilDienste,
-	db: holeDb
+	sitzung: holeSitzungDienste
 } satisfies Record<string, () => unknown>;
 
 type Methode =
@@ -328,7 +329,7 @@ const ROUTEN: Record<string, Partial<Record<Methode, Verdrahtung>> | typeof EIGE
 	'/api/profil/email/bestaetigen': { POST: [postEmailBestaetigen, 'profil'] },
 	'/api/profil/klassierung': { POST: [postKlassierungProfil, 'profil'] },
 	'/api/profil/rufname': { POST: [postRufname, 'profil'] },
-	'/api/sitzung': { GET: [getSitzung, 'db'] },
+	'/api/sitzung': { GET: [getSitzung, 'sitzung'] },
 	'/api/status': EIGEN
 };
 
@@ -421,16 +422,26 @@ describe('Verdrahtung der Routen', () => {
 				// Der Name macht die Meldung lesbar; entscheidend ist dieselbe Funktion.
 				expect([wer, name(aufruf.funktion)]).toEqual([wer, name(funktion)]);
 				expect([wer, aufruf.funktion === funktion]).toEqual([wer, true]);
-				// Dienste und Anfrage, in der Reihenfolge der Funktion (getSitzung: Anfrage zuerst, danach
-				// Datenbank, Uhr und der Schalter `FANTASY`).
-				const zahl = funktion === getSitzung ? 4 : 2;
-				expect([wer, aufruf.args.length, aufruf.args.includes(e)]).toEqual([wer, zahl, true]);
+				// Dienste und Anfrage, in der Reihenfolge der Funktion.
+				expect([wer, aufruf.args.length, aufruf.args.includes(e)]).toEqual([wer, 2, true]);
 				const von = Object.entries(EINSTIEGE)
 					.filter(([, hole]) => aufruf.args.includes(hole()))
 					.map(([schluessel]) => schluessel);
 				expect([wer, von]).toEqual([wer, [einstieg]]);
 				expect([wer, r === aufruf.antwort]).toEqual([wer, true]);
 			}
+		}
+	});
+
+	// Eine Uhr für die ganze App (#118): Jedes Dienste-Objekt reicht dieselbe Uhr, die auch der Hook
+	// nimmt. Login und Passkey sind gebaute Dienste ohne sichtbare Uhr; sie bekommen sie beim Bau.
+	test('jeder Einstieg mit Dienste-Objekt reicht die eine Uhr aus dienste.ts', () => {
+		const uhr = holeUhr();
+		expect(uhr()).toBeInstanceOf(Date);
+		for (const [schluessel, hole] of Object.entries(EINSTIEGE)) {
+			if (schluessel === 'login' || schluessel === 'passkey') continue;
+			const d = hole() as { jetzt?: unknown };
+			expect([schluessel, d.jetzt === uhr]).toEqual([schluessel, true]);
 		}
 	});
 

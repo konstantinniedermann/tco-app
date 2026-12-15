@@ -64,12 +64,16 @@ async function kategorieIn(turnierId: number, name: string, teil: Partial<Katego
 async function turnier(namen: string[] = ['Herren A'], offen = true) {
 	for (;;) {
 		const jahr = naechstesJahr();
-		const r = await legeTurnierAn(db, {
-			jahr,
-			name: `Clubmeisterschaft ${jahr}`,
-			anmeldeschluss: `${jahr}-05-31`,
-			nummern: []
-		});
+		const r = await legeTurnierAn(
+			db,
+			{
+				jahr,
+				name: `Clubmeisterschaft ${jahr}`,
+				anmeldeschluss: `${jahr}-05-31`,
+				nummern: []
+			},
+			new Date()
+		);
 		if (r.ergebnis !== 'ok') continue;
 		const kategorien = [];
 		for (const n of namen) kategorien.push(await kategorieIn(r.id, n));

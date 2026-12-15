@@ -61,12 +61,16 @@ async function kategorieIn(turnierId: number, name: string, doppel = false) {
 async function turnier() {
 	for (;;) {
 		const jahr = naechstesJahr();
-		const r = await legeTurnierAn(db, {
-			jahr,
-			name: `Clubmeisterschaft ${jahr}`,
-			anmeldeschluss: `${jahr}-05-31`,
-			nummern: []
-		});
+		const r = await legeTurnierAn(
+			db,
+			{
+				jahr,
+				name: `Clubmeisterschaft ${jahr}`,
+				anmeldeschluss: `${jahr}-05-31`,
+				nummern: []
+			},
+			new Date()
+		);
 		if (r.ergebnis !== 'ok') continue;
 		const einzel = await kategorieIn(r.id, 'Herren A');
 		const einzel2 = await kategorieIn(r.id, 'Herren B');

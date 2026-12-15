@@ -52,7 +52,11 @@ async function konto(e: EigeneDatenbank, jetzt: Date): Promise<AngemeldetesKonto
 
 async function fantasy(e: EigeneDatenbank, jetzt: Date, an?: boolean): Promise<unknown> {
 	const k = await konto(e, jetzt);
-	const r = await getSitzung(ereignis({ method: 'GET', konto: k }), e.db, () => jetzt, an);
+	const r = await getSitzung(ereignis({ method: 'GET', konto: k }), {
+		db: e.db,
+		jetzt: () => jetzt,
+		fantasyAn: an ?? false
+	});
 	return (await r.json()).fantasy;
 }
 

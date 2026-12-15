@@ -54,10 +54,15 @@ const MINUTE_MS = 60 * 1000;
 export const istOffen = (anmeldeschluss: Date, jetzt: Date) =>
 	jetzt.getTime() < anmeldeschluss.getTime() + MINUTE_MS;
 
-export async function legeAnlassAn(db: Db, erstelltVon: number, w: AnlassWerte): Promise<number> {
+export async function legeAnlassAn(
+	db: Db,
+	erstelltVon: number,
+	w: AnlassWerte,
+	jetzt: Date
+): Promise<number> {
 	const [a] = await db
 		.insert(anlass)
-		.values({ ...w, erstelltVon, kalenderKennung: neueKennung() })
+		.values({ ...w, erstelltVon, kalenderKennung: neueKennung(), erstelltAm: jetzt })
 		.returning({ id: anlass.id });
 	return a.id;
 }

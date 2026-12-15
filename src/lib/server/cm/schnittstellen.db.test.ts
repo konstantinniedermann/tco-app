@@ -71,12 +71,16 @@ const naechstesJahr = turnierjahre(import.meta.url);
 async function turnier(namen: string[]) {
 	for (;;) {
 		const jahr = naechstesJahr();
-		const t = await legeTurnierAn(db, {
-			jahr,
-			name: `Clubmeisterschaft ${jahr}`,
-			anmeldeschluss: `${jahr}-05-31`,
-			nummern: []
-		});
+		const t = await legeTurnierAn(
+			db,
+			{
+				jahr,
+				name: `Clubmeisterschaft ${jahr}`,
+				anmeldeschluss: `${jahr}-05-31`,
+				nummern: []
+			},
+			new Date()
+		);
 		if (t.ergebnis !== 'ok') continue;
 		const kategorien: number[] = [];
 		for (const name of namen) {
@@ -423,12 +427,16 @@ describe('Schnittstellen der CM (Mitglied)', () => {
 async function doppelTurnier() {
 	for (;;) {
 		const jahr = naechstesJahr();
-		const t = await legeTurnierAn(db, {
-			jahr,
-			name: `Clubmeisterschaft ${jahr}`,
-			anmeldeschluss: `${jahr}-05-31`,
-			nummern: []
-		});
+		const t = await legeTurnierAn(
+			db,
+			{
+				jahr,
+				name: `Clubmeisterschaft ${jahr}`,
+				anmeldeschluss: `${jahr}-05-31`,
+				nummern: []
+			},
+			new Date()
+		);
 		if (t.ergebnis !== 'ok') continue;
 		const lege = async (name: string, art: 'einzel' | 'doppel') => {
 			const k = await legeKategorieAn(db, t.id, {

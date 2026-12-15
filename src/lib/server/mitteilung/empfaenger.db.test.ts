@@ -49,7 +49,7 @@ const ids = (liste: Empfaenger[], ...meine: { mitgliedId: number }[]) =>
 async function neuerAnlass() {
 	const admin = await legeMitgliedAn(db, { status: 'ausgetreten' });
 	const w = WERTE();
-	return { id: await legeAnlassAn(db, admin.mitgliedId, w), w };
+	return { id: await legeAnlassAn(db, admin.mitgliedId, w, new Date()), w };
 }
 
 async function abo(kontoId: number) {

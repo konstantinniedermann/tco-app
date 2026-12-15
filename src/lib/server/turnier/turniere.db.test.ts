@@ -16,7 +16,8 @@ import {
 	konto,
 	kontoRolle,
 	mitglied,
-	partnerAnfrage
+	partnerAnfrage,
+	turnier
 } from '../db/schema.ts';
 import type { KategorieWerte, TurnierWerte } from './angaben.ts';
 import {
@@ -64,10 +65,10 @@ const einzel = (name: string, teil: Partial<KategorieWerte> = {}): KategorieWert
 });
 
 /** Turnier in einem freien Zufallsjahr: Ein schon vergebenes Jahr (anderer Test) wird neu gezogen. */
-async function neuesTurnier(teil: Omit<Partial<TurnierWerte>, 'jahr'> = {}) {
+async function neuesTurnier(teil: Omit<Partial<TurnierWerte>, 'jahr'> = {}, jetzt = new Date()) {
 	for (;;) {
 		const w = werte(teil);
-		const r = await legeTurnierAn(db, w);
+		const r = await legeTurnierAn(db, w, jetzt);
 		if (r.ergebnis === 'ok') return { id: r.id, w };
 	}
 }
@@ -75,6 +76,16 @@ const jetztVor = (w: TurnierWerte) => new Date(`${w.jahr}-05-01T10:00:00Z`);
 const jetztNach = (w: TurnierWerte) => new Date(`${w.jahr}-06-15T10:00:00Z`);
 
 describe('Turniere', () => {
+	test('#118: erstelltAm ist die gereichte Zeit, nicht die Uhr der Datenbank', async () => {
+		const angelegt = new Date('2026-03-01T08:00:00Z');
+		const { id } = await neuesTurnier({}, angelegt);
+		const [t] = await db
+			.select({ erstelltAm: turnier.erstelltAm })
+			.from(turnier)
+			.where(eq(turnier.id, id));
+		expect(t.erstelltAm).toEqual(angelegt);
+	});
+
 	test('FR-33: anlegen, laden, Nummern in Reihenfolge, zweites Turnier im selben Jahr ist vergeben', async () => {
 		const nummern = [
 			{ bezeichnung: 'Herren', nummer: '2200' },
@@ -93,7 +104,9 @@ describe('Turniere', () => {
 			nummern,
 			kategorien: []
 		});
-		expect(await legeTurnierAn(db, werte({ jahr: w.jahr }))).toEqual({ ergebnis: 'vergeben' });
+		expect(await legeTurnierAn(db, werte({ jahr: w.jahr }), new Date())).toEqual({
+			ergebnis: 'vergeben'
+		});
 		expect(await ladeTurnier(db, -1, jetztVor(w))).toBeNull();
 		const liste = await listeTurniere(db, jetztVor(w));
 		expect(liste.find((z) => z.id === id)).toMatchObject({ jahr: w.jahr, kategorien: 0 });

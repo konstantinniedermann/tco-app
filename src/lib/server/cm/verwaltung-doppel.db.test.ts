@@ -67,12 +67,16 @@ const spaetIn = (jahr: number) => new Date(`${jahr}-06-15T10:00:00Z`);
 async function turnier(offen = true) {
 	for (;;) {
 		const jahr = naechstesJahr();
-		const t = await legeTurnierAn(db, {
-			jahr,
-			name: `Clubmeisterschaft ${jahr}`,
-			anmeldeschluss: `${jahr}-05-31`,
-			nummern: []
-		});
+		const t = await legeTurnierAn(
+			db,
+			{
+				jahr,
+				name: `Clubmeisterschaft ${jahr}`,
+				anmeldeschluss: `${jahr}-05-31`,
+				nummern: []
+			},
+			new Date()
+		);
 		if (t.ergebnis !== 'ok') continue;
 		const lege = async (name: string, teil: Partial<KategorieWerte>) => {
 			const k = await legeKategorieAn(db, t.id, {

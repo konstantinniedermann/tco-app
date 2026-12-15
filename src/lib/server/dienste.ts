@@ -2,8 +2,12 @@
 // und die Versender. Oberste Schicht: Diese Datei darf jedes Modul importieren, und kein Modul unter
 // src/lib/server/ importiert sie (eslint.config.js); sie holen nur Routen, der Hook und Tests.
 //
-// Exportiert sind genau die elf Einstiege. Bremsen und Versender bleiben privat: Die Bauregel
-// verbietet ausserhalb von api/admin/ nur die Einstiege der Verwaltung, nicht weitere Namen.
+// Exportiert sind genau die dreizehn Einstiege und die Uhr für den Hook (`holeUhr`). Bremsen und
+// Versender bleiben privat: Die Bauregel verbietet ausserhalb von api/admin/ nur die Einstiege der
+// Verwaltung, nicht weitere Namen.
+//
+// Die eine Uhr der laufenden App (#118): Hier entsteht sie, jeder Einstieg reicht sie hinein, in
+// Dienste-Objekte, Fabriken, Bremsen und den Challenge-Speicher; Tests reichen ihre eigene.
 //
 // Alles entsteht träge beim ersten Aufruf und wird erst nach gelungenem Bau gemerkt: Wirft
 // `leseEinstellungen`, versucht es der nächste Aufruf neu. Beim Laden der Datei entsteht nichts,
@@ -33,6 +37,17 @@ import { MAILS_GLEICHZEITIG, type PushSender } from './mitteilung/versand.ts';
 import { erstelleWebPush, kontaktFuerPush } from './mitteilung/web-push.ts';
 import { erstelleEmailWechselDienst } from './profil/email-wechsel.ts';
 import type { ProfilDienste } from './profil/typen.ts';
+import type { SitzungDienste } from './sitzung/typen.ts';
+
+// ---- Die Uhr ----
+
+const uhr = (): Date => new Date();
+const uhrMs = (): number => uhr().getTime();
+
+/** Die Uhr der App für den Hook (Löschlauf, Fantasy-Festschreiben). */
+export function holeUhr(): () => Date {
+	return uhr;
+}
 
 // ---- Privat: Bremsen und Versender ----
 
@@ -46,7 +61,7 @@ let push: PushSender | null | undefined;
 // Profil: Jeder Dienst zählt eigene Fehlversuche, nur die Instanz ist geteilt (die Grenzen je
 // Adresse und je IP zählen über alle Wege zusammen, SI-04, SI-09).
 function holeBremsen(): Bremsen {
-	bremsen ??= erstelleBremsen();
+	bremsen ??= erstelleBremsen(uhrMs);
 	return bremsen;
 }
 
@@ -90,6 +105,7 @@ let mitteilungDienste: MitteilungDienste | undefined;
 let anlassDienste: AnlassDienste | undefined;
 let fantasyDienste: FantasyDienste | undefined;
 let interclubDienste: InterclubDienste | undefined;
+let sitzungDienste: SitzungDienste | undefined;
 
 export function holeLoginDienst(): LoginDienst {
 	if (!loginDienst) {
@@ -99,7 +115,8 @@ export function holeLoginDienst(): LoginDienst {
 			schluessel: e.codeSchluessel,
 			kontakt: e.kontakt,
 			mailer: holeMailer(e),
-			bremsen: holeBremsen()
+			bremsen: holeBremsen(),
+			jetzt: uhr
 		});
 	}
 	return loginDienst;
@@ -112,7 +129,8 @@ export function holePasskeyDienst(): PasskeyDienst {
 			db: holeDb(),
 			pruefer: erstelleSimpleWebAuthnPruefer(),
 			bremsen: holeBremsen(),
-			challenges: new ChallengeSpeicher()
+			challenges: new ChallengeSpeicher({ jetzt: uhrMs }),
+			jetzt: uhr
 		});
 	}
 	return passkeyDienst;
@@ -131,10 +149,12 @@ export function holeAdminDienste(): AdminDienste {
 				schluessel: e.codeSchluessel,
 				kontakt: e.kontakt,
 				mailer: m,
-				bremsen: b
+				bremsen: b,
+				jetzt: uhr
 			}),
 			hinweis: erstelleHinweis({ mailer: m, kontakt: e.kontakt, bremsen: b }),
-			brief: { schluessel: e.codeSchluessel, adresse: e.adresse, kontakt: e.kontakt }
+			brief: { schluessel: e.codeSchluessel, adresse: e.adresse, kontakt: e.kontakt },
+			jetzt: uhr
 		};
 	}
 	return adminDienste;
@@ -167,8 +187,10 @@ export function holeProfilDienste(): ProfilDienste {
 				schluessel: e.codeSchluessel,
 				kontakt: e.kontakt,
 				mailer: holeMailer(e),
-				bremsen: holeBremsen()
-			})
+				bremsen: holeBremsen(),
+				jetzt: uhr
+			}),
+			jetzt: uhr
 		};
 	}
 	return profilDienste;
@@ -185,7 +207,8 @@ export function holeCmDienste(): CmDienste {
 		cmDienste = {
 			db,
 			bestaetigung: erstelleBestaetigung({ mailer: m, kontakt: e.kontakt }),
-			melde: (ids, meldung) => meldeMitgliedern(melder, ids, meldung)
+			melde: (ids, meldung) => meldeMitgliedern(melder, ids, meldung),
+			jetzt: uhr
 		};
 	}
 	return cmDienste;
@@ -194,30 +217,37 @@ export function holeCmDienste(): CmDienste {
 export function holeMitteilungDienste(): MitteilungDienste {
 	mitteilungDienste ??= {
 		db: holeDb(),
-		vapidOeffentlich: leseEinstellungen().vapid?.oeffentlich ?? null
+		vapidOeffentlich: leseEinstellungen().vapid?.oeffentlich ?? null,
+		jetzt: uhr
 	};
 	return mitteilungDienste;
 }
 
 export function holeAnlassDienste(): AnlassDienste {
-	anlassDienste ??= { db: holeDb() };
+	anlassDienste ??= { db: holeDb(), jetzt: uhr };
 	return anlassDienste;
 }
 
 export function holeFantasyDienste(): FantasyDienste {
-	fantasyDienste ??= { db: holeDb(), an: leseEinstellungen().fantasy };
+	fantasyDienste ??= { db: holeDb(), jetzt: uhr, an: leseEinstellungen().fantasy };
 	return fantasyDienste;
 }
 
 export function holeInterclubDienste(): InterclubDienste {
-	interclubDienste ??= { db: holeDb() };
+	interclubDienste ??= { db: holeDb(), jetzt: uhr };
 	return interclubDienste;
+}
+
+// `/api/sitzung`: Datenbank, Uhr und der Schalter `FANTASY` (Reiter Fantasy).
+export function holeSitzungDienste(): SitzungDienste {
+	sitzungDienste ??= { db: holeDb(), jetzt: uhr, fantasyAn: leseEinstellungen().fantasy };
+	return sitzungDienste;
 }
 
 // Fantasy-Pushes im stündlichen Fantasy-Takt (#108): Rundenresultat und Erinnerung.
 export function holeFantasyMelder(): FantasyMeldeDienste {
 	const e = leseEinstellungen();
-	return { db: holeDb(), push: holePush(e), adresse: e.adresse, jetzt: () => new Date() };
+	return { db: holeDb(), push: holePush(e), adresse: e.adresse, jetzt: uhr };
 }
 
 // Regelmässiger Interclub-Abruf (#81): nur mit `IC_ABRUF=an`, sonst null. Der Server holt bei Swiss
@@ -236,10 +266,10 @@ export function holeInterclubAbruf(): {
 		dienste: {
 			db,
 			holen: fetch.bind(globalThis),
-			jetzt: () => new Date(),
+			jetzt: uhr,
 			pause: () => new Promise((r) => setTimeout(r, PAUSE_SWISS_TENNIS))
 		},
 		verein: ic.verein,
-		melder: { db, push: holePush(e), adresse: e.adresse, jetzt: () => new Date() }
+		melder: { db, push: holePush(e), adresse: e.adresse, jetzt: uhr }
 	};
 }

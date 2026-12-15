@@ -122,12 +122,16 @@ describe('Passkey-Schnittstellen', () => {
 		const d = baue();
 		const { kontoId } = await legeMitgliedAn(db);
 		const { kennung, e } = await angemeldet(kontoId);
-		const vorher = await getSitzung(e, db);
+		const vorher = await getSitzung(e, { db, jetzt: () => new Date(), fantasyAn: false });
 		expect(await vorher.json()).toMatchObject({ passkeyHinweis: true });
 
 		const r = await postHinweis(d.dienst, await mitSitzung(kennung, { body: {} }));
 		expect(r.status).toBe(204);
-		const nachher = await getSitzung(await mitSitzung(kennung), db);
+		const nachher = await getSitzung(await mitSitzung(kennung), {
+			db,
+			jetzt: () => new Date(),
+			fantasyAn: false
+		});
 		expect(await nachher.json()).toMatchObject({ passkeyHinweis: false });
 	});
 

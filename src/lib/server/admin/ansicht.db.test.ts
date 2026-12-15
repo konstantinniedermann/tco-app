@@ -152,7 +152,11 @@ describe('Ansicht als … (Server)', () => {
 
 	test('Ansicht Mitglied: getSitzung verwaltung false, ansicht mitglied', async () => {
 		const a = await angemeldet(['mytco'], true);
-		const vorher = await getSitzung(ereignis({ method: 'GET', konto: a.konto }), db);
+		const vorher = await getSitzung(ereignis({ method: 'GET', konto: a.konto }), {
+			db,
+			jetzt: () => new Date(),
+			fantasyAn: false
+		});
 		expect(await vorher.json()).toEqual({
 			vorname: 'Test',
 			rufname: null,
@@ -166,7 +170,11 @@ describe('Ansicht als … (Server)', () => {
 		});
 		expect((await schalteEin(a.s.d, a.konto, { rolle: 'mitglied' })).status).toBe(200);
 		const konto = (await lade(a.kennung))!;
-		const r = await getSitzung(ereignis({ method: 'GET', konto }), db);
+		const r = await getSitzung(ereignis({ method: 'GET', konto }), {
+			db,
+			jetzt: () => new Date(),
+			fantasyAn: false
+		});
 		expect(await r.json()).toEqual({
 			vorname: 'Test',
 			rufname: null,
@@ -180,10 +188,18 @@ describe('Ansicht als … (Server)', () => {
 		});
 		// FR-02: In der Ansicht führt nichts auf die Seite «Stimmen deine Angaben?».
 		const offen = { ...konto, angabenOffen: true };
-		const ro = await getSitzung(ereignis({ method: 'GET', konto: offen }), db);
+		const ro = await getSitzung(ereignis({ method: 'GET', konto: offen }), {
+			db,
+			jetzt: () => new Date(),
+			fantasyAn: false
+		});
 		expect(await ro.json()).toMatchObject({ angabenOffen: false });
 		const ohneAnsicht = { ...offen, ansicht: null };
-		const rr = await getSitzung(ereignis({ method: 'GET', konto: ohneAnsicht }), db);
+		const rr = await getSitzung(ereignis({ method: 'GET', konto: ohneAnsicht }), {
+			db,
+			jetzt: () => new Date(),
+			fantasyAn: false
+		});
 		expect(await rr.json()).toMatchObject({ angabenOffen: true });
 		const z = await getZugang(a.s.d, ereignis({ method: 'GET', konto }));
 		expect([z.status, await z.json()]).toEqual([403, { fehler: 'kein-admin' }]);
@@ -192,7 +208,13 @@ describe('Ansicht als … (Server)', () => {
 		expect((await schalteEin(a.s.d, konto, { rolle: 'lizenz' })).status).toBe(200);
 		const lizenz = (await lade(a.kennung))!;
 		expect(
-			await (await getSitzung(ereignis({ method: 'GET', konto: lizenz }), db)).json()
+			await (
+				await getSitzung(ereignis({ method: 'GET', konto: lizenz }), {
+					db,
+					jetzt: () => new Date(),
+					fantasyAn: false
+				})
+			).json()
 		).toMatchObject({ verwaltung: false, ansicht: 'lizenz' });
 	});
 
@@ -218,13 +240,18 @@ describe('Ansicht als … (Server)', () => {
 
 	test('in der Ansicht scheitert eine Anmeldung zum Anlass mit 403 nur-ansehen und ändert nichts', async () => {
 		const a = await angemeldet(['mytco'], true);
-		const anlassId = await legeAnlassAn(db, a.mitgliedId, {
-			titel: 'GV Erfunden',
-			beginn: new Date('2027-03-19T18:30:00Z'),
-			ort: 'Clubhaus',
-			einladung: 'Traktanden',
-			anmeldeschluss: new Date('2027-03-16T22:59:00Z')
-		});
+		const anlassId = await legeAnlassAn(
+			db,
+			a.mitgliedId,
+			{
+				titel: 'GV Erfunden',
+				beginn: new Date('2027-03-19T18:30:00Z'),
+				ort: 'Clubhaus',
+				einladung: 'Traktanden',
+				anmeldeschluss: new Date('2027-03-16T22:59:00Z')
+			},
+			new Date()
+		);
 		expect((await schalteEin(a.s.d, a.konto, { rolle: 'mitglied' })).status).toBe(200);
 		const konto = (await lade(a.kennung))!;
 		const anlassDienste = { db, jetzt: () => start };

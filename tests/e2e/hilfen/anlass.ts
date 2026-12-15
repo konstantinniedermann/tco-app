@@ -19,7 +19,7 @@ export async function legeOffenenAnlassAn(
 	titel: string,
 	teil: Partial<AnlassWerte> = {}
 ): Promise<number> {
-	return legeAnlassAn(hole().db, erstelltVon, offenerAnlass(titel, teil));
+	return legeAnlassAn(hole().db, erstelltVon, offenerAnlass(titel, teil), new Date());
 }
 
 /** Ändert einen Anlass aus `legeOffenenAnlassAn`, wie es der Admin in der Verwaltung täte. */

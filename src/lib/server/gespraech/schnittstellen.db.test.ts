@@ -122,12 +122,16 @@ async function mitglied(extra: { vorname?: string; nachname?: string } = {}) {
 async function aufbau(opt: { jahr?: number; ohneKontakt?: boolean } = {}) {
 	const jahr = opt.jahr ?? naechstesJahr();
 	await db.delete(turnier).where(eq(turnier.jahr, jahr));
-	const t = await legeTurnierAn(db, {
-		jahr,
-		name: `Clubmeisterschaft ${jahr}`,
-		anmeldeschluss: `${jahr}-05-31`,
-		nummern: []
-	});
+	const t = await legeTurnierAn(
+		db,
+		{
+			jahr,
+			name: `Clubmeisterschaft ${jahr}`,
+			anmeldeschluss: `${jahr}-05-31`,
+			nummern: []
+		},
+		new Date()
+	);
 	if (t.ergebnis !== 'ok') throw new Error('Turnier');
 	const s = baue(mitJahr(jahr));
 	const kontakt = await admin(s, ['cm'], { nachname: 'Kontaktnachname' });
@@ -595,8 +599,15 @@ async function pruefeSitzungsZahl() {
 		post(a.kontakt.konto, { zustand: 'erledigt' }, await gespraechIdVon(a.turnierId, m3.mitgliedId))
 	);
 	const sitzung = async (konto: AngemeldetesKonto) =>
-		(await (await getSitzung(ereignis({ method: 'GET', konto }), db, () => a.jetzt)).json())
-			.nachrichtenOffen;
+		(
+			await (
+				await getSitzung(ereignis({ method: 'GET', konto }), {
+					db,
+					jetzt: () => a.jetzt,
+					fantasyAn: false
+				})
+			).json()
+		).nachrichtenOffen;
 	expect(await sitzung(a.kontakt.konto)).toBe(2);
 	const mytco = await admin(a.s, ['mytco']);
 	expect(await sitzung(mytco.konto)).toBe(0);
