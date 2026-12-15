@@ -16,11 +16,11 @@
 		fehlt,
 		geaendert,
 		hinweisText,
-		MAX_TEAMS,
 		MELDUNG,
 		startPlaetze,
 		zumSpeichern
 	} from '../../lib/fantasy/aufstellung.ts';
+	import { MAX_TEAMS } from '../../lib/fantasy/grenzen.ts';
 	import { leiteUmNachAktion } from '../../lib/login/waechter.ts';
 	import type { PageProps } from './$types';
 

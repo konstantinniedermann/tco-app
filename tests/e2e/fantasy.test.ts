@@ -141,6 +141,11 @@ test('#107: Mitglied steigt über die Interclub-Seite ein, stellt Runde 3 auf un
 	await expect(
 		page.getByText('Dein Name steht in der Rangliste, die alle Mitglieder sehen.')
 	).toBeVisible();
+	await expect(
+		page.getByText('6 Teams, je 2 Spieler · ein Captain zählt doppelt · ändern bis zum Stichtag', {
+			exact: true
+		})
+	).toBeVisible();
 	await pruefeBildschirm(page, info, 'fantasy-mitmachen');
 	await page.getByRole('button', { name: 'Mitmachen', exact: true }).click();
 

@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { machMit } from '../../../lib/fantasy/api.ts';
 	import { MELDUNG } from '../../../lib/fantasy/aufstellung.ts';
+	import { MAX_TEAMS, SPIELER_JE_TEAM } from '../../../lib/fantasy/grenzen.ts';
 	import { leiteUmNachAktion } from '../../../lib/login/waechter.ts';
 	import Zurueck from '../../../lib/ui/Zurueck.svelte';
 	import type { PageProps } from './$types';
@@ -48,7 +49,9 @@
 		Stell jede Runde aus echten TCO-Interclub-Spielern deine Aufstellung zusammen. Ihre Resultate
 		geben dir Punkte.
 	</p>
-	<p>6 Teams, je 2 Spieler · ein Captain zählt doppelt · ändern bis zum Stichtag</p>
+	<p>
+		{MAX_TEAMS} Teams, je {SPIELER_JE_TEAM} Spieler · ein Captain zählt doppelt · ändern bis zum Stichtag
+	</p>
 	<div class="karte-teil">
 		<p><strong>Gut zu wissen:</strong></p>
 		<p>Dein Name steht in der Rangliste, die alle Mitglieder sehen.</p>
