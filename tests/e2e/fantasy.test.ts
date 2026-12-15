@@ -1212,6 +1212,90 @@ test('#107: In der «Ansicht als Mitglied» steht kein Hinweis auf TCO Fantasy',
 	expect(fehler).toEqual([]);
 });
 
+const ansichtBand = (page: Page) => page.getByRole('complementary', { name: 'Ansicht' });
+
+/** Meldet einen MyTCO-Admin an und schaltet die «Ansicht als Mitglied» ein. */
+async function schautAlsMitglied(page: Page, isMobile: boolean, konto: Konto) {
+	await meldeAn(page, isMobile, konto);
+	await bestaetigeVerwaltungDirekt(konto.kontoId);
+	await page.goto('/verwaltung/rollen');
+	await expect(page.getByRole('heading', { level: 1, name: 'Rollen' })).toBeVisible();
+	await page.getByRole('radio', { name: 'Mitglied', exact: true }).check();
+	await page.getByRole('button', { name: 'Ansehen' }).click();
+	await expect(ansichtBand(page)).toContainText('Ansicht als Mitglied — nur ansehen');
+	await expect(page.getByRole('heading', { level: 1, name: `Hoi ${konto.vorname}` })).toBeVisible();
+}
+
+test('#118: In der «Ansicht als Mitglied» ist die Aufstellung nur zu lesen', async ({
+	page,
+	isMobile
+}, info) => {
+	test.skip(info.project.name === 'android', 'iPhone und PC'); // skip: Der Rahmen «Fantasy» ist für iPhone und PC gezeichnet; Android teilt den Code mit dem PC-Chrome
+	test.setTimeout(90_000);
+	const fehler = sammleKonsolenfehler(page);
+	const konto = await legeRollenkontoMitBriefCodeAn(
+		'Tamara',
+		['mytco'],
+		`Probe${randomUUID().slice(0, 8)}`
+	);
+	// Runde 3 ist offen und übernimmt die Aufstellung aus Runde 1: ohne Ansicht stünde die Taste da.
+	await spieltBeispielSaisonMit(konto.mitgliedId);
+	await schautAlsMitglied(page, isMobile, konto);
+
+	await page.goto('/fantasy');
+	await expect(page.getByRole('heading', { level: 1, name: 'Aufstellung' })).toBeVisible();
+	await expect(ansichtBand(page)).toBeVisible();
+	const karte = teamsKarte(page);
+	// Die Platzzeilen haben in der Ansicht weder Rolle noch Beschriftung: darum die Klasse.
+	const zeilen = karte.locator('.platz-zeile');
+	await expect(zeilen.first()).toBeVisible();
+	await expect(karte.getByRole('button')).toHaveCount(0);
+	await expect(page.getByRole('button', { name: 'Aufstellung speichern' })).toHaveCount(0);
+	await expect(karte.getByText(/Tippe auf ein Team/)).toHaveCount(0);
+
+	// Ein Tipp auf ein Team öffnet kein Blatt.
+	await zeilen.first().click();
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+	await pruefeBildschirm(page, info, 'fantasy-ansicht-aufstellung');
+
+	// Verlassen ohne Rückfrage; Rangliste bleibt.
+	await reiter(page, 'Rangliste').click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Rangliste' })).toBeVisible();
+	await expect(
+		page.getByRole('dialog', { name: 'Nicht gespeichert – trotzdem verlassen?' })
+	).toHaveCount(0);
+	expect(fehler).toEqual([]);
+});
+
+test('#118: In der «Ansicht als Mitglied» fehlt «Mitmachen»', async ({ page, isMobile }, info) => {
+	test.skip(info.project.name === 'android', 'iPhone und PC'); // skip: Der Rahmen «Fantasy» ist für iPhone und PC gezeichnet; Android teilt den Code mit dem PC-Chrome
+	test.setTimeout(90_000);
+	const fehler = sammleKonsolenfehler(page);
+	const konto = await legeRollenkontoMitBriefCodeAn(
+		'Tamara',
+		['mytco'],
+		`Probe${randomUUID().slice(0, 8)}`
+	);
+	await schautAlsMitglied(page, isMobile, konto);
+
+	await page.goto('/fantasy');
+	await expect(page.getByRole('region', { name: 'Du spielst nicht mit' })).toBeVisible();
+	await expect(ansichtBand(page)).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Mitmachen', exact: true })).toHaveCount(0);
+	await expect(page.getByRole('button', { name: 'Mitmachen', exact: true })).toHaveCount(0);
+
+	await page.goto('/fantasy/mitmachen');
+	await expect(
+		page.getByRole('heading', { level: 1, name: `TCO Fantasy ${SAISON}` })
+	).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Alle Regeln lesen' })).toBeVisible();
+	await expect(ansichtBand(page)).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Mitmachen', exact: true })).toHaveCount(0);
+	await expect(page.getByRole('link', { name: 'Mitmachen', exact: true })).toHaveCount(0);
+	await pruefeBildschirm(page, info, 'fantasy-ansicht-mitmachen');
+	expect(fehler).toEqual([]);
+});
+
 test('#107: Ist TCO Fantasy aus, fragen Startseite, Interclub und Profil nicht danach und /fantasy führt zur Startseite', async ({
 	page,
 	isMobile

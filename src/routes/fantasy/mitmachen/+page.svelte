@@ -10,6 +10,9 @@
 
 	let { data }: PageProps = $props();
 
+	// «Ansicht als …»: nur lesen, ohne «Mitmachen».
+	const nurAnsehen = $derived(data.ansicht !== null);
+
 	let laeuft = $state(false);
 	let meldung = $state<string | null>(null);
 
@@ -57,9 +60,11 @@
 		<p>Dein Name steht in der Rangliste, die alle Mitglieder sehen.</p>
 		<p>Aussteigen geht während der Saison nicht.</p>
 		{#if meldung}<p class="fehler" role="alert">{meldung}</p>{/if}
-		<button type="button" class="taste-haupt taste-breit" onclick={mitmachen} disabled={laeuft}
-			>Mitmachen</button
-		>
+		{#if !nurAnsehen}
+			<button type="button" class="taste-haupt taste-breit" onclick={mitmachen} disabled={laeuft}
+				>Mitmachen</button
+			>
+		{/if}
 	</div>
 </section>
 <p><a href={resolve('/fantasy/regeln')}>Alle Regeln lesen</a></p>
