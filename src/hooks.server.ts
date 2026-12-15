@@ -47,7 +47,7 @@ export const init: ServerInit = () => {
 		starteZeitgeber(
 			async () => {
 				// Erst Schlüssel, dann festschreiben, dann melden (#108); jeder Schritt läuft auch, wenn der
-				// vorige scheitert. Die Schlüssel legt nur dieser Lauf an, nie das Lesen einer Seite.
+				// vorige scheitert. Die Schlüssel legen nur dieser Lauf und `make fantasy-spieler` (scripts/fantasy-spieler.ts) an, nie das Lesen einer Seite.
 				try {
 					await legeSchluesselAn(holeDb());
 				} catch {

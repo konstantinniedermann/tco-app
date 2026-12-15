@@ -58,7 +58,8 @@ describe('Keine Datenbank in Schnittstellen-Dateien', () => {
 	});
 
 	it('im Repo hat keine Schnittstellen-Datei die Meldung', async () => {
-		const ergebnisse = await eslint.lintFiles(['src/lib/server/**/*schnittstellen.ts']);
+		const ohneKommentare = new ESLint({ allowInlineConfig: false });
+		const ergebnisse = await ohneKommentare.lintFiles(['src/lib/server/**/*schnittstellen.ts']);
 		const treffer = ergebnisse.flatMap((e) =>
 			e.messages.filter((m) => m.message === DB_MELDUNG).map(() => e.filePath)
 		);

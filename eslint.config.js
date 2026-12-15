@@ -248,6 +248,9 @@ const STATUS_FORM =
 	"[callee.property.name='error'][arguments.length=1][arguments.0.type='ConditionalExpression'][arguments.0.test.type='Identifier'][arguments.0.test.name='code'][arguments.0.consequent.type='TemplateLiteral'][arguments.0.consequent.expressions.length=1][arguments.0.consequent.expressions.0.type='Identifier'][arguments.0.consequent.expressions.0.name='code'][arguments.0.alternate.type='Literal'][arguments.0.alternate.value=type(string)]";
 // loeschung.ts: `console.info('Löschlauf', { konten, verlauf, … })`, das Objekt nur aus
 // Kurzschreib-Eigenschaften (keine Ausdrücke, kein `...`) mit genau den Namen der Anzahlen.
+// Der Selektor prüft nur die Form und die Namen; die Ausnahme verlässt sich darauf, dass die Werte
+// Anzahlen sind (`ergebnis.konten.length` usw. in `admin/loeschung.ts`), abgesichert durch
+// `loeschung.db.test.ts`. Wer loeschung.ts ändert, prüft diese Herkunft im Review.
 const LOESCHLAUF_FORM =
 	"[callee.property.name='info'][arguments.length=2][arguments.0.type='Literal'][arguments.0.value='Löschlauf'][arguments.1.type='ObjectExpression']:not(:has(Property[shorthand=false], Property[key.name!=/^(?:konten|verlauf|antworten|gespraeche|anfragen)$/], SpreadElement))";
 

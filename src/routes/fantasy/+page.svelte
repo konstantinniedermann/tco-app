@@ -238,7 +238,7 @@
 	<section
 		class="karte"
 		aria-labelledby="teams-titel"
-		data-ungespeichert={istGeaendert && !nurAnsehen ? '' : undefined}
+		data-ungespeichert={istGeaendert ? '' : undefined}
 	>
 		<div class="karte-kopf">
 			<h2 id="teams-titel">
