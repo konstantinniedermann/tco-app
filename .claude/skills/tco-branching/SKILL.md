@@ -11,10 +11,10 @@ bleibt auf `dev`) stehen in `CLAUDE.md` und werden hier nicht wiederholt.
 
 ## Arbeitsmodell
 
-- **Hauptordner** `/Users/KN/CAS/projekte/tco-app` steht immer auf `dev`. Dort wird nur
+- **Hauptordner** `/Users/konstantin/projekte/verein/tco-app` steht immer auf `dev`. Dort wird nur
   gemergt und released — nie an einem Issue gearbeitet.
 - **Jede Session** arbeitet an ihrem Issue in einem eigenen Worktree unter
-  `/Users/KN/CAS/projekte/tco-app/.claude/worktrees/issue-NNN` (gitignoriert). So können
+  `/Users/konstantin/projekte/verein/tco-app/.claude/worktrees/issue-NNN` (gitignoriert). So können
   mehrere Sessions parallel laufen, ohne sich Branch oder Dateien wegzunehmen.
 - **Merges macht Claude**, nicht der Nutzer: Feature → `dev` sobald fertig. Ein Release
   `dev` → `main` nur mit ausdrücklicher Freigabe des Projektleiters für genau dieses
@@ -41,7 +41,7 @@ Läuft die Arbeit über Subagenten, gilt abweichend von «Pro Issue»:
 **1 — Start (Session läuft im Hauptordner):**
 
 ```bash
-M=/Users/KN/CAS/projekte/tco-app
+M=/Users/konstantin/projekte/verein/tco-app
 [ "$(git -C $M rev-parse --is-shallow-repository)" = true ] && git -C $M fetch --unshallow origin
 git -C $M fetch origin
 git -C $M worktree add .claude/worktrees/issue-NNN -b <typ>/issue-NNN origin/dev
@@ -108,7 +108,7 @@ verlassen — aus dem Worktree heraus verweigert Claude Code Git-Befehle auf den
 Dann prüfen, ob der Hauptordner frei ist:
 
 ```bash
-M=/Users/KN/CAS/projekte/tco-app
+M=/Users/konstantin/projekte/verein/tco-app
 git -C $M status --short                          # muss leer sein
 git -C $M rev-parse -q --verify MERGE_HEAD        # muss leer sein
 ```
@@ -117,7 +117,7 @@ Erst wenn beide Prüfungen leer sind, mergen — ohne Commit, damit ein fehlende
 den Merge-Commit kommt:
 
 ```bash
-M=/Users/KN/CAS/projekte/tco-app
+M=/Users/konstantin/projekte/verein/tco-app
 git -C $M pull --ff-only origin dev
 git -C $M merge --no-ff --no-commit <typ>/issue-NNN
 git -C $M diff --cached --name-only --no-renames HEAD | node $M/scripts/pruefungen/nur-doku.ts && echo nur-doku || echo code
@@ -134,7 +134,7 @@ Branch keinen geschrieben, einen kurzen ergänzen (Form wie in Schritt 2) und
 abschliessen:
 
 ```bash
-M=/Users/KN/CAS/projekte/tco-app
+M=/Users/konstantin/projekte/verein/tco-app
 git -C $M commit --no-edit
 git -C $M push origin dev
 gh run list -R konstantinniedermann/tco-app --branch dev --limit 3   # CI grün?
@@ -153,7 +153,7 @@ Wird der Push abgewiesen, weil `origin/dev` inzwischen weitergezogen ist: nichts
 zurücksetzen (kein Reset auf `dev`), sondern
 
 ```bash
-M=/Users/KN/CAS/projekte/tco-app
+M=/Users/konstantin/projekte/verein/tco-app
 git -C $M pull --no-rebase --no-commit origin dev
 ```
 
@@ -184,7 +184,7 @@ haben nach dem Merge keinen Zweck mehr. Das gilt auch, wenn in der Definition of
 etwas offen ist; Nacharbeit läuft in einem neuen Worktree ab `origin/dev`.
 
 ```bash
-M=/Users/KN/CAS/projekte/tco-app
+M=/Users/konstantin/projekte/verein/tco-app
 git -C $M worktree remove .claude/worktrees/issue-NNN
 git -C $M branch -d <typ>/issue-NNN
 git -C $M push origin --delete <typ>/issue-NNN
@@ -318,7 +318,7 @@ Merge nicht an ihn delegieren.
 **6 — Realign statt Reset:** `main` enthält jetzt einen Merge-Commit, den `dev` nicht hat.
 
 ```bash
-M=/Users/KN/CAS/projekte/tco-app
+M=/Users/konstantin/projekte/verein/tco-app
 git -C $M fetch origin
 git -C $M merge --no-edit origin/main && git -C $M push origin dev
 ```
@@ -348,7 +348,7 @@ in einem Merge-Commit auf `origin/dev` steht. `--merged` allein zählt auch fris
 ohne eigene Commits mit.
 
 ```bash
-M=/Users/KN/CAS/projekte/tco-app
+M=/Users/konstantin/projekte/verein/tco-app
 git -C $M fetch --prune origin
 git -C $M log origin/dev --merges --format=%s | grep "^Merge branch '"   # gemergte Namen
 git -C $M branch --merged origin/dev                 # lokal
