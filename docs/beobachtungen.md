@@ -144,3 +144,15 @@ Letzte Auswertung: 15.12.2026
 **Ursprung:** Bericht und Review zu #118 (Task 3b).
 
 **Einschätzung:** Eine Test-Hilfe, die Dienst und Bremsen aus derselben Uhr baut, würde beides lösen. Kein Fehler, nur Testpflege.
+
+### 2026-12-17 — Docker-Start und Doku gehen von Docker Desktop aus, der Mac mini nutzt Colima
+
+**Thema:** Werkzeug
+
+**Fundort:** `scripts/docker-bereit.sh`, `README.md` (Voraussetzungen), `Makefile` (`voraussetzungen-docker`, `betrieb-nachweis`), Skill `tco-branching` (Schritt 1).
+
+**Beobachtung:** Ist Docker nicht erreichbar, startet `docker-bereit.sh` Docker Desktop (`open -ga Docker`) und meldet sonst «Docker Desktop starten». Auf dem Mac mini ist Docker Desktop nicht installiert; Docker läuft über Colima, das per brew services mitstartet. Ist Colima aus, bricht `make check` darum mit einem irreführenden Hinweis ab, statt Colima zu starten. README, Makefile und Skill nennen ebenfalls Docker Desktop.
+
+**Ursprung:** Umzug des Repos auf den Mac mini (Pfade im Skill `tco-branching`).
+
+**Einschätzung:** Solange Colima mitstartet, ohne Folgen. Das Skript könnte Colima erkennen und starten, die Texte neutral «Docker (Docker Desktop oder Colima)» sagen. Vorläufig, klein.
