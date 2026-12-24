@@ -1,6 +1,6 @@
 # Basis: node:26-alpine (Multi-Arch-Index-Digest; Dependabot hält ihn aktuell)
 # Stufe bau: alle Abhängigkeiten, SvelteKit-Build
-FROM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS bau
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS bau
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
@@ -12,7 +12,7 @@ ARG MYTCO_COMMIT=
 RUN npm run build
 
 # Stufe laufzeit: nur Produktionsabhängigkeiten, Build, Migrationen, Testdaten
-FROM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS laufzeit
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS laufzeit
 WORKDIR /app
 ENV NODE_ENV=production PORT=3000
 COPY package.json package-lock.json ./
